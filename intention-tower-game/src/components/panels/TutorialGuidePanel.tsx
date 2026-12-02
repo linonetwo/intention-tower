@@ -19,7 +19,7 @@ interface GuideStep {
   highlightTarget?: string;
 }
 
-const TUTORIAL_LEVELS = new Set(['pavlov', 'smart-cat', 'gosling']);
+const TUTORIAL_LEVELS = new Set(['pavlov', 'smart-cat', 'gosling', 'internet-addict']);
 export const SHORT_LANDSCAPE_QUERY = '(min-width: 600px) and (max-width: 1100px) and (max-height: 500px)';
 const shortId = (id: string | null) => id?.split('/').pop() ?? '';
 
@@ -89,6 +89,9 @@ export const TutorialGuidePanel: React.FC<{ embedded?: boolean }> = ({ embedded 
   const catRewarded = objectiveDone('reinforce-correct-action');
   const catAutonomous = objectiveDone('verify-cat-action');
   const catnipAutonomous = objectiveDone('verify-catnip-choice');
+  const teenBaseline = objectiveDone('observe-game-choice');
+  const teenStudy = objectiveDone('choose-real-study');
+  const teenStable = objectiveDone('stable-real-choice');
   const catGraph = worldState?.characters['cat-billi']?.mind_graph;
   const paidPresses = (schema: string) => catGraph?.action_episodes?.filter(e => e.action_schema_id === schema && (e.reinforcement_dopamine_spent ?? 0) > 0).length ?? 0;
   const paidFood = paidPresses('it:concept/press-button');
@@ -173,6 +176,14 @@ export const TutorialGuidePanel: React.FC<{ embedded?: boolean }> = ({ embedded 
       ];
     }
 
+    if (currentLevelId === 'internet-addict') {
+      return [
+        { id: 'teen-select', done: shortId(selectedActorId) === 'real-friend' && shortId(selectedTargetId) === 'addict-teen', text: t('tutorial.internet-addict.select'), highlightTarget: 'actor-selector' },
+        { id: 'teen-baseline', done: teenBaseline, text: t('tutorial.internet-addict.baseline'), highlightTarget: 'command-game-invitation' },
+        { id: 'teen-study', done: teenStudy, text: t('tutorial.internet-addict.study'), highlightTarget: 'command-cut-game-connection' },
+        { id: 'teen-stable', done: teenStable, text: t('tutorial.internet-addict.stable'), highlightTarget: 'command-game-invitation' },
+      ];
+    }
     if (currentLevelId === 'smart-cat') {
       return [
         { id: 'cat-select', done: shortId(selectedActorId) === 'trainer' && shortId(selectedTargetId) === 'cat-billi', text: t('tutorial.smart-cat.step.1'), highlightTarget: 'actor-selector' },
@@ -194,6 +205,9 @@ export const TutorialGuidePanel: React.FC<{ embedded?: boolean }> = ({ embedded 
     catRewarded,
     catAutonomous,
     catnipAutonomous,
+    teenBaseline,
+    teenStudy,
+    teenStable,
     paidFood,
     paidCatnip,
     catnipPairs,

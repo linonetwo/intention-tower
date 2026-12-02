@@ -102,6 +102,7 @@ pub struct ActionExecutionRequest {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(tag = "type")]
 pub enum ActionPhysicalOutcome {
+    Choice,
     Regurgitated { consume_action_id: String, consumed_at: u64, item_id: String, need_schema_id: String, need_before: f64, need_after: f64 },
     OfferedItem {
         decision: super::mind_node::OfferedItemDecision,
@@ -414,6 +415,8 @@ impl MindGraph {
     }
 
     pub fn action_stimuli(&self, action_id: &str, tick: u64) -> Vec<ActionStimulus> {
+        let graph_driven = self.nodes.get(action_id).and_then(|n| n.action.as_ref())
+            .is_some_and(|a| a.graph_driven);
         let offered_item = self
             .nodes
             .get(action_id)
@@ -482,7 +485,10 @@ impl MindGraph {
                 (!self
                     .consumed_action_stimuli
                     .iter()
-                    .any(|receipt| (receipt.action_id == action_id || offered_item.is_some_and(|item| {
+                    .any(|receipt| (receipt.action_id == action_id
+                        || (graph_driven && self.nodes.get(&receipt.action_id)
+                            .and_then(|n| n.action.as_ref()).is_some_and(|a| a.graph_driven))
+                        || offered_item.is_some_and(|item| {
                         self.nodes.get(&receipt.action_id).and_then(|n| n.action.as_ref())
                             .and_then(|a| a.physical_effect.as_ref()).is_some_and(|e| matches!(e,
                                 super::mind_node::ActionPhysicalEffect::OfferedItem { item_id, .. } if item_id == item))

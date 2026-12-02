@@ -161,6 +161,10 @@ pub enum TargetingMode {
 /// Atomic precondition — all must be satisfied (AND).
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub enum Precondition {
+    ObjectiveComplete {
+        #[serde(alias = "objectiveId")]
+        objective_id: String,
+    },
     ActorIs {
         character_ids: Vec<String>,
     },

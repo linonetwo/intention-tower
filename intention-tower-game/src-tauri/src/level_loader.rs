@@ -238,6 +238,8 @@ struct PriorInstinctJson {
 
 #[derive(Deserialize, Debug)]
 struct ActionJson {
+    #[serde(rename = "graphDriven", default)]
+    graph_driven: bool,
     #[serde(rename = "needDirected", default)]
     need_directed: bool,
     #[serde(rename = "instructionCue")]
@@ -362,6 +364,8 @@ struct CommandDefJson {
 
 #[derive(Deserialize, Debug)]
 struct PreconditionJson {
+    #[serde(rename = "objectiveId")]
+    objective_id: Option<String>,
     #[serde(rename = "type")]
     type_: String,
     #[serde(rename = "characterIds")]
@@ -626,6 +630,10 @@ pub fn load_level_from_path(level_dir: &std::path::Path) -> Result<WorldState, L
 fn validate_exclusion_conditions(level: &LevelJson) -> Result<(), LoadError> {
     fn valid(condition: &LevelCondition) -> bool {
         match condition {
+            LevelCondition::StableActionChoice { character_id, stimulus_schema_id, initial_action_schema_id, chosen_action_schema_id, min_count } =>
+                *min_count > 0 && initial_action_schema_id != chosen_action_schema_id
+                    && [character_id, stimulus_schema_id, initial_action_schema_id, chosen_action_schema_id]
+                        .iter().all(|id| !id.trim().is_empty()),
             LevelCondition::Not { condition } => valid(condition),
             LevelCondition::ItemQuantity { item_id, value, .. } => !item_id.trim().is_empty() && value.is_finite(),
             LevelCondition::OfferedItemDecision { character_id, item_id, need_schema_id, after_item_id, after_decision, .. } =>
@@ -865,6 +873,12 @@ fn parse_mind_graph(char_id: &str, mg: &MindGraphJson) -> Result<MindGraph, Load
     let mut graph = MindGraph::new(char_id.to_string());
 
     for node_json in &mg.nodes {
+        if node_json.action.as_ref().is_some_and(|a| a.graph_driven
+            && (a.instruction_cue.is_none() || a.physical_effect.is_some() || a.innate == Some(true))) {
+            return Err(LoadError::InvalidAction(format!(
+                "character '{}', node '{}': graphDriven requires a voluntary cue-gated action without another physical effect",
+                char_id, node_json.instance_id)));
+        }
         if let Some(ActionPhysicalEffect::SocialExclusion {
             group_id,
             target_need_schema_id,
@@ -957,6 +971,7 @@ fn parse_mind_graph(char_id: &str, mg: &MindGraphJson) -> Result<MindGraph, Load
             });
 
         let action = node_json.action.as_ref().map(|a| ActionData {
+            graph_driven: a.graph_driven,
             need_directed: a.need_directed,
             instruction_cue: a.instruction_cue.clone(),
             physical_effect: a.physical_effect.clone(),
@@ -1169,6 +1184,9 @@ fn parse_precondition(p: &PreconditionJson) -> Option<Precondition> {
                 Precondition::TargetIs { character_ids }
             })
         }
+        "ObjectiveComplete" => Some(Precondition::ObjectiveComplete {
+            objective_id: p.objective_id.clone().filter(|id| !id.trim().is_empty())?,
+        }),
         "TargetIsNotActor" => Some(Precondition::TargetIsNotActor),
         "EnvHasItem" => Some(Precondition::EnvHasItem {
             item_schema_id: p.item_schema_id.clone()?,

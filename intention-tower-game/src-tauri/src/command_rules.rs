@@ -32,6 +32,8 @@ pub fn check_precondition(
         Precondition::TargetHasNode { schema_id } => target_id
             .and_then(|id| world.characters.get(id))
             .is_some_and(|character| character.mind_graph.find_by_schema(schema_id).is_some()),
+        Precondition::ObjectiveComplete { objective_id } => world.progress.objectives.iter()
+            .any(|objective| objective.objective_id == *objective_id && objective.completed),
         Precondition::TargetNodeActive { schema_id } => target_id
             .and_then(|id| world.characters.get(id))
             .and_then(|character| character.mind_graph.find_by_schema(schema_id))

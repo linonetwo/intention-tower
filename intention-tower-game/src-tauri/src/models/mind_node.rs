@@ -238,6 +238,10 @@ pub struct ImprintingEvidence {
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct ActionData {
+    /// A cue opens a choice, but current incoming graph relations determine
+    /// its value. Alternative actions share and settle the same presentation.
+    #[serde(default, alias = "graphDriven")]
+    pub graph_driven: bool,
     /// Use autonomous_need_schema_ids for reward attribution and competing
     /// need-directed choices as well as historical autonomy evidence.
     #[serde(default, alias = "needDirected")]

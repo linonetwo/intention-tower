@@ -33,6 +33,18 @@ impl System for ActionSelectionSystem {
                         && node.action.as_ref().is_some_and(|action| !action.innate)
                 })
                 .filter_map(|node| {
+                    if node.action.as_ref().is_some_and(|a| a.graph_driven) {
+                        let drive = if graph.action_stimulus(&node.instance_id, state.tick).is_some() {
+                            graph.edges.values().filter(|edge| edge.target_instance_id == node.instance_id)
+                                .filter_map(|edge| graph.nodes.get(&edge.source_instance_id)
+                                    .filter(|source| source.active && source.attended)
+                                    .map(|source| match edge.polarity {
+                                        crate::models::mind_node::Polarity::Excitatory => edge.weight * source.value,
+                                        crate::models::mind_node::Polarity::Inhibitory => -edge.weight * source.value,
+                                    })).sum::<f64>().clamp(0.0, 1.0)
+                        } else { 0.0 };
+                        return Some((node.instance_id.clone(), drive));
+                    }
                     if !graph.need_directed_action_available(&node.instance_id, state.tick) {
                         return Some((node.instance_id.clone(), 0.0));
                     }
@@ -153,7 +165,7 @@ impl System for ActionSelectionSystem {
                 {
                     score += crate::models::social::exclusion_drive(graph, effect);
                 }
-                if !matches!(
+                if !action_node.action.as_ref().is_some_and(|a| a.graph_driven) && !matches!(
                     action_node
                         .action
                         .as_ref()

@@ -1,5 +1,7 @@
 {
-  "@context": { "@import": "../../schema/context.jsonld" },
+  "@context": {
+    "@import": "../../schema/context.jsonld"
+  },
   "@id": "it:level/internet-addict/teen-mind",
   "@type": "it:MindGraph",
   "belongsToCharacter": "it:entity/addict-teen",
@@ -15,11 +17,12 @@
         "bindingSites": [],
         "isBelief": false,
         "isIdentity": false,
-        "isAttentionFlood": true,
+        "isAttentionFlood": false,
         "isAntiMeme": false,
         "isMagic": false,
         "overridesInstinct": []
-      }
+      },
+      "isVirtual": true
     },
     {
       "instanceId": "teen-game-achievement",
@@ -36,7 +39,8 @@
         "isAntiMeme": false,
         "isMagic": false,
         "overridesInstinct": []
-      }
+      },
+      "isVirtual": true
     },
     {
       "instanceId": "teen-game-social",
@@ -53,19 +57,29 @@
         "isAntiMeme": false,
         "isMagic": false,
         "overridesInstinct": []
-      }
+      },
+      "isVirtual": true
     },
     {
       "instanceId": "teen-play-game",
       "schemaId": "it:concept/play-game",
       "nodeType": "Action",
-      "value": 0.5,
-      "strength": 0.8,
-      "active": true,
+      "value": 0,
+      "strength": 0.6,
+      "active": false,
       "it:action": {
         "innate": false,
         "goap": false,
-        "proficiencyLevel": 0.9
+        "proficiencyLevel": 0.9,
+        "graphDriven": true,
+        "instructionCue": {
+          "observationSchemaIds": [
+            "it:concept/game-invitation"
+          ],
+          "emitterId": "real-friend",
+          "maxAgeTicks": 12,
+          "minValue": 0.3
+        }
       }
     },
     {
@@ -73,7 +87,7 @@
       "schemaId": "it:concept/virtual-pleasure",
       "nodeType": "PriorInstinct",
       "value": 0.6,
-      "valueVelocity": 0.0,
+      "valueVelocity": 0,
       "strength": 0.7,
       "active": true,
       "it:priorInstinct": {
@@ -83,19 +97,29 @@
         "overridableByMeme": true,
         "isResource": false,
         "isMood": true
-      }
+      },
+      "isVirtual": true
     },
     {
       "instanceId": "teen-real-study",
       "schemaId": "it:concept/real-study",
       "nodeType": "Action",
-      "value": 0.0,
-      "strength": 0.1,
+      "value": 0,
+      "strength": 0.6,
       "active": false,
       "it:action": {
         "innate": false,
         "goap": false,
-        "proficiencyLevel": 0.2
+        "proficiencyLevel": 0.2,
+        "graphDriven": true,
+        "instructionCue": {
+          "observationSchemaIds": [
+            "it:concept/game-invitation"
+          ],
+          "emitterId": "real-friend",
+          "maxAgeTicks": 12,
+          "minValue": 0.3
+        }
       }
     },
     {
@@ -103,8 +127,8 @@
       "schemaId": "it:concept/real-friendship",
       "nodeType": "Meme",
       "value": 0.1,
-      "strength": 0.1,
-      "active": false,
+      "strength": 0.8,
+      "active": true,
       "it:meme": {
         "bindingSites": [],
         "isBelief": false,
@@ -124,7 +148,7 @@
       "strength": 0.5,
       "active": true,
       "it:priorInstinct": {
-        "setPoint": 0.0,
+        "setPoint": 0,
         "brainRegion": "Limbic",
         "satisfiedByAbout": [],
         "overridableByMeme": true,
@@ -141,9 +165,11 @@
       "strength": 0.5,
       "active": true,
       "it:priorInstinct": {
-        "setPoint": 0.0,
+        "setPoint": 0,
         "brainRegion": "Hypothalamus",
-        "satisfiedByAbout": ["schema:Food"],
+        "satisfiedByAbout": [
+          "schema:Food"
+        ],
         "overridableByMeme": true,
         "isResource": false,
         "isMood": false
@@ -153,11 +179,18 @@
       "instanceId": "teen-attention",
       "schemaId": "it:concept/attention",
       "nodeType": "PriorInstinct",
-      "value": 1.0,
+      "value": 1,
       "valueVelocity": 0.05,
-      "strength": 1.0,
+      "strength": 1,
       "active": true,
-      "it:priorInstinct": { "setPoint": 1.0, "brainRegion": "PFC", "isResource": true, "isMood": false, "overridableByMeme": false, "satisfiedByAbout": [] }
+      "it:priorInstinct": {
+        "setPoint": 1,
+        "brainRegion": "PFC",
+        "isResource": true,
+        "isMood": false,
+        "overridableByMeme": false,
+        "satisfiedByAbout": []
+      }
     },
     {
       "instanceId": "teen-dopamine",
@@ -167,17 +200,31 @@
       "valueVelocity": 0.02,
       "strength": 0.8,
       "active": true,
-      "it:priorInstinct": { "setPoint": 1.0, "brainRegion": "Limbic", "isResource": true, "isMood": false, "overridableByMeme": false, "satisfiedByAbout": [] }
+      "it:priorInstinct": {
+        "setPoint": 1,
+        "brainRegion": "Limbic",
+        "isResource": true,
+        "isMood": false,
+        "overridableByMeme": false,
+        "satisfiedByAbout": []
+      }
     },
     {
       "instanceId": "teen-health",
       "schemaId": "it:concept/health",
       "nodeType": "PriorInstinct",
-      "value": 1.0,
+      "value": 1,
       "valueVelocity": 0.01,
-      "strength": 1.0,
+      "strength": 1,
       "active": true,
-      "it:priorInstinct": { "setPoint": 1.0, "brainRegion": "Brainstem", "isResource": true, "isMood": false, "overridableByMeme": false, "satisfiedByAbout": [] }
+      "it:priorInstinct": {
+        "setPoint": 1,
+        "brainRegion": "Brainstem",
+        "isResource": true,
+        "isMood": false,
+        "overridableByMeme": false,
+        "satisfiedByAbout": []
+      }
     }
   ],
   "edges": [
@@ -188,9 +235,13 @@
       "polarity": "Excitatory",
       "weight": 0.9,
       "learnable": false,
-      "decayRatePerTick": 0.0,
+      "decayRatePerTick": 0,
       "learnType": "Classical",
-      "evidence": { "coOccurrenceCount": 0, "lastCoOccurredAt": 0, "windowSec": 10.0 }
+      "evidence": {
+        "coOccurrenceCount": 0,
+        "lastCoOccurredAt": 0,
+        "windowSec": 10
+      }
     },
     {
       "edgeId": "game-achievement-to-virtual-pleasure",
@@ -199,9 +250,13 @@
       "polarity": "Excitatory",
       "weight": 0.7,
       "learnable": false,
-      "decayRatePerTick": 0.0,
+      "decayRatePerTick": 0,
       "learnType": "Classical",
-      "evidence": { "coOccurrenceCount": 0, "lastCoOccurredAt": 0, "windowSec": 10.0 }
+      "evidence": {
+        "coOccurrenceCount": 0,
+        "lastCoOccurredAt": 0,
+        "windowSec": 10
+      }
     },
     {
       "edgeId": "game-social-to-play-game",
@@ -210,9 +265,13 @@
       "polarity": "Excitatory",
       "weight": 0.8,
       "learnable": false,
-      "decayRatePerTick": 0.0,
+      "decayRatePerTick": 0,
       "learnType": "Classical",
-      "evidence": { "coOccurrenceCount": 0, "lastCoOccurredAt": 0, "windowSec": 10.0 }
+      "evidence": {
+        "coOccurrenceCount": 0,
+        "lastCoOccurredAt": 0,
+        "windowSec": 10
+      }
     },
     {
       "edgeId": "virtual-pleasure-to-play-game",
@@ -221,31 +280,58 @@
       "polarity": "Excitatory",
       "weight": 0.8,
       "learnable": false,
-      "decayRatePerTick": 0.0,
+      "decayRatePerTick": 0,
       "learnType": "Classical",
-      "evidence": { "coOccurrenceCount": 0, "lastCoOccurredAt": 0, "windowSec": 10.0 }
+      "evidence": {
+        "coOccurrenceCount": 0,
+        "lastCoOccurredAt": 0,
+        "windowSec": 10
+      }
     },
     {
-      "edgeId": "boredom-to-play-game",
-      "sourceInstanceId": "teen-boredom",
+      "edgeId": "game-rank-to-play-game",
+      "sourceInstanceId": "teen-game-rank",
       "targetInstanceId": "teen-play-game",
       "polarity": "Excitatory",
-      "weight": 0.6,
-      "learnable": true,
-      "decayRatePerTick": 0.005,
+      "weight": 0.9,
+      "learnable": false,
+      "decayRatePerTick": 0,
       "learnType": "Classical",
-      "evidence": { "coOccurrenceCount": 0, "lastCoOccurredAt": 0, "windowSec": 15.0 }
+      "evidence": {
+        "coOccurrenceCount": 0,
+        "lastCoOccurredAt": 0,
+        "windowSec": 10
+      }
     },
     {
-      "edgeId": "real-study-to-real-friendship",
-      "sourceInstanceId": "teen-real-study",
-      "targetInstanceId": "teen-real-friendship",
+      "edgeId": "real-friendship-to-study",
+      "sourceInstanceId": "teen-real-friendship",
+      "targetInstanceId": "teen-real-study",
       "polarity": "Excitatory",
-      "weight": 0.1,
-      "learnable": true,
-      "decayRatePerTick": 0.005,
+      "weight": 0.8,
+      "learnable": false,
+      "decayRatePerTick": 0,
       "learnType": "Classical",
-      "evidence": { "coOccurrenceCount": 0, "lastCoOccurredAt": 0, "windowSec": 15.0 }
+      "evidence": {
+        "coOccurrenceCount": 0,
+        "lastCoOccurredAt": 0,
+        "windowSec": 10
+      }
+    },
+    {
+      "edgeId": "real-opportunity-to-study",
+      "sourceInstanceId": "obs_it_concept_see-real-world",
+      "targetInstanceId": "teen-real-study",
+      "polarity": "Excitatory",
+      "weight": 0.7,
+      "learnable": false,
+      "decayRatePerTick": 0,
+      "learnType": "Classical",
+      "evidence": {
+        "coOccurrenceCount": 0,
+        "lastCoOccurredAt": 0,
+        "windowSec": 10
+      }
     }
   ]
 }

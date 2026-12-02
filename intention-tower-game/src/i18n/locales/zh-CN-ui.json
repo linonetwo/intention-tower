@@ -443,6 +443,11 @@
   "save.cancel": "取消",
 
   "tutorial.title": "教程引导",
+  "tutorial.internet-addict.select": "选择现实中的朋友为行动者、少年为目标。",
+  "tutorial.internet-addict.baseline": "点击「发出游戏邀请」，推进时间，观察少年原本的选择。",
+  "tutorial.internet-addict.study": "展示学习机会，减弱排名驱动并增强一起学习的意义；再次邀请并推进时间，观察选择。若仍玩游戏，可继续调整后再试。",
+  "tutorial.internet-addict.stable": "继续发出相同游戏邀请，每次推进时间等待选择；连续三次选择现实学习。若选择游戏，连续次数重新计算。",
+  "event.invitedChoice": "{{name}}面对游戏邀请，选择了{{action}}",
   "tutorial.progress": "{{done}}/{{total}}",
   "tutorial.expand": "展开教学步骤",
   "tutorial.collapse": "收起教学步骤",

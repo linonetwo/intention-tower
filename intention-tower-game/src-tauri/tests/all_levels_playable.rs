@@ -439,32 +439,7 @@ fn play_scenario(level_id: &str, world: &mut WorldState, runner: &SimulationRunn
                 2,
             );
         }
-        "internet-addict" => {
-            act(
-                world,
-                runner,
-                "addict-teen",
-                Some("addict-teen"),
-                "show-real-world",
-                2,
-            );
-            act(
-                world,
-                runner,
-                "addict-teen",
-                Some("addict-teen"),
-                "cut-game-connection",
-                2,
-            );
-            act(
-                world,
-                runner,
-                "addict-teen",
-                Some("addict-teen"),
-                "build-real-meaning",
-                2,
-            );
-        }
+        "internet-addict" => { teen_choice_route(world, runner); },
         "meme-magic" => {
             act(world, runner, "meme-engineer", None, "craft-normal-meme", 1);
             act(world, runner, "meme-engineer", None, "craft-magic-meme", 1);
@@ -929,6 +904,72 @@ fn every_shipped_level_has_a_verified_winning_route() {
         failures.len(),
         failures.join("\n")
     );
+}
+
+fn teen_invitation(world: &mut WorldState, runner: &SimulationRunner) -> String {
+    let before = world.characters["addict-teen"].mind_graph.action_episodes.len();
+    act(world, runner, "real-friend", Some("addict-teen"), "game-invitation", 1);
+    for _ in 0..4 {
+        if world.characters["addict-teen"].mind_graph.action_episodes.len() > before { break; }
+        runner.tick(world, 0.5);
+    }
+    let graph = &world.characters["addict-teen"].mind_graph;
+    assert_eq!(graph.action_episodes.len(), before + 1, "one invitation must settle exactly one competing action");
+    let chosen = graph.action_episodes.last().unwrap().action_schema_id.clone();
+    for _ in 0..3 { runner.tick(world, 0.5); }
+    assert_eq!(world.characters["addict-teen"].mind_graph.action_episodes.len(), before + 1,
+        "the losing option cannot act on the same already-settled opportunity");
+    chosen
+}
+
+fn teen_choice_route(world: &mut WorldState, runner: &SimulationRunner) -> WorldState {
+    let target = Some("addict-teen");
+    for id in ["cut-game-connection", "build-real-meaning"] {
+        let command = world.command_defs.iter().find(|c| c.command_id == id).unwrap();
+        assert!(!command_available(command, "real-friend", target, world), "baseline must precede intervention");
+    }
+    assert_eq!(teen_invitation(world, runner), "it:concept/play-game");
+    let count = world.characters["addict-teen"].mind_graph.action_episodes.len();
+    for _ in 0..20 { runner.tick(world, 0.5); }
+    assert_eq!(world.characters["addict-teen"].mind_graph.action_episodes.len(), count);
+    assert_eq!(teen_invitation(world, runner), "it:concept/play-game", "waiting and invitations alone do not repair the reward loop");
+    act(world, runner, "real-friend", target, "show-real-world", 1);
+    act(world, runner, "real-friend", target, "build-real-meaning", 2);
+    assert_eq!(teen_invitation(world, runner), "it:concept/play-game", "strong old reward still wins competition");
+    act(world, runner, "real-friend", target, "cut-game-connection", 2);
+    assert_eq!(world.progress.status, LevelStatus::InProgress, "graph editing is not acting");
+    assert_eq!(teen_invitation(world, runner), "it:concept/real-study");
+    assert_eq!(world.progress.status, LevelStatus::InProgress);
+    assert_eq!(teen_invitation(world, runner), "it:concept/real-study");
+    assert_eq!(world.progress.status, LevelStatus::InProgress, "one repeated opportunity is not two");
+    let checkpoint = world.clone();
+    assert_eq!(teen_invitation(world, runner), "it:concept/real-study");
+    assert_eq!(world.progress.status, LevelStatus::Won);
+    checkpoint
+}
+
+#[test]
+fn teen_choice_requires_real_competition_and_independent_stability() {
+    let mut world = load_level_from_path(&levels_dir().join("internet-addict")).unwrap();
+    let graph = &world.characters["addict-teen"].mind_graph;
+    assert_eq!(graph.nodes.values().filter(|n| n.is_virtual).count(), 4);
+    assert!(!graph.nodes["teen-play-game"].is_virtual, "clicking a mouse is a real physical activity");
+    let runner = SimulationRunner::new();
+    let mut interrupted = teen_choice_route(&mut world, &runner);
+    // Restore the old reward relation as an adversarial graph input, then let
+    // the normal opportunity competition actually execute the relapse.
+    interrupted.characters.get_mut("addict-teen").unwrap().mind_graph.edges
+        .get_mut("game-rank-to-play-game").unwrap().weight = 0.9;
+    assert_eq!(teen_invitation(&mut interrupted, &runner), "it:concept/play-game");
+    assert_eq!(interrupted.progress.status, LevelStatus::InProgress);
+    act(&mut interrupted, &runner, "real-friend", Some("addict-teen"), "cut-game-connection", 2);
+    for _ in 0..2 {
+        assert_eq!(teen_invitation(&mut interrupted, &runner), "it:concept/real-study");
+        assert_eq!(interrupted.progress.status, LevelStatus::InProgress,
+            "reality choices before the actual relapse cannot complete the new streak");
+    }
+    assert_eq!(teen_invitation(&mut interrupted, &runner), "it:concept/real-study");
+    assert_eq!(interrupted.progress.status, LevelStatus::Won);
 }
 
 #[test]

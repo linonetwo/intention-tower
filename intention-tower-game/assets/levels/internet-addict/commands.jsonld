@@ -1,5 +1,7 @@
 {
-  "@context": { "@import": "../../schema/context.jsonld" },
+  "@context": {
+    "@import": "../../schema/context.jsonld"
+  },
   "@id": "it:level/internet-addict/commands",
   "commands": [
     {
@@ -7,14 +9,21 @@
       "label": "command.show-real-world.label",
       "hotkey": "1",
       "targeting": "RequiresTarget",
-      "preconditions": [],
-      "effects": [
+      "preconditions": [
         {
-          "type": "ModifyNodeValue",
-          "schemaId": "it:concept/boredom",
-          "delta": -0.2,
-          "targetCharacterId": "__target"
+          "type": "ActorIs",
+          "characterIds": [
+            "real-friend"
+          ]
         },
+        {
+          "type": "TargetIs",
+          "characterIds": [
+            "addict-teen"
+          ]
+        }
+      ],
+      "effects": [
         {
           "type": "SpawnObservation",
           "schemaId": "it:concept/see-real-world",
@@ -31,12 +40,29 @@
       "label": "command.cut-game-connection.label",
       "hotkey": "2",
       "targeting": "RequiresTarget",
-      "preconditions": [],
+      "preconditions": [
+        {
+          "type": "ActorIs",
+          "characterIds": [
+            "real-friend"
+          ]
+        },
+        {
+          "type": "TargetIs",
+          "characterIds": [
+            "addict-teen"
+          ]
+        },
+        {
+          "type": "ObjectiveComplete",
+          "objectiveId": "observe-game-choice"
+        }
+      ],
       "effects": [
         {
           "type": "WeakenEdge",
           "sourceSchemaId": "it:concept/game-rank",
-          "targetSchemaId": "it:concept/virtual-pleasure",
+          "targetSchemaId": "it:concept/play-game",
           "delta": -0.3
         }
       ]
@@ -46,33 +72,60 @@
       "label": "command.build-real-meaning.label",
       "hotkey": "3",
       "targeting": "RequiresTarget",
-      "preconditions": [],
-      "effects": [
+      "preconditions": [
         {
-          "type": "ReinforceEdge",
-          "sourceSchemaId": "it:concept/real-study",
-          "targetSchemaId": "it:concept/real-friendship",
-          "delta": 0.3
+          "type": "ActorIs",
+          "characterIds": [
+            "real-friend"
+          ]
         },
         {
+          "type": "TargetIs",
+          "characterIds": [
+            "addict-teen"
+          ]
+        },
+        {
+          "type": "ObjectiveComplete",
+          "objectiveId": "observe-game-choice"
+        }
+      ],
+      "effects": [
+        {
           "type": "ModifyNodeValue",
-          "schemaId": "it:concept/real-study",
-          "delta": 0.2,
+          "schemaId": "it:concept/real-friendship",
+          "delta": 0.35,
           "targetCharacterId": "__target"
         }
       ]
     },
     {
-      "commandId": "restrict-gaming",
-      "label": "command.restrict-gaming.label",
+      "commandId": "game-invitation",
+      "label": "command.game-invitation.label",
       "hotkey": "4",
       "targeting": "RequiresTarget",
-      "preconditions": [],
+      "preconditions": [
+        {
+          "type": "ActorIs",
+          "characterIds": [
+            "real-friend"
+          ]
+        },
+        {
+          "type": "TargetIs",
+          "characterIds": [
+            "addict-teen"
+          ]
+        }
+      ],
       "effects": [
         {
-          "type": "ModifyNodeValue",
-          "schemaId": "it:concept/play-game",
-          "delta": -0.5,
+          "type": "SpawnObservation",
+          "schemaId": "it:concept/game-invitation",
+          "modality": "Visual",
+          "about": "it:entity/gaming-pc",
+          "ttl": 12,
+          "strength": 0.8,
           "targetCharacterId": "__target"
         }
       ]
