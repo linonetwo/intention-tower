@@ -94,6 +94,7 @@ export const TutorialGuidePanel: React.FC<{ embedded?: boolean }> = ({ embedded 
   const paidFood = paidPresses('it:concept/press-button');
   const paidCatnip = paidPresses('it:concept/press-catnip-button');
   const catnipPairs = Object.values(catGraph?.conditioning_stats ?? {}).find(s => s.source_schema_id === 'it:concept/hear-catnip-button-sound' && s.target_schema_id === 'it:concept/press-catnip-button')?.paired_trials ?? 0;
+  const currentButtonPaired = catAutonomous ? catnipPairs >= 3 : catPaired;
   const settled = recentEvents.some((event) => 'LearningUpdated' in event && shortId(event.LearningUpdated.character_id) === 'dog' && event.LearningUpdated.reward > 0);
 
   const conditionedWeight = useMemo(() => {
@@ -349,7 +350,15 @@ export const TutorialGuidePanel: React.FC<{ embedded?: boolean }> = ({ embedded 
           <Typography sx={{ px: 0.6, color: '#674529', fontSize: 13 }} data-testid="billi-needs">
             {t('tutorial.smart-cat.needs', { hunger: catGraph.nodes['cat-hunger'].value.toFixed(2), curiosity: catGraph.nodes['cat-curiosity'].value.toFixed(2) })}
           </Typography>
-          <BilliObservationButton label={t('tutorial.smart-cat.observe')} observingLabel={t('tutorial.smart-cat.observing')} />
+          <BilliObservationButton label={t('tutorial.smart-cat.observe')} observingLabel={t('tutorial.smart-cat.observing')}
+            lesson={shortId(selectedActorId) === 'trainer' && shortId(selectedTargetId) === 'cat-billi' && !(catAutonomous && catnipAutonomous) ? {
+              demonstrate: catAutonomous ? 'demonstrate-catnip-press' : 'demonstrate-press',
+              supply: catAutonomous ? 'offer-catnip' : 'feed',
+              hasPairings: currentButtonPaired,
+              label: t(currentButtonPaired ? 'tutorial.smart-cat.model' : 'tutorial.smart-cat.pair', {
+                button: t(catAutonomous ? 'tutorial.smart-cat.catnip' : 'tutorial.smart-cat.food'),
+              }),
+            } : undefined} />
         </>}
       </Paper>
     </Box>

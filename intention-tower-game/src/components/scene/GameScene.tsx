@@ -26,6 +26,8 @@ export const GameScene: React.FC<{ width: number; height: number }> = ({ width, 
   const layout = useResponsiveLayout();
   const [targetSelection, setTargetSelection] = useState(false);
   const [dialoguePixels, setDialoguePixels] = useState<number | null>(null);
+  const dockRef = useRef<HTMLDivElement>(null);
+  const [dockPixels, setDockPixels] = useState(0);
   const [inspectedItem, setInspectedItem] = useState<string | null>(null);
   const [itemsVisible, setItemsVisible] = useState(false);
   const [wardrobeVisible, setWardrobeVisible] = useState(false);
@@ -52,7 +54,7 @@ export const GameScene: React.FC<{ width: number; height: number }> = ({ width, 
   const actorAsset = resolveCharacterSprite(manifest, actorId ?? '', selectedOutfits[actorId ?? '']);
   const stageHeight = Math.max(1, height - (dialoguePixels ?? height * layout.dialogueHeight / 100));
   // Reserve a second tool row on tiny screens so wrapping never covers the floor.
-  const controlsHeight = width < (hasRoomMemory || hasLayers ? 500 : actorAsset?.paperDoll ? 440 : 372) ? 107 : 58;
+  const controlsHeight = Math.max(dockPixels + 14, width < (hasRoomMemory || hasLayers ? 500 : actorAsset?.paperDoll ? 440 : 372) ? 107 : 58);
   const actionRailHeight = hasLayers ? (width < 500 ? 100 : 52) : 0;
   const baseToolHeight = controlsHeight + actionRailHeight;
   // Cover every context at the largest possible floor area (collapsed dialogue,
@@ -116,6 +118,15 @@ export const GameScene: React.FC<{ width: number; height: number }> = ({ width, 
   }, [actorId, actor?.position.x, actor?.position.y]);
   useEffect(() => () => { walkRun.current++; }, []);
   useEffect(() => {
+    const dock = dockRef.current;
+    if (!dock || typeof ResizeObserver === 'undefined') return;
+    const measure = () => setDockPixels(dock.offsetHeight);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(dock);
+    return () => observer.disconnect();
+  }, []);
+  useEffect(() => {
     const dialogue = document.querySelector<HTMLElement>('[data-testid="dialogue-hud"]');
     if (!dialogue) return;
     const measure = () => setDialoguePixels(dialogue.getBoundingClientRect().height);
@@ -159,8 +170,8 @@ export const GameScene: React.FC<{ width: number; height: number }> = ({ width, 
     host.__itBgDebug = () => ({ levelId, bgPath: background, viewport: { width, height: stageHeight }, floorY: ground, metadata });
     return () => { delete host.__itSceneDebug; delete host.__itBgDebug; };
   }, [world, manifest, cameraX, scale, worldScale, ground, actorId, background, metadata, width, stageHeight, levelId]);
-  return <div data-testid="scene-canvas" style={{ width, height, position: 'absolute', overflow: 'hidden', background: '#fff1d9' }}>
-    <div data-testid="scene-viewport" style={{ position: 'absolute', inset: '0 0 auto', height: stageHeight, overflow: 'hidden', touchAction: 'pan-y', background: 'linear-gradient(#e7eee0,#fff0d1)' }} onClick={event => {
+  return <div data-testid="scene-canvas" style={{ width, height, position: 'absolute', overflow: 'clip', background: '#fff1d9' }}>
+    <div data-testid="scene-viewport" style={{ position: 'absolute', zIndex: 0, inset: '0 0 auto', height: stageHeight, overflow: 'hidden', touchAction: 'pan-y', background: 'linear-gradient(#e7eee0,#fff0d1)' }} onClick={event => {
       if (event.target !== event.currentTarget || !enabled) return;
       const bounds = event.currentTarget.getBoundingClientRect();
       void walkTo(pointerWorldX(event.clientX, bounds.left, cameraX, worldScale));
@@ -240,7 +251,10 @@ export const GameScene: React.FC<{ width: number; height: number }> = ({ width, 
         {hasLayers && actorId ? <LayeredWorldStatus world={world} actorId={actorId} notes height={Math.max(0, compactNotesHeight - 56)} available={availableCommands} execute={id => { void gameStore.getState().executeCommand(id); }} /> : <RoomMemoryNotes world={world} height={Math.max(0, compactNotesHeight - 56)} />}
       </div>}
       {hasLayers && world && actorId && room && <LayeredWorldActionRail world={world} actorId={actorId} roomId={room.id} available={availableCommands} bottom={controlsHeight} height={actionRailHeight} enabled={enabled} execute={id => { walkRun.current++; void gameStore.getState().executeCommand(id); }} />}
-      <div data-testid="scene-selected-info" style={{ position: 'absolute', bottom: 5, left: 8, right: 8, display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 5 }}>
+    </div>
+      {/* Focusing a distant character can scroll the clipped world viewport.
+          Keep the control dock in screen space, below the reserved floor line. */}
+      <div ref={dockRef} data-testid="scene-selected-info" style={{ position: 'absolute', bottom: height - stageHeight + 5, left: 8, right: 8, display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 5 }}>
         {hasRoomMemory && <button data-testid="scene-memory-map" aria-label={t('memory.notes')} aria-expanded={notesVisible} onClick={() => { setNotesVisible(!notesVisible); setWardrobeVisible(false); }} style={{ ...controlStyle, fontSize: 13 }}>{t('memory.map')}</button>}
         {hasLayers && <button data-testid="scene-layer-map" aria-label={t('layer.notebook')} aria-expanded={notesVisible} onClick={() => { setNotesVisible(!notesVisible); setWardrobeVisible(false); }} style={{ ...controlStyle, fontSize: 13 }}>{t('layer.map')}</button>}
         {actorAsset?.paperDoll && <div data-testid="scene-wardrobe-anchor" style={{ position: 'relative', zIndex: 600, flexShrink: 0 }}>
@@ -254,7 +268,6 @@ export const GameScene: React.FC<{ width: number; height: number }> = ({ width, 
         <button data-testid="scene-move-right" aria-label={t('scene.moveRight')} disabled={!enabled} onClick={() => { walkRun.current++; void move(28); }} style={controlStyle}>▶</button>
         <button data-testid="scene-toggle-items" aria-label={t(itemsVisible ? 'scene.hideItems' : 'scene.showItems')} aria-pressed={itemsVisible} onClick={() => { setItemsVisible(!itemsVisible); setInspectedItem(null); }} style={{ ...controlStyle, width: 110, boxSizing: 'border-box', whiteSpace: 'nowrap', flexShrink: 0 }}>{t(itemsVisible ? 'scene.hideItems' : 'scene.showItems')}</button>
       </div>
-    </div>
   </div>;
 };
 const controlStyle: React.CSSProperties = { minHeight: 44, minWidth: 44, padding: '5px 10px', borderRadius: 16, border: '1px solid #b79861', background: '#fff7dce8', color: '#755731', cursor: 'pointer', fontSize: 16 };

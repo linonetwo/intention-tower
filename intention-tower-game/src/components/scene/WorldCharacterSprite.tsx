@@ -33,7 +33,8 @@ export function WorldCharacterSprite({ character, asset, revision, x, ground, sc
   const recoil = frame.clip === 'recoil';
   const breath = reducedMotion ? 0 : Math.sin(frame.phase * .35) * .012;
   const animalAngle = hiveMind || reducedMotion ? 0 : feeding ? 10 * pulse : reaching ? -8 * pulse : recoil ? -12 * pulse : frame.clip === 'speak' ? -5 * pulse : 0;
-  const stretch = hiveMind ? (recoil ? -.16 : frame.clip === 'idle' ? 0 : .09) * pulse : recoil ? -.12 * pulse : frame.clip === 'celebrate' ? .08 * pulse : 0;
+  // A small grounded compression gives the interaction a weight shift onto the forepaws.
+  const stretch = hiveMind ? (recoil ? -.16 : frame.clip === 'idle' ? 0 : .09) * pulse : frame.clip === 'interact' ? -.08 * pulse : recoil ? -.12 * pulse : frame.clip === 'celebrate' ? .08 * pulse : 0;
   const renderedX = x + (frame.position.x - character.position.x) * worldScale;
   const renderedGround = ground + (frame.position.y - character.position.y) * worldScale;
   const imageSource = (src: string | undefined) => `${src}${src?.includes('?') ? '&' : '?'}rev=${revision}`;

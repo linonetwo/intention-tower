@@ -1,4 +1,5 @@
-import type { WorldEvent } from '../types/backend';
+import type { WorldEvent, WorldState } from '../types/backend';
+import { i18n } from '../i18n';
 
 let player: HTMLAudioElement | undefined;
 // Prime the same media element during a genuine gesture, before async Rust
@@ -21,13 +22,27 @@ export function setMetronomeMuted(muted: boolean) {
   localStorage.setItem('it-metronome-muted', String(muted));
   if (muted) stopMetronome();
 }
-export function playMetronomeEvents(events: WorldEvent[]) {
+export function playMetronomeEvents(events: WorldEvent[], world?: WorldState) {
+  let board: 'food' | 'catnip' | undefined;
+  if (world?.level_id === 'smart-cat') for (const event of events) {
+    if ('CommandExecuted' in event) {
+      const command = event.CommandExecuted;
+      if (command.actor_id !== 'trainer' || command.target_id !== 'cat-billi') continue;
+      if (command.command_id === 'demonstrate-press') board = 'food';
+      if (command.command_id === 'demonstrate-catnip-press') board = 'catnip';
+    } else if ('ActionExecuted' in event && event.ActionExecuted.character_id === 'cat-billi') {
+      const schema = world.characters['cat-billi']?.mind_graph.nodes[event.ActionExecuted.instance_id]?.schema_id;
+      if (schema === 'it:concept/press-button') board = 'food';
+      if (schema === 'it:concept/press-catnip-button') board = 'catnip';
+    }
+  }
   const executed = events.filter(event => 'CommandExecuted' in event).map(event => event.CommandExecuted.command_id);
   const command = executed.reverse().find(id => id === 'ring-bell' || id === 'ring-slow-metronome');
-  if (!command || metronomeMuted() || typeof Audio === 'undefined') return;
+  if ((!command && !board) || metronomeMuted() || typeof Audio === 'undefined') return;
   stopMetronome();
   player ??= new Audio();
-  player.src = `/audio/metronome-${command === 'ring-bell' ? 'fast' : 'slow'}.wav`;
+  const language = i18n.language.startsWith('zh') ? 'zh' : 'en';
+  player.src = board ? `/audio/button-${board}-${language}.wav` : `/audio/metronome-${command === 'ring-bell' ? 'fast' : 'slow'}.wav`;
   // Audio is optional presentation. Browser permission rejection must never
   // reject a committed gameplay action or manufacture a successful cue.
   void player.play().catch(() => {});

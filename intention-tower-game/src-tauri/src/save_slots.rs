@@ -73,6 +73,11 @@ pub fn prepare_restored_world_with_authoring(
         food.autonomous_need_schema_ids = authored_food.autonomous_need_schema_ids.clone();
         food.autonomous_need_min_value = authored_food.autonomous_need_min_value;
         for (id, node) in &source.mind_graph.nodes { cat.mind_graph.nodes.entry(id.clone()).or_insert_with(|| node.clone()); }
+        let catnip = cat.mind_graph.nodes.get_mut("cat-press-catnip-button").and_then(|n| n.action.as_mut()).ok_or_else(restart)?;
+        let authored_catnip = source.mind_graph.nodes.get("cat-press-catnip-button").and_then(|n| n.action.as_ref()).ok_or_else(restart)?;
+        catnip.need_directed = authored_catnip.need_directed;
+        catnip.autonomous_need_schema_ids = authored_catnip.autonomous_need_schema_ids.clone();
+        catnip.autonomous_need_min_value = authored_catnip.autonomous_need_min_value;
         for (id, edge) in &source.mind_graph.edges { cat.mind_graph.edges.entry(id.clone()).or_insert_with(|| edge.clone()); }
         for id in ["feed", "feed-after-press", "demonstrate-catnip-press", "offer-catnip", "reward-catnip-press"] {
             let command = fresh.command_defs.iter().find(|c| c.command_id == id).ok_or_else(restart)?;

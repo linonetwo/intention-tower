@@ -1,5 +1,5 @@
 {
-  "settings.audio.muteMetronome": "Mute metronome (fast 60 / slow 40 per minute)",
+  "settings.audio.muteMetronome": "Mute experiment sounds (metronomes and talking buttons)",
   "command.satisfy-real-need.label": "Eat the real meal",
   "command.earn-virtual-reward.label": "Collect virtual point",
   "layer.nearbyActions": "Nearby object actions",
@@ -464,6 +464,10 @@
   "tutorial.smart-cat.catnip-choice": "Feed Billi so curiosity outweighs hunger. Reward a demonstrated catnip press with catnip, then watch without demonstrating. Catnip presses rewarded: {{count}}.",
   "tutorial.smart-cat.needs": "Hunger {{hunger}} · Curiosity {{curiosity}}",
   "tutorial.smart-cat.observe": "Watch 12 ticks · stop on a press",
+  "tutorial.smart-cat.model": "Model {{button}} · watch",
+  "tutorial.smart-cat.pair": "Show the {{button}} button, then give {{button}}",
+  "tutorial.smart-cat.food": "food",
+  "tutorial.smart-cat.catnip": "catnip",
   "tutorial.smart-cat.observing": "Watching…",
   "event.buttonChoice": "{{name}} chose {{action}}: {{need}} ({{value}}) outweighed {{alternative}} ({{other}}).",
   "tutorial.gosling.step.1": "Select Lorenz as actor and the Gosling as target. Switch to Micro in the experiment notebook (F2 also works): you move Lorenz, not the bird.",
