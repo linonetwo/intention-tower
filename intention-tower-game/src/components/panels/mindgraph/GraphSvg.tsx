@@ -7,7 +7,7 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next';
 import { nodeTypeLabel } from '../../../i18n';
 import type { NodeType } from '../../../types/backend';
-import { graphNodeLabel, NODE_TYPE_COLORS } from './constants';
+import { graphNodeLabel, NODE_TYPE_COLORS, VIRTUAL_NODE } from './constants';
 import type { GraphEdge, GraphNode } from './types';
 
 type Props = {
@@ -506,6 +506,8 @@ export function GraphSvg({
             const selected = selectedNodeId === node.instance_id;
             const color = NODE_TYPE_COLORS[node.node_type];
             const unknown = !!node.isUnknown;
+            const virtual = !unknown && node.is_virtual;
+            const accessibleName = unknown ? t('graph.node.unknownAria') : t('graph.node.aria', { label: graphNodeLabel(node), type: nodeTypeLabel(node.node_type), value: node.value.toFixed(2) });
             const focusDimmed = hasFocus && !focusNodeIds.has(node.instance_id);
             const searchDimmed = matchedNodeIds !== null && !matchedNodeIds.has(node.instance_id);
             const dimmed = focusDimmed || searchDimmed;
@@ -519,9 +521,7 @@ export function GraphSvg({
                 transform={`translate(${node.x}, ${node.y})`}
                 role='button'
                 tabIndex={0}
-                aria-label={unknown
-                  ? t('graph.node.unknownAria')
-                  : t('graph.node.aria', { label: graphNodeLabel(node), type: nodeTypeLabel(node.node_type), value: node.value.toFixed(2) })}
+                aria-label={virtual ? `${accessibleName} · ${t('inspector.virtual')}` : accessibleName}
                 onMouseDown={(event) => {
                   if (event.button !== 0) return;
                   event.stopPropagation();
@@ -574,11 +574,12 @@ export function GraphSvg({
                 />
                 <circle
                   r={node.r}
-                  fill={unknown ? '#d9cbb2' : color}
+                  fill={unknown ? '#d9cbb2' : virtual ? VIRTUAL_NODE.fill : color}
                   fillOpacity={dimmed ? 0.18 : unknown ? 0.8 : node.active ? (node.attended ? 0.85 : 0.65) : 0.42}
                   stroke={node.suppression > 0 ? '#ffb74d' : 'rgba(149,112,64,0.18)'}
                   strokeWidth={node.suppression > 0 ? 2.2 : 0.8}
                 />
+                {virtual && <circle r={node.r - 2.5} fill='none' stroke={VIRTUAL_NODE.ink} strokeWidth={1.5} strokeDasharray='3 2' opacity={dimmed ? 0.2 : 1} aria-hidden='true' pointerEvents='none' />}
                 <text x={0} y={4} textAnchor='middle' fill='#443627' fontSize={unknown ? 15 : 11} fontWeight={700} pointerEvents='none'>
                   {unknown ? '?' : nodeGlyph(node.node_type)}
                 </text>

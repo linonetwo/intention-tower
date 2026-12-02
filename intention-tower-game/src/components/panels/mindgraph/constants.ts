@@ -17,4 +17,5 @@ export const NODE_TYPE_COLORS: Record<NodeType, string> = {
 };
 
 export const GRAPH_WIDTH = 860;
+export const VIRTUAL_NODE = { fill: '#80ebbb', ink: '#146049' } as const;
 export const GRAPH_HEIGHT = 560;

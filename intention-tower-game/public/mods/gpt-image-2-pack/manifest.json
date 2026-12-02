@@ -2332,6 +2332,16 @@
         "outfitId": "student",
         "height": 150
       },
+      "it:entity/real-friend": {
+        "headId": "student-girl",
+        "outfitId": "teal",
+        "height": 150
+      },
+      "real-friend": {
+        "headId": "student-girl",
+        "outfitId": "teal",
+        "height": 150
+      },
       "it:entity/addict-teen": {
         "headId": "student-boy",
         "outfitId": "student",

@@ -203,6 +203,10 @@ try {
     assert(!!doll?.outfits?.[character?.outfitId], `human has no valid articulated outfit: ${id}`);
   }
   assert(doll?.characters?.outsider?.headId === 'student-girl' && doll?.characters?.outsider?.outfitId === 'teal', 'outsider must retain the female teal articulated identity');
+  for (const id of ['it:entity/real-friend', 'real-friend']) {
+    const friend = doll?.characters?.[id];
+    assert(friend?.headId === 'student-girl' && friend?.outfitId === 'teal' && friend?.height === 150 && doll.heads[friend.headId] && doll.outfits[friend.outfitId], `real friend must use the distinct production student rig: ${id}`);
+  }
   for (const room of ['pavlov_lab', 'pavlov_pantry']) assert(typeof manifest.backgrounds?.[room] === 'string' && Number.isFinite(manifest.backgroundsMetadata?.[room]?.floorY), `Pavlov room lacks an explicit production background and floor: ${room}`);
   const pantryRecord = JSON.parse(await fs.readFile(path.join(packRoot, 'sideview/pavlov-pantry-provenance.json'), 'utf8'));
   const pantryBytes = await fs.readFile(path.join(packRoot, 'sideview', pantryRecord.file));

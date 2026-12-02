@@ -3,7 +3,7 @@ import { Box, ButtonBase, Chip, Divider, IconButton, LinearProgress, Tab, Tabs, 
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { nodeTypeLabel } from '../../../i18n';
-import { graphNodeLabel, NODE_TYPE_COLORS } from './constants';
+import { graphNodeLabel, NODE_TYPE_COLORS, VIRTUAL_NODE } from './constants';
 import type { GraphEdge, GraphNode } from './types';
 import { LearningTrace, type LearningUpdate } from './LearningTrace';
 
@@ -119,6 +119,7 @@ export function NodeInspector({
                   size='small'
                   sx={{ height: 21, fontSize: 9.5, bgcolor: NODE_TYPE_COLORS[selectedNode.node_type], color: '#443627' }}
                 />
+                {selectedNode.is_virtual && <Chip label={t('inspector.virtual')} size='small' sx={{ height: 21, fontSize: 10, bgcolor: VIRTUAL_NODE.fill, color: VIRTUAL_NODE.ink, border: `1px dashed ${VIRTUAL_NODE.ink}` }} />}
                 <Chip
                   label={!selectedNode.active ? t('inspector.inactive') : selectedNode.attended ? t('inspector.active') : t('inspector.unattended')}
                   size='small'
@@ -220,7 +221,7 @@ export function NodeInspector({
             <Typography sx={{ fontSize: 10.5, color: '#75674f' }}>{t('inspector.createdAt', { value: selectedNode.created_at })}</Typography>
             <Typography sx={{ fontSize: 10.5, color: '#75674f' }}>{t('inspector.ttl', { value: selectedNode.ttl ?? '∞' })}</Typography>
             <Typography sx={{ fontSize: 10.5, color: '#75674f' }}>{t('inspector.realityLayer', { value: selectedNode.reality_layer })}</Typography>
-            <Typography sx={{ fontSize: 10.5, color: selectedNode.is_virtual ? '#ab8bea' : '#477c54' }}>{selectedNode.is_virtual ? t('inspector.virtual') : t('inspector.physical')}</Typography>
+            <Typography sx={{ fontSize: 10.5, color: selectedNode.is_virtual ? VIRTUAL_NODE.ink : '#477c54' }}>{selectedNode.is_virtual ? t('inspector.virtual') : t('inspector.physical')}</Typography>
             <Divider sx={{ my: 1 }} />
             <Typography sx={{ fontSize: 9.5, color: '#687985' }}>{t('inspector.instanceId')}</Typography>
             <Typography sx={{ fontSize: 9.5, color: '#525c64', wordBreak: 'break-all' }}>{selectedNode.instance_id}</Typography>
