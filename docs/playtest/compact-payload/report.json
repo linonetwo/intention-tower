@@ -1,0 +1,1204 @@
+{
+  "status": "passed",
+  "report": [
+    {
+      "fixture": {
+        "name": "desktop",
+        "width": 1440,
+        "height": 900,
+        "level": "water-is-poison",
+        "actor": "hines"
+      },
+      "imagesBefore": [
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/sideview/rooms/water-is-poison.png?rev=1",
+          "width": 1536,
+          "height": 1024,
+          "testid": "scene-background"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/brown-thigh.png?rev=1",
+          "width": 66,
+          "height": 138,
+          "part": "left-leg-upper"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/brown-shin.png?rev=1",
+          "width": 66,
+          "height": 150,
+          "part": "left-leg-lower"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/brown-thigh.png?rev=1",
+          "width": 66,
+          "height": 138,
+          "part": "right-leg-upper"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/brown-shin.png?rev=1",
+          "width": 66,
+          "height": 150,
+          "part": "right-leg-lower"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/scientist-upperArm.png?rev=1",
+          "width": 54,
+          "height": 117,
+          "part": "right-arm-upper"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/scientist-forearm.png?rev=1",
+          "width": 54,
+          "height": 117,
+          "part": "right-arm-lower"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/scientist-torso.png?rev=1",
+          "width": 180,
+          "height": 216,
+          "part": "torso"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/scientist.png?rev=1",
+          "width": 168,
+          "height": 168,
+          "part": "head",
+          "testid": "scene-character-sprite-hines"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/scientist-upperArm.png?rev=1",
+          "width": 54,
+          "height": 117,
+          "part": "left-arm-upper"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/scientist-forearm.png?rev=1",
+          "width": 54,
+          "height": 117,
+          "part": "left-arm-lower"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/navy-thigh.png?rev=1",
+          "width": 66,
+          "height": 138,
+          "part": "left-leg-upper"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/navy-shin.png?rev=1",
+          "width": 66,
+          "height": 150,
+          "part": "left-leg-lower"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/navy-thigh.png?rev=1",
+          "width": 66,
+          "height": 138,
+          "part": "right-leg-upper"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/navy-shin.png?rev=1",
+          "width": 66,
+          "height": 150,
+          "part": "right-leg-lower"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/student-upperArm.png?rev=1",
+          "width": 54,
+          "height": 117,
+          "part": "right-arm-upper"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/student-forearm.png?rev=1",
+          "width": 54,
+          "height": 117,
+          "part": "right-arm-lower"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/student-torso.png?rev=1",
+          "width": 180,
+          "height": 216,
+          "part": "torso"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/student-boy.png?rev=1",
+          "width": 168,
+          "height": 168,
+          "part": "head",
+          "testid": "scene-character-sprite-subject"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/student-upperArm.png?rev=1",
+          "width": 54,
+          "height": 117,
+          "part": "left-arm-upper"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/student-forearm.png?rev=1",
+          "width": 54,
+          "height": 117,
+          "part": "left-arm-lower"
+        }
+      ],
+      "imagesAfter": [
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/sideview/rooms/water-is-poison.png?rev=1",
+          "width": 1536,
+          "height": 1024,
+          "testid": "scene-background"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/navy-thigh.png?rev=1",
+          "width": 66,
+          "height": 138,
+          "part": "left-leg-upper"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/navy-shin.png?rev=1",
+          "width": 66,
+          "height": 150,
+          "part": "left-leg-lower"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/navy-thigh.png?rev=1",
+          "width": 66,
+          "height": 138,
+          "part": "right-leg-upper"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/navy-shin.png?rev=1",
+          "width": 66,
+          "height": 150,
+          "part": "right-leg-lower"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/student-upperArm.png?rev=1",
+          "width": 54,
+          "height": 117,
+          "part": "right-arm-upper"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/student-forearm.png?rev=1",
+          "width": 54,
+          "height": 117,
+          "part": "right-arm-lower"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/student-torso.png?rev=1",
+          "width": 180,
+          "height": 216,
+          "part": "torso"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/scientist.png?rev=1",
+          "width": 168,
+          "height": 168,
+          "part": "head",
+          "testid": "scene-character-sprite-hines"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/student-upperArm.png?rev=1",
+          "width": 54,
+          "height": 117,
+          "part": "left-arm-upper"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/student-forearm.png?rev=1",
+          "width": 54,
+          "height": 117,
+          "part": "left-arm-lower"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/navy-thigh.png?rev=1",
+          "width": 66,
+          "height": 138,
+          "part": "left-leg-upper"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/navy-shin.png?rev=1",
+          "width": 66,
+          "height": 150,
+          "part": "left-leg-lower"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/navy-thigh.png?rev=1",
+          "width": 66,
+          "height": 138,
+          "part": "right-leg-upper"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/navy-shin.png?rev=1",
+          "width": 66,
+          "height": 150,
+          "part": "right-leg-lower"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/student-upperArm.png?rev=1",
+          "width": 54,
+          "height": 117,
+          "part": "right-arm-upper"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/student-forearm.png?rev=1",
+          "width": 54,
+          "height": 117,
+          "part": "right-arm-lower"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/student-torso.png?rev=1",
+          "width": 180,
+          "height": 216,
+          "part": "torso"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/student-boy.png?rev=1",
+          "width": 168,
+          "height": 168,
+          "part": "head",
+          "testid": "scene-character-sprite-subject"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/student-upperArm.png?rev=1",
+          "width": 54,
+          "height": 117,
+          "part": "left-arm-upper"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/student-forearm.png?rev=1",
+          "width": 54,
+          "height": 117,
+          "part": "left-arm-lower"
+        }
+      ],
+      "original": {
+        "outfit": "scientist",
+        "head": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/scientist.png?rev=1"
+      },
+      "dressed": {
+        "outfit": "student",
+        "head": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/scientist.png?rev=1"
+      },
+      "graph": {
+        "visible": true,
+        "text": "希恩斯 的联结图谱4 节点1 边图谱工具关系网络意图塔层​​仅激活观察先验本能动机行动模因注意力 1.00健康 1.00多巴胺 0.80口渴 0.50显示本能节点\n          .edge-flow { animation: graph-dash-flow linear infinite; }\n          .edge-flow.reverse { animation-direction: reverse; }\n          @keyframes graph-dash-flow { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -120; } }\n          .graph-node:focus-visible > .node-focus { stroke: white; stroke-width: 3.5px; }\n          .graph-edge:focus-visible > .edge-visible { stroke-width: 5px; }\n          @media (prefers-reduced-motion: reduce) { .edge-flow { animation: none; } }\n        先验本能 · 1行动 · 2模因 · 1hines-fear-to-vomit\nExcitatory · Classical\nweight 0.800 · fixed先天反射◈恐水▶亲自饮水▶呕吐μ理性认知135%拖拽画布平移 · 滚轮/双指缩放 · 拖拽节点固定位置",
+        "svg": 9
+      },
+      "resources": [
+        {
+          "url": "http://127.0.0.1:4173/assets/index-B-dyvXeT.js",
+          "status": 200,
+          "type": "script"
+        },
+        {
+          "url": "http://127.0.0.1:4173/assets/index-DybETlfo.css",
+          "status": 200,
+          "type": "link"
+        },
+        {
+          "url": "http://127.0.0.1:4173/fonts/NotoSansSC-VF.ttf",
+          "status": 200,
+          "type": "css"
+        },
+        {
+          "url": "http://127.0.0.1:9222/mcp",
+          "status": 200,
+          "type": "fetch"
+        },
+        {
+          "url": "http://127.0.0.1:4173/audio/metronome-fast.wav",
+          "status": 200,
+          "type": "audio"
+        },
+        {
+          "url": "http://127.0.0.1:9222/mcp",
+          "status": 200,
+          "type": "fetch"
+        },
+        {
+          "url": "http://127.0.0.1:9222/mcp",
+          "status": 200,
+          "type": "fetch"
+        },
+        {
+          "url": "http://127.0.0.1:9222/mcp",
+          "status": 200,
+          "type": "fetch"
+        },
+        {
+          "url": "http://127.0.0.1:4173/mods/gpt-image-2-pack/manifest.json?rev=1&t=1796240505455",
+          "status": 200,
+          "type": "fetch"
+        },
+        {
+          "url": "http://127.0.0.1:4173/mods/gpt-image-2-pack/sideview/rooms/water-is-poison.png?rev=1",
+          "status": 200,
+          "type": "img"
+        },
+        {
+          "url": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/brown-thigh.png?rev=1",
+          "status": 200,
+          "type": "img"
+        },
+        {
+          "url": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/brown-shin.png?rev=1",
+          "status": 200,
+          "type": "img"
+        },
+        {
+          "url": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/scientist-forearm.png?rev=1",
+          "status": 200,
+          "type": "img"
+        },
+        {
+          "url": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/scientist-torso.png?rev=1",
+          "status": 200,
+          "type": "img"
+        },
+        {
+          "url": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/scientist-upperArm.png?rev=1",
+          "status": 200,
+          "type": "img"
+        },
+        {
+          "url": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/scientist.png?rev=1",
+          "status": 200,
+          "type": "img"
+        },
+        {
+          "url": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/navy-thigh.png?rev=1",
+          "status": 200,
+          "type": "img"
+        },
+        {
+          "url": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/navy-shin.png?rev=1",
+          "status": 200,
+          "type": "img"
+        },
+        {
+          "url": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/student-upperArm.png?rev=1",
+          "status": 200,
+          "type": "img"
+        },
+        {
+          "url": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/student-forearm.png?rev=1",
+          "status": 200,
+          "type": "img"
+        },
+        {
+          "url": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/student-torso.png?rev=1",
+          "status": 200,
+          "type": "img"
+        },
+        {
+          "url": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/student-boy.png?rev=1",
+          "status": 200,
+          "type": "img"
+        },
+        {
+          "url": "http://127.0.0.1:9222/mcp",
+          "status": 200,
+          "type": "fetch"
+        },
+        {
+          "url": "http://127.0.0.1:4173/assets/quadrants/default-layout.jsonld",
+          "status": 200,
+          "type": "fetch"
+        }
+      ],
+      "oldQwenRequests": 0,
+      "httpFailures": 0
+    },
+    {
+      "fixture": {
+        "name": "narrow",
+        "width": 390,
+        "height": 844,
+        "level": "the-wave",
+        "actor": "tim"
+      },
+      "imagesBefore": [
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/sideview/classroom.png?rev=1",
+          "width": 1536,
+          "height": 1024,
+          "testid": "scene-background"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/navy-thigh.png?rev=1",
+          "width": 66,
+          "height": 138,
+          "part": "left-leg-upper"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/navy-shin.png?rev=1",
+          "width": 66,
+          "height": 150,
+          "part": "left-leg-lower"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/navy-thigh.png?rev=1",
+          "width": 66,
+          "height": 138,
+          "part": "right-leg-upper"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/navy-shin.png?rev=1",
+          "width": 66,
+          "height": 150,
+          "part": "right-leg-lower"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/teal-upperArm.png?rev=1",
+          "width": 54,
+          "height": 117,
+          "part": "right-arm-upper"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/teal-forearm.png?rev=1",
+          "width": 54,
+          "height": 117,
+          "part": "right-arm-lower"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/teal-torso.png?rev=1",
+          "width": 180,
+          "height": 216,
+          "part": "torso"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/student-girl.png?rev=1",
+          "width": 168,
+          "height": 168,
+          "part": "head",
+          "testid": "scene-character-sprite-outsider"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/teal-upperArm.png?rev=1",
+          "width": 54,
+          "height": 117,
+          "part": "left-arm-upper"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/teal-forearm.png?rev=1",
+          "width": 54,
+          "height": 117,
+          "part": "left-arm-lower"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/navy-thigh.png?rev=1",
+          "width": 66,
+          "height": 138,
+          "part": "left-leg-upper"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/navy-shin.png?rev=1",
+          "width": 66,
+          "height": 150,
+          "part": "left-leg-lower"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/navy-thigh.png?rev=1",
+          "width": 66,
+          "height": 138,
+          "part": "right-leg-upper"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/navy-shin.png?rev=1",
+          "width": 66,
+          "height": 150,
+          "part": "right-leg-lower"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/student-upperArm.png?rev=1",
+          "width": 54,
+          "height": 117,
+          "part": "right-arm-upper"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/student-forearm.png?rev=1",
+          "width": 54,
+          "height": 117,
+          "part": "right-arm-lower"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/student-torso.png?rev=1",
+          "width": 180,
+          "height": 216,
+          "part": "torso"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/student-boy.png?rev=1",
+          "width": 168,
+          "height": 168,
+          "part": "head",
+          "testid": "scene-character-sprite-student-a"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/student-upperArm.png?rev=1",
+          "width": 54,
+          "height": 117,
+          "part": "left-arm-upper"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/student-forearm.png?rev=1",
+          "width": 54,
+          "height": 117,
+          "part": "left-arm-lower"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/navy-thigh.png?rev=1",
+          "width": 66,
+          "height": 138,
+          "part": "left-leg-upper"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/navy-shin.png?rev=1",
+          "width": 66,
+          "height": 150,
+          "part": "left-leg-lower"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/navy-thigh.png?rev=1",
+          "width": 66,
+          "height": 138,
+          "part": "right-leg-upper"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/navy-shin.png?rev=1",
+          "width": 66,
+          "height": 150,
+          "part": "right-leg-lower"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/student-upperArm.png?rev=1",
+          "width": 54,
+          "height": 117,
+          "part": "right-arm-upper"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/student-forearm.png?rev=1",
+          "width": 54,
+          "height": 117,
+          "part": "right-arm-lower"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/student-torso.png?rev=1",
+          "width": 180,
+          "height": 216,
+          "part": "torso"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/student-boy.png?rev=1",
+          "width": 168,
+          "height": 168,
+          "part": "head",
+          "testid": "scene-character-sprite-student-b"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/student-upperArm.png?rev=1",
+          "width": 54,
+          "height": 117,
+          "part": "left-arm-upper"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/student-forearm.png?rev=1",
+          "width": 54,
+          "height": 117,
+          "part": "left-arm-lower"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/brown-thigh.png?rev=1",
+          "width": 66,
+          "height": 138,
+          "part": "left-leg-upper"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/brown-shin.png?rev=1",
+          "width": 66,
+          "height": 150,
+          "part": "left-leg-lower"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/brown-thigh.png?rev=1",
+          "width": 66,
+          "height": 138,
+          "part": "right-leg-upper"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/brown-shin.png?rev=1",
+          "width": 66,
+          "height": 150,
+          "part": "right-leg-lower"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/teacher-upperArm.png?rev=1",
+          "width": 54,
+          "height": 117,
+          "part": "right-arm-upper"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/teacher-forearm.png?rev=1",
+          "width": 54,
+          "height": 117,
+          "part": "right-arm-lower"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/teacher-torso.png?rev=1",
+          "width": 180,
+          "height": 216,
+          "part": "torso"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/teacher.png?rev=1",
+          "width": 168,
+          "height": 168,
+          "part": "head",
+          "testid": "scene-character-sprite-teacher-wenger"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/teacher-upperArm.png?rev=1",
+          "width": 54,
+          "height": 117,
+          "part": "left-arm-upper"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/teacher-forearm.png?rev=1",
+          "width": 54,
+          "height": 117,
+          "part": "left-arm-lower"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/navy-thigh.png?rev=1",
+          "width": 66,
+          "height": 138,
+          "part": "left-leg-upper"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/navy-shin.png?rev=1",
+          "width": 66,
+          "height": 150,
+          "part": "left-leg-lower"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/navy-thigh.png?rev=1",
+          "width": 66,
+          "height": 138,
+          "part": "right-leg-upper"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/navy-shin.png?rev=1",
+          "width": 66,
+          "height": 150,
+          "part": "right-leg-lower"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/student-upperArm.png?rev=1",
+          "width": 54,
+          "height": 117,
+          "part": "right-arm-upper"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/student-forearm.png?rev=1",
+          "width": 54,
+          "height": 117,
+          "part": "right-arm-lower"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/student-torso.png?rev=1",
+          "width": 180,
+          "height": 216,
+          "part": "torso"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/student-boy.png?rev=1",
+          "width": 168,
+          "height": 168,
+          "part": "head",
+          "testid": "scene-character-sprite-tim"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/student-upperArm.png?rev=1",
+          "width": 54,
+          "height": 117,
+          "part": "left-arm-upper"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/student-forearm.png?rev=1",
+          "width": 54,
+          "height": 117,
+          "part": "left-arm-lower"
+        }
+      ],
+      "imagesAfter": [
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/sideview/classroom.png?rev=1",
+          "width": 1536,
+          "height": 1024,
+          "testid": "scene-background"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/navy-thigh.png?rev=1",
+          "width": 66,
+          "height": 138,
+          "part": "left-leg-upper"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/navy-shin.png?rev=1",
+          "width": 66,
+          "height": 150,
+          "part": "left-leg-lower"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/navy-thigh.png?rev=1",
+          "width": 66,
+          "height": 138,
+          "part": "right-leg-upper"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/navy-shin.png?rev=1",
+          "width": 66,
+          "height": 150,
+          "part": "right-leg-lower"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/teal-upperArm.png?rev=1",
+          "width": 54,
+          "height": 117,
+          "part": "right-arm-upper"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/teal-forearm.png?rev=1",
+          "width": 54,
+          "height": 117,
+          "part": "right-arm-lower"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/teal-torso.png?rev=1",
+          "width": 180,
+          "height": 216,
+          "part": "torso"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/student-girl.png?rev=1",
+          "width": 168,
+          "height": 168,
+          "part": "head",
+          "testid": "scene-character-sprite-outsider"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/teal-upperArm.png?rev=1",
+          "width": 54,
+          "height": 117,
+          "part": "left-arm-upper"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/teal-forearm.png?rev=1",
+          "width": 54,
+          "height": 117,
+          "part": "left-arm-lower"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/navy-thigh.png?rev=1",
+          "width": 66,
+          "height": 138,
+          "part": "left-leg-upper"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/navy-shin.png?rev=1",
+          "width": 66,
+          "height": 150,
+          "part": "left-leg-lower"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/navy-thigh.png?rev=1",
+          "width": 66,
+          "height": 138,
+          "part": "right-leg-upper"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/navy-shin.png?rev=1",
+          "width": 66,
+          "height": 150,
+          "part": "right-leg-lower"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/student-upperArm.png?rev=1",
+          "width": 54,
+          "height": 117,
+          "part": "right-arm-upper"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/student-forearm.png?rev=1",
+          "width": 54,
+          "height": 117,
+          "part": "right-arm-lower"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/student-torso.png?rev=1",
+          "width": 180,
+          "height": 216,
+          "part": "torso"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/student-boy.png?rev=1",
+          "width": 168,
+          "height": 168,
+          "part": "head",
+          "testid": "scene-character-sprite-student-a"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/student-upperArm.png?rev=1",
+          "width": 54,
+          "height": 117,
+          "part": "left-arm-upper"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/student-forearm.png?rev=1",
+          "width": 54,
+          "height": 117,
+          "part": "left-arm-lower"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/navy-thigh.png?rev=1",
+          "width": 66,
+          "height": 138,
+          "part": "left-leg-upper"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/navy-shin.png?rev=1",
+          "width": 66,
+          "height": 150,
+          "part": "left-leg-lower"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/navy-thigh.png?rev=1",
+          "width": 66,
+          "height": 138,
+          "part": "right-leg-upper"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/navy-shin.png?rev=1",
+          "width": 66,
+          "height": 150,
+          "part": "right-leg-lower"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/student-upperArm.png?rev=1",
+          "width": 54,
+          "height": 117,
+          "part": "right-arm-upper"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/student-forearm.png?rev=1",
+          "width": 54,
+          "height": 117,
+          "part": "right-arm-lower"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/student-torso.png?rev=1",
+          "width": 180,
+          "height": 216,
+          "part": "torso"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/student-boy.png?rev=1",
+          "width": 168,
+          "height": 168,
+          "part": "head",
+          "testid": "scene-character-sprite-student-b"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/student-upperArm.png?rev=1",
+          "width": 54,
+          "height": 117,
+          "part": "left-arm-upper"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/student-forearm.png?rev=1",
+          "width": 54,
+          "height": 117,
+          "part": "left-arm-lower"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/brown-thigh.png?rev=1",
+          "width": 66,
+          "height": 138,
+          "part": "left-leg-upper"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/brown-shin.png?rev=1",
+          "width": 66,
+          "height": 150,
+          "part": "left-leg-lower"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/brown-thigh.png?rev=1",
+          "width": 66,
+          "height": 138,
+          "part": "right-leg-upper"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/brown-shin.png?rev=1",
+          "width": 66,
+          "height": 150,
+          "part": "right-leg-lower"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/teacher-upperArm.png?rev=1",
+          "width": 54,
+          "height": 117,
+          "part": "right-arm-upper"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/teacher-forearm.png?rev=1",
+          "width": 54,
+          "height": 117,
+          "part": "right-arm-lower"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/teacher-torso.png?rev=1",
+          "width": 180,
+          "height": 216,
+          "part": "torso"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/teacher.png?rev=1",
+          "width": 168,
+          "height": 168,
+          "part": "head",
+          "testid": "scene-character-sprite-teacher-wenger"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/teacher-upperArm.png?rev=1",
+          "width": 54,
+          "height": 117,
+          "part": "left-arm-upper"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/teacher-forearm.png?rev=1",
+          "width": 54,
+          "height": 117,
+          "part": "left-arm-lower"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/brown-thigh.png?rev=1",
+          "width": 66,
+          "height": 138,
+          "part": "left-leg-upper"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/brown-shin.png?rev=1",
+          "width": 66,
+          "height": 150,
+          "part": "left-leg-lower"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/brown-thigh.png?rev=1",
+          "width": 66,
+          "height": 138,
+          "part": "right-leg-upper"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/brown-shin.png?rev=1",
+          "width": 66,
+          "height": 150,
+          "part": "right-leg-lower"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/teacher-upperArm.png?rev=1",
+          "width": 54,
+          "height": 117,
+          "part": "right-arm-upper"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/teacher-forearm.png?rev=1",
+          "width": 54,
+          "height": 117,
+          "part": "right-arm-lower"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/teacher-torso.png?rev=1",
+          "width": 180,
+          "height": 216,
+          "part": "torso"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/student-boy.png?rev=1",
+          "width": 168,
+          "height": 168,
+          "part": "head",
+          "testid": "scene-character-sprite-tim"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/teacher-upperArm.png?rev=1",
+          "width": 54,
+          "height": 117,
+          "part": "left-arm-upper"
+        },
+        {
+          "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/teacher-forearm.png?rev=1",
+          "width": 54,
+          "height": 117,
+          "part": "left-arm-lower"
+        }
+      ],
+      "original": {
+        "outfit": "student",
+        "head": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/student-boy.png?rev=1"
+      },
+      "dressed": {
+        "outfit": "teacher",
+        "head": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/student-boy.png?rev=1"
+      },
+      "graph": {
+        "visible": true,
+        "text": "蒂姆 的联结图谱9 节点1 边图谱工具​​仅激活观察先验本能动机行动模因注意力 1.00健康 1.00多巴胺 0.80价值感缺失 0.80显示本能节点\n          .edge-flow { animation: graph-dash-flow linear infinite; }\n          .edge-flow.reverse { animation-direction: reverse; }\n          @keyframes graph-dash-flow { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -120; } }\n          .graph-node:focus-visible > .node-focus { stroke: white; stroke-width: 3.5px; }\n          .graph-edge:focus-visible > .edge-visible { stroke-width: 5px; }\n          @media (prefers-reduced-motion: reduce) { .edge-flow { animation: none; } }\n        先验本能 · 1动机 · 2行动 · 5模因 · 1loneliness-to-belonging-need\nExcitatory · Classical\nweight 0.900 · fixed先天反射◈孤独感▲归属需求▲自我价值▶排斥外人▶服从▶造反▶听令坐下▶听令起立μ独立思考91%拖拽画布平移 · 滚轮/双指缩放 · 拖拽节点固定位置",
+        "svg": 9
+      },
+      "resources": [
+        {
+          "url": "http://127.0.0.1:4173/assets/index-B-dyvXeT.js",
+          "status": 200,
+          "type": "script"
+        },
+        {
+          "url": "http://127.0.0.1:4173/assets/index-DybETlfo.css",
+          "status": 200,
+          "type": "link"
+        },
+        {
+          "url": "http://127.0.0.1:4173/fonts/NotoSansSC-VF.ttf",
+          "status": 200,
+          "type": "css"
+        },
+        {
+          "url": "http://127.0.0.1:9222/mcp",
+          "status": 200,
+          "type": "fetch"
+        },
+        {
+          "url": "http://127.0.0.1:4173/audio/metronome-fast.wav",
+          "status": 200,
+          "type": "audio"
+        },
+        {
+          "url": "http://127.0.0.1:9222/mcp",
+          "status": 200,
+          "type": "fetch"
+        },
+        {
+          "url": "http://127.0.0.1:9222/mcp",
+          "status": 200,
+          "type": "fetch"
+        },
+        {
+          "url": "http://127.0.0.1:9222/mcp",
+          "status": 200,
+          "type": "fetch"
+        },
+        {
+          "url": "http://127.0.0.1:4173/mods/gpt-image-2-pack/manifest.json?rev=1&t=1796240507807",
+          "status": 200,
+          "type": "fetch"
+        },
+        {
+          "url": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/navy-thigh.png?rev=1",
+          "status": 200,
+          "type": "img"
+        },
+        {
+          "url": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/navy-shin.png?rev=1",
+          "status": 200,
+          "type": "img"
+        },
+        {
+          "url": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/student-upperArm.png?rev=1",
+          "status": 200,
+          "type": "img"
+        },
+        {
+          "url": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/student-forearm.png?rev=1",
+          "status": 200,
+          "type": "img"
+        },
+        {
+          "url": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/student-torso.png?rev=1",
+          "status": 200,
+          "type": "img"
+        },
+        {
+          "url": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/student-boy.png?rev=1",
+          "status": 200,
+          "type": "img"
+        },
+        {
+          "url": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/brown-thigh.png?rev=1",
+          "status": 200,
+          "type": "img"
+        },
+        {
+          "url": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/brown-shin.png?rev=1",
+          "status": 200,
+          "type": "img"
+        },
+        {
+          "url": "http://127.0.0.1:4173/mods/gpt-image-2-pack/sideview/classroom.png?rev=1",
+          "status": 200,
+          "type": "img"
+        },
+        {
+          "url": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/teal-upperArm.png?rev=1",
+          "status": 200,
+          "type": "img"
+        },
+        {
+          "url": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/teal-forearm.png?rev=1",
+          "status": 200,
+          "type": "img"
+        },
+        {
+          "url": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/teal-torso.png?rev=1",
+          "status": 200,
+          "type": "img"
+        },
+        {
+          "url": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/teacher-upperArm.png?rev=1",
+          "status": 200,
+          "type": "img"
+        },
+        {
+          "url": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/student-girl.png?rev=1",
+          "status": 200,
+          "type": "img"
+        },
+        {
+          "url": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/teacher-forearm.png?rev=1",
+          "status": 200,
+          "type": "img"
+        },
+        {
+          "url": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/teacher-torso.png?rev=1",
+          "status": 200,
+          "type": "img"
+        },
+        {
+          "url": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/teacher.png?rev=1",
+          "status": 200,
+          "type": "img"
+        },
+        {
+          "url": "http://127.0.0.1:9222/mcp",
+          "status": 200,
+          "type": "fetch"
+        },
+        {
+          "url": "http://127.0.0.1:4173/assets/quadrants/default-layout.jsonld",
+          "status": 200,
+          "type": "fetch"
+        }
+      ],
+      "oldQwenRequests": 0,
+      "httpFailures": 0
+    }
+  ],
+  "errors": []
+}
