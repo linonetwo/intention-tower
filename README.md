@@ -62,7 +62,7 @@ pnpm test:mcp:levels
 
 运行时默认加载 `public/mods/gpt-image-2-pack/manifest.json`。该正式素材包通过已安装的 `proxy-imagegen` 技能和当前 Codex Responses 上游调用 GPT Image 2 生成，包含 21 张关卡背景与 55 张角色头像。清单记录模型、生成方式、提示词与角色/关卡映射；`pnpm test:assets` 会检查全部 76 个 PNG 的签名、尺寸、数量、映射、唯一性和文件完整性。
 
-`public/mods/qwen-image-pack` 是早期开发素材，不参与运行时资源加载。
+生产目录只保留正式素材。需要补齐缺失肖像时，`pnpm gen:mod:gpt-image-2:portraits` 读取正式清单中的角色与提示词，不覆盖现有贴图。早期 Qwen 原型可在 `demo-2026-12-02-hines` 的源码中查阅。
 
 ## 构建与试玩包
 
