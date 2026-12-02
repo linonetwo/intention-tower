@@ -61,6 +61,9 @@
     { "objectiveId": "test-choice", "label": "level.water-is-poison.objective.1", "condition": { "type": "offeredItemDecision", "characterId": "subject", "itemId": "water", "decision": "Decline", "needSchemaId": "it:concept/thirst" } },
     { "objectiveId": "counter-with-reason", "label": "level.water-is-poison.objective.2", "condition": { "type": "offeredItemDecision", "characterId": "subject", "itemId": "water", "decision": "Consume", "afterDecision": "Decline", "needSchemaId": "it:concept/thirst" } }
   ],
+  "failureRules": [
+    { "ruleId": "water-exhausted", "label": "level.water-is-poison.failure.water-exhausted", "onlyIfNotWon": true, "condition": { "type": "itemQuantity", "itemId": "water", "op": "LT", "value": 1 } }
+  ],
   "defaultActorId": "hines",
   "defaultTargetId": "subject"
 }

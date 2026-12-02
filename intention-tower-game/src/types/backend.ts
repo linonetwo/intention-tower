@@ -132,6 +132,7 @@ export interface FailureRule {
   rule_id: string;
   label: string;
   condition: LevelCondition;
+  only_if_not_won?: boolean;
 }
 
 export type LevelCondition = { type: 'offeredItemDecision'; characterId: string; itemId: string; decision: OfferedItemDecision; needSchemaId: string; afterDecision?: OfferedItemDecision | null } | Record<string, unknown>;

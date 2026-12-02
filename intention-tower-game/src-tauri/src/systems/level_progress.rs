@@ -22,7 +22,7 @@ impl System for LevelProgressSystem {
             .progress
             .failure_rules
             .iter()
-            .find(|rule| rule.condition.evaluate(state))
+            .find(|rule| !rule.only_if_not_won && rule.condition.evaluate(state))
             .map(|rule| rule.label.clone());
         if let Some(reason) = failed {
             state.progress.status = LevelStatus::Lost;
@@ -86,6 +86,21 @@ impl System for LevelProgressSystem {
             state.pending_events.push(WorldEvent::LevelWon {
                 level_id: state.level_id.clone(),
                 tick: state.tick,
+            });
+        } else if let Some(reason) = state
+            .progress
+            .failure_rules
+            .iter()
+            .find(|rule| rule.only_if_not_won && rule.condition.evaluate(state))
+            .map(|rule| rule.label.clone())
+        {
+            state.progress.status = LevelStatus::Lost;
+            state.progress.completed_at_tick = Some(state.tick);
+            state.progress.outcome_label = Some(reason.clone());
+            state.pending_events.push(WorldEvent::LevelLost {
+                level_id: state.level_id.clone(),
+                tick: state.tick,
+                reason,
             });
         }
     }

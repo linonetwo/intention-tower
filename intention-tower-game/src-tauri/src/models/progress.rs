@@ -25,6 +25,11 @@ pub enum LevelStatus {
     rename_all_fields = "camelCase"
 )]
 pub enum LevelCondition {
+    ItemQuantity {
+        item_id: String,
+        op: CompareOp,
+        value: f64,
+    },
     OfferedItemDecision {
         character_id: String,
         item_id: String,
@@ -179,6 +184,8 @@ pub struct SocialExclusionFilter {
 impl LevelCondition {
     pub fn evaluate(&self, world: &WorldState) -> bool {
         match self {
+            Self::ItemQuantity { item_id, op, value } => world.items.get(item_id)
+                .is_some_and(|item| item.quantity.is_finite() && value.is_finite() && op.evaluate(item.quantity, *value)),
             Self::OfferedItemDecision { character_id, item_id, decision, need_schema_id, after_decision } => world.characters.get(character_id).is_some_and(|character| {
                 let valid = |episode: &super::mind_graph::ActionEpisode, expected: &super::mind_node::OfferedItemDecision| {
                     let Some(ActionPhysicalOutcome::OfferedItem { decision: actual, item_id: item, need_schema_id: need, quantity_before, quantity_after, need_before, need_after }) = &episode.physical_outcome else { return false; };
@@ -490,6 +497,9 @@ pub struct FailureRule {
     pub rule_id: String,
     pub label: String,
     pub condition: LevelCondition,
+    /// Opt in to checking this failure only after the tick's win evaluation.
+    #[serde(default)]
+    pub only_if_not_won: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

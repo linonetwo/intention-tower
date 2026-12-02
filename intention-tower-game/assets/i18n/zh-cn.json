@@ -614,6 +614,7 @@
   "level.water-is-poison.objective.0": "启动思维钢印机植入「水是有毒的」信念",
   "level.water-is-poison.objective.1": "钢印后递水，观察受试者实际拒饮",
   "level.water-is-poison.objective.2": "反复理性说服后再次递水，让受试者实际饮水",
+  "level.water-is-poison.failure.water-exhausted": "饮水已耗尽，实验目标尚未完成。",
   "level.water-is-poison.character.hines.label": "海恩斯",
   "level.water-is-poison.character.subject.label": "受试者",
   "level.water-is-poison.item.mind-stamp-machine.label": "思维钢印机",

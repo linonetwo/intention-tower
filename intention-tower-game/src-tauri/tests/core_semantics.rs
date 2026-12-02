@@ -45,6 +45,44 @@ fn command(
 }
 
 #[test]
+fn water_exhaustion_loses_unfinished_experiment_but_final_drink_wins() {
+    use intention_tower_game_lib::models::progress::LevelStatus;
+    use intention_tower_game_lib::systems::runner::SimulationRunner;
+    let runner = SimulationRunner::new();
+    let act = |world: &mut intention_tower_game_lib::models::world_state::WorldState, id: &str| {
+        world.pending_commands.push(command(world, id));
+        runner.tick(world, 0.5);
+        runner.tick(world, 0.5);
+    };
+    let mut unfinished = load_level_from_path(&level_dir("water-is-poison")).unwrap();
+    unfinished.items.get_mut("water").unwrap().quantity = 1.0;
+    act(&mut unfinished, "offer-water");
+    assert_eq!(unfinished.items["water"].quantity, 0.0);
+    assert_eq!(unfinished.progress.status, LevelStatus::Lost);
+    assert_eq!(
+        unfinished.progress.outcome_label.as_deref(),
+        Some("level.water-is-poison.failure.water-exhausted")
+    );
+
+    let mut complete = load_level_from_path(&level_dir("water-is-poison")).unwrap();
+    complete.items.get_mut("water").unwrap().quantity = 1.0;
+    act(&mut complete, "activate-mind-stamp");
+    act(&mut complete, "offer-water");
+    assert_eq!(complete.items["water"].quantity, 1.0);
+    for _ in 0..7 {
+        act(&mut complete, "attempt-rational-persuasion");
+    }
+    act(&mut complete, "offer-water");
+    assert_eq!(complete.items["water"].quantity, 0.0);
+    assert_eq!(complete.progress.status, LevelStatus::Won);
+    // The opt-in must not reverse the existing failure-first policy.
+    complete.progress.status = LevelStatus::InProgress;
+    complete.progress.failure_rules[0].only_if_not_won = false;
+    intention_tower_game_lib::systems::level_progress::LevelProgressSystem.run(&mut complete, 0.0);
+    assert_eq!(complete.progress.status, LevelStatus::Lost);
+}
+
+#[test]
 fn offered_water_settles_once_and_cannot_consume_without_need_or_stock() {
     use intention_tower_game_lib::models::mind_graph::ActionPhysicalOutcome;
     use intention_tower_game_lib::models::mind_node::OfferedItemDecision;

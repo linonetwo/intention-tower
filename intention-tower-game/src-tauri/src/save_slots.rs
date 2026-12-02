@@ -24,7 +24,7 @@ pub fn validate_level_id(id: &str) -> Result<(), String> {
 /// Both restore callers resolve authoring with their existing asset resolver.
 /// No snapshot-controlled paths are opened by this shared transformation.
 pub fn prepare_restored_world_with_authoring(
-    saved: crate::models::world_state::WorldState,
+    mut saved: crate::models::world_state::WorldState,
     authored: Option<crate::models::world_state::WorldState>,
 ) -> Result<crate::models::world_state::WorldState, String> {
     let Some(mut fresh) = authored else {
@@ -34,44 +34,26 @@ pub fn prepare_restored_world_with_authoring(
     if fresh.level_id != saved.level_id {
         return Err("saved level differs from authored lookup".into());
     }
-    fn has_offered(c: &crate::models::progress::LevelCondition) -> bool {
-        use crate::models::progress::LevelCondition;
-        match c {
-            LevelCondition::OfferedItemDecision { .. } => true,
-            LevelCondition::All { conditions } | LevelCondition::Any { conditions } => conditions.iter().any(has_offered),
-            _ => false,
-        }
-    }
-    if fresh.progress.objectives.iter().any(|o| has_offered(&o.condition)) {
-        // The former command-count objectives cannot establish a physical choice.
-        // Never rewrite the slot or invent its missing action history.
-        let authored_conditions: Vec<_> = fresh.progress.objectives.iter().map(|o| (&o.objective_id, &o.condition, o.required)).collect();
-        let saved_conditions: Vec<_> = saved.progress.objectives.iter().map(|o| (&o.objective_id, &o.condition, o.required)).collect();
-        if serde_json::to_value(&authored_conditions).ok() != serde_json::to_value(&saved_conditions).ok() {
-            return Err("This save uses outdated objectives; please restart this level. The original save was not changed.".into());
-        }
-        for (id, character) in &fresh.characters {
-            for (node_id, node) in &character.mind_graph.nodes {
-                let Some(action) = node.action.as_ref() else { continue };
-                if !matches!(action.physical_effect, Some(crate::models::mind_node::ActionPhysicalEffect::OfferedItem { .. })) { continue; }
-                let saved_action = saved.characters.get(id).and_then(|c| c.mind_graph.nodes.get(node_id)).and_then(|n| n.action.as_ref());
-                if saved_action.is_none_or(|a| serde_json::to_value((&a.physical_effect, &a.instruction_cue)).ok() != serde_json::to_value((&action.physical_effect, &action.instruction_cue)).ok()) {
-                    return Err("This save uses outdated action wiring; please restart this level. The original save was not changed.".into());
-                }
+    if saved.level_id == "water-is-poison" {
+        // These two authored predicates distinguish the new physical-choice rules
+        // from the former command-count rules. Do not manufacture old decisions.
+        use crate::models::progress::{LevelCondition, LevelStatus};
+        for id in ["test-choice", "counter-with-reason"] {
+            let authored = fresh.progress.objectives.iter().find(|o| o.objective_id == id);
+            let previous = saved.progress.objectives.iter().find(|o| o.objective_id == id);
+            let (Some(authored), Some(previous)) = (authored, previous) else {
+                return Err("This water-level save predates the current rules; please restart the level. The original save was not changed.".into());
+            };
+            if !matches!(authored.condition, LevelCondition::OfferedItemDecision { .. })
+                || !matches!(previous.condition, LevelCondition::OfferedItemDecision { .. }) {
+                return Err("This water-level save predates the current rules; please restart the level. The original save was not changed.".into());
+            }
+            if (previous.completed || saved.progress.status == LevelStatus::Won) && !authored.condition.evaluate(&saved) {
+                return Err("This water-level save lacks the required choices; please restart the level. The original save was not changed.".into());
             }
         }
-        fn supported(c: &crate::models::progress::LevelCondition, world: &crate::models::world_state::WorldState) -> bool {
-            use crate::models::progress::LevelCondition;
-            match c {
-                LevelCondition::OfferedItemDecision { .. } => c.evaluate(world),
-                LevelCondition::All { conditions } => conditions.iter().all(|c| supported(c, world)),
-                LevelCondition::Any { conditions } => conditions.iter().any(|c| supported(c, world)),
-                _ => true,
-            }
-        }
-        if saved.progress.objectives.iter().any(|o| has_offered(&o.condition) && (o.completed || (saved.progress.status == crate::models::progress::LevelStatus::Won && o.required)) && !supported(&o.condition, &saved)) {
-            return Err("This save lacks evidence for its completed objectives; please restart this level. The original save was not changed.".into());
-        }
+        // Failure rules are current level configuration, not historical progress.
+        saved.progress.failure_rules = fresh.progress.failure_rules.clone();
     }
     if fresh.scene.layered_world.is_none() || saved.scene.layered_world.is_some() {
         return prepare_restored_world(saved);
@@ -230,8 +212,10 @@ mod tests {
 
     #[test]
     fn offered_item_save_rejects_legacy_and_preserves_historical_decision() {
-        use crate::models::mind_graph::{ActionEpisode, ActionPhysicalOutcome, ActionStimulus};
+        use crate::models::commands::CommandDTO;
+        use crate::models::mind_graph::ActionPhysicalOutcome;
         use crate::models::mind_node::OfferedItemDecision;
+        use crate::systems::runner::SimulationRunner;
         let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../assets/levels/water-is-poison");
         let authored = crate::level_loader::load_level_from_path(&path).unwrap();
         let mut legacy = authored.clone();
@@ -240,18 +224,38 @@ mod tests {
         assert!(super::prepare_restored_world_with_authoring(legacy, Some(authored.clone())).unwrap_err().contains("restart"));
         let mut saved = authored.clone();
         saved.progress.objectives[1].completed = true;
-        assert!(super::prepare_restored_world_with_authoring(saved.clone(), Some(authored.clone())).unwrap_err().contains("evidence"));
-        let episode = ActionEpisode {
-            social_reward_expectation: None,
-            stimulus: Some(ActionStimulus { observation_instance_id: "offer".into(), observation_schema_id: "it:concept/see-water".into(), emitter_id: Some("hines".into()), group_context: None, presented_at: 0, presentation_count: 1 }),
-            physical_outcome: Some(ActionPhysicalOutcome::OfferedItem { decision: OfferedItemDecision::Decline, item_id: "water".into(), need_schema_id: "it:concept/thirst".into(), quantity_before: 1.0, quantity_after: 1.0, need_before: 0.8, need_after: 0.8 }),
-            action_id: "decline".into(), action_schema_id: "decline".into(), executed_at: 0, contexts: vec![], autonomous: true, reward_consumed_at: None, social_reward_delivered_at: None, reinforcement_dopamine_spent: 0.0, rewarded_at: None,
-        };
-        saved.characters.get_mut("subject").unwrap().mind_graph.action_episodes.push(episode);
+        assert!(super::prepare_restored_world_with_authoring(saved.clone(), Some(authored.clone())).unwrap_err().contains("required choices"));
+        saved.progress.objectives[1].completed = false;
+        let runner = SimulationRunner::new();
+        for id in ["activate-mind-stamp", "offer-water"] {
+            let definition = saved.command_defs.iter().find(|c| c.command_id == id).unwrap();
+            saved.pending_commands.push(CommandDTO { command_id: id.into(), actor_id: "hines".into(), target_id: Some("subject".into()), effects: definition.effect_templates.clone() });
+            runner.tick(&mut saved, 0.5);
+        }
+        runner.tick(&mut saved, 0.5);
+        assert!(saved.characters["subject"].mind_graph.action_episodes.iter().any(|e| matches!(e.physical_outcome, Some(ActionPhysicalOutcome::OfferedItem { decision: OfferedItemDecision::Decline, .. }))));
+        assert!(saved.progress.objectives[1].completed);
+        let mut winner = saved.clone();
+        for id in std::iter::repeat_n("attempt-rational-persuasion", 7).chain(["offer-water"]) {
+            let definition = winner.command_defs.iter().find(|c| c.command_id == id).unwrap();
+            winner.pending_commands.push(CommandDTO { command_id: id.into(), actor_id: "hines".into(), target_id: Some("subject".into()), effects: definition.effect_templates.clone() });
+            runner.tick(&mut winner, 0.5);
+        }
+        runner.tick(&mut winner, 0.5);
+        assert_eq!(winner.progress.status, crate::models::progress::LevelStatus::Won);
+        winner.progress.failure_rules.clear();
+        let winner = super::prepare_restored_world_with_authoring(winner, Some(authored.clone())).unwrap();
+        assert_eq!(winner.progress.status, crate::models::progress::LevelStatus::Won);
+        assert!(!winner.progress.failure_rules.is_empty());
+        saved.progress.failure_rules.clear();
+        saved.items.get_mut("water").unwrap().quantity = 0.0;
         let json = serde_json::to_string(&saved).unwrap();
-        let restored = super::prepare_restored_world_with_authoring(serde_json::from_str(&json).unwrap(), Some(authored)).unwrap();
+        let mut restored = super::prepare_restored_world_with_authoring(serde_json::from_str(&json).unwrap(), Some(authored)).unwrap();
         assert!(restored.progress.objectives[1].completed);
-        assert_eq!(restored.characters["subject"].mind_graph.action_episodes.len(), 1);
+        assert!(restored.characters["subject"].mind_graph.action_episodes.iter().any(|e| matches!(e.physical_outcome, Some(ActionPhysicalOutcome::OfferedItem { decision: OfferedItemDecision::Decline, .. }))));
+        assert!(!restored.progress.failure_rules.is_empty());
+        runner.tick(&mut restored, 0.5);
+        assert_eq!(restored.progress.status, crate::models::progress::LevelStatus::Lost);
     }
 
     #[test]
