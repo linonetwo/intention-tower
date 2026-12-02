@@ -41,14 +41,6 @@
       "it:abstractType": "it:entity-type/sound-button"
     },
     {
-      "@id": "it:entity/button-angry",
-      "@type": "schema:Product",
-      "label": "level.smart-cat.item.button-angry.label",
-      "position": { "x": 100, "y": 400 },
-      "fallbackChar": "🔘",
-      "it:abstractType": "it:entity-type/sound-button"
-    },
-    {
       "@id": "it:entity/cat-food",
       "@type": "schema:Food",
       "label": "level.smart-cat.item.cat-food.label",
@@ -66,12 +58,14 @@
   "objectives": [
     "level.smart-cat.objective.0",
     "level.smart-cat.objective.1",
-    "level.smart-cat.objective.2"
+    "level.smart-cat.objective.2",
+    "level.smart-cat.objective.3"
   ],
   "objectiveRules": [
     { "objectiveId": "demonstrate-button", "label": "level.smart-cat.objective.0", "condition": { "type": "conditioningTrials", "characterId": "cat-billi", "sourceSchemaId": "it:concept/hear-button-sound", "targetSchemaId": "it:concept/press-button", "minPaired": 3 } },
     { "objectiveId": "reinforce-correct-action", "label": "level.smart-cat.objective.1", "condition": { "type": "actionEpisodes", "characterId": "cat-billi", "actionSchemaId": "it:concept/press-button", "minCount": 2, "rewarded": true } },
-    { "objectiveId": "verify-cat-action", "label": "level.smart-cat.objective.2", "condition": { "type": "actionEpisodes", "characterId": "cat-billi", "actionSchemaId": "it:concept/press-button", "minCount": 1, "autonomous": true } }
+    { "objectiveId": "verify-cat-action", "label": "level.smart-cat.objective.2", "condition": { "type": "actionEpisodes", "characterId": "cat-billi", "actionSchemaId": "it:concept/press-button", "minCount": 1, "autonomous": true, "needChoice": true } },
+    { "objectiveId": "verify-catnip-choice", "label": "level.smart-cat.objective.3", "condition": { "type": "actionEpisodes", "characterId": "cat-billi", "actionSchemaId": "it:concept/press-catnip-button", "minCount": 1, "autonomous": true, "needChoice": true } }
   ],
   "defaultActorId": "trainer",
   "defaultTargetId": "cat-billi"

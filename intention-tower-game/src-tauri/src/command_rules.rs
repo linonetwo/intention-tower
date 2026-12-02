@@ -61,13 +61,21 @@ pub fn check_precondition(
                 // Feeding is processed on the next tick, when operant credit
                 // accepts responses aged at most ten ticks. Selection and
                 // activation may already have ended after the motor response.
-                character.mind_graph.action_episodes.iter().any(|episode| {
+                let graph = &character.mind_graph;
+                let matches = |episode: &crate::models::mind_graph::ActionEpisode| {
                     episode.action_schema_id == *schema_id
                         && episode.rewarded_at.is_none()
                         && episode.reward_consumed_at.is_none()
                         && episode.executed_at <= world.tick
                         && world.tick - episode.executed_at < 10
-                })
+                };
+                let directed = graph.nodes.values().any(|node| node.schema_id == *schema_id
+                    && node.action.as_ref().is_some_and(|action| action.need_directed));
+                if directed {
+                    graph.action_episodes.last().is_some_and(matches)
+                } else {
+                    graph.action_episodes.iter().any(matches)
+                }
             }),
         Precondition::ActorResource {
             resource_schema_id,

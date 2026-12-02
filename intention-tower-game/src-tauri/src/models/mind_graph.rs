@@ -40,6 +40,8 @@ pub struct ActionEpisode {
     pub executed_at: u64,
     pub contexts: Vec<ActionContext>,
     pub autonomous: bool,
+    #[serde(default)]
+    pub need_choice: Option<NeedChoice>,
     /// Reward delivery is consumed even when no learning resource is available.
     #[serde(default)]
     pub reward_consumed_at: Option<u64>,
@@ -133,6 +135,13 @@ pub struct ActionContext {
     pub value: f64,
 }
 
+/// Actual competing need values at motor execution, not at later feedback.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct NeedChoice {
+    pub need: ActionContext,
+    pub alternative: Option<ActionContext>,
+}
+
 /// One presentation, not one simulation tick, is a learning trial.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ConditioningTrial {
@@ -169,6 +178,71 @@ pub struct ConditioningStats {
 }
 
 impl MindGraph {
+    /// Compare only the needs explicitly mapped to competing directed actions;
+    /// moods and unrelated bodily states are not alternative button rewards.
+    pub fn directed_need_dominates(&self, action_id: &str) -> bool {
+        let Some(action) = self.nodes.get(action_id).and_then(|n| n.action.as_ref()) else {
+            return false;
+        };
+        if !action.need_directed {
+            return true;
+        }
+        self.action_need_choice(action_id).is_some_and(|choice| {
+            choice.need.value >= action.autonomous_need_min_value.unwrap_or(0.6)
+                && choice.alternative.is_none_or(|other| choice.need.value > other.value)
+        })
+    }
+
+    pub fn action_need_choice(&self, action_id: &str) -> Option<NeedChoice> {
+        let action = self.nodes.get(action_id)?.action.as_ref().filter(|a| a.need_directed)?;
+        let context = |node: &MindNode| ActionContext {
+            instance_id: node.instance_id.clone(),
+            schema_id: node.schema_id.clone(),
+            value: node.value,
+        };
+        let need = action.autonomous_need_schema_ids.iter()
+            .filter_map(|schema| self.find_by_schema(schema))
+            .max_by(|a, b| a.value.total_cmp(&b.value))?;
+        let alternative = self.nodes.values().filter_map(|n| n.action.as_ref())
+            .filter(|other| other.need_directed)
+            .flat_map(|other| &other.autonomous_need_schema_ids)
+            .filter(|schema| !action.autonomous_need_schema_ids.contains(schema))
+            .filter_map(|schema| self.find_by_schema(schema))
+            .max_by(|a, b| a.value.total_cmp(&b.value)).map(context);
+        Some(NeedChoice {
+            need: context(need),
+            alternative,
+        })
+    }
+
+    pub fn has_recent_directed_cue(&self, tick: u64) -> bool {
+        self.nodes.values().any(|node| {
+            node.action.as_ref().is_some_and(|a| a.need_directed)
+                && self.has_recent_action_cue(&node.instance_id, tick)
+        })
+    }
+
+    pub fn need_directed_action_available(&self, action_id: &str, tick: u64) -> bool {
+        self.directed_need_dominates(action_id) || self.has_recent_action_cue(action_id, tick)
+    }
+
+    pub fn has_recent_action_cue(&self, action_id: &str, tick: u64) -> bool {
+        // Repertoire maps identify demonstrations even before learning. They
+        // never supply motor drive; only actual learned weights can do that.
+        // Self-emitted button feedback is not an external practice prompt.
+        self.edges.values().any(|edge| {
+            edge.target_instance_id == action_id
+                && edge.polarity == super::mind_node::Polarity::Excitatory
+                && ((!edge.learnable && edge.weight == 0.0)
+                    || (edge.learnable && edge.evidence.co_occurrence_count > 0 && edge.weight > 0.0))
+                && self.nodes.get(&edge.source_instance_id).is_some_and(|source| {
+                    tick.saturating_sub(source.created_at) <= 10
+                        && source.observation.as_ref().is_some_and(|o|
+                            o.presentation_count > 0 && o.emitter_id.as_ref() != Some(&self.character_id))
+                })
+        })
+    }
+
     pub fn regurgitation_drive(&self, action_id: &str) -> f64 {
         self.edges.values().filter(|e| !e.learnable && e.target_instance_id == action_id).filter_map(|e| self.nodes.get(&e.source_instance_id).filter(|n| n.active && n.attended).map(|n| match e.polarity { super::mind_node::Polarity::Excitatory => e.weight * n.value, super::mind_node::Polarity::Inhibitory => -e.weight * n.value })).sum::<f64>().clamp(0.0, 1.0)
     }

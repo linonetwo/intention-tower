@@ -1,5 +1,5 @@
 import { i18n, translateLabel } from '../../i18n';
-import { eventPayload, eventType, type ActionPhysicalOutcome, type WorldEvent, type WorldState } from '../../types/backend';
+import { eventPayload, eventType, type ActionEpisode, type WorldEvent, type WorldState } from '../../types/backend';
 
 const readable = (label: string, fallback: string) => {
   const translated = translateLabel(label);
@@ -28,7 +28,16 @@ export function objectName(world: WorldState | null, id: string): string {
   return translated !== id ? readable(translated, 'event.unknownObject') : i18n.t('event.unknownObject');
 }
 
-export function bodyFeedback(outcome: ActionPhysicalOutcome | null | undefined, actorLabel: string, world: WorldState | null) {
+export function episodeFeedback(episode: ActionEpisode, actorLabel: string, world: WorldState | null) {
+  const choice = episode.need_choice;
+  if (choice?.alternative) return {
+    icon: '🐾', color: '#557647', text: i18n.t('event.buttonChoice', {
+      name: readable(actorLabel, 'event.character'), action: objectName(world, episode.action_id),
+      need: objectName(world, choice.need.instance_id), value: choice.need.value.toFixed(2),
+      alternative: objectName(world, choice.alternative.instance_id), other: choice.alternative.value.toFixed(2),
+    }),
+  };
+  const outcome = episode.physical_outcome;
   if (outcome?.type !== 'OfferedItem' && outcome?.type !== 'Regurgitated') return;
   const facts = {
     name: readable(actorLabel, 'event.character'), item: objectName(world, outcome.item_id), need: objectName(world, outcome.need_schema_id),
@@ -96,8 +105,9 @@ export function presentEvent(event: WorldEvent, world: WorldState | null): { ico
     case 'NodeDespawned': text = `${name}: ${node} · ${i18n.t('event.expired')}`; break;
     case 'NodeValueChanged': text = `${Number(data.new_value) > Number(data.old_value) ? '↑' : '↓'} ${name}: ${node} ${Number(data.new_value).toFixed(2)}`; break;
     case 'ActionExecuted': {
-      const outcome = character?.mind_graph.action_episodes?.find(episode => episode.action_id === data.instance_id && episode.executed_at === data.executed_at)?.physical_outcome;
-      const body = character && bodyFeedback(outcome, character.label, world);
+      const episode = character?.mind_graph.action_episodes?.find(e => e.action_id === data.instance_id && e.executed_at === data.executed_at);
+      const outcome = episode?.physical_outcome;
+      const body = character && episode && episodeFeedback(episode, character.label, world);
       if (body) return body;
       if (outcome?.type === 'SocialExclusion') {
         const target = world?.characters[outcome.target_character_id];

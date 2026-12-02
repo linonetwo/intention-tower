@@ -33,6 +33,9 @@ impl System for ActionSelectionSystem {
                         && node.action.as_ref().is_some_and(|action| !action.innate)
                 })
                 .filter_map(|node| {
+                    if !graph.need_directed_action_available(&node.instance_id, state.tick) {
+                        return Some((node.instance_id.clone(), 0.0));
+                    }
                     if !graph.offered_item_available(&node.instance_id, items, state.tick) {
                         return Some((node.instance_id.clone(), 0.0));
                     }

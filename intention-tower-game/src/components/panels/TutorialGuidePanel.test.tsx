@@ -93,8 +93,8 @@ describe('Smart cat tutorial uses real behavioral objectives', () => {
       actor_id: 'trainer', target_id: 'cat-billi', command_id: 'feed-cat',
     } }));
     render(<TutorialGuidePanel />);
-    expect(screen.getByText('1/4')).toBeTruthy();
-    expect(screen.getByText(/命令点击次数不算/)).toBeTruthy();
+    expect(screen.getByText('1/5')).toBeTruthy();
+    expect(screen.getByText(/主人按键只是示范/)).toBeTruthy();
   });
 
   it('advances only when pairing, rewarded actions and autonomous action are verified', () => {
@@ -105,16 +105,21 @@ describe('Smart cat tutorial uses real behavioral objectives', () => {
       { objective_id: 'demonstrate-button', completed: true },
       { objective_id: 'reinforce-correct-action', completed: false },
       { objective_id: 'verify-cat-action', completed: false },
+      { objective_id: 'verify-catnip-choice', completed: false },
     ] } } as unknown as WorldState;
     const { rerender } = render(<TutorialGuidePanel />);
-    expect(screen.getByText('2/4')).toBeTruthy();
+    expect(screen.getByText('2/5')).toBeTruthy();
     fixture.state.worldState.progress.objectives[1].completed = true;
     rerender(<TutorialGuidePanel />);
-    expect(screen.getByText('3/4')).toBeTruthy();
-    expect(screen.getByText(/停止提示声和喂食至少10刻/)).toBeTruthy();
+    expect(screen.getByText('3/5')).toBeTruthy();
+    expect(screen.getByText(/让饥饿占上风/)).toBeTruthy();
     fixture.state.worldState.progress.objectives[2].completed = true;
     rerender(<TutorialGuidePanel />);
-    expect(screen.getByText('4/4')).toBeTruthy();
+    expect(screen.getByText('4/5')).toBeTruthy();
+    expect(screen.getByText(/示范猫薄荷键/)).toBeTruthy();
+    fixture.state.worldState.progress.objectives[3].completed = true;
+    rerender(<TutorialGuidePanel />);
+    expect(screen.getByText('5/5')).toBeTruthy();
   });
 });
 

@@ -238,6 +238,8 @@ struct PriorInstinctJson {
 
 #[derive(Deserialize, Debug)]
 struct ActionJson {
+    #[serde(rename = "needDirected", default)]
+    need_directed: bool,
     #[serde(rename = "instructionCue")]
     instruction_cue: Option<InstructionCue>,
     #[serde(rename = "physicalEffect")]
@@ -955,6 +957,7 @@ fn parse_mind_graph(char_id: &str, mg: &MindGraphJson) -> Result<MindGraph, Load
             });
 
         let action = node_json.action.as_ref().map(|a| ActionData {
+            need_directed: a.need_directed,
             instruction_cue: a.instruction_cue.clone(),
             physical_effect: a.physical_effect.clone(),
             innate: a.innate.unwrap_or(false),
@@ -1065,6 +1068,22 @@ fn parse_mind_graph(char_id: &str, mg: &MindGraphJson) -> Result<MindGraph, Load
         }
     }
 
+    for node in graph.nodes.values() {
+        let Some(action) = node.action.as_ref().filter(|a| a.need_directed) else { continue; };
+        if action.autonomous_need_schema_ids.is_empty()
+            || action.autonomous_need_schema_ids.iter().any(|schema|
+                graph.find_by_schema(schema).is_none_or(|need| {
+                    need.prior_instinct.as_ref().is_none_or(|data|
+                        data.is_resource || data.is_mood || data.satisfied_by_about.is_empty())
+                }))
+            || action.autonomous_need_min_value.is_some_and(|value|
+                !value.is_finite() || !(0.0..=1.0).contains(&value))
+        {
+            return Err(LoadError::InvalidAction(format!(
+                "character '{}', node '{}': needDirected requires rewardable non-resource non-mood autonomousNeedSchemaIds and a finite minimum in [0,1]",
+                char_id, node.instance_id)));
+        }
+    }
     Ok(graph)
 }
 

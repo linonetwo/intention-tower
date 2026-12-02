@@ -9,7 +9,7 @@
       "schemaId": "it:concept/hunger",
       "nodeType": "PriorInstinct",
       "value": 0.3,
-      "valueVelocity": 0.02,
+      "valueVelocity": 0.12,
       "strength": 0.7,
       "active": true,
       "thresholds": [
@@ -35,7 +35,7 @@
       "schemaId": "it:concept/curiosity",
       "nodeType": "PriorInstinct",
       "value": 0.5,
-      "valueVelocity": 0.01,
+      "valueVelocity": 0.10,
       "strength": 0.7,
       "active": true,
       "thresholds": [
@@ -50,7 +50,7 @@
       "it:priorInstinct": {
         "setPoint": 0.0,
         "brainRegion": "Limbic",
-        "satisfiedByAbout": [],
+        "satisfiedByAbout": ["it:entity/catnip"],
         "overridableByMeme": true,
         "isResource": false,
         "isMood": false
@@ -81,9 +81,16 @@
         "goap": false,
         "emittedObservationSchemas": ["it:concept/hear-button-sound"],
         "autonomousNeedSchemaIds": ["it:concept/hunger"],
-        "autonomousNeedMinValue": 0.6,
+        "autonomousNeedMinValue": 0.65,
+        "needDirected": true,
         "proficiencyLevel": 0.0
       }
+    },
+    {
+      "instanceId": "cat-press-catnip-button",
+      "schemaId": "it:concept/press-catnip-button",
+      "nodeType": "Action", "value": 0.0, "strength": 0.2, "active": false,
+      "it:action": { "innate": false, "goap": false, "emittedObservationSchemas": ["it:concept/hear-catnip-button-sound"], "autonomousNeedSchemaIds": ["it:concept/curiosity"], "autonomousNeedMinValue": 0.65, "needDirected": true, "proficiencyLevel": 0.0 }
     },
     {
       "instanceId": "cat-satisfaction",
@@ -172,6 +179,7 @@
     }
   ],
   "edges": [
+    { "edgeId": "observed-catnip-press-action-map", "sourceInstanceId": "obs_it_concept_hear-catnip-button-sound", "targetInstanceId": "cat-press-catnip-button", "polarity": "Excitatory", "weight": 0.0, "learnable": false, "decayRatePerTick": 0.0, "learnType": "Social", "evidence": { "coOccurrenceCount": 0, "lastCoOccurredAt": 0, "windowSec": 1.0 } },
     {
       "edgeId": "observed-press-action-map",
       "sourceInstanceId": "obs_it_concept_hear-button-sound",
