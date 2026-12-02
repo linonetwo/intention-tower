@@ -1,18 +1,20 @@
-# 意念之塔 / Intention Tower
+# 实验犬的意义之塔 / Experimental Dog’s Tower of Meaning
 
 一款以“意义之塔”心智图谱为核心的确定性模拟策略游戏。玩家通过环境刺激、条件反射、模因、群体动力和信息攻防改变角色的动机与行动，并在 21 个关卡中观察结果。
+
+[下载 Windows x64 试玩版：两种节拍](https://github.com/linonetwo/intention-tower/releases/tag/demo-2026-12-02-pavlov) · [安装和校验](docs/playtest/windows.md)
 
 ## 当前内容
 
 - 21 个数据驱动关卡，均包含明确目标、胜负状态与可验证通关路线。
-- Rust 是唯一权威世界状态；React/PixiJS 只负责输入和渲染。
+- Rust 结算世界状态；React 负责输入，并用 DOM、CSS 和 SVG 渲染横向场景、纸娃娃与图谱。
 - 桌面端使用 Tauri IPC，浏览器开发模式使用同一个 Rust 核心的 MCP/JSON-RPC 适配器。
 - 可存档的虚拟情境栈、注意力分配、群体状态、经济账户/库存/交易、信念压制与模因涌现。
 - 观察、微操、图谱三种模式；键鼠、触控、360×480 起的响应式布局。
 - 图谱采用 Neo4j 风格关系网络与 Palantir 风格对象工作台；React/SVG 独占渲染和交互，仅以 `d3-force` 执行无 DOM 的布局计算。
 - 中英文界面、关卡进度、暂停单步、1–4 倍速、胜负结算和浏览器/桌面存档。
 
-设计文档位于 [`wiki/tiddlers`](wiki/tiddlers)，应用源码位于 [`intention-tower-game`](intention-tower-game)。
+关卡原文位于 [`wiki/tiddlers`](wiki/tiddlers)。另见[游戏策划](docs/design/game-design.md)、[现有架构](docs/architecture.md)、[并行开发分工](docs/design/parallel-development.md)和[应用源码](intention-tower-game)。
 
 ## 本地运行
 
@@ -62,6 +64,6 @@ pnpm test:mcp:levels
 
 `public/mods/qwen-image-pack` 是早期开发素材，不参与运行时资源加载。
 
-## 在线 CI 与试玩包
+## 构建与试玩包
 
-本地开发约定只运行 `check`、测试和开发服务器，不在开发机执行完整打包。GitHub Actions 的 `Verify game` 会在线执行前端检查、Rust 核心测试和 21 关 MCP 实际通关；`Build playtest artifacts` 会生成 Linux、Windows、macOS 三套 Tauri 试玩安装包，并在对应 Actions run 的 Artifacts 区保留 14 天。
+日常构建、测试和试玩在本地进行。Windows x64 安装包可在 Linux 上[交叉打包](docs/playtest/linux-cross-build.md)；GitHub Actions 工作流只在明确要求发布时手动触发。
