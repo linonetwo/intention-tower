@@ -42,8 +42,10 @@ export function acceptMotion(player: Playback, motion: SceneMotion | undefined, 
   const previous = player.motion;
   const inputDistance = previous ? Math.hypot(motion.to.x - previous.to.x, motion.to.y - previous.to.y) : 0;
   const inputInterval = previous ? motion.startedAt - previous.startedAt : 0;
+  // A short reversal target still represents one input step: distribute it over
+  // the measured cadence instead of finishing before the next expected update.
   player.duration = continuing && motion.clip === 'walk' && previous?.clip === 'walk' && inputDistance > 0 && inputInterval > 0
-    ? remainingDistance * inputInterval / inputDistance
+    ? Math.max(inputInterval, remainingDistance * inputInterval / inputDistance)
     : locomotion(motion.clip) && authoredDistance > 0 ? motion.durationMs * remainingDistance / authoredDistance : motion.durationMs;
   if (now >= motion.startedAt + motion.durationMs) {
     player.from = motion.to; player.startedAt = motion.startedAt; player.duration = motion.durationMs; player.fromPose = undefined;
@@ -60,7 +62,8 @@ export function samplePlayback(player: Playback, now: number, reducedMotion = fa
   let position = motion && !reducedMotion
     ? { x: player.from.x + (target.x - player.from.x) * positionProgress, y: player.from.y + (target.y - player.from.y) * positionProgress }
     : target;
-  let facing = motion?.facing ?? player.frame.facing;
+  let facing = motion && locomotion(motion.clip) && target.x !== player.from.x
+    ? target.x < player.from.x ? 'left' as const : 'right' as const : motion?.facing ?? player.frame.facing;
   let connectorBlend = 1;
   if (motion?.via && progress < 1 && !reducedMotion) {
     const approachLength = pointDistance(player.from, motion.via);

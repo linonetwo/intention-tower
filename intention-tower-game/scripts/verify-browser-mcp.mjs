@@ -144,7 +144,7 @@ async function motionEvidence(character, clip, { travel = false, facing } = {}) 
       if(frame)await new Promise(resolve=>setTimeout(()=>requestAnimationFrame(resolve),80));
       const actor=document.querySelector(selector),stage=document.querySelector('[data-testid="scene-viewport"]'),r=actor.getBoundingClientRect(),s=stage.getBoundingClientRect(),d=window.__itSceneDebug();
       const head=actor.querySelector('[data-rig-part="head"]');
-      samples.push({at:performance.now(),clip:actor.dataset.motionClip,sequence:actor.dataset.motionSequence,facing:actor.dataset.facing,
+      samples.push({at:performance.now(),clip:actor.dataset.motionClip,sequence:actor.dataset.motionSequence,facing:actor.dataset.facing,progress:Number(actor.dataset.motionProgress),selectedActorId:d.actorId,worldPosition:{...window.__INTENTION_TEST__.state().characters[${JSON.stringify(character)}].position},
         position:{x:(r.left+r.width/2-s.left-d.cameraX)/d.scale,y:(r.bottom-s.top-d.ground)/d.scale},
         joints:[...actor.querySelectorAll('[data-rig-joint]')].map(joint=>({name:joint.dataset.rigJoint,transform:getComputedStyle(joint).transform,left:getComputedStyle(joint).left,top:getComputedStyle(joint).top})),
         animal:[...actor.querySelectorAll('[data-animal-motion]')].map(part=>({transform:getComputedStyle(part).transform,images:[...part.querySelectorAll('img')].map(img=>({src:img.currentSrc,opacity:getComputedStyle(img).opacity}))})),
@@ -152,12 +152,12 @@ async function motionEvidence(character, clip, { travel = false, facing } = {}) 
     }
     return samples;
   })()`);
+  (report.animation ??= []).push({ character, clip, samples });
   const active = samples.filter(sample => sample.clip === clip);
   assert.ok(active.length >= 2, `${character}: ${clip} remains active across sampled frames`);
   const signatures = active.map(sample => JSON.stringify(sample.joints.length ? sample.joints : sample.animal));
   assert.ok(new Set(signatures).size > 1, `${character}: ${clip} changes real joint or animal transforms over time`);
   if (travel) assert.ok(active.some(sample => Math.hypot(sample.position.x - active[0].position.x, sample.position.y - active[0].position.y) > 1), `${character}: ${clip} changes actual projected body position`);
-  (report.animation ??= []).push({ character, clip, samples });
   return samples;
 }
 try {

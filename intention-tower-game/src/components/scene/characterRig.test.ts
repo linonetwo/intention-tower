@@ -73,6 +73,20 @@ describe('shared humanoid-v1 authored rig', () => {
     expect(retargeted.pose.hip).toEqual(rising.pose.hip);
     expect(retargeted.pose.leftArm).toEqual(rising.pose.leftArm);
     expect(samplePlayback(player, 455).sitting).toBe(0);
+    const reversal = createPlayback(motion.from, false, 'right', 0);
+    acceptMotion(reversal, motion, motion.to, false, 0);
+    const beforeReversal = samplePlayback(reversal, 65);
+    const reverse = { ...motion, sequence: 2, startedAt: 65, from: motion.to, to: { x: 108, y: 300 }, facing: 'left' as const };
+    acceptMotion(reversal, reverse, reverse.to, false, 65);
+    expect(samplePlayback(reversal, 65).position).toEqual(beforeReversal.position);
+    // The authoritative reverse target is still ahead of the lagging displayed
+    // actor. Face the actual short movement and span the observed input cadence.
+    expect(samplePlayback(reversal, 129).facing).toBe('right');
+    expect(samplePlayback(reversal, 129).clip).toBe('walk');
+    const reversedAgain = { ...reverse, sequence: 3, startedAt: 130, from: reverse.to, to: { x: 98, y: 300 } };
+    acceptMotion(reversal, reversedAgain, reversedAgain.to, false, 130);
+    expect(samplePlayback(reversal, 131).facing).toBe('left');
+    expect(samplePlayback(reversal, 194).clip).toBe('walk');
   });
   it('plays connector paths continuously and reduced motion lands immediately', () => {
     const motion: SceneMotion = { sequence: 1, clip: 'climb', startedAt: 0, durationMs: 800, from: { x: 100, y: 300 }, to: { x: 110, y: 100 }, fromPosture: 'standing', toPosture: 'standing', facing: 'right' };

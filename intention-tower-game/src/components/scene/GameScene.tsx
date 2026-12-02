@@ -32,6 +32,7 @@ export const GameScene: React.FC<{ width: number; height: number }> = ({ width, 
   const notesVisible = useGameState(s => s.sceneNotebookOpen);
   const setNotesVisible = (open: boolean) => gameStore.setState({ sceneNotebookOpen: open });
   const walkRun = useRef(0);
+  const movementInFlight = useRef(Promise.resolve());
   const lastActorPosition = useRef<{ id: string | null; x: number; y: number } | null>(null);
   const actor = actorId ? world?.characters[actorId] : undefined;
   const room = activeSceneRoom(world, actorId);
@@ -122,14 +123,20 @@ export const GameScene: React.FC<{ width: number; height: number }> = ({ width, 
     const observer = new ResizeObserver(measure); observer.observe(dialogue);
     return () => observer.disconnect();
   }, [levelId, height]);
-  const move = async (dx: number) => {
-    gameStore.getState().setUiMode('micro');
-    await gameStore.getState().moveSelectedActor(dx, 0);
+  const move = (dx: number) => {
+    const movement = movementInFlight.current.then(async () => {
+      gameStore.getState().setUiMode('micro');
+      await gameStore.getState().moveSelectedActor(dx, 0);
+    });
+    movementInFlight.current = movement;
+    return movement;
   };
   const walkTo = async (x: number) => {
     const run = ++walkRun.current;
     const id = gameStore.getState().selectedActorId;
     while (run === walkRun.current && id) {
+      await movementInFlight.current;
+      if (run !== walkRun.current) break;
       const state = gameStore.getState();
       const current = state.worldState?.characters[id];
       if (!current || state.selectedActorId !== id || state.worldState?.progress.status !== 'InProgress') break;

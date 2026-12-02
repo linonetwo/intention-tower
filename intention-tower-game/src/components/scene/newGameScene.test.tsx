@@ -164,6 +164,40 @@ describe('continuous multi-room scene', () => {
     expect(screen.getByTestId('scene-room-title').textContent).toBe('Laboratory');
     expect(load).not.toHaveBeenCalled();
   });
+  it('waits for in-flight movement before reversing and serializes arrow buttons too', async () => {
+    vi.useFakeTimers();
+    const pending: (() => void)[] = [];
+    const move = vi.spyOn(gameStore.getState(), 'moveSelectedActor').mockImplementation(dx => new Promise<void>(resolve => {
+      pending.push(() => {
+        const world = gameStore.getState().worldState!, boy = world.characters.boy;
+        gameStore.setState({ worldState: { ...world, characters: { ...world.characters, boy: { ...boy, position: { x: boy.position.x + dx, y: 300 } } } } });
+        resolve();
+      });
+    }));
+    render(<GameScene width={390} height={800} />);
+    const viewport = screen.getByTestId('scene-viewport');
+    await act(async () => { fireEvent.click(viewport, { clientX: 0 }); });
+    expect(move).toHaveBeenCalledTimes(1);
+    expect(move.mock.calls[0][0]).toBe(-18);
+    await act(async () => { fireEvent.click(viewport, { clientX: 390 }); });
+    expect(move).toHaveBeenCalledTimes(1);
+    await act(async () => { pending.shift()!(); });
+    expect(move).toHaveBeenCalledTimes(2);
+    expect(move.mock.calls[1][0]).toBe(18);
+    await act(async () => { pending.shift()!(); });
+    await act(async () => { await vi.advanceTimersByTimeAsync(65); });
+    expect(move).toHaveBeenCalledTimes(3);
+    expect(move.mock.calls[2][0]).toBe(18);
+    await act(async () => { fireEvent.click(screen.getByTestId('scene-move-left')); });
+    expect(move).toHaveBeenCalledTimes(3);
+    await act(async () => { pending.shift()!(); });
+    expect(move).toHaveBeenCalledTimes(4);
+    expect(move.mock.calls[3][0]).toBe(-28);
+    await act(async () => { pending.shift()!(); });
+    await act(async () => { await vi.advanceTimersByTimeAsync(70); });
+    expect(move).toHaveBeenCalledTimes(4);
+    move.mockRestore();
+  });
   it('retains implicit legacy rooms and authoritative floor projection', () => {
     expect(activeSceneRoom({ scene: { platforms: [], connectors: [] } } as unknown as WorldState, 'boy')).toBeUndefined();
     expect(entityInRoom(undefined, undefined, 'boy')).toBe(true);
