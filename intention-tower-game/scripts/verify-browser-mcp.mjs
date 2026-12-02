@@ -4,6 +4,7 @@ import { resolve } from 'node:path';
 
 const endpoint = process.env.BROWSER_MCP_URL ?? 'http://127.0.0.1:9233/mcp';
 const output = resolve(process.env.EVIDENCE_DIR ?? 'verification-evidence');
+const pavlovOnly = process.argv.includes('--pavlov-tempo');
 await mkdir(output, { recursive: true });
 const report = { backend: 'authoritative Rust standalone MCP', screenshotSource: 'real Chromium compositor', started: new Date().toISOString(), viewports: [], learning: [], errors: [] };
 let id = 0;
@@ -71,12 +72,14 @@ const graph = world => world.characters.dog.mind_graph;
 const weight = world => graph(world).edges[edgeId]?.weight ?? 0;
 async function captureLearning(label) {
   const world = await call('snapshot');
-  report.learning.push({ label, tick: world.tick, status: world.progress.status, weight: weight(world), stats: graph(world).conditioning_stats[edgeId] ?? null, graph: graph(world) });
-  await evaluate(`window.__INTENTION_TEST__.setUiMode('graph')`);
-  if (label === 'trained') await shot(`learning-${label}`);
+  report.learning.push({ label, tick: world.tick, status: world.progress.status, weight: weight(world), stats: graph(world).conditioning_stats[edgeId] ?? null,
+    ...(pavlovOnly ? { conditioningStats: graph(world).conditioning_stats, learnedEdges: Object.values(graph(world).edges).filter(edge => edge.learn_type === 'Classical') } : { graph: graph(world) }) });
+  if (!pavlovOnly) await evaluate(`window.__INTENTION_TEST__.setUiMode('graph')`);
+  if (pavlovOnly || label === 'trained') await shot(`learning-${label}`);
   return world;
 }
 async function command(commandId) {
+  if (pavlovOnly) return clickCommand(commandId);
   // UI action, not direct graph injection: normal store command -> Rust MCP.
   await evaluate(`window.__INTENTION_TEST__.executeCommand(${JSON.stringify(commandId)})`);
   const error = await evaluate(`window.__INTENTION_TEST__.state() ? null : 'Missing state'`);
@@ -114,7 +117,15 @@ async function clickWorldX(x, fractionY) {
 }
 async function advance(count) {
   const events = [];
-  for (let i = 0; i < count; i++) events.push(...((await call('step_tick')).events ?? []));
+  for (let i = 0; i < count; i++) {
+    if (!pavlovOnly) { events.push(...((await call('step_tick')).events ?? [])); continue; }
+    const before = await call('snapshot');
+    if (before.progress.status === 'Won') break;
+    await call('click', { selector: '[data-testid="step-tick"]' });
+    await evaluate(`new Promise((resolve,reject)=>{const start=performance.now();const poll=()=>{if(window.__INTENTION_TEST__.state().tick>${before.tick})resolve(true);else if(performance.now()-start>5000)reject(new Error('Step button did not advance'));else requestAnimationFrame(poll)};poll()})`);
+    const after = await call('snapshot');
+    events.push(...after.event_log.slice(before.event_log.length));
+  }
   return events;
 }
 async function waitFinalPosture(character, posture) {
@@ -166,6 +177,7 @@ try {
   await call('set_viewport', { width: 1440, height: 900 });
   await call('open_main_menu');
   await waitReady();
+  if (pavlovOnly) await evaluate(`(()=>{const NativeAudio=window.Audio;window.__pavlovMedia=[];window.Audio=function(...args){const audio=new NativeAudio(...args);for(const type of ['playing','timeupdate','error'])audio.addEventListener(type,()=>window.__pavlovMedia.push({type,src:audio.currentSrc,time:audio.currentTime,readyState:audio.readyState,muted:audio.muted,error:audio.error?.message??null}));return audio};window.Audio.prototype=NativeAudio.prototype})()`);
   try {
   // At least one run enters the level through the actual visible menu card.
   await call('click', { selector: '[data-testid="level-card-pavlov"]' });
@@ -180,8 +192,13 @@ try {
   await call('click', { selector: '[data-testid="scene-move-left"]' });
   await call('click', { selector: '[data-testid="step-tick"]' });
   await clickMode('observe');
-  await evaluate(`window.__INTENTION_TEST__.selectActor('pavlov');window.__INTENTION_TEST__.selectTarget('dog');window.__INTENTION_TEST__.setAutoStep(false)`);
-  await command('ring-bell'); await advance(11);
+  await call('click', { selector: '[data-testid="scene-character-pavlov"]' });
+  await call('click', { selector: '[data-testid="scene-select-target"]' });
+  await call('click', { selector: '[data-testid="scene-character-dog"]' });
+  await call('click', { selector: '[data-testid="experiment-menu-open"]' });
+  if (await evaluate(`document.querySelector('[data-testid="auto-step-command"]').className.includes('contained')`)) await call('click', { selector: '[data-testid="auto-step-command"]' });
+  await closeNotebook();
+  await command('ring-bell'); await advance(20);
   const baseline = await captureLearning('untrained');
   assert.equal(weight(baseline), 0, 'Untrained bell must not create association');
   assert.notEqual(baseline.progress.status, 'Won');
@@ -199,28 +216,56 @@ try {
       learningEvents.push(...await advance(1));
       await motionEvidence('dog', 'eat');
       await shot('animation-dog-feeding');
-      learningEvents.push(...await advance(10));
+      learningEvents.push(...await advance(20));
       await shot('learning-real-command-buttons');
       report.realCommandButtons = ['command-ring-bell', 'command-feed'];
     } else {
       await command('ring-bell'); await advance(1);
-      await command('feed'); learningEvents.push(...await advance(11));
+      await command('feed'); learningEvents.push(...await advance(20));
     }
   }
   const trained = await captureLearning('trained');
   assert.ok(weight(trained) >= 0.3, 'Paired training must establish real association');
   assert.ok(learningEvents.some(event => event.LearningUpdated?.edge_id === edgeId && event.LearningUpdated.dopamine_spent > 0), 'Real association learning consumes dopamine');
   assert.ok(graph(trained).conditioning_stats[edgeId].paired_trials >= 3);
-  await command('ring-bell'); await advance(11);
+  if (pavlovOnly) {
+    report.rewardLearning = learningEvents.filter(event => event.LearningUpdated?.edge_id === edgeId);
+    await call('click', { selector: '[data-testid="mode-graph"]' });
+    await shot('learning-trained-graph');
+    await call('click', { selector: '[data-testid="mode-graph"]' });
+  }
+  await command('ring-bell'); await advance(20);
   const independent = await captureLearning('independent-bell');
   assert.ok(graph(independent).conditioning_stats[edgeId].independent_responses >= 1);
-  assert.equal(independent.progress.status, 'Won', 'Actual independent response must win tutorial');
+  assert.notEqual(independent.progress.status, 'Won', 'Fast positive response alone cannot establish slow-cue discrimination');
+  for (let probe = 0; probe < 2; probe++) {
+    const beforeProbe = await call('snapshot');
+    await clickCommand('ring-slow-metronome');
+    await advance(20);
+    const completedProbe = await captureLearning(`slow-window-${probe + 1}`);
+    assert.ok(completedProbe.tick - beforeProbe.tick >= 12, 'Slow probe needs a completed observation window');
+  }
+  const discrimination = await captureLearning('slow-discrimination');
+  const quiet = Object.values(graph(discrimination).conditioning_stats).filter(stats => stats.source_schema_id === 'it:concept/hear-slow-metronome' && stats.trained_source_schema_id === 'it:concept/hear-metronome').reduce((sum, stats) => sum + stats.quiet_probes, 0);
+  assert.ok(quiet >= 2, 'Two completed slow-cue windows must record real quiet probes');
+  assert.ok(!Object.values(graph(discrimination).edges).some(edge => graph(discrimination).nodes[edge.source_instance_id]?.schema_id === 'it:concept/hear-slow-metronome' && graph(discrimination).nodes[edge.target_instance_id]?.schema_id === 'it:concept/salivate'), 'Quiet evidence does not invent a slow-cue association edge');
+  assert.equal(discrimination.progress.status, 'Won');
+  report.slowDiscrimination = { quietProbes: quiet, tick: discrimination.tick, status: discrimination.progress.status };
+  if (pavlovOnly) {
+    report.audio = await evaluate(`window.__pavlovMedia`);
+    for (const tempo of ['fast','slow']) {
+      assert.ok(report.audio.some(event => event.src.endsWith('metronome-'+tempo+'.wav') && event.type === 'playing' && event.readyState >= 2 && !event.muted), `${tempo} metronome actually plays in Chromium`);
+      assert.ok(report.audio.some(event => event.src.endsWith('metronome-'+tempo+'.wav') && event.type === 'timeupdate' && event.time > 0 && !event.muted), `${tempo} media playback time advances`);
+    }
+    assert.ok(!report.audio.some(event => event.type === 'error'), 'No metronome decoding error');
+  }
   } catch (error) {
     report.learningFailure = String(error);
     await shot('learning-failure');
     process.exitCode = 1;
   }
 
+  if (!pavlovOnly) {
   try {
     await load('smart-cat');
     await evaluate(`window.__INTENTION_TEST__.setAutoStep(false)`);
@@ -553,6 +598,7 @@ try {
         process.exitCode = 1;
       }
     }
+  }
   }
   report.errors = await call('browser_errors');
   assert.deepEqual(report.errors, [], 'Uncaught browser errors');

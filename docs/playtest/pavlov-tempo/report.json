@@ -1,0 +1,1700 @@
+{
+  "backend": "authoritative Rust standalone MCP",
+  "screenshotSource": "real Chromium compositor",
+  "started": "2026-12-02T13:58:10.322Z",
+  "viewports": [],
+  "learning": [
+    {
+      "label": "untrained",
+      "tick": 21,
+      "status": "InProgress",
+      "weight": 0,
+      "stats": {
+        "independent_responses": 0,
+        "omitted_rewards": 1,
+        "paired_trials": 0,
+        "quiet_probes": 0,
+        "source_schema_id": "it:concept/hear-metronome",
+        "target_schema_id": "it:concept/salivate",
+        "trained_source_schema_id": null
+      },
+      "conditioningStats": {
+        "learned_obs_it_concept_hear-metronome_dog-salivate": {
+          "independent_responses": 0,
+          "omitted_rewards": 1,
+          "paired_trials": 0,
+          "quiet_probes": 0,
+          "source_schema_id": "it:concept/hear-metronome",
+          "target_schema_id": "it:concept/salivate",
+          "trained_source_schema_id": null
+        }
+      },
+      "learnedEdges": [
+        {
+          "decay_rate_per_tick": 0,
+          "edge_id": "food-to-salivate",
+          "evidence": {
+            "co_occurrence_count": 0,
+            "last_co_occurred_at": 0,
+            "social_dopamine_spent": 0,
+            "window_sec": 10
+          },
+          "learn_type": "Classical",
+          "learnable": false,
+          "polarity": "Excitatory",
+          "source_instance_id": "obs_it_concept_see-food",
+          "target_instance_id": "dog-salivate",
+          "weight": 0.9
+        },
+        {
+          "decay_rate_per_tick": 0,
+          "edge_id": "hunger-to-want-eat",
+          "evidence": {
+            "co_occurrence_count": 0,
+            "last_co_occurred_at": 0,
+            "social_dopamine_spent": 0,
+            "window_sec": 10
+          },
+          "learn_type": "Classical",
+          "learnable": false,
+          "polarity": "Excitatory",
+          "source_instance_id": "dog-hunger",
+          "target_instance_id": "__managed:hunger-spawn-want-eat",
+          "weight": 0.9
+        }
+      ]
+    },
+    {
+      "label": "trained",
+      "tick": 127,
+      "status": "InProgress",
+      "weight": 0.67232,
+      "stats": {
+        "independent_responses": 0,
+        "omitted_rewards": 1,
+        "paired_trials": 5,
+        "quiet_probes": 0,
+        "source_schema_id": "it:concept/hear-metronome",
+        "target_schema_id": "it:concept/salivate",
+        "trained_source_schema_id": null
+      },
+      "conditioningStats": {
+        "learned_obs_it_concept_hear-metronome_dog-salivate": {
+          "independent_responses": 0,
+          "omitted_rewards": 1,
+          "paired_trials": 5,
+          "quiet_probes": 0,
+          "source_schema_id": "it:concept/hear-metronome",
+          "target_schema_id": "it:concept/salivate",
+          "trained_source_schema_id": null
+        }
+      },
+      "learnedEdges": [
+        {
+          "decay_rate_per_tick": 0,
+          "edge_id": "food-to-salivate",
+          "evidence": {
+            "co_occurrence_count": 0,
+            "last_co_occurred_at": 0,
+            "social_dopamine_spent": 0,
+            "window_sec": 10
+          },
+          "learn_type": "Classical",
+          "learnable": false,
+          "polarity": "Excitatory",
+          "source_instance_id": "obs_it_concept_see-food",
+          "target_instance_id": "dog-salivate",
+          "weight": 0.9
+        },
+        {
+          "decay_rate_per_tick": 0,
+          "edge_id": "hunger-to-want-eat",
+          "evidence": {
+            "co_occurrence_count": 0,
+            "last_co_occurred_at": 0,
+            "social_dopamine_spent": 0,
+            "window_sec": 10
+          },
+          "learn_type": "Classical",
+          "learnable": false,
+          "polarity": "Excitatory",
+          "source_instance_id": "dog-hunger",
+          "target_instance_id": "__managed:hunger-spawn-want-eat",
+          "weight": 0.9
+        },
+        {
+          "decay_rate_per_tick": 0,
+          "edge_id": "learned_obs_it_concept_hear-metronome_dog-salivate",
+          "evidence": {
+            "co_occurrence_count": 5,
+            "last_co_occurred_at": 108,
+            "social_dopamine_spent": 0,
+            "window_sec": 1
+          },
+          "learn_type": "Classical",
+          "learnable": true,
+          "polarity": "Excitatory",
+          "source_instance_id": "obs_it_concept_hear-metronome",
+          "target_instance_id": "dog-salivate",
+          "weight": 0.67232
+        }
+      ]
+    },
+    {
+      "label": "independent-bell",
+      "tick": 147,
+      "status": "InProgress",
+      "weight": 0.537856,
+      "stats": {
+        "independent_responses": 1,
+        "omitted_rewards": 2,
+        "paired_trials": 5,
+        "quiet_probes": 0,
+        "source_schema_id": "it:concept/hear-metronome",
+        "target_schema_id": "it:concept/salivate",
+        "trained_source_schema_id": null
+      },
+      "conditioningStats": {
+        "learned_obs_it_concept_hear-metronome_dog-salivate": {
+          "independent_responses": 1,
+          "omitted_rewards": 2,
+          "paired_trials": 5,
+          "quiet_probes": 0,
+          "source_schema_id": "it:concept/hear-metronome",
+          "target_schema_id": "it:concept/salivate",
+          "trained_source_schema_id": null
+        }
+      },
+      "learnedEdges": [
+        {
+          "decay_rate_per_tick": 0,
+          "edge_id": "food-to-salivate",
+          "evidence": {
+            "co_occurrence_count": 0,
+            "last_co_occurred_at": 0,
+            "social_dopamine_spent": 0,
+            "window_sec": 10
+          },
+          "learn_type": "Classical",
+          "learnable": false,
+          "polarity": "Excitatory",
+          "source_instance_id": "obs_it_concept_see-food",
+          "target_instance_id": "dog-salivate",
+          "weight": 0.9
+        },
+        {
+          "decay_rate_per_tick": 0,
+          "edge_id": "hunger-to-want-eat",
+          "evidence": {
+            "co_occurrence_count": 0,
+            "last_co_occurred_at": 0,
+            "social_dopamine_spent": 0,
+            "window_sec": 10
+          },
+          "learn_type": "Classical",
+          "learnable": false,
+          "polarity": "Excitatory",
+          "source_instance_id": "dog-hunger",
+          "target_instance_id": "__managed:hunger-spawn-want-eat",
+          "weight": 0.9
+        },
+        {
+          "decay_rate_per_tick": 0,
+          "edge_id": "learned_obs_it_concept_hear-metronome_dog-salivate",
+          "evidence": {
+            "co_occurrence_count": 5,
+            "last_co_occurred_at": 108,
+            "social_dopamine_spent": 0,
+            "window_sec": 1
+          },
+          "learn_type": "Classical",
+          "learnable": true,
+          "polarity": "Excitatory",
+          "source_instance_id": "obs_it_concept_hear-metronome",
+          "target_instance_id": "dog-salivate",
+          "weight": 0.537856
+        }
+      ]
+    },
+    {
+      "label": "slow-window-1",
+      "tick": 167,
+      "status": "InProgress",
+      "weight": 0.537856,
+      "stats": {
+        "independent_responses": 1,
+        "omitted_rewards": 2,
+        "paired_trials": 5,
+        "quiet_probes": 0,
+        "source_schema_id": "it:concept/hear-metronome",
+        "target_schema_id": "it:concept/salivate",
+        "trained_source_schema_id": null
+      },
+      "conditioningStats": {
+        "learned_obs_it_concept_hear-metronome_dog-salivate": {
+          "independent_responses": 1,
+          "omitted_rewards": 2,
+          "paired_trials": 5,
+          "quiet_probes": 0,
+          "source_schema_id": "it:concept/hear-metronome",
+          "target_schema_id": "it:concept/salivate",
+          "trained_source_schema_id": null
+        },
+        "learned_obs_it_concept_hear-slow-metronome_dog-salivate": {
+          "independent_responses": 0,
+          "omitted_rewards": 1,
+          "paired_trials": 0,
+          "quiet_probes": 1,
+          "source_schema_id": "it:concept/hear-slow-metronome",
+          "target_schema_id": "it:concept/salivate",
+          "trained_source_schema_id": "it:concept/hear-metronome"
+        }
+      },
+      "learnedEdges": [
+        {
+          "decay_rate_per_tick": 0,
+          "edge_id": "food-to-salivate",
+          "evidence": {
+            "co_occurrence_count": 0,
+            "last_co_occurred_at": 0,
+            "social_dopamine_spent": 0,
+            "window_sec": 10
+          },
+          "learn_type": "Classical",
+          "learnable": false,
+          "polarity": "Excitatory",
+          "source_instance_id": "obs_it_concept_see-food",
+          "target_instance_id": "dog-salivate",
+          "weight": 0.9
+        },
+        {
+          "decay_rate_per_tick": 0,
+          "edge_id": "hunger-to-want-eat",
+          "evidence": {
+            "co_occurrence_count": 0,
+            "last_co_occurred_at": 0,
+            "social_dopamine_spent": 0,
+            "window_sec": 10
+          },
+          "learn_type": "Classical",
+          "learnable": false,
+          "polarity": "Excitatory",
+          "source_instance_id": "dog-hunger",
+          "target_instance_id": "__managed:hunger-spawn-want-eat",
+          "weight": 0.9
+        },
+        {
+          "decay_rate_per_tick": 0,
+          "edge_id": "learned_obs_it_concept_hear-metronome_dog-salivate",
+          "evidence": {
+            "co_occurrence_count": 5,
+            "last_co_occurred_at": 108,
+            "social_dopamine_spent": 0,
+            "window_sec": 1
+          },
+          "learn_type": "Classical",
+          "learnable": true,
+          "polarity": "Excitatory",
+          "source_instance_id": "obs_it_concept_hear-metronome",
+          "target_instance_id": "dog-salivate",
+          "weight": 0.537856
+        }
+      ]
+    },
+    {
+      "label": "slow-window-2",
+      "tick": 179,
+      "status": "Won",
+      "weight": 0.537856,
+      "stats": {
+        "independent_responses": 1,
+        "omitted_rewards": 2,
+        "paired_trials": 5,
+        "quiet_probes": 0,
+        "source_schema_id": "it:concept/hear-metronome",
+        "target_schema_id": "it:concept/salivate",
+        "trained_source_schema_id": null
+      },
+      "conditioningStats": {
+        "learned_obs_it_concept_hear-metronome_dog-salivate": {
+          "independent_responses": 1,
+          "omitted_rewards": 2,
+          "paired_trials": 5,
+          "quiet_probes": 0,
+          "source_schema_id": "it:concept/hear-metronome",
+          "target_schema_id": "it:concept/salivate",
+          "trained_source_schema_id": null
+        },
+        "learned_obs_it_concept_hear-slow-metronome_dog-salivate": {
+          "independent_responses": 0,
+          "omitted_rewards": 2,
+          "paired_trials": 0,
+          "quiet_probes": 2,
+          "source_schema_id": "it:concept/hear-slow-metronome",
+          "target_schema_id": "it:concept/salivate",
+          "trained_source_schema_id": "it:concept/hear-metronome"
+        }
+      },
+      "learnedEdges": [
+        {
+          "decay_rate_per_tick": 0,
+          "edge_id": "food-to-salivate",
+          "evidence": {
+            "co_occurrence_count": 0,
+            "last_co_occurred_at": 0,
+            "social_dopamine_spent": 0,
+            "window_sec": 10
+          },
+          "learn_type": "Classical",
+          "learnable": false,
+          "polarity": "Excitatory",
+          "source_instance_id": "obs_it_concept_see-food",
+          "target_instance_id": "dog-salivate",
+          "weight": 0.9
+        },
+        {
+          "decay_rate_per_tick": 0,
+          "edge_id": "hunger-to-want-eat",
+          "evidence": {
+            "co_occurrence_count": 0,
+            "last_co_occurred_at": 0,
+            "social_dopamine_spent": 0,
+            "window_sec": 10
+          },
+          "learn_type": "Classical",
+          "learnable": false,
+          "polarity": "Excitatory",
+          "source_instance_id": "dog-hunger",
+          "target_instance_id": "__managed:hunger-spawn-want-eat",
+          "weight": 0.9
+        },
+        {
+          "decay_rate_per_tick": 0,
+          "edge_id": "learned_obs_it_concept_hear-metronome_dog-salivate",
+          "evidence": {
+            "co_occurrence_count": 5,
+            "last_co_occurred_at": 108,
+            "social_dopamine_spent": 0,
+            "window_sec": 1
+          },
+          "learn_type": "Classical",
+          "learnable": true,
+          "polarity": "Excitatory",
+          "source_instance_id": "obs_it_concept_hear-metronome",
+          "target_instance_id": "dog-salivate",
+          "weight": 0.537856
+        }
+      ]
+    },
+    {
+      "label": "slow-discrimination",
+      "tick": 179,
+      "status": "Won",
+      "weight": 0.537856,
+      "stats": {
+        "independent_responses": 1,
+        "omitted_rewards": 2,
+        "paired_trials": 5,
+        "quiet_probes": 0,
+        "source_schema_id": "it:concept/hear-metronome",
+        "target_schema_id": "it:concept/salivate",
+        "trained_source_schema_id": null
+      },
+      "conditioningStats": {
+        "learned_obs_it_concept_hear-metronome_dog-salivate": {
+          "independent_responses": 1,
+          "omitted_rewards": 2,
+          "paired_trials": 5,
+          "quiet_probes": 0,
+          "source_schema_id": "it:concept/hear-metronome",
+          "target_schema_id": "it:concept/salivate",
+          "trained_source_schema_id": null
+        },
+        "learned_obs_it_concept_hear-slow-metronome_dog-salivate": {
+          "independent_responses": 0,
+          "omitted_rewards": 2,
+          "paired_trials": 0,
+          "quiet_probes": 2,
+          "source_schema_id": "it:concept/hear-slow-metronome",
+          "target_schema_id": "it:concept/salivate",
+          "trained_source_schema_id": "it:concept/hear-metronome"
+        }
+      },
+      "learnedEdges": [
+        {
+          "decay_rate_per_tick": 0,
+          "edge_id": "food-to-salivate",
+          "evidence": {
+            "co_occurrence_count": 0,
+            "last_co_occurred_at": 0,
+            "social_dopamine_spent": 0,
+            "window_sec": 10
+          },
+          "learn_type": "Classical",
+          "learnable": false,
+          "polarity": "Excitatory",
+          "source_instance_id": "obs_it_concept_see-food",
+          "target_instance_id": "dog-salivate",
+          "weight": 0.9
+        },
+        {
+          "decay_rate_per_tick": 0,
+          "edge_id": "hunger-to-want-eat",
+          "evidence": {
+            "co_occurrence_count": 0,
+            "last_co_occurred_at": 0,
+            "social_dopamine_spent": 0,
+            "window_sec": 10
+          },
+          "learn_type": "Classical",
+          "learnable": false,
+          "polarity": "Excitatory",
+          "source_instance_id": "dog-hunger",
+          "target_instance_id": "__managed:hunger-spawn-want-eat",
+          "weight": 0.9
+        },
+        {
+          "decay_rate_per_tick": 0,
+          "edge_id": "learned_obs_it_concept_hear-metronome_dog-salivate",
+          "evidence": {
+            "co_occurrence_count": 5,
+            "last_co_occurred_at": 108,
+            "social_dopamine_spent": 0,
+            "window_sec": 1
+          },
+          "learn_type": "Classical",
+          "learnable": true,
+          "polarity": "Excitatory",
+          "source_instance_id": "obs_it_concept_hear-metronome",
+          "target_instance_id": "dog-salivate",
+          "weight": 0.537856
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "fonts": {
+    "family": "Intention CJK",
+    "checks": 10,
+    "failures": [],
+    "passed": true,
+    "lastCheck": {
+      "family": "Intention CJK",
+      "font": "12px \"Intention CJK\"",
+      "text": "中文图谱学习奖励巴甫洛夫聪明猫",
+      "loadedFaces": [
+        {
+          "family": "Intention CJK",
+          "status": "loaded"
+        }
+      ],
+      "checked": true,
+      "passed": true
+    }
+  },
+  "animation": [
+    {
+      "character": "pavlov",
+      "clip": "interact",
+      "samples": [
+        {
+          "at": 7454,
+          "clip": "interact",
+          "sequence": "4",
+          "facing": "right",
+          "progress": 0,
+          "selectedActorId": "pavlov",
+          "worldPosition": {
+            "x": 200,
+            "y": 300
+          },
+          "position": {
+            "x": 200,
+            "y": 0
+          },
+          "joints": [
+            {
+              "name": "hip",
+              "transform": "none",
+              "left": "128px",
+              "top": "145.4px"
+            },
+            {
+              "name": "left-leg",
+              "transform": "matrix(0.984141, -0.177389, 0.177389, 0.984141, 0, 0)",
+              "left": "-8px",
+              "top": "0px"
+            },
+            {
+              "name": "left-leg-lower",
+              "transform": "matrix(0.941997, 0.335621, -0.335621, 0.941997, 0, 0)",
+              "left": "0px",
+              "top": "46px"
+            },
+            {
+              "name": "right-leg",
+              "transform": "matrix(0.984141, -0.177389, 0.177389, 0.984141, 0, 0)",
+              "left": "8px",
+              "top": "0px"
+            },
+            {
+              "name": "right-leg-lower",
+              "transform": "matrix(0.941997, 0.335621, -0.335621, 0.941997, 0, 0)",
+              "left": "0px",
+              "top": "46px"
+            },
+            {
+              "name": "torso",
+              "transform": "matrix(1, 0, 0, 1, 0, 0)",
+              "left": "0px",
+              "top": "0px"
+            },
+            {
+              "name": "right-arm",
+              "transform": "matrix(0.992546, -0.121869, 0.121869, 0.992546, 0, 0)",
+              "left": "18px",
+              "top": "-58px"
+            },
+            {
+              "name": "right-arm-lower",
+              "transform": "matrix(0.990268, 0.139173, -0.139173, 0.990268, 0, 0)",
+              "left": "0px",
+              "top": "39px"
+            },
+            {
+              "name": "head",
+              "transform": "matrix(1, 0, 0, 1, 0, 0)",
+              "left": "0px",
+              "top": "-72px"
+            },
+            {
+              "name": "left-arm",
+              "transform": "matrix(0.992546, 0.121869, -0.121869, 0.992546, 0, 0)",
+              "left": "-24px",
+              "top": "-58px"
+            },
+            {
+              "name": "left-arm-lower",
+              "transform": "matrix(0.990268, -0.139173, 0.139173, 0.990268, 0, 0)",
+              "left": "0px",
+              "top": "39px"
+            }
+          ],
+          "animal": [],
+          "head": {
+            "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/scientist.png?rev=1",
+            "width": 56,
+            "height": 56
+          }
+        },
+        {
+          "at": 7545.799999952316,
+          "clip": "interact",
+          "sequence": "4",
+          "facing": "right",
+          "progress": 0.12261538439530621,
+          "selectedActorId": "pavlov",
+          "worldPosition": {
+            "x": 200,
+            "y": 300
+          },
+          "position": {
+            "x": 200,
+            "y": 0
+          },
+          "joints": [
+            {
+              "name": "hip",
+              "transform": "none",
+              "left": "128px",
+              "top": "145.375px"
+            },
+            {
+              "name": "left-leg",
+              "transform": "matrix(0.984417, -0.175848, 0.175848, 0.984417, 0, 0)",
+              "left": "-8px",
+              "top": "0px"
+            },
+            {
+              "name": "left-leg-lower",
+              "transform": "matrix(0.943001, 0.33279, -0.33279, 0.943001, 0, 0)",
+              "left": "0px",
+              "top": "46px"
+            },
+            {
+              "name": "right-leg",
+              "transform": "matrix(0.984417, -0.175848, 0.175848, 0.984417, 0, 0)",
+              "left": "8px",
+              "top": "0px"
+            },
+            {
+              "name": "right-leg-lower",
+              "transform": "matrix(0.943001, 0.33279, -0.33279, 0.943001, 0, 0)",
+              "left": "0px",
+              "top": "46px"
+            },
+            {
+              "name": "torso",
+              "transform": "matrix(0.999651, -0.0264065, 0.0264065, 0.999651, 0, 0)",
+              "left": "0px",
+              "top": "0px"
+            },
+            {
+              "name": "right-arm",
+              "transform": "matrix(0.992546, -0.121869, 0.121869, 0.992546, 0, 0)",
+              "left": "18px",
+              "top": "-58px"
+            },
+            {
+              "name": "right-arm-lower",
+              "transform": "matrix(0.990268, 0.139173, -0.139173, 0.990268, 0, 0)",
+              "left": "0px",
+              "top": "39px"
+            },
+            {
+              "name": "head",
+              "transform": "matrix(1, 0, 0, 1, 0, 0)",
+              "left": "0px",
+              "top": "-72px"
+            },
+            {
+              "name": "left-arm",
+              "transform": "matrix(0.999492, -0.0318776, 0.0318776, 0.999492, 0, 0)",
+              "left": "-24px",
+              "top": "-58px"
+            },
+            {
+              "name": "left-arm-lower",
+              "transform": "matrix(0.985135, -0.171782, 0.171782, 0.985135, 0, 0)",
+              "left": "0px",
+              "top": "39px"
+            }
+          ],
+          "animal": [],
+          "head": {
+            "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/scientist.png?rev=1",
+            "width": 56,
+            "height": 56
+          }
+        },
+        {
+          "at": 7652.299999952316,
+          "clip": "interact",
+          "sequence": "4",
+          "facing": "right",
+          "progress": 0.27646153824146,
+          "selectedActorId": "pavlov",
+          "worldPosition": {
+            "x": 200,
+            "y": 300
+          },
+          "position": {
+            "x": 200,
+            "y": 0
+          },
+          "joints": [
+            {
+              "name": "hip",
+              "transform": "none",
+              "left": "128px",
+              "top": "145.314px"
+            },
+            {
+              "name": "left-leg",
+              "transform": "matrix(0.985114, -0.171901, 0.171901, 0.985114, 0, 0)",
+              "left": "-8px",
+              "top": "0px"
+            },
+            {
+              "name": "left-leg-lower",
+              "transform": "matrix(0.945531, 0.325533, -0.325533, 0.945531, 0, 0)",
+              "left": "0px",
+              "top": "46px"
+            },
+            {
+              "name": "right-leg",
+              "transform": "matrix(0.985114, -0.171901, 0.171901, 0.985114, 0, 0)",
+              "left": "8px",
+              "top": "0px"
+            },
+            {
+              "name": "right-leg-lower",
+              "transform": "matrix(0.945531, 0.325533, -0.325533, 0.945531, 0, 0)",
+              "left": "0px",
+              "top": "46px"
+            },
+            {
+              "name": "torso",
+              "transform": "matrix(0.992561, -0.121748, 0.121748, 0.992561, 0, 0)",
+              "left": "0px",
+              "top": "0px"
+            },
+            {
+              "name": "right-arm",
+              "transform": "matrix(0.992546, -0.121869, 0.121869, 0.992546, 0, 0)",
+              "left": "18px",
+              "top": "-58px"
+            },
+            {
+              "name": "right-arm-lower",
+              "transform": "matrix(0.990268, 0.139173, -0.139173, 0.990268, 0, 0)",
+              "left": "0px",
+              "top": "39px"
+            },
+            {
+              "name": "head",
+              "transform": "matrix(1, 0, 0, 1, 0, 0)",
+              "left": "0px",
+              "top": "-72px"
+            },
+            {
+              "name": "left-arm",
+              "transform": "matrix(0.831058, -0.556186, 0.556186, 0.831058, 0, 0)",
+              "left": "-24px",
+              "top": "-58px"
+            },
+            {
+              "name": "left-arm-lower",
+              "transform": "matrix(0.957615, -0.28805, 0.28805, 0.957615, 0, 0)",
+              "left": "0px",
+              "top": "39px"
+            }
+          ],
+          "animal": [],
+          "head": {
+            "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/scientist.png?rev=1",
+            "width": 56,
+            "height": 56
+          }
+        }
+      ]
+    },
+    {
+      "character": "dog",
+      "clip": "eat",
+      "samples": [
+        {
+          "at": 7970.799999952316,
+          "clip": "eat",
+          "sequence": "1",
+          "facing": "left",
+          "progress": 0.034333333386315036,
+          "selectedActorId": "pavlov",
+          "worldPosition": {
+            "x": 400,
+            "y": 300
+          },
+          "position": {
+            "x": 400,
+            "y": 0
+          },
+          "joints": [],
+          "animal": [
+            {
+              "transform": "matrix(0.999998, 0.00202266, -0.00201119, 0.994324, 0, 0)",
+              "images": [
+                {
+                  "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/sideview/animals/dog-idle.png?rev=1",
+                  "opacity": "1"
+                }
+              ]
+            }
+          ],
+          "head": null
+        },
+        {
+          "at": 8065.100000143051,
+          "clip": "eat",
+          "sequence": "1",
+          "facing": "left",
+          "progress": 0.10844444449742595,
+          "selectedActorId": "pavlov",
+          "worldPosition": {
+            "x": 400,
+            "y": 300
+          },
+          "position": {
+            "x": 400,
+            "y": 0
+          },
+          "joints": [],
+          "animal": [
+            {
+              "transform": "matrix(0.99981, 0.0194848, -0.0193453, 0.992653, 0, 0)",
+              "images": [
+                {
+                  "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/sideview/animals/dog-idle.png?rev=1",
+                  "opacity": "1"
+                }
+              ]
+            }
+          ],
+          "head": null
+        },
+        {
+          "at": 8148.900000095367,
+          "clip": "eat",
+          "sequence": "1",
+          "facing": "left",
+          "progress": 0.21966666671964857,
+          "selectedActorId": "pavlov",
+          "worldPosition": {
+            "x": 400,
+            "y": 300
+          },
+          "position": {
+            "x": 400,
+            "y": 0
+          },
+          "joints": [],
+          "animal": [
+            {
+              "transform": "matrix(0.997499, 0.0706759, -0.0700336, 0.988434, 0, 0)",
+              "images": [
+                {
+                  "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/sideview/animals/dog-idle.png?rev=1",
+                  "opacity": "1"
+                }
+              ]
+            }
+          ],
+          "head": null
+        }
+      ]
+    }
+  ],
+  "realCommandButtons": [
+    "command-ring-bell",
+    "command-feed"
+  ],
+  "rewardLearning": [
+    {
+      "LearningUpdated": {
+        "character_id": "dog",
+        "dopamine_spent": 0.05,
+        "edge_id": "learned_obs_it_concept_hear-metronome_dog-salivate",
+        "new_weight": 0.2,
+        "old_weight": 0,
+        "phase": "created",
+        "prediction": 0,
+        "prediction_error": 1,
+        "reward": 1,
+        "source_id": "obs_it_concept_hear-metronome",
+        "target_id": "dog-salivate"
+      }
+    },
+    {
+      "LearningUpdated": {
+        "character_id": "dog",
+        "dopamine_spent": 0.04000000000000001,
+        "edge_id": "learned_obs_it_concept_hear-metronome_dog-salivate",
+        "new_weight": 0.36000000000000004,
+        "old_weight": 0.2,
+        "phase": "reinforced",
+        "prediction": 0.2,
+        "prediction_error": 0.8,
+        "reward": 1,
+        "source_id": "obs_it_concept_hear-metronome",
+        "target_id": "dog-salivate"
+      }
+    },
+    {
+      "LearningUpdated": {
+        "character_id": "dog",
+        "dopamine_spent": 0.03199999999999999,
+        "edge_id": "learned_obs_it_concept_hear-metronome_dog-salivate",
+        "new_weight": 0.488,
+        "old_weight": 0.36000000000000004,
+        "phase": "reinforced",
+        "prediction": 0.36000000000000004,
+        "prediction_error": 0.6399999999999999,
+        "reward": 1,
+        "source_id": "obs_it_concept_hear-metronome",
+        "target_id": "dog-salivate"
+      }
+    },
+    {
+      "LearningUpdated": {
+        "character_id": "dog",
+        "dopamine_spent": 0.02560000000000001,
+        "edge_id": "learned_obs_it_concept_hear-metronome_dog-salivate",
+        "new_weight": 0.5904,
+        "old_weight": 0.488,
+        "phase": "reinforced",
+        "prediction": 0.488,
+        "prediction_error": 0.512,
+        "reward": 1,
+        "source_id": "obs_it_concept_hear-metronome",
+        "target_id": "dog-salivate"
+      }
+    },
+    {
+      "LearningUpdated": {
+        "character_id": "dog",
+        "dopamine_spent": 0.020479999999999998,
+        "edge_id": "learned_obs_it_concept_hear-metronome_dog-salivate",
+        "new_weight": 0.67232,
+        "old_weight": 0.5904,
+        "phase": "reinforced",
+        "prediction": 0.5904,
+        "prediction_error": 0.40959999999999996,
+        "reward": 1,
+        "source_id": "obs_it_concept_hear-metronome",
+        "target_id": "dog-salivate"
+      }
+    }
+  ],
+  "slowDiscrimination": {
+    "quietProbes": 2,
+    "tick": 179,
+    "status": "Won"
+  },
+  "audio": [
+    {
+      "type": "timeupdate",
+      "src": "http://127.0.0.1:4173/audio/metronome-fast.wav",
+      "time": 0,
+      "readyState": 0,
+      "muted": false,
+      "error": null
+    },
+    {
+      "type": "playing",
+      "src": "http://127.0.0.1:4173/audio/metronome-fast.wav",
+      "time": 0,
+      "readyState": 4,
+      "muted": false,
+      "error": null
+    },
+    {
+      "type": "timeupdate",
+      "src": "http://127.0.0.1:4173/audio/metronome-fast.wav",
+      "time": 0.138286,
+      "readyState": 4,
+      "muted": false,
+      "error": null
+    },
+    {
+      "type": "timeupdate",
+      "src": "http://127.0.0.1:4173/audio/metronome-fast.wav",
+      "time": 0.403798,
+      "readyState": 4,
+      "muted": false,
+      "error": null
+    },
+    {
+      "type": "timeupdate",
+      "src": "http://127.0.0.1:4173/audio/metronome-fast.wav",
+      "time": 0.669443,
+      "readyState": 4,
+      "muted": false,
+      "error": null
+    },
+    {
+      "type": "timeupdate",
+      "src": "http://127.0.0.1:4173/audio/metronome-fast.wav",
+      "time": 0.935317,
+      "readyState": 4,
+      "muted": false,
+      "error": null
+    },
+    {
+      "type": "timeupdate",
+      "src": "http://127.0.0.1:4173/audio/metronome-fast.wav",
+      "time": 1.203925,
+      "readyState": 4,
+      "muted": false,
+      "error": null
+    },
+    {
+      "type": "timeupdate",
+      "src": "http://127.0.0.1:4173/audio/metronome-fast.wav",
+      "time": 1.467234,
+      "readyState": 4,
+      "muted": false,
+      "error": null
+    },
+    {
+      "type": "timeupdate",
+      "src": "http://127.0.0.1:4173/audio/metronome-fast.wav",
+      "time": 1.734174,
+      "readyState": 4,
+      "muted": false,
+      "error": null
+    },
+    {
+      "type": "timeupdate",
+      "src": "http://127.0.0.1:4173/audio/metronome-fast.wav",
+      "time": 1.997649,
+      "readyState": 4,
+      "muted": false,
+      "error": null
+    },
+    {
+      "type": "timeupdate",
+      "src": "http://127.0.0.1:4173/audio/metronome-fast.wav",
+      "time": 2.15,
+      "readyState": 4,
+      "muted": false,
+      "error": null
+    },
+    {
+      "type": "playing",
+      "src": "http://127.0.0.1:4173/audio/metronome-fast.wav",
+      "time": 0.000019,
+      "readyState": 4,
+      "muted": false,
+      "error": null
+    },
+    {
+      "type": "timeupdate",
+      "src": "http://127.0.0.1:4173/audio/metronome-fast.wav",
+      "time": 0.20137,
+      "readyState": 4,
+      "muted": false,
+      "error": null
+    },
+    {
+      "type": "timeupdate",
+      "src": "http://127.0.0.1:4173/audio/metronome-fast.wav",
+      "time": 0.468815,
+      "readyState": 4,
+      "muted": false,
+      "error": null
+    },
+    {
+      "type": "timeupdate",
+      "src": "http://127.0.0.1:4173/audio/metronome-fast.wav",
+      "time": 0.73343,
+      "readyState": 4,
+      "muted": false,
+      "error": null
+    },
+    {
+      "type": "timeupdate",
+      "src": "http://127.0.0.1:4173/audio/metronome-fast.wav",
+      "time": 0.998308,
+      "readyState": 4,
+      "muted": false,
+      "error": null
+    },
+    {
+      "type": "timeupdate",
+      "src": "http://127.0.0.1:4173/audio/metronome-fast.wav",
+      "time": 1.263913,
+      "readyState": 4,
+      "muted": false,
+      "error": null
+    },
+    {
+      "type": "timeupdate",
+      "src": "http://127.0.0.1:4173/audio/metronome-fast.wav",
+      "time": 1.530611,
+      "readyState": 4,
+      "muted": false,
+      "error": null
+    },
+    {
+      "type": "timeupdate",
+      "src": "http://127.0.0.1:4173/audio/metronome-fast.wav",
+      "time": 1.79635,
+      "readyState": 4,
+      "muted": false,
+      "error": null
+    },
+    {
+      "type": "timeupdate",
+      "src": "http://127.0.0.1:4173/audio/metronome-fast.wav",
+      "time": 2.063426,
+      "readyState": 4,
+      "muted": false,
+      "error": null
+    },
+    {
+      "type": "timeupdate",
+      "src": "http://127.0.0.1:4173/audio/metronome-fast.wav",
+      "time": 2.15,
+      "readyState": 4,
+      "muted": false,
+      "error": null
+    },
+    {
+      "type": "playing",
+      "src": "http://127.0.0.1:4173/audio/metronome-fast.wav",
+      "time": 0,
+      "readyState": 4,
+      "muted": false,
+      "error": null
+    },
+    {
+      "type": "timeupdate",
+      "src": "http://127.0.0.1:4173/audio/metronome-fast.wav",
+      "time": 0.151144,
+      "readyState": 4,
+      "muted": false,
+      "error": null
+    },
+    {
+      "type": "timeupdate",
+      "src": "http://127.0.0.1:4173/audio/metronome-fast.wav",
+      "time": 0.41932,
+      "readyState": 4,
+      "muted": false,
+      "error": null
+    },
+    {
+      "type": "timeupdate",
+      "src": "http://127.0.0.1:4173/audio/metronome-fast.wav",
+      "time": 0.682655,
+      "readyState": 4,
+      "muted": false,
+      "error": null
+    },
+    {
+      "type": "timeupdate",
+      "src": "http://127.0.0.1:4173/audio/metronome-fast.wav",
+      "time": 0.949139,
+      "readyState": 4,
+      "muted": false,
+      "error": null
+    },
+    {
+      "type": "timeupdate",
+      "src": "http://127.0.0.1:4173/audio/metronome-fast.wav",
+      "time": 1.219437,
+      "readyState": 4,
+      "muted": false,
+      "error": null
+    },
+    {
+      "type": "timeupdate",
+      "src": "http://127.0.0.1:4173/audio/metronome-fast.wav",
+      "time": 1.486032,
+      "readyState": 4,
+      "muted": false,
+      "error": null
+    },
+    {
+      "type": "timeupdate",
+      "src": "http://127.0.0.1:4173/audio/metronome-fast.wav",
+      "time": 1.744487,
+      "readyState": 4,
+      "muted": false,
+      "error": null
+    },
+    {
+      "type": "timeupdate",
+      "src": "http://127.0.0.1:4173/audio/metronome-fast.wav",
+      "time": 2.011942,
+      "readyState": 4,
+      "muted": false,
+      "error": null
+    },
+    {
+      "type": "timeupdate",
+      "src": "http://127.0.0.1:4173/audio/metronome-fast.wav",
+      "time": 2.15,
+      "readyState": 4,
+      "muted": false,
+      "error": null
+    },
+    {
+      "type": "playing",
+      "src": "http://127.0.0.1:4173/audio/metronome-fast.wav",
+      "time": 0,
+      "readyState": 4,
+      "muted": false,
+      "error": null
+    },
+    {
+      "type": "timeupdate",
+      "src": "http://127.0.0.1:4173/audio/metronome-fast.wav",
+      "time": 0.210682,
+      "readyState": 4,
+      "muted": false,
+      "error": null
+    },
+    {
+      "type": "timeupdate",
+      "src": "http://127.0.0.1:4173/audio/metronome-fast.wav",
+      "time": 0.468224,
+      "readyState": 4,
+      "muted": false,
+      "error": null
+    },
+    {
+      "type": "timeupdate",
+      "src": "http://127.0.0.1:4173/audio/metronome-fast.wav",
+      "time": 0.726727,
+      "readyState": 4,
+      "muted": false,
+      "error": null
+    },
+    {
+      "type": "timeupdate",
+      "src": "http://127.0.0.1:4173/audio/metronome-fast.wav",
+      "time": 0.999775,
+      "readyState": 4,
+      "muted": false,
+      "error": null
+    },
+    {
+      "type": "timeupdate",
+      "src": "http://127.0.0.1:4173/audio/metronome-fast.wav",
+      "time": 1.305733,
+      "readyState": 4,
+      "muted": false,
+      "error": null
+    },
+    {
+      "type": "timeupdate",
+      "src": "http://127.0.0.1:4173/audio/metronome-fast.wav",
+      "time": 1.576094,
+      "readyState": 4,
+      "muted": false,
+      "error": null
+    },
+    {
+      "type": "timeupdate",
+      "src": "http://127.0.0.1:4173/audio/metronome-fast.wav",
+      "time": 1.836175,
+      "readyState": 4,
+      "muted": false,
+      "error": null
+    },
+    {
+      "type": "timeupdate",
+      "src": "http://127.0.0.1:4173/audio/metronome-fast.wav",
+      "time": 2.103265,
+      "readyState": 4,
+      "muted": false,
+      "error": null
+    },
+    {
+      "type": "timeupdate",
+      "src": "http://127.0.0.1:4173/audio/metronome-fast.wav",
+      "time": 2.15,
+      "readyState": 4,
+      "muted": false,
+      "error": null
+    },
+    {
+      "type": "playing",
+      "src": "http://127.0.0.1:4173/audio/metronome-fast.wav",
+      "time": 0,
+      "readyState": 4,
+      "muted": false,
+      "error": null
+    },
+    {
+      "type": "timeupdate",
+      "src": "http://127.0.0.1:4173/audio/metronome-fast.wav",
+      "time": 0.13272,
+      "readyState": 4,
+      "muted": false,
+      "error": null
+    },
+    {
+      "type": "timeupdate",
+      "src": "http://127.0.0.1:4173/audio/metronome-fast.wav",
+      "time": 0.404052,
+      "readyState": 4,
+      "muted": false,
+      "error": null
+    },
+    {
+      "type": "timeupdate",
+      "src": "http://127.0.0.1:4173/audio/metronome-fast.wav",
+      "time": 0.662098,
+      "readyState": 4,
+      "muted": false,
+      "error": null
+    },
+    {
+      "type": "timeupdate",
+      "src": "http://127.0.0.1:4173/audio/metronome-fast.wav",
+      "time": 0.938324,
+      "readyState": 4,
+      "muted": false,
+      "error": null
+    },
+    {
+      "type": "timeupdate",
+      "src": "http://127.0.0.1:4173/audio/metronome-fast.wav",
+      "time": 1.193262,
+      "readyState": 4,
+      "muted": false,
+      "error": null
+    },
+    {
+      "type": "timeupdate",
+      "src": "http://127.0.0.1:4173/audio/metronome-fast.wav",
+      "time": 1.460635,
+      "readyState": 4,
+      "muted": false,
+      "error": null
+    },
+    {
+      "type": "timeupdate",
+      "src": "http://127.0.0.1:4173/audio/metronome-fast.wav",
+      "time": 1.72565,
+      "readyState": 4,
+      "muted": false,
+      "error": null
+    },
+    {
+      "type": "timeupdate",
+      "src": "http://127.0.0.1:4173/audio/metronome-fast.wav",
+      "time": 2.004186,
+      "readyState": 4,
+      "muted": false,
+      "error": null
+    },
+    {
+      "type": "timeupdate",
+      "src": "http://127.0.0.1:4173/audio/metronome-fast.wav",
+      "time": 2.15,
+      "readyState": 4,
+      "muted": false,
+      "error": null
+    },
+    {
+      "type": "playing",
+      "src": "http://127.0.0.1:4173/audio/metronome-fast.wav",
+      "time": 0,
+      "readyState": 4,
+      "muted": false,
+      "error": null
+    },
+    {
+      "type": "timeupdate",
+      "src": "http://127.0.0.1:4173/audio/metronome-fast.wav",
+      "time": 0.149827,
+      "readyState": 4,
+      "muted": false,
+      "error": null
+    },
+    {
+      "type": "timeupdate",
+      "src": "http://127.0.0.1:4173/audio/metronome-fast.wav",
+      "time": 0.422872,
+      "readyState": 4,
+      "muted": false,
+      "error": null
+    },
+    {
+      "type": "timeupdate",
+      "src": "http://127.0.0.1:4173/audio/metronome-fast.wav",
+      "time": 0.676786,
+      "readyState": 4,
+      "muted": false,
+      "error": null
+    },
+    {
+      "type": "timeupdate",
+      "src": "http://127.0.0.1:4173/audio/metronome-fast.wav",
+      "time": 0.95606,
+      "readyState": 4,
+      "muted": false,
+      "error": null
+    },
+    {
+      "type": "timeupdate",
+      "src": "http://127.0.0.1:4173/audio/metronome-fast.wav",
+      "time": 1.208007,
+      "readyState": 4,
+      "muted": false,
+      "error": null
+    },
+    {
+      "type": "timeupdate",
+      "src": "http://127.0.0.1:4173/audio/metronome-fast.wav",
+      "time": 1.473704,
+      "readyState": 4,
+      "muted": false,
+      "error": null
+    },
+    {
+      "type": "timeupdate",
+      "src": "http://127.0.0.1:4173/audio/metronome-fast.wav",
+      "time": 1.739316,
+      "readyState": 4,
+      "muted": false,
+      "error": null
+    },
+    {
+      "type": "timeupdate",
+      "src": "http://127.0.0.1:4173/audio/metronome-fast.wav",
+      "time": 2.011288,
+      "readyState": 4,
+      "muted": false,
+      "error": null
+    },
+    {
+      "type": "timeupdate",
+      "src": "http://127.0.0.1:4173/audio/metronome-fast.wav",
+      "time": 2.15,
+      "readyState": 4,
+      "muted": false,
+      "error": null
+    },
+    {
+      "type": "playing",
+      "src": "http://127.0.0.1:4173/audio/metronome-fast.wav",
+      "time": 0,
+      "readyState": 4,
+      "muted": false,
+      "error": null
+    },
+    {
+      "type": "timeupdate",
+      "src": "http://127.0.0.1:4173/audio/metronome-fast.wav",
+      "time": 0.193296,
+      "readyState": 4,
+      "muted": false,
+      "error": null
+    },
+    {
+      "type": "timeupdate",
+      "src": "http://127.0.0.1:4173/audio/metronome-fast.wav",
+      "time": 0.458889,
+      "readyState": 4,
+      "muted": false,
+      "error": null
+    },
+    {
+      "type": "timeupdate",
+      "src": "http://127.0.0.1:4173/audio/metronome-fast.wav",
+      "time": 0.724602,
+      "readyState": 4,
+      "muted": false,
+      "error": null
+    },
+    {
+      "type": "timeupdate",
+      "src": "http://127.0.0.1:4173/audio/metronome-fast.wav",
+      "time": 0.999432,
+      "readyState": 4,
+      "muted": false,
+      "error": null
+    },
+    {
+      "type": "timeupdate",
+      "src": "http://127.0.0.1:4173/audio/metronome-fast.wav",
+      "time": 1.255819,
+      "readyState": 4,
+      "muted": false,
+      "error": null
+    },
+    {
+      "type": "timeupdate",
+      "src": "http://127.0.0.1:4173/audio/metronome-fast.wav",
+      "time": 1.521491,
+      "readyState": 4,
+      "muted": false,
+      "error": null
+    },
+    {
+      "type": "timeupdate",
+      "src": "http://127.0.0.1:4173/audio/metronome-fast.wav",
+      "time": 1.78706,
+      "readyState": 4,
+      "muted": false,
+      "error": null
+    },
+    {
+      "type": "timeupdate",
+      "src": "http://127.0.0.1:4173/audio/metronome-fast.wav",
+      "time": 2.052618,
+      "readyState": 4,
+      "muted": false,
+      "error": null
+    },
+    {
+      "type": "timeupdate",
+      "src": "http://127.0.0.1:4173/audio/metronome-fast.wav",
+      "time": 2.15,
+      "readyState": 4,
+      "muted": false,
+      "error": null
+    },
+    {
+      "type": "playing",
+      "src": "http://127.0.0.1:4173/audio/metronome-slow.wav",
+      "time": 0,
+      "readyState": 4,
+      "muted": false,
+      "error": null
+    },
+    {
+      "type": "timeupdate",
+      "src": "http://127.0.0.1:4173/audio/metronome-slow.wav",
+      "time": 0.191076,
+      "readyState": 4,
+      "muted": false,
+      "error": null
+    },
+    {
+      "type": "timeupdate",
+      "src": "http://127.0.0.1:4173/audio/metronome-slow.wav",
+      "time": 0.460469,
+      "readyState": 4,
+      "muted": false,
+      "error": null
+    },
+    {
+      "type": "timeupdate",
+      "src": "http://127.0.0.1:4173/audio/metronome-slow.wav",
+      "time": 0.722416,
+      "readyState": 4,
+      "muted": false,
+      "error": null
+    },
+    {
+      "type": "timeupdate",
+      "src": "http://127.0.0.1:4173/audio/metronome-slow.wav",
+      "time": 0.987799,
+      "readyState": 4,
+      "muted": false,
+      "error": null
+    },
+    {
+      "type": "timeupdate",
+      "src": "http://127.0.0.1:4173/audio/metronome-slow.wav",
+      "time": 1.253589,
+      "readyState": 4,
+      "muted": false,
+      "error": null
+    },
+    {
+      "type": "timeupdate",
+      "src": "http://127.0.0.1:4173/audio/metronome-slow.wav",
+      "time": 1.531424,
+      "readyState": 4,
+      "muted": false,
+      "error": null
+    },
+    {
+      "type": "timeupdate",
+      "src": "http://127.0.0.1:4173/audio/metronome-slow.wav",
+      "time": 1.785458,
+      "readyState": 4,
+      "muted": false,
+      "error": null
+    },
+    {
+      "type": "timeupdate",
+      "src": "http://127.0.0.1:4173/audio/metronome-slow.wav",
+      "time": 2.052481,
+      "readyState": 4,
+      "muted": false,
+      "error": null
+    },
+    {
+      "type": "timeupdate",
+      "src": "http://127.0.0.1:4173/audio/metronome-slow.wav",
+      "time": 2.316117,
+      "readyState": 4,
+      "muted": false,
+      "error": null
+    },
+    {
+      "type": "timeupdate",
+      "src": "http://127.0.0.1:4173/audio/metronome-slow.wav",
+      "time": 2.581707,
+      "readyState": 4,
+      "muted": false,
+      "error": null
+    },
+    {
+      "type": "timeupdate",
+      "src": "http://127.0.0.1:4173/audio/metronome-slow.wav",
+      "time": 2.847284,
+      "readyState": 4,
+      "muted": false,
+      "error": null
+    },
+    {
+      "type": "playing",
+      "src": "http://127.0.0.1:4173/audio/metronome-slow.wav",
+      "time": 0,
+      "readyState": 4,
+      "muted": false,
+      "error": null
+    },
+    {
+      "type": "timeupdate",
+      "src": "http://127.0.0.1:4173/audio/metronome-slow.wav",
+      "time": 0.211906,
+      "readyState": 4,
+      "muted": false,
+      "error": null
+    },
+    {
+      "type": "timeupdate",
+      "src": "http://127.0.0.1:4173/audio/metronome-slow.wav",
+      "time": 0.481346,
+      "readyState": 4,
+      "muted": false,
+      "error": null
+    },
+    {
+      "type": "timeupdate",
+      "src": "http://127.0.0.1:4173/audio/metronome-slow.wav",
+      "time": 0.733032,
+      "readyState": 4,
+      "muted": false,
+      "error": null
+    },
+    {
+      "type": "timeupdate",
+      "src": "http://127.0.0.1:4173/audio/metronome-slow.wav",
+      "time": 0.995704,
+      "readyState": 4,
+      "muted": false,
+      "error": null
+    },
+    {
+      "type": "timeupdate",
+      "src": "http://127.0.0.1:4173/audio/metronome-slow.wav",
+      "time": 1.266251,
+      "readyState": 4,
+      "muted": false,
+      "error": null
+    },
+    {
+      "type": "timeupdate",
+      "src": "http://127.0.0.1:4173/audio/metronome-slow.wav",
+      "time": 1.527033,
+      "readyState": 4,
+      "muted": false,
+      "error": null
+    },
+    {
+      "type": "timeupdate",
+      "src": "http://127.0.0.1:4173/audio/metronome-slow.wav",
+      "time": 1.792606,
+      "readyState": 4,
+      "muted": false,
+      "error": null
+    },
+    {
+      "type": "timeupdate",
+      "src": "http://127.0.0.1:4173/audio/metronome-slow.wav",
+      "time": 2.058217,
+      "readyState": 4,
+      "muted": false,
+      "error": null
+    },
+    {
+      "type": "timeupdate",
+      "src": "http://127.0.0.1:4173/audio/metronome-slow.wav",
+      "time": 2.323832,
+      "readyState": 4,
+      "muted": false,
+      "error": null
+    }
+  ],
+  "status": "passed",
+  "finished": "2026-12-02T13:58:42.930Z"
+}

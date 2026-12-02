@@ -293,6 +293,10 @@ export interface InstructionCue {
 }
 
 export interface ConditioningTrial {
+  source_schema_id: string;
+  target_schema_id: string;
+  trained_source_schema_id: string | null;
+  quiet_invalid: boolean;
   source_id: string;
   target_id: string;
   started_at: number;
@@ -303,6 +307,10 @@ export interface ConditioningTrial {
 }
 
 export interface ConditioningStats {
+  source_schema_id: string;
+  target_schema_id: string;
+  trained_source_schema_id: string | null;
+  quiet_probes: number;
   paired_trials: number;
   independent_responses: number;
   omitted_rewards: number;

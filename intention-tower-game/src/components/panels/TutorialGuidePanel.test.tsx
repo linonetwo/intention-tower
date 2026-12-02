@@ -119,9 +119,16 @@ describe('Smart cat tutorial uses real behavioral objectives', () => {
 });
 
 describe('Pavlov tutorial evidence and unobstructed graph', () => {
+  it('shows slow-cue windows after independent fast response when command history expires', () => {
+    fixture.state.worldState = { characters: {}, pending_commands: [], progress: { objectives: [{ objective_id: 'verify-bell-response', completed: true }] } } as unknown as WorldState;
+    render(<TutorialGuidePanel />);
+    expect(screen.getByText(/播放慢声（40次\/分）/)).toBeTruthy();
+    expect(screen.getByText(/单步20次/)).toBeTruthy();
+    expect(screen.queryByText(/播放快节拍/)).toBeNull();
+  });
   it('recognizes full RDF character ids and starts with only the current step', () => {
     render(<TutorialGuidePanel />);
-    expect(screen.getByText('2/9')).toBeTruthy();
+    expect(screen.getByText('2/10')).toBeTruthy();
     expect(screen.queryByText(/查看它的联结图谱/)).toBeNull();
     fireEvent.click(screen.getByTestId('tutorial-expand'));
     expect(screen.getByText(/查看它的联结图谱/)).toBeTruthy();
@@ -133,7 +140,7 @@ describe('Pavlov tutorial evidence and unobstructed graph', () => {
     } }));
     const { rerender } = render(<TutorialGuidePanel />);
     // Only selection, inspection and the two command-execution instructions are done.
-    expect(screen.getByText('4/9')).toBeTruthy();
+    expect(screen.getByText('4/10')).toBeTruthy();
     fixture.state.uiMode = 'graph';
     rerender(<TutorialGuidePanel />);
     expect(screen.queryByTestId('tutorial-guide')).toBeNull();

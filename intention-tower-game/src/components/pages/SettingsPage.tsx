@@ -3,6 +3,8 @@ import {
   Box,
   Divider,
   FormControl,
+  FormControlLabel,
+  Switch,
   IconButton,
   InputLabel,
   MenuItem,
@@ -15,6 +17,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { getWindowResolution, setWindowResolution, type WindowResolution } from '../../api/tauriApi';
+import { metronomeMuted, setMetronomeMuted } from '../../audio/metronome';
 
 const RESOLUTION_PRESETS: Array<{ label: string; value: string; size: WindowResolution }> = [
   { label: '390 × 844 (Mobile)', value: '390x844', size: { width: 390, height: 844 } },
@@ -32,6 +35,7 @@ export const SettingsPage: React.FC = () => {
   const { t } = useTranslation();
   const { i18n } = useTranslation();
   const [resolutionValue, setResolutionValue] = useState<string>('1280x720');
+  const [muted, setMuted] = useState(metronomeMuted);
   const [windowSizeText, setWindowSizeText] = useState<string>('—');
   const [resolutionError, setResolutionError] = useState<string | null>(null);
 
@@ -100,6 +104,7 @@ export const SettingsPage: React.FC = () => {
       </Box>
 
       <Paper sx={{ p: 2, maxWidth: 480, bgcolor: '#fff8e9', color: '#443627', border: '1px solid #d6bf99' }}>
+        <FormControlLabel control={<Switch checked={muted} onChange={(_, value) => { setMuted(value); setMetronomeMuted(value); }} />} label={t('settings.audio.muteMetronome')} />
         <FormControl fullWidth size='small'>
           <InputLabel sx={{ fontSize: 12 }}>{t('settings.language')}</InputLabel>
           <Select

@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { CommandDef, LayeredState, MindNode, WorldEvent, WorldState } from '../types/backend';
 
 const api = vi.hoisted(() => ({
@@ -25,6 +25,13 @@ vi.mock('../api/tauriApi', () => ({
 }));
 
 import { gameStore } from './useGameState';
+
+// jsdom has no media implementation; provide the browser play Promise contract.
+beforeEach(() => {
+  vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined);
+  vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {});
+});
+afterEach(() => vi.restoreAllMocks());
 
 function world(status: 'InProgress' | 'Won' | 'Lost' = 'InProgress'): WorldState {
   const character = (id: string) => ({
