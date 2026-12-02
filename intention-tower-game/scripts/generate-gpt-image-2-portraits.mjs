@@ -11,9 +11,9 @@ import path from 'node:path';
 import process from 'node:process';
 
 const projectRoot = path.resolve(import.meta.dirname, '..');
-const sourceManifestPath = path.join(projectRoot, 'public/mods/qwen-image-pack/manifest.json');
+const sourceManifestPath = path.join(projectRoot, 'public/mods/gpt-image-2-pack/manifest.json');
 const outputDirectory = path.join(projectRoot, 'public/mods/gpt-image-2-pack/portraits');
-const generator = path.join(os.homedir(), '.codex/skills/proxy-imagegen/scripts/generate.ps1');
+const generator = path.join(process.env.CODEX_HOME || path.join(os.homedir(), '.codex'), 'skills/proxy-imagegen/scripts/generate.sh');
 const concurrency = Math.max(1, Math.min(6, Number.parseInt(process.env.IT_IMAGE_CONCURRENCY ?? '4', 10) || 4));
 
 if (!fs.existsSync(generator)) throw new Error(`proxy-imagegen generator not found: ${generator}`);
@@ -29,17 +29,7 @@ const jobs = sourceItems.flatMap((item) => {
   const output = path.join(outputDirectory, fileName);
   if (fs.existsSync(output) && fs.statSync(output).size > 0) return [];
 
-  const character = item.prompt.match(/Character: (.*?)\. Level context:/)?.[1] ?? item.charId;
-  const levelContext = item.prompt.match(/Level context: (.*?)\. Mood:/)?.[1] ?? item.levelId;
-  const narrative = item.prompt.match(/Mood: (.*?)\. highly detailed/)?.[1] ?? levelContext;
-  const prompt = [
-    'Production character portrait for the psychological strategy simulation game Intention Tower.',
-    `Exactly one character: ${character}.`,
-    `Story context: ${levelContext}. Narrative role and mood: ${narrative}.`,
-    'Chest-up three-quarter portrait, centered with the full head and shoulders visible, clear distinctive silhouette and emotionally intelligent expression.',
-    'Cinematic painterly realism with charcoal-ink texture, grounded anatomy, restrained cyan and amber rim light, subtle cognitive-network filaments in a simple dark atmospheric background.',
-    'Square 1:1 composition designed for a game dialogue portrait. No UI frame, no text, no letters, no numbers, no logo, no watermark, no duplicate character, no crowd.',
-  ].join(' ');
+  const prompt = item.prompt;
   return [{ id: item.charId, output, prompt }];
 });
 
