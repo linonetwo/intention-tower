@@ -129,6 +129,8 @@
   "scene.outfit.scientist": "Scientist",
   "scene.outfit.teal": "Teal",
   "event.offeredItemConsumed": "{{name}} consumed {{item}} · stock {{before}} → {{after}} · {{need}} {{needBefore}} → {{needAfter}}",
+  "event.offeredItemConsumed_drink": "{{name}} drank {{item}} · stock {{before}} → {{after}} · {{need}} {{needBefore}} → {{needAfter}}",
+  "event.offeredItemConsumed_eat": "{{name}} ate {{item}} · stock {{before}} → {{after}} · {{need}} {{needBefore}} → {{needAfter}}",
   "event.offeredItemDeclined": "{{name}} declined {{item}} · stock unchanged {{before}} → {{after}} · {{need}} unchanged {{needBefore}} → {{needAfter}}",
   "event.socialExclusion": "{{name}} excluded {{target}}: their {{need}} increased by {{amount}}",
   "event.commandRejected": "{{name}} could not perform {{command}}: {{reason}}",

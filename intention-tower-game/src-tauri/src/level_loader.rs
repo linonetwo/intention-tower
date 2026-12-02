@@ -377,6 +377,10 @@ struct PreconditionJson {
 
 #[derive(Deserialize, Debug)]
 struct EffectJson {
+    #[serde(rename = "fromItemId")]
+    from_item_id: Option<String>,
+    #[serde(rename = "toItemId")]
+    to_item_id: Option<String>,
     #[serde(default, alias = "socialRewardScale")]
     social_reward_scale: Option<f64>,
     #[serde(rename = "type")]
@@ -620,9 +624,11 @@ pub fn load_level_from_path(level_dir: &std::path::Path) -> Result<WorldState, L
 fn validate_exclusion_conditions(level: &LevelJson) -> Result<(), LoadError> {
     fn valid(condition: &LevelCondition) -> bool {
         match condition {
+            LevelCondition::Not { condition } => valid(condition),
             LevelCondition::ItemQuantity { item_id, value, .. } => !item_id.trim().is_empty() && value.is_finite(),
-            LevelCondition::OfferedItemDecision { character_id, item_id, need_schema_id, .. } =>
-                [character_id, item_id, need_schema_id].iter().all(|id| !id.trim().is_empty()),
+            LevelCondition::OfferedItemDecision { character_id, item_id, need_schema_id, after_item_id, after_decision, .. } =>
+                [character_id, item_id, need_schema_id].iter().all(|id| !id.trim().is_empty())
+                    && after_item_id.as_ref().is_none_or(|id| !id.trim().is_empty() && after_decision.is_some()),
             LevelCondition::ActionEpisodes {
                 social_exclusion: Some(filter),
                 ..
@@ -1267,6 +1273,10 @@ fn parse_effect(e: &EffectJson) -> Option<CommandEffect> {
             resource_schema_id: e.resource_schema_id.clone()?,
             new_regen_rate: e.new_regen_rate?,
             target_character_id: e.target_character_id.clone(),
+        }),
+        "TransformItem" => Some(CommandEffect::TransformItem {
+            from_item_id: extract_local_id(e.from_item_id.as_deref()?),
+            to_item_id: extract_local_id(e.to_item_id.as_deref()?),
         }),
         "MoveCharacter" => Some(CommandEffect::MoveCharacter {
             delta_x: e.delta_x?,

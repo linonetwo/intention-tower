@@ -135,7 +135,10 @@ export interface FailureRule {
   only_if_not_won?: boolean;
 }
 
-export type LevelCondition = { type: 'offeredItemDecision'; characterId: string; itemId: string; decision: OfferedItemDecision; needSchemaId: string; afterDecision?: OfferedItemDecision | null } | Record<string, unknown>;
+export type LevelCondition =
+  | { type: 'offeredItemDecision'; characterId: string; itemId: string; decision: OfferedItemDecision; needSchemaId: string; afterDecision?: OfferedItemDecision | null; afterItemId?: string | null }
+  | { type: 'not'; condition: LevelCondition }
+  | Record<string, unknown>;
 
 export interface ActionEpisodesCondition {
   type: 'actionEpisodes';
@@ -513,6 +516,7 @@ export type CommandEffect =
   | { MoveCharacter: { delta_x: number; delta_y: number; target_character_id: string | null } }
   | { SetVirtualContext: { value: boolean } }
   | { SetAssetPrice: { item_id: string; unit_price: number } }
+  | { TransformItem: { from_item_id: string; to_item_id: string } }
   | { TradeAsset: { item_id: string; buyer_id: string; seller_id: string; quantity: number } };
 
 // ── Events ──

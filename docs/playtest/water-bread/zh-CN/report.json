@@ -1,0 +1,183 @@
+{
+  "backend": "authoritative Rust standalone MCP",
+  "screenshotSource": "real Chromium compositor",
+  "language": "zh-CN",
+  "started": "2026-12-02T16:08:15.288Z",
+  "viewports": [],
+  "learning": [],
+  "errors": [],
+  "fonts": {
+    "family": "Intention CJK",
+    "checks": 3,
+    "failures": [],
+    "passed": true,
+    "lastCheck": {
+      "family": "Intention CJK",
+      "font": "12px \"Intention CJK\"",
+      "text": "中文图谱学习奖励巴甫洛夫聪明猫",
+      "loadedFaces": [
+        {
+          "family": "Intention CJK",
+          "status": "loaded"
+        }
+      ],
+      "checked": true,
+      "passed": true
+    }
+  },
+  "waterBread": {
+    "stages": [
+      {
+        "label": "initial",
+        "tick": 0,
+        "status": "InProgress",
+        "subject": "subject",
+        "inventory": {
+          "wet-bread": 1,
+          "dry-food": 0,
+          "water": 10
+        },
+        "hunger": 0.3,
+        "thirst": 0.3,
+        "visibleFeedback": "暂无事件 — 尝试执行命令或等待仿真推进海恩斯→受试者1.启动思维钢印1需目标• 注入模因 水是有毒的• 修改 恐水 +0.82.提供水2需目标• 产生观察: 看到水 (视觉)3.递上湿面包需目标• 产生观察: 看到湿面包 (视觉)4.烘干面包• 状态已更新5.提供干粮3需目标• 产生观察: 看到干面包 (视觉)6.理性说服4需目标• 强化 理性认知→喝水7.观察冲突5需目标• 产生观察: 观察内心冲突 (视觉)先在场景中选执行者和目标，再选择行动卡。"
+      },
+      {
+        "label": "stamped",
+        "tick": 1,
+        "status": "InProgress",
+        "subject": "subject",
+        "inventory": {
+          "wet-bread": 1,
+          "dry-food": 0,
+          "water": 10
+        },
+        "hunger": 0.31,
+        "thirst": 0.315,
+        "visibleFeedback": "✅ 启动思维钢印机植入「水是有毒的」信念📌 ↑ 海恩斯: 多巴胺 0.81📌 ↑ 受试者: 多巴胺 0.81✨ 受试者: +水是有毒的📌 ↑ 受试者: 恐水 0.80海恩斯→受试者1.启动思维钢印1需目标• 注入模因 水是有毒的• 修改 恐水 +0.82.提供水2需目标• 产生观察: 看到水 (视觉)3.递上湿面包需目标• 产生观察: 看到湿面包 (视觉)4.烘干面包• 状态已更新5.提供干粮3需目标• 产生观察: 看到干面包 (视觉)6.理性说服4需目标• 强化 理性认知→喝水7.观察冲突5需目标• 产生观察: 观察内心冲突 (视觉)先在场景中选执行者和目标，再选择行动卡。"
+      },
+      {
+        "label": "wet-refused",
+        "tick": 3,
+        "status": "InProgress",
+        "subject": "subject",
+        "inventory": {
+          "wet-bread": 1,
+          "dry-food": 0,
+          "water": 10
+        },
+        "hunger": 0.33,
+        "thirst": 0.34500000000000003,
+        "receipt": {
+          "executedAt": 3,
+          "actionId": "subj-refuse-wet-bread",
+          "decision": "Decline",
+          "item_id": "wet-bread",
+          "need_after": 0.33,
+          "need_before": 0.33,
+          "need_schema_id": "it:concept/hunger",
+          "quantity_after": 1,
+          "quantity_before": 1,
+          "type": "OfferedItem"
+        },
+        "visibleFeedback": "✋ 受试者拒绝了湿面包 · 库存不变 1 → 1 · 饥饿感不变 0.33 → 0.33✅ 钢印后递上湿面包，观察受试者拒绝✅ 启动思维钢印机植入「水是有毒的」信念📌 ↑ 海恩斯: 多巴胺 0.83📌 ↑ 受试者: 多巴胺 0.83海恩斯→受试者1.启动思维钢印1需目标• 注入模因 水是有毒的• 修改 恐水 +0.82.提供水2需目标• 产生观察: 看到水 (视觉)3.递上湿面包需目标• 产生观察: 看到湿面包 (视觉)4.烘干面包• 状态已更新5.提供干粮3需目标• 产生观察: 看到干面包 (视觉)6.理性说服4需目标• 强化 理性认知→喝水7.观察冲突5需目标• 产生观察: 观察内心冲突 (视觉)先在场景中选执行者和目标，再选择行动卡。"
+      },
+      {
+        "label": "bread-dried",
+        "tick": 4,
+        "status": "InProgress",
+        "subject": "subject",
+        "inventory": {
+          "wet-bread": 0,
+          "dry-food": 1,
+          "water": 10
+        },
+        "hunger": 0.34,
+        "thirst": 0.36000000000000004,
+        "visibleFeedback": "✋ 受试者拒绝了湿面包 · 库存不变 1 → 1 · 饥饿感不变 0.33 → 0.33✅ 钢印后递上湿面包，观察受试者拒绝✅ 启动思维钢印机植入「水是有毒的」信念📌 ↑ 海恩斯: 多巴胺 0.84📌 ↑ 受试者: 多巴胺 0.84海恩斯→受试者1.启动思维钢印1需目标• 注入模因 水是有毒的• 修改 恐水 +0.82.提供水2需目标• 产生观察: 看到水 (视觉)3.递上湿面包需目标• 产生观察: 看到湿面包 (视觉)4.烘干面包• 状态已更新5.提供干粮3需目标• 产生观察: 看到干面包 (视觉)6.理性说服4需目标• 强化 理性认知→喝水7.观察冲突5需目标• 产生观察: 观察内心冲突 (视觉)先在场景中选执行者和目标，再选择行动卡。"
+      },
+      {
+        "label": "dry-consumed",
+        "tick": 6,
+        "status": "InProgress",
+        "subject": "subject",
+        "inventory": {
+          "wet-bread": 0,
+          "dry-food": 0,
+          "water": 10
+        },
+        "hunger": 0,
+        "thirst": 0.39000000000000007,
+        "receipt": {
+          "executedAt": 6,
+          "actionId": "subj-eat-dry-food",
+          "decision": "Consume",
+          "item_id": "dry-food",
+          "need_after": 0,
+          "need_before": 0.36000000000000004,
+          "need_schema_id": "it:concept/hunger",
+          "quantity_after": 0,
+          "quantity_before": 1,
+          "type": "OfferedItem"
+        },
+        "visibleFeedback": "🍞 受试者吃下了干粮 · 库存 1 → 0 · 饥饿感 0.36 → 0.00✅ 烘干面包并递上，观察受试者吃下干粮✋ 受试者拒绝了湿面包 · 库存不变 1 → 1 · 饥饿感不变 0.33 → 0.33✅ 钢印后递上湿面包，观察受试者拒绝✅ 启动思维钢印机植入「水是有毒的」信念海恩斯→受试者1.启动思维钢印1需目标• 注入模因 水是有毒的• 修改 恐水 +0.82.提供水2需目标• 产生观察: 看到水 (视觉)3.递上湿面包需目标• 产生观察: 看到湿面包 (视觉)4.烘干面包• 状态已更新5.提供干粮3需目标• 产生观察: 看到干面包 (视觉)6.理性说服4需目标• 强化 理性认知→喝水7.观察冲突5需目标• 产生观察: 观察内心冲突 (视觉)先在场景中选执行者和目标，再选择行动卡。"
+      },
+      {
+        "label": "water-refused",
+        "tick": 8,
+        "status": "InProgress",
+        "subject": "subject",
+        "inventory": {
+          "wet-bread": 0,
+          "dry-food": 0,
+          "water": 10
+        },
+        "hunger": 0.02,
+        "thirst": 0.4200000000000001,
+        "receipt": {
+          "executedAt": 8,
+          "actionId": "subj-refuse-water",
+          "decision": "Decline",
+          "item_id": "water",
+          "need_after": 0.4200000000000001,
+          "need_before": 0.4200000000000001,
+          "need_schema_id": "it:concept/thirst",
+          "quantity_after": 10,
+          "quantity_before": 10,
+          "type": "OfferedItem"
+        },
+        "visibleFeedback": "✋ 受试者拒绝了水 · 库存不变 10 → 10 · 口渴不变 0.42 → 0.42✅ 钢印后递水，观察受试者实际拒饮🍞 受试者吃下了干粮 · 库存 1 → 0 · 饥饿感 0.36 → 0.00✅ 烘干面包并递上，观察受试者吃下干粮✋ 受试者拒绝了湿面包 · 库存不变 1 → 1 · 饥饿感不变 0.33 → 0.33海恩斯→受试者1.启动思维钢印1需目标• 注入模因 水是有毒的• 修改 恐水 +0.82.提供水2需目标• 产生观察: 看到水 (视觉)3.递上湿面包需目标• 产生观察: 看到湿面包 (视觉)4.烘干面包• 状态已更新5.提供干粮3需目标• 产生观察: 看到干面包 (视觉)6.理性说服4需目标• 强化 理性认知→喝水7.观察冲突5需目标• 产生观察: 观察内心冲突 (视觉)先在场景中选执行者和目标，再选择行动卡。"
+      },
+      {
+        "label": "water-consumed",
+        "tick": 17,
+        "status": "Won",
+        "subject": "subject",
+        "inventory": {
+          "wet-bread": 0,
+          "dry-food": 0,
+          "water": 9
+        },
+        "hunger": 0.10999999999999999,
+        "thirst": 0.15500000000000014,
+        "receipt": {
+          "executedAt": 17,
+          "actionId": "subj-drink",
+          "decision": "Consume",
+          "item_id": "water",
+          "need_after": 0.15500000000000014,
+          "need_before": 0.5550000000000002,
+          "need_schema_id": "it:concept/thirst",
+          "quantity_after": 9,
+          "quantity_before": 10,
+          "type": "OfferedItem"
+        },
+        "visibleFeedback": "💧 受试者饮用了水 · 库存 10 → 9 · 口渴 0.56 → 0.16✅ 反复理性说服后再次递水，让受试者实际饮水✋ 受试者拒绝了水 · 库存不变 10 → 10 · 口渴不变 0.42 → 0.42✅ 钢印后递水，观察受试者实际拒饮🍞 受试者吃下了干粮 · 库存 1 → 0 · 饥饿感 0.36 → 0.00海恩斯→受试者当前无可用命令先在场景中选执行者和目标，再选择行动卡。"
+      }
+    ],
+    "tick": 17,
+    "status": "Won",
+    "consumptionReceipt": "受试者饮用了水 · 库存 10 → 9 · 口渴 0.56 → 0.16"
+  },
+  "status": "passed",
+  "finished": "2026-12-02T16:08:25.423Z"
+}

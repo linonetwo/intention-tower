@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readdir, mkdir, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { layeredRoute } from './layered-route.mjs';
+import { waterBreadRoute } from './water-bread-route.mjs';
 
 const endpoint = process.env.MCP_URL ?? 'http://127.0.0.1:9222/mcp';
 const output = resolve(process.env.EVIDENCE_DIR ?? 'verification-evidence');
@@ -153,18 +154,8 @@ async function playLevel(levelId) {
       await call('execute_command', { command_id, actor_id: 'hines', target_id: 'subject' });
       await call('step_tick');
     };
-    await execute('activate-mind-stamp');
-    await execute('offer-water');
-    await call('step_tick');
-    let world = await call('snapshot');
-    assert.ok(world.progress.objectives.find(o => o.objective_id === 'test-choice').completed);
-    assert.notEqual(world.progress.status, 'Won');
-    for (let i = 0; i < 7; i++) await execute('attempt-rational-persuasion');
-    await execute('offer-water');
-    await call('step_tick');
-    world = await call('snapshot');
-    assert.equal(world.progress.status, 'Won');
-    results.push({ levelId, tick: world.tick, status: world.progress.status });
+    const journey = await waterBreadRoute({ snapshot: () => call('snapshot'), execute, step: () => call('step_tick') });
+    results.push({ levelId, ...journey });
     return;
   }
   if (levelId === 'the-wave') {
@@ -397,9 +388,10 @@ const levelIds = (await readdir(levelsRoot, { withFileTypes: true }))
   .map((entry) => entry.name)
   .sort();
 if (levelIds.length !== 21) throw new Error(`expected 21 levels, found ${levelIds.length}`);
+const selectedLevels = process.argv.includes('--water-bread') ? ['water-is-poison'] : levelIds;
 await mkdir(output, { recursive: true });
 try {
-  for (const levelId of levelIds) {
+  for (const levelId of selectedLevels) {
     try {
       await playLevel(levelId);
     } catch (error) {
@@ -423,11 +415,11 @@ try {
     }
   }
 } finally {
-  await writeFile(resolve(output, 'all-levels.json'), JSON.stringify({ expectedLevels: levelIds.length, results, failures }, null, 2));
+  await writeFile(resolve(output, 'all-levels.json'), JSON.stringify({ expectedLevels: selectedLevels.length, results, failures }, null, 2));
 }
 if (failures.length > 0) {
-  console.error(`MCP verified ${results.length}/${levelIds.length} levels; ${failures.length} failed`);
+  console.error(`MCP verified ${results.length}/${selectedLevels.length} levels; ${failures.length} failed`);
   process.exitCode = 1;
 } else {
-  console.log(`MCP verified all ${levelIds.length} levels`);
+  console.log(`MCP verified all ${selectedLevels.length} selected levels`);
 }

@@ -1,12 +1,16 @@
 import assert from 'node:assert/strict';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
+import { waterBreadRoute } from './water-bread-route.mjs';
 
 const endpoint = process.env.BROWSER_MCP_URL ?? 'http://127.0.0.1:9233/mcp';
 const output = resolve(process.env.EVIDENCE_DIR ?? 'verification-evidence');
 const pavlovOnly = process.argv.includes('--pavlov-tempo');
+const waterOnly = process.argv.includes('--water-bread');
+const language = process.env.UI_LANGUAGE ?? 'zh-CN';
+assert.ok(['zh-CN', 'en'].includes(language), 'Supported browser evidence language');
 await mkdir(output, { recursive: true });
-const report = { backend: 'authoritative Rust standalone MCP', screenshotSource: 'real Chromium compositor', started: new Date().toISOString(), viewports: [], learning: [], errors: [] };
+const report = { backend: 'authoritative Rust standalone MCP', screenshotSource: 'real Chromium compositor', language, started: new Date().toISOString(), viewports: [], learning: [], errors: [] };
 let id = 0;
 async function call(name, args = {}) {
   const response = await fetch(endpoint, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: ++id, method: 'tools/call', params: { name, arguments: args } }) });
@@ -118,7 +122,7 @@ async function clickWorldX(x, fractionY) {
 async function advance(count) {
   const events = [];
   for (let i = 0; i < count; i++) {
-    if (!pavlovOnly) { events.push(...((await call('step_tick')).events ?? [])); continue; }
+    if (!pavlovOnly && !waterOnly) { events.push(...((await call('step_tick')).events ?? [])); continue; }
     const before = await call('snapshot');
     if (before.progress.status === 'Won') break;
     await call('click', { selector: '[data-testid="step-tick"]' });
@@ -175,9 +179,37 @@ try {
   // A local rerun may reuse the previous short-landscape viewport. Establish
   // the desktop starting fixture before navigating via actual menu controls.
   await call('set_viewport', { width: 1440, height: 900 });
+  // Establish the user's saved UI-language preference before entering a level.
+  // No running-world refresh or state injection is used during the journey.
+  await evaluate(`localStorage.setItem('it-language', ${JSON.stringify(language)})`);
   await call('open_main_menu');
   await waitReady();
   if (pavlovOnly) await evaluate(`(()=>{const NativeAudio=window.Audio;window.__pavlovMedia=[];window.Audio=function(...args){const audio=new NativeAudio(...args);for(const type of ['playing','timeupdate','error'])audio.addEventListener(type,()=>window.__pavlovMedia.push({type,src:audio.currentSrc,time:audio.currentTime,readyState:audio.readyState,muted:audio.muted,error:audio.error?.message??null}));return audio};window.Audio.prototype=NativeAudio.prototype})()`);
+  if (waterOnly) {
+    await call('click', { selector: '[data-testid="level-card-water-is-poison"]' });
+    await waitScene();
+    await clickMode('observe');
+    await call('click', { selector: '[data-testid="scene-character-hines"]' });
+    await call('click', { selector: '[data-testid="scene-select-target"]' });
+    await call('click', { selector: '[data-testid="scene-character-subject"]' });
+    await call('click', { selector: '[data-testid="experiment-menu-open"]' });
+    if (await evaluate(`document.querySelector('[data-testid="auto-step-command"]').className.includes('contained')`)) await call('click', { selector: '[data-testid="auto-step-command"]' });
+    await closeNotebook();
+    report.waterBread = await waterBreadRoute({
+      snapshot: () => call('snapshot'), step: () => advance(1),
+      execute: async commandId => { await clickCommand(commandId); await advance(1); },
+      record: async stage => {
+        if (['wet-refused', 'dry-consumed', 'water-consumed'].includes(stage.label)) await shot(`water-bread-${stage.label}`);
+        stage.visibleFeedback = await evaluate(`document.querySelector('[data-testid="dialogue-hud"]')?.textContent`);
+        if (stage.label === 'wet-refused') assert.match(stage.visibleFeedback, language === 'en' ? /declined/ : /拒绝了/);
+        if (stage.label === 'dry-consumed') assert.match(stage.visibleFeedback, language === 'en' ? /\bate\b/ : /吃下了/);
+      },
+    });
+    report.waterBread.consumptionReceipt = await evaluate(`document.querySelector('[data-testid="outcome-consumption-receipt"]')?.textContent`);
+    assert.ok(report.waterBread.consumptionReceipt, 'Real drinking receipt remains visible in the victory dialog');
+    assert.match(report.waterBread.consumptionReceipt, language === 'en' ? /\bdrank\b/ : /饮用了/);
+  }
+  if (!waterOnly) {
   try {
   // At least one run enters the level through the actual visible menu card.
   await call('click', { selector: '[data-testid="level-card-pavlov"]' });
@@ -598,6 +630,7 @@ try {
         process.exitCode = 1;
       }
     }
+  }
   }
   }
   report.errors = await call('browser_errors');

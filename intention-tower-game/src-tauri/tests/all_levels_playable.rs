@@ -832,6 +832,9 @@ fn play_scenario(level_id: &str, world: &mut WorldState, runner: &SimulationRunn
             runner.tick(world, 0.5);
             assert!(world.characters["subject"].mind_graph.action_episodes.iter().any(|episode|
                 matches!(&episode.physical_outcome, Some(ActionPhysicalOutcome::OfferedItem { decision: OfferedItemDecision::Decline, quantity_before, quantity_after, need_before, need_after, .. }) if quantity_before == quantity_after && need_before == need_after)));
+            act(world, runner, "hines", Some("subject"), "offer-wet-bread", 1);
+            runner.tick(world, 0.5);
+            act(world, runner, "hines", None, "dry-bread", 1);
             let thirst_before = world.characters["subject"].mind_graph.nodes.values().find(|n| n.schema_id == "it:concept/thirst").unwrap().value;
             act(world, runner, "hines", Some("subject"), "offer-dry-food", 1);
             let thirst_after = world.characters["subject"].mind_graph.nodes.values().find(|n| n.schema_id == "it:concept/thirst").unwrap().value;

@@ -50,6 +50,7 @@ pub struct CommandDTO {
 /// Declarative command effects — no closures, fully serializable.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub enum CommandEffect {
+    TransformItem { from_item_id: String, to_item_id: String },
     EnterLayer,
     ExitLayer,
     ObserveLayer,

@@ -45,16 +45,41 @@
       ]
     },
     {
+      "commandId": "offer-wet-bread",
+      "label": "command.offer-wet-bread.label",
+      "targeting": "RequiresTarget",
+      "preconditions": [
+        { "type": "ActorIs", "characterIds": ["hines"] },
+        { "type": "TargetIs", "characterIds": ["subject"] }
+      ],
+      "effects": [{ "type": "SpawnObservation", "schemaId": "it:concept/see-wet-bread", "modality": "Visual", "about": "it:entity/wet-bread", "ttl": 300, "strength": 0.8, "targetCharacterId": "__target" }]
+    },
+    {
+      "commandId": "dry-bread",
+      "label": "command.dry-bread.label",
+      "targeting": "NoTarget",
+      "preconditions": [
+        { "type": "ActorIs", "characterIds": ["hines"] }
+      ],
+      "effects": [{ "type": "TransformItem", "fromItemId": "wet-bread", "toItemId": "dry-food" }]
+    },
+    {
       "commandId": "offer-dry-food",
       "label": "command.offer-dry-food.label",
       "hotkey": "3",
       "targeting": "RequiresTarget",
-      "preconditions": [],
+      "preconditions": [
+        { "type": "ActorIs", "characterIds": ["hines"] },
+        { "type": "TargetIs", "characterIds": ["subject"] }
+      ],
       "effects": [
         {
-          "type": "ModifyNodeValue",
-          "schemaId": "it:concept/hunger",
-          "delta": -0.3,
+          "type": "SpawnObservation",
+          "schemaId": "it:concept/see-dry-food",
+          "modality": "Visual",
+          "about": "it:entity/dry-food",
+          "ttl": 300,
+          "strength": 0.8,
           "targetCharacterId": "__target"
         }
       ]

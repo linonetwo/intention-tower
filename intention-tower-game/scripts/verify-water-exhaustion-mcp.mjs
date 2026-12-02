@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { writeFile } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
 const url = process.env.MCP_URL ?? 'http://127.0.0.1:19222/mcp';
 let id = 0;
 async function call(name, args = {}) {
@@ -32,6 +32,19 @@ async function run(finalWin) {
     assert.equal((await call('snapshot')).items.water.quantity, 1);
     for (let n = 0; n < 7; n++) await act('attempt-rational-persuasion');
     await act('offer-water');
+    world = await call('snapshot');
+    assert.equal(world.items.water.quantity, 0);
+    assert.equal(world.progress.status, 'InProgress', 'Finished water experiment must leave bread experiment playable');
+    for (const objectiveId of ['test-choice', 'counter-with-reason']) assert.ok(world.progress.objectives.find(o => o.objective_id === objectiveId)?.completed);
+    // Restore the authored fear condition through the real stamp command;
+    // persuasion used for drinking must not stand in for refusal of wet bread.
+    await act('activate-mind-stamp');
+    await act('offer-wet-bread');
+    world = await call('snapshot');
+    assert.equal(world.items['wet-bread'].quantity, 1);
+    assert.ok(world.characters.subject.mind_graph.action_episodes.some(e => e.physical_outcome?.item_id === 'wet-bread' && e.physical_outcome.decision === 'Decline'));
+    await act('dry-bread');
+    await act('offer-dry-food');
   }
   world = await call('snapshot');
   assert.equal(world.items.water.quantity, 0);
@@ -39,5 +52,6 @@ async function run(finalWin) {
   return { route: finalWin ? 'nine-consumed-then-refusal-and-final-drink' : 'ten-baseline-consumptions', initialQuantity: 10, tick: world.tick, status: world.progress.status, outcomeLabel: world.progress.outcome_label, quantity: world.items.water.quantity, thirst: world.characters.subject.mind_graph.nodes['subj-thirst'].value, objectives: world.progress.objectives.map(o => ({ id: o.objective_id, completed: o.completed })), decisions: world.characters.subject.mind_graph.action_episodes.filter(e => e.physical_outcome?.type === 'OfferedItem').map(e => ({ tick: e.executed_at, ...e.physical_outcome })), events };
 }
 const results = [await run(false), await run(true)];
-await writeFile('../docs/playtest/water-choice/exhaustion.json', JSON.stringify({ endpoint: url, results }, null, 2) + '\n');
+await mkdir('../docs/playtest/water-bread', { recursive: true });
+await writeFile('../docs/playtest/water-bread/exhaustion.json', JSON.stringify({ endpoint: url, results }, null, 2) + '\n');
 console.log(JSON.stringify(results.map(({ route, tick, status, quantity, events }) => ({ route, tick, status, quantity, events })), null, 2));
