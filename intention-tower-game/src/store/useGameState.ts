@@ -5,6 +5,7 @@
  * The frontend is a thin view layer over this store.
  */
 import { createStore, useStore } from 'zustand';
+import { playMetronomeEvents, stopMetronome } from '../audio/metronome';
 import * as api from '../api/tauriApi';
 import { t } from '../i18n';
 import type { WorldState, WorldEvent, CommandDef, SaveMeta } from '../types/backend';
@@ -125,6 +126,8 @@ export const gameStore = createStore<GameStore>()((set, get) => ({
   // ── Actions ──
 
   acceptWorld: (state, events = [], options = {}) => {
+    if (options.resetMotions || get().worldState?.level_id !== state.level_id) stopMetronome();
+    else playMetronomeEvents(events);
     const meaningful = events.filter(event => !('TickCompleted' in event));
     set(previous => ({
       worldState: state,
@@ -133,7 +136,7 @@ export const gameStore = createStore<GameStore>()((set, get) => ({
     }));
   },
 
-  setPage: (page) => set({ page }),
+  setPage: (page) => { if (page !== 'game') stopMetronome(); set({ page }); },
 
   loadLevel: async (levelId) => {
     set({ loading: true, error: null });
@@ -409,6 +412,7 @@ export const gameStore = createStore<GameStore>()((set, get) => ({
   clearError: () => set({ error: null }),
 
   reset: () => {
+    stopMetronome();
     get().stopTickLoop();
     set({
       page: 'menu',

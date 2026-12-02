@@ -11,6 +11,85 @@ use std::path::Path;
 mod support;
 
 const EDGE: &str = "learned_obs_it_concept_hear-metronome_dog-salivate";
+#[test]
+fn quiet_probes_require_trained_isolated_hearing_and_reset_on_pairing() {
+    fn slow(state: &mut WorldState) {
+        let command_id = format!("probe-slow-{}", state.tick);
+        support::queue_fixture_command(
+            state,
+            CommandDTO {
+                command_id,
+                actor_id: "pavlov".into(),
+                target_id: Some("dog".into()),
+                effects: vec![CommandEffect::SpawnObservation {
+                    schema_id: "it:concept/hear-slow-metronome".into(),
+                    modality: Modality::Auditory,
+                    about: "test:slow-sound".into(),
+                    signal_type: None,
+                    group_context: None,
+                    action_credit: None,
+                    social_reward_scale: 1.0,
+                    ttl: 10,
+                    strength: 0.8,
+                    target_character_id: None,
+                }],
+            },
+        );
+    }
+    fn quiet(state: &WorldState) -> u32 {
+        state.characters["dog"]
+            .mind_graph
+            .conditioning_stats
+            .values()
+            .filter(|s| s.source_schema_id == "it:concept/hear-slow-metronome")
+            .map(|s| s.quiet_probes)
+            .sum()
+    }
+    let mut state = world();
+    // No hearing, and hearing before training, cannot establish discrimination.
+    ticks(&mut state, 12);
+    assert_eq!(quiet(&state), 0);
+    slow(&mut state);
+    ticks(&mut state, 12);
+    assert_eq!(quiet(&state), 0);
+    for _ in 0..3 {
+        pair(&mut state);
+    }
+    ticks(&mut state, 12);
+    for count in 1..=2 {
+        slow(&mut state);
+        ticks(&mut state, 12);
+        assert_eq!(quiet(&state), count);
+    }
+    assert!(!state.characters["dog"]
+        .mind_graph
+        .edges
+        .values()
+        .any(|e| state.characters["dog"]
+            .mind_graph
+            .nodes
+            .get(&e.source_instance_id)
+            .is_some_and(|n| n.schema_id == "it:concept/hear-slow-metronome")));
+    // Refreshing the same percept midway is not two complete isolated presentations.
+    slow(&mut state);
+    ticks(&mut state, 1);
+    slow(&mut state);
+    ticks(&mut state, 12);
+    assert_eq!(quiet(&state), 0);
+    slow(&mut state);
+    command(&mut state, "ring-bell");
+    ticks(&mut state, 12);
+    assert_eq!(
+        quiet(&state),
+        0,
+        "simultaneous fast and slow is not a quiet probe"
+    );
+    slow(&mut state);
+    ticks(&mut state, 1);
+    command(&mut state, "feed");
+    ticks(&mut state, 12);
+    assert_eq!(quiet(&state), 0);
+}
 fn world() -> WorldState {
     load_level_from_path(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../assets/levels/pavlov"))
         .unwrap()
@@ -157,6 +236,11 @@ fn independent_bell_response_is_required_and_settles_only_after_reward_window() 
     assert!(!state.characters["dog"].mind_graph.nodes["obs_it_concept_see-food"].active);
     assert_eq!(state.progress.status, LevelStatus::InProgress);
     ticks(&mut state, 10);
+    assert_eq!(state.progress.status, LevelStatus::InProgress);
+    for _ in 0..2 {
+        command(&mut state, "ring-slow-metronome");
+        ticks(&mut state, 12);
+    }
     assert_eq!(state.progress.status, LevelStatus::Won);
     assert_eq!(
         state.characters["dog"].mind_graph.conditioning_stats[EDGE].independent_responses,

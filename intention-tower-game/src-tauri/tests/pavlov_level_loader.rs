@@ -124,8 +124,8 @@ mod tests {
 
         assert_eq!(
             world.command_defs.len(),
-            2,
-            "Should have 2 commands (ring-bell, feed)"
+            3,
+            "Should have fast beat, slow beat and feed commands"
         );
 
         let ring_bell = world
@@ -222,7 +222,7 @@ mod tests {
         let mut world = level_loader::load_level_from_path(&pavlov_level_dir())
             .expect("Should load pavlov level");
 
-        // ring-bell requires EnvHasItem for metronome
+        // Each beat requires its own physical metronome.
         let ring_bell = world
             .command_defs
             .iter()
@@ -230,7 +230,7 @@ mod tests {
             .unwrap()
             .clone();
         assert!(ring_bell.preconditions.iter().any(|condition| matches!(condition,
-            Precondition::EnvHasItem { item_schema_id } if item_schema_id == "it:entity-type/metronome")));
+            Precondition::EnvHasItem { item_schema_id } if item_schema_id == "it:entity-type/fast-metronome")));
         assert!(ring_bell
             .preconditions
             .iter()
@@ -262,17 +262,15 @@ mod tests {
         ));
         assert!(!command_available(&ring_bell, "pavlov", None, &world));
 
-        // Products satisfy the authored environmental requirement through abstract_type.
-        world.items.retain(|_, item| {
-            item.schema_type != "it:entity-type/metronome"
-                && item.abstract_type.as_deref() != Some("it:entity-type/metronome")
-        });
-        assert!(!command_available(
-            &ring_bell,
-            "pavlov",
-            Some("dog"),
-            &world
-        ));
+        let slow = world.command_defs.iter().find(|c| c.command_id == "ring-slow-metronome").unwrap().clone();
+        assert!(command_available(&slow, "pavlov", Some("dog"), &world));
+        let mut without_fast = world.clone();
+        without_fast.items.remove("fast-metronome");
+        assert!(!command_available(&ring_bell, "pavlov", Some("dog"), &without_fast));
+        assert!(command_available(&slow, "pavlov", Some("dog"), &without_fast));
+        world.items.remove("slow-metronome");
+        assert!(command_available(&ring_bell, "pavlov", Some("dog"), &world));
+        assert!(!command_available(&slow, "pavlov", Some("dog"), &world));
     }
 
     #[test]

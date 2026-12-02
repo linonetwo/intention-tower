@@ -385,9 +385,9 @@
 
   "level.pavlov.name": "巴甫洛夫的狗",
   "level.pavlov.description": "经典条件反射实验：通过反复配对铃声与食物，让狗学会仅听到铃声就流口水",
-  "level.pavlov.objective.0": "使用「摇铃」和「喂食」命令进行条件反射训练",
-  "level.pavlov.objective.1": "观察「听到节拍器→想吃东西」边的强度变化",
-  "level.pavlov.objective.2": "验证仅摇铃即可触发流口水反应",
+  "level.pavlov.objective.0": "将快节拍与喂食配对，训练条件反射",
+  "level.pavlov.objective.1": "观察快节拍与流口水的关联增强",
+  "level.pavlov.objective.2": "单独播放快节拍，验证狗流口水",
   "level.pavlov.character.pavlov.label": "巴甫洛夫",
   "level.pavlov.character.dog.label": "实验犬",
   "level.pavlov.item.fast-metronome.label": "快节拍器",
@@ -635,8 +635,13 @@
   "level.postmodern-vagrant.item.wilderness.label": "荒野",
   "level.postmodern-vagrant.item.vagrant-camp.label": "流浪者营地",
 
-  "command.ring-bell.label": "摇铃",
-  "command.ring-bell.description": "让节拍器发出声音",
+  "command.ring-bell.label": "播放快节拍（60次／分）",
+  "command.ring-bell.description": "播放快速节拍器的声音",
+  "command.ring-slow-metronome.label": "播放慢节拍（40次／分）",
+  "command.ring-slow-metronome.description": "播放慢速节拍器的声音",
+  "concept.hear-slow-metronome.label": "听到慢节拍",
+  "concept.hear-slow-metronome.description": "听到每分钟40次的节拍",
+  "level.pavlov.objective.3": "训练后单独播放慢节拍两次，观察狗不流口水",
   "command.feed.label": "喂食",
   "command.feed.description": "给目标角色喂食",
 

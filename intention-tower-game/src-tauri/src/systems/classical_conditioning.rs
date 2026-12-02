@@ -44,6 +44,37 @@ impl System for ClassicalConditioningSystem {
     }
 
     fn run(&self, state: &mut WorldState, _dt: f64) {
+        fn probes(
+            condition: &crate::models::progress::LevelCondition,
+            output: &mut Vec<(Option<String>, String, String, String)>,
+        ) {
+            use crate::models::progress::LevelCondition;
+            match condition {
+                LevelCondition::ConditioningTrials {
+                    character_id,
+                    source_schema_id,
+                    target_schema_id,
+                    min_quiet_probes,
+                    trained_source_schema_id: Some(trained),
+                    ..
+                } if *min_quiet_probes > 0 => output.push((
+                    character_id.clone(),
+                    source_schema_id.clone(),
+                    target_schema_id.clone(),
+                    trained.clone(),
+                )),
+                LevelCondition::All { conditions } | LevelCondition::Any { conditions } => {
+                    for c in conditions {
+                        probes(c, output);
+                    }
+                }
+                _ => {}
+            }
+        }
+        let mut tracked = Vec::new();
+        for objective in &state.progress.objectives {
+            probes(&objective.condition, &mut tracked);
+        }
         let current_tick = state.tick;
         for character in state.characters.values_mut() {
             let graph = &mut character.mind_graph;
@@ -145,6 +176,19 @@ impl System for ClassicalConditioningSystem {
                         .map(|edge| edge.weight)
                         .fold(0.0_f64, |total, weight| total + weight);
                     graph.conditioning_trials.push(ConditioningTrial {
+                        source_schema_id: graph.nodes[&source_id].schema_id.clone(),
+                        target_schema_id: graph.nodes[target_id].schema_id.clone(),
+                        trained_source_schema_id: tracked.iter().find(|(actor, source, target, trained)|
+                            actor.as_ref().is_none_or(|id| id == character_id)
+                            && *source == graph.nodes[&source_id].schema_id
+                            && graph.nodes[&source_id].observation.as_ref().is_some_and(|o| o.presentation_count > 0 && o.modality == Some(crate::models::mind_node::Modality::Auditory))
+                            && *target == graph.nodes[target_id].schema_id
+                            && graph.edges.values().any(|edge| edge.learnable && edge.learn_type == LearnType::Classical
+                                && edge.polarity == Polarity::Excitatory && edge.target_instance_id == *target_id
+                                && edge.weight >= 0.3 && edge.evidence.co_occurrence_count > 0
+                                && graph.nodes.get(&edge.source_instance_id).is_some_and(|n| n.schema_id == *trained)))
+                            .map(|(_, _, _, trained)| trained.clone()),
+                        quiet_invalid: false,
                         source_id: source_id.clone(),
                         target_id: target_id.clone(),
                         started_at: state.tick,
@@ -205,7 +249,30 @@ impl System for ClassicalConditioningSystem {
                     (target.clone(), reward)
                 })
                 .collect();
+            let audible_cues: Vec<_> = graph
+                .nodes
+                .values()
+                .filter(|n| {
+                    n.node_type == NodeType::Observation
+                        && n.active
+                        && n.attended
+                        && n.observation.as_ref().is_some_and(|o| {
+                            o.modality == Some(crate::models::mind_node::Modality::Auditory)
+                        })
+                        && intrinsic_reward(graph, &n.instance_id) == 0.0
+                })
+                .map(|n| n.instance_id.clone())
+                .collect();
             for trial in &mut graph.conditioning_trials {
+                // A quiet probe must remain isolated for its entire window.
+                if state.tick <= trial.deadline {
+                    trial.quiet_invalid |= audible_cues.iter().any(|id| id != &trial.source_id)
+                        || graph.nodes.get(&trial.target_id).is_some_and(|n| n.active)
+                        || graph
+                            .nodes
+                            .get(&trial.source_id)
+                            .is_none_or(|n| n.created_at != trial.started_at);
+                }
                 if state.tick > trial.started_at && state.tick <= trial.deadline {
                     trial.reward = trial
                         .reward
@@ -217,7 +284,10 @@ impl System for ClassicalConditioningSystem {
                 // Reward gives immediate visible learning feedback. Omission
                 // needs the complete window, or a forthcoming reward would be
                 // mistaken for extinction / an independent test.
-                if state.tick < trial.deadline && trial.reward <= 0.0 {
+                if (state.tick < trial.deadline
+                    || (state.tick == trial.deadline && trial.trained_source_schema_id.is_some()))
+                    && trial.reward <= 0.0
+                {
                     graph.conditioning_trials.push(trial);
                     continue;
                 }
@@ -233,6 +303,31 @@ impl System for ClassicalConditioningSystem {
                     .map(|edge| edge.edge_id.clone())
                     .unwrap_or_else(|| format!("learned_{}_{}", trial.source_id, trial.target_id));
                 let stats = graph.conditioning_stats.entry(edge_id.clone()).or_default();
+                stats.source_schema_id = if trial.source_schema_id.is_empty() {
+                    graph
+                        .nodes
+                        .get(&trial.source_id)
+                        .map_or_else(String::new, |n| n.schema_id.clone())
+                } else {
+                    trial.source_schema_id.clone()
+                };
+                stats.target_schema_id = if trial.target_schema_id.is_empty() {
+                    graph
+                        .nodes
+                        .get(&trial.target_id)
+                        .map_or_else(String::new, |n| n.schema_id.clone())
+                } else {
+                    trial.target_schema_id.clone()
+                };
+                if trial.reward > 0.0 || trial.quiet_invalid || trial.responded {
+                    stats.quiet_probes = 0;
+                } else if trial.trained_source_schema_id.is_some() {
+                    if stats.trained_source_schema_id != trial.trained_source_schema_id {
+                        stats.quiet_probes = 0;
+                    }
+                    stats.trained_source_schema_id = trial.trained_source_schema_id.clone();
+                    stats.quiet_probes += 1;
+                }
                 if trial.reward > 0.0 {
                     stats.paired_trials += 1;
                 } else {

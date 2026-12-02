@@ -71,7 +71,7 @@ export const TutorialGuidePanel: React.FC<{ embedded?: boolean }> = ({ embedded 
       .map((event) => eventPayload(event).command_id as string);
   }, [recentEvents]);
 
-  const hasRing = commandHistory.some((id) => id.includes('ring')) || (worldState?.pending_commands ?? []).some((command) => command.command_id === 'ring-bell' && shortId(command.target_id) === 'dog');
+  const hasRing = commandHistory.includes('ring-bell') || (worldState?.pending_commands ?? []).some((command) => command.command_id === 'ring-bell' && shortId(command.target_id) === 'dog');
   const hasFeed = commandHistory.some((id) => id.includes('feed')) || (worldState?.pending_commands ?? []).some((command) => command.command_id === 'feed' && shortId(command.target_id) === 'dog');
   const dog = Object.values(worldState?.characters ?? {}).find((character) => shortId(character.id) === 'dog');
   const cueRegistered = Object.values(dog?.mind_graph.nodes ?? {}).some((node) => node.schema_id === 'it:concept/hear-metronome');
@@ -80,6 +80,7 @@ export const TutorialGuidePanel: React.FC<{ embedded?: boolean }> = ({ embedded 
   const pairedDone = objectiveDone('pair-bell-and-food');
   const edgeDone = objectiveDone('learn-conditioned-edge');
   const responseDone = objectiveDone('verify-bell-response');
+  const quietProbes = Object.values(dog?.mind_graph.conditioning_stats ?? {}).filter(stats => stats.source_schema_id === 'it:concept/hear-slow-metronome' && stats.target_schema_id === 'it:concept/salivate' && stats.trained_source_schema_id === 'it:concept/hear-metronome').reduce((sum, stats) => sum + stats.quiet_probes, 0);
   const imprintContactDone = objectiveDone('critical-period-contact');
   const imprintFollowingDone = objectiveDone('observe-imprinting');
   const imprintVerified = objectiveDone('verify-following');
@@ -160,6 +161,7 @@ export const TutorialGuidePanel: React.FC<{ embedded?: boolean }> = ({ embedded 
           done: responseDone,
           text: t('tutorial.pavlov.step.verify', { weight: conditionedWeight.toFixed(2) }),
         },
+        { id: 'slow-probe', done: quietProbes >= 2, text: t('tutorial.pavlov.step.slow-probe', { count: quietProbes }), highlightTarget: responseDone ? 'command-ring-slow-metronome' : 'command-ring-bell' },
       ];
     }
 
@@ -189,6 +191,7 @@ export const TutorialGuidePanel: React.FC<{ embedded?: boolean }> = ({ embedded 
     pairedDone,
     edgeDone,
     responseDone,
+    quietProbes,
     imprintContactDone,
     imprintFollowingDone,
     imprintVerified,
@@ -203,7 +206,9 @@ export const TutorialGuidePanel: React.FC<{ embedded?: boolean }> = ({ embedded 
   ]);
 
   // Highlight the target element of the first incomplete step
-  const activeStep = steps.find((s) => !s.done);
+  const activeStep = currentLevelId === 'pavlov' && responseDone
+    ? steps.find(step => step.id === 'slow-probe' && !step.done)
+    : steps.find((s) => !s.done);
   useEffect(() => {
     document.querySelectorAll('.tutorial-highlight').forEach((el) => {
       el.classList.remove('tutorial-highlight');
@@ -321,7 +326,7 @@ export const TutorialGuidePanel: React.FC<{ embedded?: boolean }> = ({ embedded 
                       ? <ArrowForwardIcon sx={{ fontSize: 13, color: '#a46815' }} />
                       : <RadioButtonUncheckedIcon sx={{ fontSize: 13, color: '#9b947f' }} />}
                 </Box>
-                <Typography title={step.text} sx={{ fontSize: 11, color: step.done ? '#536a32' : isActive ? '#735019' : '#746b59', lineHeight: 1.5, ...(expanded ? {} : { display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }) }}>
+                <Typography title={step.text} sx={{ fontSize: 11, color: step.done ? '#536a32' : isActive ? '#735019' : '#746b59', lineHeight: 1.5 }}>
                   {step.text}
                 </Typography>
               </Box>

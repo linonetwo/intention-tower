@@ -307,11 +307,15 @@ async function playLevel(levelId) {
   if (levelId === 'pavlov') {
     const execute = command_id => call('execute_command', { command_id, actor_id: 'pavlov', target_id: 'dog' });
     const advance = async count => { for (let tick = 0; tick < count; tick++) await call('step_tick'); };
-    for (let trial = 0; trial < 5; trial++) {
+    for (let trial = 0; trial < 3; trial++) {
       await execute('ring-bell'); await advance(1);
       await execute('feed'); await advance(11);
     }
     await execute('ring-bell'); await advance(11);
+    const beforeSlow = await call('snapshot');
+    assert.equal(beforeSlow.progress.status, 'InProgress', 'unplayed slow cue cannot prove discrimination');
+    await advance(30);
+    for (let probe = 0; probe < 2; probe++) { await execute('ring-slow-metronome'); await advance(20); }
     const trained = await call('snapshot');
     if (trained.progress.status !== 'Won') throw new Error('pavlov: real independent conditioned response did not win');
     results.push({ levelId, tick: trained.tick, status: trained.progress.status, conditioning: trained.characters.dog.mind_graph.conditioning_stats });

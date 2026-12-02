@@ -512,6 +512,11 @@ fn play_scenario(level_id: &str, world: &mut WorldState, runner: &SimulationRunn
             for _ in 0..10 {
                 runner.tick(world, 1.0);
             }
+            assert_eq!(world.progress.status, LevelStatus::InProgress, "an unplayed slow cue is not evidence");
+            for _ in 0..2 {
+                act(world, runner, "pavlov", Some("dog"), "ring-slow-metronome", 1);
+                for _ in 0..11 { runner.tick(world, 1.0); }
+            }
         }
         "postmodern-vagrant" => {
             act(

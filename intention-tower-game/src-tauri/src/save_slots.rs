@@ -34,6 +34,30 @@ pub fn prepare_restored_world_with_authoring(
     if fresh.level_id != saved.level_id {
         return Err("saved level differs from authored lookup".into());
     }
+    if saved.level_id == "pavlov" && !saved.progress.objectives.iter().any(|o| o.objective_id == "verify-slow-discrimination") {
+        let Some(objective) = fresh.progress.objectives.iter().find(|o| o.objective_id == "verify-slow-discrimination") else {
+            return Err("This Pavlov save needs updated level data; please restart the level. The original save was not changed.".into());
+        };
+        for id in ["fast-metronome", "slow-metronome"] {
+            let (Some(old), Some(new)) = (saved.items.get_mut(id), fresh.items.get(id)) else {
+                return Err("This Pavlov save is missing a metronome; please restart the level. The original save was not changed.".into());
+            };
+            old.schema_type = new.schema_type.clone();
+        }
+        for id in ["ring-bell", "ring-slow-metronome"] {
+            let Some(command) = fresh.command_defs.iter().find(|c| c.command_id == id) else {
+                return Err("This Pavlov save needs updated commands; please restart the level. The original save was not changed.".into());
+            };
+            saved.command_defs.retain(|c| c.command_id != id);
+            saved.command_defs.push(command.clone());
+        }
+        saved.progress.objectives.push(objective.clone());
+        if saved.progress.status == crate::models::progress::LevelStatus::Won {
+            saved.progress.status = crate::models::progress::LevelStatus::InProgress;
+            saved.progress.completed_at_tick = None;
+            saved.progress.outcome_label = None;
+        }
+    }
     if saved.level_id == "water-is-poison" {
         // These two authored predicates distinguish the new physical-choice rules
         // from the former command-count rules. Do not manufacture old decisions.
@@ -209,6 +233,26 @@ pub fn validate_save_slot(slot: &str) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::validate_save_slot;
+
+    #[test]
+    fn pavlov_legacy_win_preserves_progress_and_requires_new_discrimination() {
+        use crate::models::progress::LevelStatus;
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../assets/levels/pavlov");
+        let authored = crate::level_loader::load_level_from_path(&path).unwrap();
+        let mut old = authored.clone();
+        old.progress.objectives.retain(|o| o.objective_id != "verify-slow-discrimination");
+        old.command_defs.retain(|c| c.command_id != "ring-slow-metronome");
+        for id in ["fast-metronome", "slow-metronome"] { old.items.get_mut(id).unwrap().schema_type = "schema:Product".into(); }
+        old.progress.objectives[0].completed = true;
+        old.progress.status = LevelStatus::Won;
+        old.characters.get_mut("dog").unwrap().mind_graph.nodes.get_mut("dog-hunger").map(|n| n.value = 0.37);
+        let restored = super::prepare_restored_world_with_authoring(old, Some(authored)).unwrap();
+        assert_eq!(restored.progress.status, LevelStatus::InProgress);
+        assert!(restored.progress.objectives[0].completed);
+        assert!(!restored.progress.objectives.iter().find(|o| o.objective_id == "verify-slow-discrimination").unwrap().completed);
+        assert!(restored.command_defs.iter().any(|c| c.command_id == "ring-slow-metronome"));
+        assert_eq!(restored.items["fast-metronome"].schema_type, "it:entity-type/fast-metronome");
+    }
 
     #[test]
     fn offered_item_save_rejects_legacy_and_preserves_historical_decision() {
