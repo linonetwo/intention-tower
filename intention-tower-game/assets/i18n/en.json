@@ -66,12 +66,17 @@
 
   "level.pavlov.name": "Pavlov's Dog",
   "level.pavlov.description": "Classical conditioning: pair bell sound with food to make dog salivate at bell alone",
-  "level.pavlov.objective.0": "Use Ring Bell and Feed commands to train conditioning",
-  "level.pavlov.objective.1": "Observe the Hear Metronome → Want to Eat edge strength change",
-  "level.pavlov.objective.2": "Verify bell alone triggers salivation response",
+  "level.pavlov.objective.0": "Pair the fast beat with feeding to train conditioning",
+  "level.pavlov.objective.1": "Observe the fast beat to salivation association strengthen",
+  "level.pavlov.objective.2": "Play the fast beat alone and observe salivation",
 
-  "command.ring-bell.label": "Ring Bell",
-  "command.ring-bell.description": "Make the metronome produce sound",
+  "command.ring-bell.label": "Play fast beat (60 BPM)",
+  "command.ring-bell.description": "Play the fast metronome",
+  "command.ring-slow-metronome.label": "Play slow beat (40 BPM)",
+  "command.ring-slow-metronome.description": "Play the slow metronome",
+  "concept.hear-slow-metronome.label": "Hear slow beat",
+  "concept.hear-slow-metronome.description": "Hear the 40 BPM beat",
+  "level.pavlov.objective.3": "After training, play the slow beat alone twice and observe no salivation",
   "command.feed.label": "Feed",
   "command.feed.description": "Feed the target character",
 

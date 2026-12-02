@@ -121,6 +121,10 @@ pub enum LevelCondition {
         min_paired: u32,
         #[serde(default)]
         min_independent_responses: u32,
+        #[serde(default)]
+        min_quiet_probes: u32,
+        #[serde(default)]
+        trained_source_schema_id: Option<String>,
     },
     VirtualContext {
         value: bool,
@@ -355,12 +359,23 @@ impl LevelCondition {
                 target_schema_id,
                 min_paired,
                 min_independent_responses,
+                min_quiet_probes,
+                trained_source_schema_id,
             } => matching_characters(world, character_id.as_deref()).any(|character| {
                 character
                     .mind_graph
                     .conditioning_stats
                     .iter()
                     .any(|(edge_id, stats)| {
+                        if !stats.source_schema_id.is_empty() {
+                            return stats.source_schema_id == *source_schema_id
+                                && stats.target_schema_id == *target_schema_id
+                                && stats.paired_trials >= *min_paired
+                                && stats.independent_responses >= *min_independent_responses
+                                && stats.quiet_probes >= *min_quiet_probes
+                                && (*min_quiet_probes == 0 || (trained_source_schema_id.is_some() && stats.trained_source_schema_id == *trained_source_schema_id));
+                        }
+                        if *min_quiet_probes > 0 { return false; }
                         let Some(edge) = character.mind_graph.edges.get(edge_id) else {
                             return false;
                         };

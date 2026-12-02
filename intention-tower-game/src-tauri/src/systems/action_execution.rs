@@ -545,6 +545,9 @@ impl System for ActionExecutionSystem {
                         && edge.target_instance_id == trial.target_id
                         && edge.weight >= 0.3
                 });
+                if response {
+                    trial.quiet_invalid = true;
+                }
                 if cue_present && response && association && !reward_present {
                     trial.responded = true;
                 }

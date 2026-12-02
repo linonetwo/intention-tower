@@ -135,6 +135,14 @@ pub struct ActionContext {
 /// One presentation, not one simulation tick, is a learning trial.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ConditioningTrial {
+    #[serde(default)]
+    pub source_schema_id: String,
+    #[serde(default)]
+    pub target_schema_id: String,
+    #[serde(default)]
+    pub trained_source_schema_id: Option<String>,
+    #[serde(default)]
+    pub quiet_invalid: bool,
     pub source_id: String,
     pub target_id: String,
     pub started_at: u64,
@@ -146,6 +154,14 @@ pub struct ConditioningTrial {
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct ConditioningStats {
+    #[serde(default)]
+    pub source_schema_id: String,
+    #[serde(default)]
+    pub target_schema_id: String,
+    #[serde(default)]
+    pub trained_source_schema_id: Option<String>,
+    #[serde(default)]
+    pub quiet_probes: u32,
     pub paired_trials: u32,
     pub independent_responses: u32,
     pub omitted_rewards: u32,
