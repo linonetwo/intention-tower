@@ -238,6 +238,10 @@ pub struct ImprintingEvidence {
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct ActionData {
+    /// Use autonomous_need_schema_ids for reward attribution and competing
+    /// need-directed choices as well as historical autonomy evidence.
+    #[serde(default, alias = "needDirected")]
+    pub need_directed: bool,
     #[serde(default, alias = "instructionCue")]
     pub instruction_cue: Option<InstructionCue>,
     #[serde(default, alias = "physicalEffect")]

@@ -3,6 +3,27 @@
   "@id": "it:level/smart-cat/commands",
   "commands": [
     {
+      "commandId": "offer-catnip", "label": "command.offer-catnip.label", "targeting": "RequiresTarget",
+      "preconditions": [{ "type": "ActorIs", "characterIds": ["trainer"] }, { "type": "TargetIs", "characterIds": ["cat-billi"] }],
+      "effects": [
+        { "type": "SpawnObservation", "schemaId": "it:concept/smell-catnip", "modality": "Olfactory", "about": "it:entity/catnip", "ttl": 10, "strength": 1.0 },
+        { "type": "ModifyNodeValue", "schemaId": "it:concept/curiosity", "delta": -0.85, "targetCharacterId": "__target" }
+      ]
+    },
+    {
+      "commandId": "reward-catnip-press", "label": "command.reward-catnip-press.label", "targeting": "RequiresTarget",
+      "preconditions": [{ "type": "ActorIs", "characterIds": ["trainer"] }, { "type": "TargetIs", "characterIds": ["cat-billi"] }, { "type": "TargetActionExecuted", "schemaId": "it:concept/press-catnip-button" }],
+      "effects": [
+        { "type": "SpawnObservation", "schemaId": "it:concept/smell-catnip", "modality": "Olfactory", "about": "it:entity/catnip", "ttl": 10, "strength": 1.0 },
+        { "type": "ModifyNodeValue", "schemaId": "it:concept/curiosity", "delta": -0.5, "targetCharacterId": "__target" }
+      ]
+    },
+    {
+      "commandId": "demonstrate-catnip-press", "label": "command.demonstrate-catnip-press.label", "targeting": "RequiresTarget",
+      "preconditions": [{ "type": "ActorIs", "characterIds": ["trainer"] }, { "type": "TargetIs", "characterIds": ["cat-billi"] }],
+      "effects": [{ "type": "SpawnObservation", "schemaId": "it:concept/hear-catnip-button-sound", "modality": "Auditory", "about": "it:entity/button-catnip", "ttl": 10, "strength": 0.8 }]
+    },
+    {
       "commandId": "show-button",
       "label": "command.show-button.label",
       "hotkey": "1",
@@ -102,7 +123,7 @@
         {
           "type": "ModifyNodeValue",
           "schemaId": "it:concept/hunger",
-          "delta": -0.3,
+          "delta": -0.85,
           "targetCharacterId": "__target"
         }
       ]

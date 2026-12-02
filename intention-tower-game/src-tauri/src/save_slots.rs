@@ -58,6 +58,46 @@ pub fn prepare_restored_world_with_authoring(
             saved.progress.outcome_label = None;
         }
     }
+    if saved.level_id == "smart-cat" && !saved.progress.objectives.iter().any(|o| o.objective_id == "verify-catnip-choice") {
+        let restart = || "This Billi save cannot be upgraded; please restart the level. The original save was not changed.".to_owned();
+        let source = fresh.characters.get("cat-billi").ok_or_else(restart)?;
+        let cat = saved.characters.get_mut("cat-billi").ok_or_else(restart)?;
+        let curiosity = cat.mind_graph.nodes.get_mut("cat-curiosity").and_then(|n| n.prior_instinct.as_mut()).ok_or_else(restart)?;
+        curiosity.satisfied_by_about = source.mind_graph.nodes.get("cat-curiosity").and_then(|n| n.prior_instinct.as_ref()).ok_or_else(restart)?.satisfied_by_about.clone();
+        for id in ["cat-hunger", "cat-curiosity"] {
+            cat.mind_graph.nodes.get_mut(id).ok_or_else(restart)?.value_velocity = source.mind_graph.nodes.get(id).ok_or_else(restart)?.value_velocity;
+        }
+        let food = cat.mind_graph.nodes.get_mut("cat-press-button").and_then(|n| n.action.as_mut()).ok_or_else(restart)?;
+        let authored_food = source.mind_graph.nodes.get("cat-press-button").and_then(|n| n.action.as_ref()).ok_or_else(restart)?;
+        food.need_directed = authored_food.need_directed;
+        food.autonomous_need_schema_ids = authored_food.autonomous_need_schema_ids.clone();
+        food.autonomous_need_min_value = authored_food.autonomous_need_min_value;
+        for (id, node) in &source.mind_graph.nodes { cat.mind_graph.nodes.entry(id.clone()).or_insert_with(|| node.clone()); }
+        let catnip = cat.mind_graph.nodes.get_mut("cat-press-catnip-button").and_then(|n| n.action.as_mut()).ok_or_else(restart)?;
+        let authored_catnip = source.mind_graph.nodes.get("cat-press-catnip-button").and_then(|n| n.action.as_ref()).ok_or_else(restart)?;
+        catnip.need_directed = authored_catnip.need_directed;
+        catnip.autonomous_need_schema_ids = authored_catnip.autonomous_need_schema_ids.clone();
+        catnip.autonomous_need_min_value = authored_catnip.autonomous_need_min_value;
+        for (id, edge) in &source.mind_graph.edges { cat.mind_graph.edges.entry(id.clone()).or_insert_with(|| edge.clone()); }
+        for id in ["feed", "feed-after-press", "demonstrate-catnip-press", "offer-catnip", "reward-catnip-press"] {
+            let command = fresh.command_defs.iter().find(|c| c.command_id == id).ok_or_else(restart)?;
+            saved.command_defs.retain(|c| c.command_id != id);
+            saved.command_defs.push(command.clone());
+        }
+        for id in ["verify-catnip-choice"] {
+            let objective = fresh.progress.objectives.iter().find(|o| o.objective_id == id).ok_or_else(restart)?;
+            saved.progress.objectives.push(objective.clone());
+        }
+        let food_choice = saved.progress.objectives.iter_mut().find(|o| o.objective_id == "verify-cat-action").ok_or_else(restart)?;
+        food_choice.completed = false;
+        food_choice.completed_at_tick = None;
+        food_choice.condition = fresh.progress.objectives.iter().find(|o| o.objective_id == "verify-cat-action").ok_or_else(restart)?.condition.clone();
+        if saved.progress.status == crate::models::progress::LevelStatus::Won {
+            saved.progress.status = crate::models::progress::LevelStatus::InProgress;
+            saved.progress.completed_at_tick = None;
+            saved.progress.outcome_label = None;
+        }
+    }
     if saved.level_id == "water-is-poison" {
         // These two authored predicates distinguish the new physical-choice rules
         // from the former command-count rules. Do not manufacture old decisions.
@@ -291,6 +331,29 @@ pub fn validate_save_slot(slot: &str) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::validate_save_slot;
+
+    #[test]
+    fn billi_previous_win_preserves_food_learning_for_two_button_upgrade() {
+        use crate::models::progress::LevelStatus;
+        let prior: crate::models::world_state::WorldState = serde_json::from_str(include_str!("../tests/fixtures/billi-f58a20a-won.json")).unwrap();
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../assets/levels/smart-cat");
+        let authored = crate::level_loader::load_level_from_path(&path).unwrap();
+        let old_graph = &prior.characters["cat-billi"].mind_graph;
+        let old_episodes = old_graph.action_episodes.len();
+        let old_edges = serde_json::to_value(&old_graph.edges).unwrap();
+        let old_hunger = old_graph.nodes["cat-hunger"].value;
+        let restored = super::prepare_restored_world_with_authoring(prior, Some(authored)).unwrap();
+        let graph = &restored.characters["cat-billi"].mind_graph;
+        assert_eq!(restored.progress.status, LevelStatus::InProgress);
+        assert_eq!(graph.action_episodes.len(), old_episodes);
+        assert_eq!(graph.nodes["cat-hunger"].value, old_hunger);
+        for (id, edge) in old_edges.as_object().unwrap() { assert_eq!(&serde_json::to_value(&graph.edges[id]).unwrap(), edge); }
+        assert!(graph.nodes.contains_key("cat-press-catnip-button"));
+        let food = restored.progress.objectives.iter().find(|o| o.objective_id == "verify-cat-action").unwrap();
+        assert!(!food.completed);
+        assert!(!food.condition.evaluate(&restored), "old single-button episodes cannot prove a two-need choice");
+        assert!(!restored.progress.objectives.iter().find(|o| o.objective_id == "verify-catnip-choice").unwrap().completed);
+    }
 
     #[test]
     fn pavlov_legacy_win_preserves_progress_and_requires_new_discrimination() {

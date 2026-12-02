@@ -10,7 +10,7 @@ import { useTranslation } from 'react-i18next';
 import { useGameState } from '../../store/useGameState';
 import { allLevels } from '../../data/levels/allLevels';
 import { translateLabel } from '../../i18n';
-import { bodyFeedback } from '../hud/eventPresentation';
+import { episodeFeedback } from '../hud/eventPresentation';
 
 /** Terminal level result. It deliberately cannot be dismissed into a frozen game. */
 export const LevelOutcomeOverlay: React.FC = () => {
@@ -24,7 +24,7 @@ export const LevelOutcomeOverlay: React.FC = () => {
   const receipts = !worldState || status === 'InProgress' ? [] : Object.values(worldState.characters).flatMap(character => {
     return (character.mind_graph.action_episodes ?? []).flatMap(episode => {
       if (episode.executed_at !== worldState.progress.completed_at_tick) return [];
-      const feedback = bodyFeedback(episode.physical_outcome, character.label, worldState);
+      const feedback = episodeFeedback(episode, character.label, worldState);
       return feedback ? [{ id: `${character.id}:${episode.action_id}`, text: feedback.text }] : [];
     });
   });

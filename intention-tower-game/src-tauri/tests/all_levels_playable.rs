@@ -73,6 +73,12 @@ fn act(
     }
 }
 
+fn billi_diagnostic(world: &WorldState) -> String {
+    let graph = &world.characters["cat-billi"].mind_graph;
+    let weights: Vec<_> = graph.edges.values().filter(|e| e.target_instance_id == "cat-press-button" || e.target_instance_id == "cat-press-catnip-button").map(|e| (&e.edge_id, e.weight)).collect();
+    format!("tick={}, hunger={}, curiosity={}, last={:?}, weights={weights:?}, objectives={:?}", world.tick, graph.nodes["cat-hunger"].value, graph.nodes["cat-curiosity"].value, graph.action_episodes.last(), world.progress.objectives.iter().map(|o| (&o.objective_id, o.completed)).collect::<Vec<_>>())
+}
+
 fn play_scenario(level_id: &str, world: &mut WorldState, runner: &SimulationRunner) {
     match level_id {
         "antimeme-division" => {
@@ -565,17 +571,14 @@ fn play_scenario(level_id: &str, world: &mut WorldState, runner: &SimulationRunn
                     runner.tick(world, 0.5);
                 }
             }
-            for trial in 0..80 {
-                for _ in 0..300 {
+            'food: for trial in 0..30 {
+                for _ in 0..40 {
                     let graph = &world.characters["cat-billi"].mind_graph;
-                    if graph
-                        .action_episodes
-                        .iter()
-                        .any(|episode| episode.autonomous)
-                    {
-                        return;
+                    if world.progress.objectives.iter().any(|o| o.objective_id == "verify-cat-action" && o.completed) {
+                        break 'food;
                     }
                     if graph.nodes["cat-hunger"].value >= 0.65
+                        && graph.nodes["cat-hunger"].value > graph.nodes["cat-curiosity"].value
                         && !graph.nodes["cat-press-button"]
                             .action
                             .as_ref()
@@ -584,15 +587,16 @@ fn play_scenario(level_id: &str, world: &mut WorldState, runner: &SimulationRunn
                     {
                         break;
                     }
+                    if graph.nodes["cat-curiosity"].value >= graph.nodes["cat-hunger"].value {
+                        act(world, runner, "trainer", Some("cat-billi"), "offer-catnip", 1);
+                    }
+                    if world.characters["cat-billi"].mind_graph.nodes["cat-press-button"].action.as_ref().unwrap().selected {
+                        act(world, runner, "trainer", Some("cat-billi"), "feed", 1);
+                    }
                     runner.tick(world, 0.5);
                 }
-                if world.characters["cat-billi"]
-                    .mind_graph
-                    .action_episodes
-                    .iter()
-                    .any(|episode| episode.autonomous)
-                {
-                    return;
+                if world.progress.objectives.iter().any(|o| o.objective_id == "verify-cat-action" && o.completed) {
+                    break 'food;
                 }
                 let before = world.characters["cat-billi"]
                     .mind_graph
@@ -605,7 +609,7 @@ fn play_scenario(level_id: &str, world: &mut WorldState, runner: &SimulationRunn
                             .as_ref()
                             .unwrap()
                             .selected,
-                    "smart-cat trial {trial}: hungry response failed to reset within 300 ticks"
+                    "smart-cat trial {trial}: hungry response failed to reset within 300 ticks; hunger={}, curiosity={}, selected={}, objective={:?}", world.characters["cat-billi"].mind_graph.nodes["cat-hunger"].value, world.characters["cat-billi"].mind_graph.nodes["cat-curiosity"].value, world.characters["cat-billi"].mind_graph.nodes["cat-press-button"].action.as_ref().unwrap().selected, world.progress.objectives.iter().find(|o| o.objective_id == "verify-cat-action")
                 );
                 act(
                     world,
@@ -676,6 +680,34 @@ fn play_scenario(level_id: &str, world: &mut WorldState, runner: &SimulationRunn
                     .any(|episode| episode.autonomous),
                 "smart-cat: only real unprompted hungry motor evidence completes the route"
             );
+            for _ in 0..3 {
+                act(world, runner, "trainer", Some("cat-billi"), "demonstrate-catnip-press", 1);
+                act(world, runner, "trainer", Some("cat-billi"), "offer-catnip", 1);
+                for _ in 0..11 { runner.tick(world, 0.5); }
+            }
+            for trial in 0..30 {
+                let mut ready = false;
+                for _ in 0..40 {
+                    if world.progress.status == LevelStatus::Won { eprintln!("Billi tick={} commands={:?}", world.tick, world.progress.command_counts); return; }
+                    let graph = &world.characters["cat-billi"].mind_graph;
+                    if graph.nodes["cat-curiosity"].value >= 0.65 && graph.nodes["cat-curiosity"].value > graph.nodes["cat-hunger"].value && !graph.nodes["cat-press-catnip-button"].action.as_ref().unwrap().selected { ready = true; break; }
+                    if graph.nodes["cat-hunger"].value >= graph.nodes["cat-curiosity"].value { act(world, runner, "trainer", Some("cat-billi"), "feed", 1); }
+                    if world.characters["cat-billi"].mind_graph.nodes["cat-press-catnip-button"].action.as_ref().unwrap().selected { act(world, runner, "trainer", Some("cat-billi"), "offer-catnip", 1); }
+                    runner.tick(world, 0.5);
+                }
+                assert!(ready, "catnip trial {trial}: no eligible need state; {}", billi_diagnostic(world));
+                let before = world.characters["cat-billi"].mind_graph.action_episodes.len();
+                act(world, runner, "trainer", Some("cat-billi"), "demonstrate-catnip-press", 1);
+                for _ in 0..6 {
+                    if world.characters["cat-billi"].mind_graph.action_episodes[before..].iter().any(|e| e.action_schema_id == "it:concept/press-catnip-button") { break; }
+                    runner.tick(world, 0.5);
+                }
+                if world.progress.status == LevelStatus::Won { eprintln!("Billi tick={} commands={:?}", world.tick, world.progress.command_counts); return; }
+                assert!(world.characters["cat-billi"].mind_graph.action_episodes[before..].iter().any(|e| e.action_schema_id == "it:concept/press-catnip-button"), "catnip demonstration produced no press at tick {}, hunger {}, curiosity {}, selected {}", world.tick, world.characters["cat-billi"].mind_graph.nodes["cat-hunger"].value, world.characters["cat-billi"].mind_graph.nodes["cat-curiosity"].value, world.characters["cat-billi"].mind_graph.nodes["cat-press-catnip-button"].action.as_ref().unwrap().selected);
+                act(world, runner, "trainer", Some("cat-billi"), "reward-catnip-press", 1);
+                for _ in 0..12 { runner.tick(world, 0.5); }
+            }
+            panic!("catnip trial limit reached; {}", billi_diagnostic(world));
         }
         "the-wave" => {
             for target in ["tim", "student-a", "student-b"] {
@@ -897,6 +929,25 @@ fn every_shipped_level_has_a_verified_winning_route() {
         failures.len(),
         failures.join("\n")
     );
+}
+
+#[test]
+fn billi_previous_win_continues_to_real_two_need_victory() {
+    let prior: WorldState = serde_json::from_str(include_str!("fixtures/billi-f58a20a-won.json")).unwrap();
+    let start_tick = prior.tick;
+    let old_edges = prior.characters["cat-billi"].mind_graph.edges.clone();
+    let authored = load_level_from_path(&levels_dir().join("smart-cat")).unwrap();
+    let mut world = intention_tower_game_lib::save_slots::prepare_restored_world_with_authoring(prior, Some(authored)).unwrap();
+    for (id, edge) in &old_edges {
+        assert_eq!(world.characters["cat-billi"].mind_graph.edges[id].weight, edge.weight);
+    }
+    let runner = SimulationRunner::new();
+    play_scenario("smart-cat", &mut world, &runner);
+    assert_eq!(world.progress.status, LevelStatus::Won);
+    for id in ["verify-cat-action", "verify-catnip-choice"] {
+        assert!(world.progress.objectives.iter().find(|o| o.objective_id == id).unwrap().completed);
+    }
+    eprintln!("Billi migrated victory: tick {start_tick} -> {}; retained {} old learned edges", world.tick, old_edges.len());
 }
 
 fn play_and_assert_won(path: &Path) {

@@ -128,7 +128,14 @@ describe('continuous multi-room scene', () => {
   it('anchors wardrobe to bottom controls with an upward scrolling mobile popover', () => {
     render(<GameScene width={320} height={640} />);
     const trigger = screen.getByTestId('scene-wardrobe');
-    expect(screen.getByTestId('scene-selected-info').contains(trigger)).toBe(true);
+    const dock = screen.getByTestId('scene-selected-info');
+    expect(dock.contains(trigger)).toBe(true);
+    expect(dock.parentElement).toBe(screen.getByTestId('scene-canvas'));
+    expect(screen.getByTestId('scene-viewport').contains(dock)).toBe(false);
+    for (const button of dock.querySelectorAll('button')) {
+      expect(button.style.minWidth).toBe('44px');
+      expect(button.style.minHeight).toBe('44px');
+    }
     expect(trigger.style.minHeight).toBe('44px');
     fireEvent.click(trigger);
     const outfits = screen.getByTestId('scene-outfits');

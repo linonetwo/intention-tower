@@ -331,6 +331,7 @@ impl System for ActionExecutionSystem {
                     .autonomous_need_min_value
                     .unwrap_or(0.6)
                     .clamp(0.0, 1.0);
+                let need_dominates = graph.directed_need_dominates(&action_id);
                 let mut contexts: Vec<_> = graph
                     .nodes
                     .values()
@@ -384,9 +385,12 @@ impl System for ActionExecutionSystem {
                         if !contexts.iter().any(|c| c.instance_id == node.instance_id) { contexts.push(ActionContext { instance_id: node.instance_id.clone(), schema_id: node.schema_id.clone(), value: node.value }); }
                     }
                 }
-                let recent_prompt = graph
-                    .last_external_observation_at
-                    .is_some_and(|tick| state.tick.saturating_sub(tick) <= 10);
+                let recent_prompt = if action.action.as_ref().unwrap().need_directed {
+                    graph.has_recent_directed_cue(state.tick)
+                } else {
+                    graph.last_external_observation_at
+                        .is_some_and(|tick| state.tick.saturating_sub(tick) <= 10)
+                };
                 let learned_need = contexts.iter().any(|context| {
                     graph.nodes.get(&context.instance_id).is_some_and(|node| {
                         context.value >= need_minimum
@@ -395,6 +399,7 @@ impl System for ActionExecutionSystem {
                             && node.prior_instinct.as_ref().is_some_and(|data| {
                                 !data.is_resource && !data.satisfied_by_about.is_empty()
                             })
+                            && need_dominates
                     }) && graph.edges.values().any(|edge| {
                         edge.source_instance_id == context.instance_id
                             && edge.target_instance_id == action_id
@@ -406,7 +411,9 @@ impl System for ActionExecutionSystem {
                     })
                 });
                 let autonomous = learned_need && !recent_prompt;
+                let need_choice = graph.action_need_choice(&action_id);
                 graph.action_episodes.push(ActionEpisode {
+                    need_choice,
                     social_reward_expectation: None,
                     stimulus: motor_result.and_then(|(_, stimulus, _)| stimulus.clone()),
                     physical_outcome: motor_result.map(|(_, _, outcome)| outcome.clone()),

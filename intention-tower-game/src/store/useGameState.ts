@@ -127,7 +127,7 @@ export const gameStore = createStore<GameStore>()((set, get) => ({
 
   acceptWorld: (state, events = [], options = {}) => {
     if (options.resetMotions || get().worldState?.level_id !== state.level_id) stopMetronome();
-    else playMetronomeEvents(events);
+    else playMetronomeEvents(events, state);
     const meaningful = events.filter(event => !('TickCompleted' in event));
     set(previous => ({
       worldState: state,

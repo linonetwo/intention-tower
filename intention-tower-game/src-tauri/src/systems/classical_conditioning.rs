@@ -38,6 +38,25 @@ pub(crate) fn intrinsic_reward(graph: &MindGraph, id: &str) -> f64 {
     }
 }
 
+/// A repertoire action can name the need its consequence actually satisfies.
+/// Unrelated pleasant presentations must not train that action's predictor.
+pub(crate) fn action_reward(graph: &MindGraph, action_id: &str, observation_id: &str) -> f64 {
+    let directed = graph.nodes.get(action_id)
+        .and_then(|node| node.action.as_ref())
+        .filter(|action| action.need_directed);
+    if let Some(action) = directed {
+        let about = graph.nodes.get(observation_id)
+            .and_then(|node| node.observation.as_ref())
+            .and_then(|observation| observation.about.as_ref());
+        let matches = action.autonomous_need_schema_ids.iter().any(|schema|
+            graph.find_by_schema(schema)
+                .and_then(|node| node.prior_instinct.as_ref())
+                .is_some_and(|need| about.is_some_and(|about| need.satisfied_by_about.contains(about))));
+        if !matches { return 0.0; }
+    }
+    intrinsic_reward(graph, observation_id)
+}
+
 impl System for ClassicalConditioningSystem {
     fn name(&self) -> &'static str {
         "ClassicalConditioningSystem"
@@ -234,7 +253,7 @@ impl System for ClassicalConditioningSystem {
                                             == Some(about)
                                 })
                             })
-                            .map(|node| intrinsic_reward(graph, &node.instance_id))
+                            .map(|node| action_reward(graph, target, &node.instance_id))
                             .fold(0.0_f64, f64::max)
                     } else {
                         graph
@@ -243,7 +262,7 @@ impl System for ClassicalConditioningSystem {
                             .filter(|node| {
                                 node.active && node.attended && node.created_at == current_tick
                             })
-                            .map(|node| intrinsic_reward(graph, &node.instance_id))
+                            .map(|node| action_reward(graph, target, &node.instance_id))
                             .fold(0.0_f64, f64::max)
                     };
                     (target.clone(), reward)

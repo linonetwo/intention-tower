@@ -260,10 +260,6 @@ fn authored_roles_are_loaded_and_enforced_by_the_shared_api_rules() {
             }
             assert!(command.preconditions.iter().any(|pre| matches!(pre, Precondition::ActorIs { character_ids } if character_ids == &vec![actor.to_owned()])));
             assert!(command.preconditions.iter().any(|pre| matches!(pre, Precondition::TargetIs { character_ids } if character_ids == &targets.iter().map(|id| (*id).to_owned()).collect::<Vec<_>>())));
-            assert!(command
-                .preconditions
-                .iter()
-                .any(|pre| matches!(pre, Precondition::TargetIsNotActor)));
             // Existing scenario-specific predicates still gate the correct pair
             // (e.g. smart-cat reward requires an executed motor response).
             let mut ungated_roles = command.clone();

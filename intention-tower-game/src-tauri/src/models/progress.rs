@@ -63,6 +63,8 @@ pub enum LevelCondition {
         #[serde(default)]
         autonomous: bool,
         #[serde(default)]
+        need_choice: bool,
+        #[serde(default)]
         stimulus: Option<ActionStimulusFilter>,
         #[serde(default)]
         physical_posture: Option<CharacterPosture>,
@@ -223,6 +225,7 @@ impl LevelCondition {
                 min_count,
                 rewarded,
                 autonomous,
+                need_choice,
                 stimulus,
                 physical_posture,
                 social_exclusion,
@@ -248,6 +251,14 @@ impl LevelCondition {
                                 || (episode.rewarded_at.is_some()
                                     && episode.reinforcement_dopamine_spent > 0.0))
                             && (!autonomous || episode.autonomous)
+                            && (!need_choice || episode.need_choice.as_ref().is_some_and(|choice| {
+                                let Some(action) = character.mind_graph.nodes.get(&episode.action_id)
+                                    .and_then(|node| node.action.as_ref()).filter(|a| a.need_directed) else { return false; };
+                                action.autonomous_need_schema_ids.contains(&choice.need.schema_id)
+                                    && choice.need.value >= action.autonomous_need_min_value.unwrap_or(0.6)
+                                    && choice.alternative.as_ref().is_none_or(|other|
+                                        choice.need.value > other.value)
+                            }))
                             && stimulus.as_ref().is_none_or(|filter| {
                                 episode.stimulus.as_ref().is_some_and(|receipt| {
                                     receipt.presented_at <= episode.executed_at

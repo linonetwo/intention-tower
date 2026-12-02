@@ -9,6 +9,7 @@ import { useTranslation } from 'react-i18next';
 import { useGameState } from '../../store/useGameState';
 import { eventPayload, eventType } from '../../types/backend';
 import { useResponsiveLayout } from '../../hooks/useResponsiveLayout';
+import { BilliObservationButton } from './BilliObservationButton';
 
 interface GuideStep {
   id: string;
@@ -87,6 +88,13 @@ export const TutorialGuidePanel: React.FC<{ embedded?: boolean }> = ({ embedded 
   const catPaired = objectiveDone('demonstrate-button');
   const catRewarded = objectiveDone('reinforce-correct-action');
   const catAutonomous = objectiveDone('verify-cat-action');
+  const catnipAutonomous = objectiveDone('verify-catnip-choice');
+  const catGraph = worldState?.characters['cat-billi']?.mind_graph;
+  const paidPresses = (schema: string) => catGraph?.action_episodes?.filter(e => e.action_schema_id === schema && (e.reinforcement_dopamine_spent ?? 0) > 0).length ?? 0;
+  const paidFood = paidPresses('it:concept/press-button');
+  const paidCatnip = paidPresses('it:concept/press-catnip-button');
+  const catnipPairs = Object.values(catGraph?.conditioning_stats ?? {}).find(s => s.source_schema_id === 'it:concept/hear-catnip-button-sound' && s.target_schema_id === 'it:concept/press-catnip-button')?.paired_trials ?? 0;
+  const currentButtonPaired = catAutonomous ? catnipPairs >= 3 : catPaired;
   const settled = recentEvents.some((event) => 'LearningUpdated' in event && shortId(event.LearningUpdated.character_id) === 'dog' && event.LearningUpdated.reward > 0);
 
   const conditionedWeight = useMemo(() => {
@@ -169,8 +177,9 @@ export const TutorialGuidePanel: React.FC<{ embedded?: boolean }> = ({ embedded 
       return [
         { id: 'cat-select', done: shortId(selectedActorId) === 'trainer' && shortId(selectedTargetId) === 'cat-billi', text: t('tutorial.smart-cat.step.1'), highlightTarget: 'actor-selector' },
         { id: 'cat-pair', done: catPaired, text: t('tutorial.smart-cat.step.2') },
-        { id: 'cat-reward', done: catRewarded, text: t('tutorial.smart-cat.step.3') },
-        { id: 'cat-autonomous', done: catAutonomous, text: t('tutorial.smart-cat.step.4'), highlightTarget: 'step-button' },
+        { id: 'cat-reward', done: catRewarded, text: t('tutorial.smart-cat.step.3', { count: paidFood }) },
+        { id: 'cat-autonomous', done: catAutonomous, text: t('tutorial.smart-cat.step.4', { count: paidFood }) },
+        { id: 'catnip', done: catnipAutonomous, text: catnipPairs < 3 ? t('tutorial.smart-cat.catnip-pair', { count: catnipPairs }) : t('tutorial.smart-cat.catnip-choice', { count: paidCatnip }) },
       ];
     }
 
@@ -184,6 +193,10 @@ export const TutorialGuidePanel: React.FC<{ embedded?: boolean }> = ({ embedded 
     catPaired,
     catRewarded,
     catAutonomous,
+    catnipAutonomous,
+    paidFood,
+    paidCatnip,
+    catnipPairs,
     conditionedWeight,
     currentLevelId,
     cueRegistered,
@@ -333,6 +346,20 @@ export const TutorialGuidePanel: React.FC<{ embedded?: boolean }> = ({ embedded 
             );
           })}
         </Box>
+        {currentLevelId === 'smart-cat' && catGraph && <>
+          <Typography sx={{ px: 0.6, color: '#674529', fontSize: 13 }} data-testid="billi-needs">
+            {t('tutorial.smart-cat.needs', { hunger: catGraph.nodes['cat-hunger'].value.toFixed(2), curiosity: catGraph.nodes['cat-curiosity'].value.toFixed(2) })}
+          </Typography>
+          <BilliObservationButton label={t('tutorial.smart-cat.observe')} observingLabel={t('tutorial.smart-cat.observing')}
+            lesson={shortId(selectedActorId) === 'trainer' && shortId(selectedTargetId) === 'cat-billi' && !(catAutonomous && catnipAutonomous) ? {
+              demonstrate: catAutonomous ? 'demonstrate-catnip-press' : 'demonstrate-press',
+              supply: catAutonomous ? 'offer-catnip' : 'feed',
+              hasPairings: currentButtonPaired,
+              label: t(currentButtonPaired ? 'tutorial.smart-cat.model' : 'tutorial.smart-cat.pair', {
+                button: t(catAutonomous ? 'tutorial.smart-cat.catnip' : 'tutorial.smart-cat.food'),
+              }),
+            } : undefined} />
+        </>}
       </Paper>
     </Box>
   );

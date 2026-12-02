@@ -21,6 +21,25 @@ impl System for OperantConditioningSystem {
         for character in state.characters.values_mut() {
             let char_id = character.id.clone();
             let graph = &mut character.mind_graph;
+            // Ordinary actions retain their latest eligible response semantics.
+            let Some(index) = graph.action_episodes.iter()
+                .rposition(|episode| episode.executed_at < current_tick
+                    && current_tick - episode.executed_at <= 10
+                    && episode.rewarded_at.is_none()
+                    && episode.social_reward_expectation.is_none()
+                    && episode.reward_consumed_at.is_none()) else {
+                continue;
+            };
+            let episode = &graph.action_episodes[index];
+            // Only explicit need-directed choices make a newer response a
+            // causal boundary, including a wrong/already rewarded button.
+            // Reward perception precedes this tick's motor execution.
+            let directed = graph.nodes.get(&episode.action_id)
+                .and_then(|node| node.action.as_ref()).is_some_and(|action| action.need_directed);
+            if directed && graph.action_episodes.iter()
+                .rposition(|episode| episode.executed_at < current_tick) != Some(index) {
+                continue;
+            }
             let reward = graph
                 .nodes
                 .values()
@@ -34,30 +53,29 @@ impl System for OperantConditioningSystem {
                         && node.observation.as_ref().is_some_and(|observation| observation.action_credit.is_none())
                 })
                 .map(|node| {
-                    super::classical_conditioning::intrinsic_reward(graph, &node.instance_id)
+                    super::classical_conditioning::action_reward(graph, &episode.action_id, &node.instance_id)
                 })
                 .fold(0.0_f64, f64::max);
             if reward <= 0.0 {
                 continue;
             }
-            // A reward consumes only the latest eligible completed response.
-            // Context is captured BEFORE feeding changes body state.
-            let Some(index) = graph.action_episodes.iter().rposition(|episode| {
-                episode.rewarded_at.is_none()
-                    && episode.social_reward_expectation.is_none()
-                    && episode.reward_consumed_at.is_none()
-                    && episode.executed_at < current_tick
-                    && current_tick - episode.executed_at <= 10
-            }) else {
-                continue;
-            };
             let episode = graph.action_episodes[index].clone();
+            let reward_needs = graph.nodes.get(&episode.action_id)
+                .and_then(|node| node.action.as_ref())
+                .filter(|action| action.need_directed)
+                .map(|action| action.autonomous_need_schema_ids.clone());
             graph.action_episodes[index].reward_consumed_at = Some(current_tick);
             for action_id in [episode.action_id.clone()] {
                 let sources: Vec<_> = episode
                     .contexts
                     .iter()
                     .filter(|context| graph.nodes.contains_key(&context.instance_id))
+                    .filter(|context| {
+                        // Directed motor learning credits only the satisfied
+                        // need. Cue prediction already belongs to Classical.
+                        reward_needs.as_ref().is_none_or(|schemas|
+                            schemas.contains(&context.schema_id))
+                    })
                     .map(|context| context.instance_id.clone())
                     .collect();
                 if sources.is_empty() {
@@ -70,10 +88,7 @@ impl System for OperantConditioningSystem {
                         edge.learnable
                             && edge.learn_type == LearnType::Operant
                             && edge.target_instance_id == action_id
-                            && episode
-                                .contexts
-                                .iter()
-                                .any(|context| context.instance_id == edge.source_instance_id)
+                            && sources.contains(&edge.source_instance_id)
                     })
                     .map(|edge| edge.weight)
                     .fold(0.0_f64, |total, weight| total + weight);

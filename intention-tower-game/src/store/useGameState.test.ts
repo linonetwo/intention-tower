@@ -213,6 +213,23 @@ describe('backend-driven game store', () => {
     expect(gameStore.getState().sceneMotions.pavlov).toMatchObject({ clip: 'sit-down', fromPosture: 'standing', toPosture: 'sitting' });
     gameStore.getState().acceptWorld(sitting, [{ ActionExecuted: { character_id: 'dog', instance_id: 'press', executed_at: 1, autonomous: true } }]);
     expect(gameStore.getState().sceneMotions.dog.clip).toBe('interact');
+    const catnip = structuredClone(sitting);
+    catnip.characters.dog.mind_graph.nodes.press.schema_id = 'it:concept/press-catnip-button';
+    const command = (command_id: string) => ({ CommandExecuted: { actor_id: 'pavlov', command_id, target_id: 'dog' } });
+    for (const id of ['demonstrate-press', 'demonstrate-catnip-press', 'ring-bell', 'ring-slow-metronome']) {
+      const prior = gameStore.getState().sceneMotions.dog;
+      gameStore.getState().acceptWorld(catnip, [command(id)]);
+      expect(gameStore.getState().sceneMotions.pavlov.clip).toBe('interact');
+      expect(gameStore.getState().sceneMotions.dog).toBe(prior);
+    }
+    gameStore.getState().acceptWorld(catnip, [{ ActionExecuted: { character_id: 'dog', instance_id: 'press', executed_at: 2, autonomous: true } }]);
+    expect(gameStore.getState().sceneMotions.dog).toMatchObject({ clip: 'interact', sequence: 2 });
+    for (const id of ['offer-catnip', 'reward-catnip-press']) {
+      const prior = gameStore.getState().sceneMotions.dog;
+      gameStore.getState().acceptWorld(catnip, [command(id)]);
+      expect(gameStore.getState().sceneMotions.pavlov.clip).toBe('offer');
+      expect(gameStore.getState().sceneMotions.dog).toBe(prior);
+    }
     const fed = structuredClone(sitting);
     fed.characters.dog.mind_graph.nodes.hunger.value = 0.4;
     gameStore.getState().acceptWorld(fed, [

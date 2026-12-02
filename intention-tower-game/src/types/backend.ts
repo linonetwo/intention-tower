@@ -148,6 +148,7 @@ export interface ActionEpisodesCondition {
   minCount?: number;
   rewarded?: boolean;
   autonomous?: boolean;
+  needChoice?: boolean;
   stimulus?: { observationSchemaId?: string; emitterId?: string; groupContext?: string } | null;
   physicalPosture?: 'standing' | 'sitting' | null;
   socialExclusion?: {
@@ -224,6 +225,7 @@ export interface ActionEpisode {
   executed_at: number;
   contexts: ActionContext[];
   autonomous: boolean;
+  need_choice?: { need: ActionContext; alternative: ActionContext | null } | null;
   reward_consumed_at?: number | null;
   social_reward_delivered_at?: number | null;
   reinforcement_dopamine_spent?: number;
@@ -428,6 +430,7 @@ export interface ImprintingEvidence {
 }
 
 export interface ActionData {
+  need_directed?: boolean;
   instruction_cue?: InstructionCue | null;
   physical_effect?: ActionPhysicalEffect | null;
   sub_action_schemas?: string[];
