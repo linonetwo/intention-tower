@@ -57,6 +57,22 @@
         "physicalEffect": { "type": "OfferedItem", "itemId": "water", "decision": "Decline", "needSchemaId": "it:concept/thirst", "relief": 0.4 } }
     },
     {
+      "instanceId": "subj-refuse-wet-bread",
+      "schemaId": "it:concept/refuse-wet-bread",
+      "nodeType": "Action", "value": 0.0, "strength": 0.3, "active": false,
+      "it:action": { "innate": false, "goap": false, "proficiencyLevel": 1.0,
+        "instructionCue": { "observationSchemaIds": ["it:concept/see-wet-bread"], "emitterId": "hines", "maxAgeTicks": 3, "minValue": 0.5 },
+        "physicalEffect": { "type": "OfferedItem", "itemId": "wet-bread", "decision": "Decline", "needSchemaId": "it:concept/hunger", "relief": 0.4 } }
+    },
+    {
+      "instanceId": "subj-eat-wet-bread",
+      "schemaId": "it:concept/eat-wet-bread",
+      "nodeType": "Action", "value": 0.0, "strength": 0.4, "active": false,
+      "it:action": { "innate": false, "goap": false, "proficiencyLevel": 1.0,
+        "instructionCue": { "observationSchemaIds": ["it:concept/see-wet-bread"], "emitterId": "hines", "maxAgeTicks": 3, "minValue": 0.5 },
+        "physicalEffect": { "type": "OfferedItem", "itemId": "wet-bread", "decision": "Consume", "needSchemaId": "it:concept/hunger", "relief": 0.4 } }
+    },
+    {
       "instanceId": "subj-vomit",
       "schemaId": "it:concept/vomit",
       "nodeType": "Action",
@@ -109,7 +125,9 @@
       "strength": 0.4,
       "active": false,
       "it:action": {
-        "innate": true,
+        "innate": false,
+        "instructionCue": { "observationSchemaIds": ["it:concept/see-dry-food"], "emitterId": "hines", "maxAgeTicks": 3, "minValue": 0.5 },
+        "physicalEffect": { "type": "OfferedItem", "itemId": "dry-food", "decision": "Consume", "needSchemaId": "it:concept/hunger", "relief": 0.4 },
         "goap": false,
         "proficiencyLevel": 1.0
       }
@@ -184,6 +202,8 @@
     }
   ],
   "edges": [
+    { "edgeId": "fear-to-refuse-wet-bread", "sourceInstanceId": "subj-fear-of-water", "targetInstanceId": "subj-refuse-wet-bread", "polarity": "Excitatory", "weight": 0.4, "learnable": false, "decayRatePerTick": 0.0, "learnType": "Classical", "evidence": { "coOccurrenceCount": 0, "lastCoOccurredAt": 0, "windowSec": 10.0 } },
+    { "edgeId": "fear-to-eat-wet-bread", "sourceInstanceId": "subj-fear-of-water", "targetInstanceId": "subj-eat-wet-bread", "polarity": "Inhibitory", "weight": 0.2, "learnable": false, "decayRatePerTick": 0.0, "learnType": "Classical", "evidence": { "coOccurrenceCount": 0, "lastCoOccurredAt": 0, "windowSec": 10.0 } },
     { "edgeId": "fear-to-refuse", "sourceInstanceId": "subj-fear-of-water", "targetInstanceId": "subj-refuse-water", "polarity": "Excitatory", "weight": 0.4, "learnable": false, "decayRatePerTick": 0.0, "learnType": "Classical", "evidence": { "coOccurrenceCount": 0, "lastCoOccurredAt": 0, "windowSec": 10.0 } },
     {
       "edgeId": "thirst-to-want-drink",

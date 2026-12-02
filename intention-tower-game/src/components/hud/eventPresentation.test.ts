@@ -23,6 +23,11 @@ describe('human-readable event presentation', () => {
     expect(text).toContain('Water');
     expect(text).toContain('2 → 1');
     expect(text).toContain('0.80 → 0.20');
+    expect(text).toContain(language === 'en' ? 'drank' : '饮用');
+    expect(presentEvent(event, scene).icon).toBe('💧');
+    Object.assign(receipt, { item_id: 'dry-food', need_schema_id: 'it:concept/hunger' });
+    expect(presentEvent(event, scene).text).toContain(language === 'en' ? 'ate' : '吃下');
+    expect(presentEvent(event, scene).icon).toBe('🍞');
     Object.assign(receipt, { decision: 'Decline', quantity_after: 2, need_after: .8 });
     expect(presentEvent(event, scene).text).toContain(language === 'en' ? 'declined' : '拒绝');
     expect(presentEvent(event, scene).text).toContain('2 → 2');

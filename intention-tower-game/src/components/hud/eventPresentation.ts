@@ -79,12 +79,14 @@ export function presentEvent(event: WorldEvent, world: WorldState | null): { ico
     case 'ActionExecuted': {
       const outcome = character?.mind_graph.action_episodes?.find(episode => episode.action_id === data.instance_id && episode.executed_at === data.executed_at)?.physical_outcome;
       if (outcome?.type === 'OfferedItem') {
+        const context = outcome.need_schema_id === 'it:concept/thirst' ? 'drink' : outcome.need_schema_id === 'it:concept/hunger' ? 'eat' : undefined;
         text = i18n.t(outcome.decision === 'Consume' ? 'event.offeredItemConsumed' : 'event.offeredItemDeclined', {
+          context,
           name, item: objectName(world, outcome.item_id), need: objectName(world, outcome.need_schema_id),
           before: outcome.quantity_before, after: outcome.quantity_after,
           needBefore: outcome.need_before.toFixed(2), needAfter: outcome.need_after.toFixed(2),
         });
-        icon = outcome.decision === 'Consume' ? '💧' : '✋'; color = '#557647';
+        icon = outcome.decision === 'Consume' ? (context === 'drink' ? '💧' : context === 'eat' ? '🍞' : '✓') : '✋'; color = '#557647';
       } else if (outcome?.type === 'SocialExclusion') {
         const target = world?.characters[outcome.target_character_id];
         text = i18n.t('event.socialExclusion', {

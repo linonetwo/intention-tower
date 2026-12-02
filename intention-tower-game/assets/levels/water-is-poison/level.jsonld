@@ -40,9 +40,18 @@
       "fallbackChar": "W"
     },
     {
+      "@id": "it:entity/wet-bread",
+      "@type": "schema:Food",
+      "label": "level.water-is-poison.item.wet-bread.label",
+      "quantity": 1,
+      "position": { "x": 460, "y": 200 },
+      "fallbackChar": "B"
+    },
+    {
       "@id": "it:entity/dry-food",
-      "@type": "schema:Product",
+      "@type": "schema:Food",
       "label": "level.water-is-poison.item.dry-food.label",
+      "quantity": 0,
       "position": { "x": 500, "y": 200 },
       "fallbackChar": "D"
     }
@@ -50,7 +59,9 @@
   "objectives": [
     "level.water-is-poison.objective.0",
     "level.water-is-poison.objective.1",
-    "level.water-is-poison.objective.2"
+    "level.water-is-poison.objective.2",
+    "level.water-is-poison.objective.3",
+    "level.water-is-poison.objective.4"
   ],
   "objectiveRules": [
     { "objectiveId": "implant-poison-belief", "label": "level.water-is-poison.objective.0", "condition": { "type": "all", "conditions": [
@@ -59,10 +70,28 @@
       { "type": "nodeSuppression", "characterId": "subject", "schemaId": "it:concept/thirst", "op": "GTE", "value": 0.5 }
     ] } },
     { "objectiveId": "test-choice", "label": "level.water-is-poison.objective.1", "condition": { "type": "offeredItemDecision", "characterId": "subject", "itemId": "water", "decision": "Decline", "needSchemaId": "it:concept/thirst" } },
-    { "objectiveId": "counter-with-reason", "label": "level.water-is-poison.objective.2", "condition": { "type": "offeredItemDecision", "characterId": "subject", "itemId": "water", "decision": "Consume", "afterDecision": "Decline", "needSchemaId": "it:concept/thirst" } }
+    { "objectiveId": "counter-with-reason", "label": "level.water-is-poison.objective.2", "condition": { "type": "offeredItemDecision", "characterId": "subject", "itemId": "water", "decision": "Consume", "afterDecision": "Decline", "needSchemaId": "it:concept/thirst" } },
+    { "objectiveId": "wet-bread-refused", "label": "level.water-is-poison.objective.3", "condition": { "type": "offeredItemDecision", "characterId": "subject", "itemId": "wet-bread", "decision": "Decline", "needSchemaId": "it:concept/hunger" } },
+    { "objectiveId": "dry-food-consumed", "label": "level.water-is-poison.objective.4", "condition": { "type": "offeredItemDecision", "characterId": "subject", "itemId": "dry-food", "decision": "Consume", "afterItemId": "wet-bread", "afterDecision": "Decline", "needSchemaId": "it:concept/hunger" } }
   ],
   "failureRules": [
-    { "ruleId": "water-exhausted", "label": "level.water-is-poison.failure.water-exhausted", "onlyIfNotWon": true, "condition": { "type": "itemQuantity", "itemId": "water", "op": "LT", "value": 1 } }
+    { "ruleId": "water-exhausted", "label": "level.water-is-poison.failure.water-exhausted", "onlyIfNotWon": true, "condition": { "type": "all", "conditions": [
+      { "type": "itemQuantity", "itemId": "water", "op": "LT", "value": 1 },
+      { "type": "not", "condition": { "type": "offeredItemDecision", "characterId": "subject", "itemId": "water", "decision": "Consume", "afterDecision": "Decline", "needSchemaId": "it:concept/thirst" } }
+    ] } },
+    { "ruleId": "bread-exhausted", "label": "level.water-is-poison.failure.bread-exhausted", "onlyIfNotWon": true, "condition": { "type": "all", "conditions": [
+      { "type": "any", "conditions": [
+        { "type": "all", "conditions": [
+          { "type": "itemQuantity", "itemId": "wet-bread", "op": "LT", "value": 1 },
+          { "type": "not", "condition": { "type": "offeredItemDecision", "characterId": "subject", "itemId": "wet-bread", "decision": "Decline", "needSchemaId": "it:concept/hunger" } }
+        ] },
+        { "type": "all", "conditions": [
+          { "type": "itemQuantity", "itemId": "wet-bread", "op": "LT", "value": 1 },
+          { "type": "itemQuantity", "itemId": "dry-food", "op": "LT", "value": 1 },
+          { "type": "not", "condition": { "type": "offeredItemDecision", "characterId": "subject", "itemId": "dry-food", "decision": "Consume", "afterItemId": "wet-bread", "afterDecision": "Decline", "needSchemaId": "it:concept/hunger" } }
+        ] }
+      ] }
+    ] } }
   ],
   "defaultActorId": "hines",
   "defaultTargetId": "subject"

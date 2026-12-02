@@ -76,6 +76,41 @@ pub fn prepare_restored_world_with_authoring(
                 return Err("This water-level save lacks the required choices; please restart the level. The original save was not changed.".into());
             }
         }
+        if !saved.progress.objectives.iter().any(|o| o.objective_id == "wet-bread-refused") {
+            let restart = || "This water-level save cannot be upgraded; please restart the level. The original save was not changed.".to_owned();
+            let wet = fresh.items.get("wet-bread").ok_or_else(restart)?.clone();
+            let authored_subject = fresh.characters.get("subject").ok_or_else(restart)?;
+            let subject = saved.characters.get_mut("subject").ok_or_else(restart)?;
+            for id in ["subj-refuse-wet-bread", "subj-eat-wet-bread", "subj-eat-dry-food"] {
+                let node = authored_subject.mind_graph.nodes.get(id).ok_or_else(restart)?;
+                if let Some(existing) = subject.mind_graph.nodes.get_mut(id) {
+                    existing.action = node.action.clone();
+                } else {
+                    subject.mind_graph.nodes.insert(id.into(), node.clone());
+                }
+            }
+            for (id, edge) in &authored_subject.mind_graph.edges {
+                if ["subj-refuse-wet-bread", "subj-eat-wet-bread", "subj-eat-dry-food"].contains(&edge.target_instance_id.as_str()) {
+                    subject.mind_graph.edges.entry(id.clone()).or_insert_with(|| edge.clone());
+                }
+            }
+            saved.items.insert("wet-bread".into(), wet);
+            saved.items.get_mut("dry-food").ok_or_else(restart)?.quantity = 0.0;
+            for id in ["offer-wet-bread", "dry-bread", "offer-dry-food"] {
+                let command = fresh.command_defs.iter().find(|c| c.command_id == id).ok_or_else(restart)?;
+                saved.command_defs.retain(|c| c.command_id != id);
+                saved.command_defs.push(command.clone());
+            }
+            for id in ["wet-bread-refused", "dry-food-consumed"] {
+                let objective = fresh.progress.objectives.iter().find(|o| o.objective_id == id).ok_or_else(restart)?;
+                saved.progress.objectives.push(objective.clone());
+            }
+            if saved.progress.status == LevelStatus::Won {
+                saved.progress.status = LevelStatus::InProgress;
+                saved.progress.completed_at_tick = None;
+                saved.progress.outcome_label = None;
+            }
+        }
         // Failure rules are current level configuration, not historical progress.
         saved.progress.failure_rules = fresh.progress.failure_rules.clone();
     }
@@ -262,6 +297,8 @@ mod tests {
         use crate::systems::runner::SimulationRunner;
         let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../assets/levels/water-is-poison");
         let authored = crate::level_loader::load_level_from_path(&path).unwrap();
+        // Produced by running dbb1c2e's authored water level to victory with the current engine.
+        let prior: crate::models::world_state::WorldState = serde_json::from_str(include_str!("../tests/fixtures/water-dbb1c2e-won.json")).unwrap();
         let mut legacy = authored.clone();
         legacy.progress.objectives[1].condition = crate::models::progress::LevelCondition::CommandUsed { command_id: "offer-water".into(), min_count: 1, distinct_targets: 0 };
         legacy.progress.status = crate::models::progress::LevelStatus::Won;
@@ -279,7 +316,38 @@ mod tests {
         runner.tick(&mut saved, 0.5);
         assert!(saved.characters["subject"].mind_graph.action_episodes.iter().any(|e| matches!(e.physical_outcome, Some(ActionPhysicalOutcome::OfferedItem { decision: OfferedItemDecision::Decline, .. }))));
         assert!(saved.progress.objectives[1].completed);
+        assert!(prior.command_defs.iter().find(|c| c.command_id == "offer-dry-food").unwrap().effect_templates.iter().any(|e| matches!(e, crate::models::commands::CommandEffect::ModifyNodeValue { .. })));
+        assert_eq!(prior.progress.status, crate::models::progress::LevelStatus::Won);
+        let prior_water = prior.items["water"].quantity;
+        let prior_position = prior.characters["subject"].position.clone();
+        let prior_edges = prior.characters["subject"].mind_graph.edges.len();
+        let prior_weight = prior.characters["subject"].mind_graph.edges["rational-to-drink"].weight;
+        let serialized = serde_json::to_string(&prior).unwrap();
+        let mut migrated = super::prepare_restored_world_with_authoring(serde_json::from_str(&serialized).unwrap(), Some(authored.clone())).unwrap();
+        assert_eq!(migrated.items["water"].quantity, prior_water);
+        assert_eq!(migrated.characters["subject"].position.x, prior_position.x);
+        assert_eq!(migrated.characters["subject"].position.y, prior_position.y);
+        assert!(migrated.characters["subject"].mind_graph.edges.len() >= prior_edges);
+        assert_eq!(migrated.characters["subject"].mind_graph.edges["rational-to-drink"].weight, prior_weight);
+        assert_eq!(migrated.items["wet-bread"].quantity, 1.0);
+        assert_eq!(migrated.items["dry-food"].quantity, 0.0);
+        assert!(!migrated.progress.objectives.iter().find(|o| o.objective_id == "dry-food-consumed").unwrap().completed);
+            assert_eq!(migrated.progress.status, crate::models::progress::LevelStatus::InProgress);
+            for (id, target) in [("offer-wet-bread", Some("subject")), ("dry-bread", None), ("offer-dry-food", Some("subject"))] {
+                let def = migrated.command_defs.iter().find(|c| c.command_id == id).unwrap();
+                migrated.pending_commands.push(CommandDTO { command_id: id.into(), actor_id: "hines".into(), target_id: target.map(str::to_owned), effects: def.effect_templates.clone() });
+                runner.tick(&mut migrated, 0.5);
+                if id == "offer-wet-bread" { runner.tick(&mut migrated, 0.5); }
+            }
+            runner.tick(&mut migrated, 0.5);
+            assert_eq!(migrated.progress.status, crate::models::progress::LevelStatus::Won);
         let mut winner = saved.clone();
+        for (id, target) in [("offer-wet-bread", Some("subject")), ("dry-bread", None), ("offer-dry-food", Some("subject"))] {
+            let definition = winner.command_defs.iter().find(|c| c.command_id == id).unwrap();
+            winner.pending_commands.push(CommandDTO { command_id: id.into(), actor_id: "hines".into(), target_id: target.map(str::to_owned), effects: definition.effect_templates.clone() });
+            runner.tick(&mut winner, 0.5);
+            if id == "offer-wet-bread" { runner.tick(&mut winner, 0.5); }
+        }
         for id in std::iter::repeat_n("attempt-rational-persuasion", 7).chain(["offer-water"]) {
             let definition = winner.command_defs.iter().find(|c| c.command_id == id).unwrap();
             winner.pending_commands.push(CommandDTO { command_id: id.into(), actor_id: "hines".into(), target_id: Some("subject".into()), effects: definition.effect_templates.clone() });

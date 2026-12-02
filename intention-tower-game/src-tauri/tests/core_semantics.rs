@@ -45,7 +45,56 @@ fn command(
 }
 
 #[test]
-fn water_exhaustion_loses_unfinished_experiment_but_final_drink_wins() {
+fn bread_choices_use_real_offer_receipts_and_only_eating_relivers_hunger() {
+    use intention_tower_game_lib::models::mind_graph::ActionPhysicalOutcome;
+    use intention_tower_game_lib::models::mind_node::OfferedItemDecision;
+    use intention_tower_game_lib::systems::runner::SimulationRunner;
+    let runner = SimulationRunner::new();
+    let act = |world: &mut intention_tower_game_lib::models::world_state::WorldState, id: &str| {
+        world.pending_commands.push(command(world, id));
+        runner.tick(world, 0.5); runner.tick(world, 0.5);
+    };
+    let mut baseline = load_level_from_path(&level_dir("water-is-poison")).unwrap();
+    act(&mut baseline, "offer-wet-bread");
+    assert_eq!(baseline.items["wet-bread"].quantity, 0.0);
+    let mut world = load_level_from_path(&level_dir("water-is-poison")).unwrap();
+    act(&mut world, "activate-mind-stamp");
+    act(&mut world, "offer-wet-bread");
+    assert_eq!(world.items["wet-bread"].quantity, 1.0);
+    assert!(world.characters["subject"].mind_graph.action_episodes.iter().any(|e| matches!(&e.physical_outcome, Some(ActionPhysicalOutcome::OfferedItem { decision: OfferedItemDecision::Decline, item_id, .. }) if item_id == "wet-bread")));
+    act(&mut world, "dry-bread");
+    assert_eq!(world.items["dry-food"].quantity, 1.0);
+    assert!(!world.characters["subject"].mind_graph.action_episodes.iter().any(|e| matches!(&e.physical_outcome, Some(ActionPhysicalOutcome::OfferedItem { decision: OfferedItemDecision::Consume, item_id, .. }) if item_id == "dry-food")));
+    act(&mut world, "offer-dry-food");
+    assert_eq!(world.items["dry-food"].quantity, 0.0);
+    assert!(world.characters["subject"].mind_graph.action_episodes.iter().any(|e| matches!(&e.physical_outcome, Some(ActionPhysicalOutcome::OfferedItem { decision: OfferedItemDecision::Consume, item_id, need_before, need_after, .. }) if item_id == "dry-food" && need_after < need_before)));
+}
+
+#[test]
+fn bread_conversion_is_physical_once_and_early_conversion_loses_evidence() {
+    use intention_tower_game_lib::models::progress::LevelStatus;
+    use intention_tower_game_lib::systems::runner::SimulationRunner;
+    let runner = SimulationRunner::new();
+    let mut world = load_level_from_path(&level_dir("water-is-poison")).unwrap();
+    world.pending_commands.push(command(&world, "dry-bread"));
+    runner.tick(&mut world, 0.5);
+    assert_eq!(world.items["wet-bread"].quantity, 0.0);
+    assert_eq!(world.items["dry-food"].quantity, 1.0);
+    assert_eq!(world.progress.status, LevelStatus::Lost);
+    assert!(world.characters["subject"].mind_graph.action_episodes.is_empty());
+    // Inspect the command in isolation after its rule-driven terminal failure:
+    // no second portion can be generated from the already spent source.
+    world.progress.status = LevelStatus::InProgress;
+    world.progress.failure_rules.clear();
+    world.pending_commands.push(command(&world, "dry-bread"));
+    runner.tick(&mut world, 0.5);
+    assert_eq!(world.items["wet-bread"].quantity, 0.0);
+    assert_eq!(world.items["dry-food"].quantity, 1.0);
+    assert!(world.event_log.iter().any(|event| matches!(event, WorldEvent::CommandRejected { command_id, reason, .. } if command_id == "dry-bread" && reason == "insufficient_item_quantity")));
+}
+
+#[test]
+fn water_exhaustion_loses_unfinished_water_experiment_but_keeps_bread_experiment_playable() {
     use intention_tower_game_lib::models::progress::LevelStatus;
     use intention_tower_game_lib::systems::runner::SimulationRunner;
     let runner = SimulationRunner::new();
@@ -74,12 +123,9 @@ fn water_exhaustion_loses_unfinished_experiment_but_final_drink_wins() {
     }
     act(&mut complete, "offer-water");
     assert_eq!(complete.items["water"].quantity, 0.0);
-    assert_eq!(complete.progress.status, LevelStatus::Won);
-    // The opt-in must not reverse the existing failure-first policy.
-    complete.progress.status = LevelStatus::InProgress;
-    complete.progress.failure_rules[0].only_if_not_won = false;
+    assert_eq!(complete.progress.status, LevelStatus::InProgress);
     intention_tower_game_lib::systems::level_progress::LevelProgressSystem.run(&mut complete, 0.0);
-    assert_eq!(complete.progress.status, LevelStatus::Lost);
+    assert_eq!(complete.progress.status, LevelStatus::InProgress);
 }
 
 #[test]

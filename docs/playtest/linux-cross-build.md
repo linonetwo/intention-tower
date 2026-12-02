@@ -10,7 +10,7 @@ rustup target add x86_64-pc-windows-msvc
 cargo install --locked --version 0.23.1 cargo-xwin
 ```
 
-保持机器现有 Cargo 缓存和临时目录设置，并将 `XWIN_CACHE_DIR` 指向有空间的持久缓存目录，避免 SDK 下载到项目目录。然后在 `intention-tower-game` 目录执行：
+使用机器已有的 Cargo 缓存、SDK 缓存和临时目录；不把它们改到仓库中。然后在 `intention-tower-game` 目录执行：
 
 ```sh
 pnpm install --frozen-lockfile
