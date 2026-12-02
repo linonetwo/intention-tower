@@ -62,6 +62,27 @@ export function sampleCharacterPose(clip: MotionClip, progress: number, phase: n
       pose.torso = -9 * pulse; pose.head = 15 * pulse; pose.leftArm.upper -= 46 * pulse; pose.leftArm.lower -= 65 * pulse; break;
     case 'interact':
       pose.torso = -12 * pulse; pose.leftArm.upper -= 70 * pulse; pose.leftArm.lower -= 15 * pulse; break;
+    case 'read': case 'game': {
+      const hold = ease(progress / .2) * ease((1 - progress) / .2);
+      if (!hold) break;
+      const arm = (limb: LimbPose, upper: number, lower: number) => {
+        limb.upper += (upper - limb.upper) * hold;
+        limb.lower += (lower - limb.lower) * hold;
+      };
+      if (clip === 'read') {
+        // The rear hand supports the book while the foreground hand sweeps across.
+        const turn = ease((progress - .28) / .34);
+        pose.torso = 6 * hold; pose.head = 21 * hold;
+        arm(pose.rightArm, -16, -113);
+        arm(pose.leftArm, -65 + 50 * turn, -65 - 80 * turn);
+      } else {
+        const tap = (center: number) => ease(1 - Math.abs(progress - center) / .13);
+        pose.torso = 8 * hold; pose.head = -8 * hold;
+        arm(pose.leftArm, -50, -62 + 39 * tap(.34));
+        arm(pose.rightArm, -37, -75 + 39 * tap(.66));
+      }
+      break;
+    }
     case 'speak':
       pose.head = -7 * pulse; pose.leftArm.upper -= 48 * pulse; pose.leftArm.lower -= (45 + Math.sin(progress * Math.PI * 4) * 16) * pulse; break;
     case 'offer':

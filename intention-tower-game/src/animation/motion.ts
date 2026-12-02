@@ -1,6 +1,6 @@
 import type { CharacterPosture, WorldEvent, WorldState } from '../types/backend';
 
-export type MotionClip = 'idle' | 'walk' | 'sit-down' | 'stand-up' | 'stairs' | 'climb' | 'observe' | 'interact' | 'speak' | 'offer' | 'eat' | 'drink' | 'vomit' | 'work' | 'celebrate' | 'recoil';
+export type MotionClip = 'idle' | 'walk' | 'sit-down' | 'stand-up' | 'stairs' | 'climb' | 'observe' | 'interact' | 'read' | 'game' | 'speak' | 'offer' | 'eat' | 'drink' | 'vomit' | 'work' | 'celebrate' | 'recoil';
 export interface MotionPoint { x: number; y: number }
 export interface SceneMotion {
   sequence: number;
@@ -41,15 +41,17 @@ function actions(clip: MotionClip, ids: string) {
 }
 // Salivation is interest, not ingestion. Following, layer transitions and posture
 // actions only acquire physical motion from the authoritative snapshot below.
-actions('observe', 'investigate remember-location study normal-thought stay-in-illusion real-study salivate follow-target enter-deeper escape-virtual sit-on-command stand-on-command');
+actions('observe', 'investigate remember-location study normal-thought stay-in-illusion salivate follow-target enter-deeper escape-virtual sit-on-command stand-on-command');
+actions('read', 'real-study');
+actions('game', 'play-game');
 actions('work', 'work work-for-group cultivator-combat combat-action struggle-action plasma-defense');
-actions('interact', 'buy buy-magic-product play-game magic-action press-button press-catnip-button compete-for-resource');
+actions('interact', 'buy buy-magic-product magic-action press-button press-catnip-button compete-for-resource');
 actions('speak', 'rebel surrender submit defy cooperate betray obey exclude-outsider');
 actions('recoil', 'give-up break-free suicide-attempt vomit refuse-water');
 actions('eat', 'eat eat-dry-food');
 actions('drink', 'drink');
 
-const durations: Partial<Record<MotionClip, number>> = { 'sit-down': 350, 'stand-up': 350, observe: 700, interact: 650, speak: 800, offer: 800, eat: 900, drink: 900, vomit: 1400, work: 1000, celebrate: 650, recoil: 500 };
+const durations: Partial<Record<MotionClip, number>> = { 'sit-down': 350, 'stand-up': 350, observe: 700, interact: 650, read: 1150, game: 950, speak: 800, offer: 800, eat: 900, drink: 900, vomit: 1400, work: 1000, celebrate: 650, recoil: 500 };
 
 /** Pure presentation reduction: snapshots remain authoritative; only this response's events execute. */
 export function deriveSceneMotions(before: WorldState | null, after: WorldState, events: WorldEvent[], previous: Record<string, SceneMotion>, now: number, options: AcceptWorldOptions = {}): Record<string, SceneMotion> {

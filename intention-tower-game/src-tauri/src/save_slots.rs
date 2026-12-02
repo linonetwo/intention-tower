@@ -34,6 +34,42 @@ pub fn prepare_restored_world_with_authoring(
     if fresh.level_id != saved.level_id {
         return Err("saved level differs from authored lookup".into());
     }
+    if saved.level_id == "internet-addict" && !saved.progress.objectives.iter().any(|o| o.objective_id == "stable-real-choice") {
+        let restart = || "This internet-addict save cannot be upgraded; please restart the level. The original save was not changed.".to_owned();
+        let source = fresh.characters.get("addict-teen").ok_or_else(restart)?;
+        let teen = saved.characters.get_mut("addict-teen").ok_or_else(restart)?;
+        for id in ["teen-play-game", "teen-real-study"] {
+            let node = teen.mind_graph.nodes.get_mut(id).ok_or_else(restart)?;
+            let authored_node = source.mind_graph.nodes.get(id).ok_or_else(restart)?;
+            node.strength = authored_node.strength;
+            let current = node.action.as_mut().ok_or_else(restart)?;
+            let authored = authored_node.action.as_ref().ok_or_else(restart)?;
+            current.graph_driven = authored.graph_driven;
+            current.instruction_cue = authored.instruction_cue.clone();
+        }
+        for id in ["teen-game-rank", "teen-game-achievement", "teen-game-social", "teen-virtual-pleasure"] {
+            teen.mind_graph.nodes.get_mut(id).ok_or_else(restart)?.is_virtual = true;
+        }
+        teen.mind_graph.nodes.get_mut("teen-game-rank").and_then(|n| n.meme.as_mut()).ok_or_else(restart)?.is_attention_flood = source.mind_graph.nodes.get("teen-game-rank").and_then(|n| n.meme.as_ref()).ok_or_else(restart)?.is_attention_flood;
+        let friendship = teen.mind_graph.nodes.get_mut("teen-real-friendship").ok_or_else(restart)?;
+        let authored_friendship = source.mind_graph.nodes.get("teen-real-friendship").ok_or_else(restart)?;
+        friendship.active = authored_friendship.active;
+        friendship.strength = authored_friendship.strength;
+        for (id, edge) in &source.mind_graph.edges { teen.mind_graph.edges.entry(id.clone()).or_insert_with(|| edge.clone()); }
+        saved.characters.insert("real-friend".into(), fresh.characters.get("real-friend").ok_or_else(restart)?.clone());
+        if let Some(room) = fresh.character_rooms.get("real-friend") { saved.character_rooms.insert("real-friend".into(), room.clone()); }
+        saved.default_actor_id = fresh.default_actor_id.clone();
+        saved.default_target_id = fresh.default_target_id.clone();
+        saved.command_defs = fresh.command_defs.clone();
+        saved.pending_commands.clear();
+        saved.progress.objectives = fresh.progress.objectives.clone();
+        saved.progress.failure_rules = fresh.progress.failure_rules.clone();
+        if saved.progress.status == crate::models::progress::LevelStatus::Won {
+            saved.progress.status = crate::models::progress::LevelStatus::InProgress;
+            saved.progress.completed_at_tick = None;
+            saved.progress.outcome_label = None;
+        }
+    }
     if saved.level_id == "pavlov" && !saved.progress.objectives.iter().any(|o| o.objective_id == "verify-slow-discrimination") {
         let Some(objective) = fresh.progress.objectives.iter().find(|o| o.objective_id == "verify-slow-discrimination") else {
             return Err("This Pavlov save needs updated level data; please restart the level. The original save was not changed.".into());
@@ -331,6 +367,41 @@ pub fn validate_save_slot(slot: &str) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::validate_save_slot;
+
+    #[test]
+    fn internet_previous_win_requires_real_new_choices() {
+        use crate::models::progress::LevelStatus;
+        let old: crate::models::world_state::WorldState = serde_json::from_str(include_str!("../tests/fixtures/internet-c730674-won.json")).unwrap();
+        assert_eq!(old.progress.status, LevelStatus::Won);
+        let old_position = old.characters["addict-teen"].position.clone();
+        let old_nodes = old.characters["addict-teen"].mind_graph.nodes.clone();
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../assets/levels/internet-addict");
+        let authored = crate::level_loader::load_level_from_path(&path).unwrap();
+        let old_edges = old.characters["addict-teen"].mind_graph.edges.clone();
+        let mut restored = super::prepare_restored_world_with_authoring(old, Some(authored)).unwrap();
+        assert_eq!(restored.progress.status, LevelStatus::InProgress);
+        assert_eq!(restored.characters["addict-teen"].position.x, old_position.x);
+        assert_eq!(restored.characters["addict-teen"].position.y, old_position.y);
+        for (id, old_node) in old_nodes { assert_eq!(restored.characters["addict-teen"].mind_graph.nodes[&id].value, old_node.value); }
+        for (id, edge) in old_edges { assert_eq!(restored.characters["addict-teen"].mind_graph.edges[&id].weight, edge.weight); }
+        assert!(restored.characters.contains_key("real-friend"));
+        assert!(restored.command_defs.iter().any(|c| c.command_id == "game-invitation"));
+        assert_eq!(restored.default_actor_id.as_deref(), Some("real-friend"));
+        assert!(restored.progress.objectives.iter().all(|o| !o.completed && !o.condition.evaluate(&restored)));
+        let runner = crate::systems::runner::SimulationRunner::new();
+        let perform = |world: &mut crate::models::world_state::WorldState, id: &str| {
+            assert!(crate::command_rules::command_available(world.command_defs.iter().find(|c| c.command_id == id).unwrap(), "real-friend", Some("addict-teen"), world), "{id} unavailable");
+            let def = world.command_defs.iter().find(|c| c.command_id == id).unwrap();
+            world.pending_commands.push(crate::models::commands::CommandDTO { command_id: id.into(), actor_id: "real-friend".into(), target_id: Some("addict-teen".into()), effects: def.effect_templates.clone() });
+            runner.tick(world, 0.5);
+            for _ in 0..4 { if world.progress.status == LevelStatus::Won { break; } runner.tick(world, 0.5); }
+        };
+        perform(&mut restored, "game-invitation");
+        assert!(restored.progress.objectives.iter().find(|o| o.objective_id == "observe-game-choice").unwrap().completed, "old save failed baseline game choice; episodes={:?}", restored.characters["addict-teen"].mind_graph.action_episodes);
+        for id in ["show-real-world", "build-real-meaning", "build-real-meaning", "cut-game-connection", "cut-game-connection", "cut-game-connection", "cut-game-connection", "show-real-world", "game-invitation", "show-real-world", "game-invitation", "show-real-world", "game-invitation"] { perform(&mut restored, id); }
+        assert_eq!(restored.progress.status, LevelStatus::Won, "old save failed actual new route: objectives={:?}", restored.progress.objectives);
+    }
+
 
     #[test]
     fn billi_previous_win_preserves_food_learning_for_two_button_upgrade() {
