@@ -443,6 +443,11 @@
   "save.cancel": "Cancel",
 
   "tutorial.title": "Tutorial Guide",
+  "tutorial.internet-addict.select": "Select the real-world friend as actor and the teenager as target.",
+  "tutorial.internet-addict.baseline": "Choose Invite to Play, advance time, and observe the teenager's initial choice.",
+  "tutorial.internet-addict.study": "Show the study opportunity, weaken rank motivation, and strengthen studying together. Invite again and advance time; if gaming is chosen, adjust and try again.",
+  "tutorial.internet-addict.stable": "Repeat the same game invitation, advancing time for each choice, until studying is chosen three times in a row. A gaming choice resets the streak.",
+  "event.invitedChoice": "Faced with a game invitation, {{name}} chose {{action}}",
   "tutorial.progress": "{{done}}/{{total}}",
   "tutorial.expand": "Expand tutorial steps",
   "tutorial.collapse": "Collapse tutorial steps",

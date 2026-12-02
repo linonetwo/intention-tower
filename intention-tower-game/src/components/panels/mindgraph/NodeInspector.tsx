@@ -3,7 +3,7 @@ import { Box, ButtonBase, Chip, Divider, IconButton, LinearProgress, Tab, Tabs, 
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { nodeTypeLabel } from '../../../i18n';
-import { graphNodeLabel, NODE_TYPE_COLORS } from './constants';
+import { graphNodeLabel, NODE_TYPE_COLORS, relationLabel, VIRTUAL_NODE } from './constants';
 import type { GraphEdge, GraphNode } from './types';
 import { LearningTrace, type LearningUpdate } from './LearningTrace';
 
@@ -119,6 +119,7 @@ export function NodeInspector({
                   size='small'
                   sx={{ height: 21, fontSize: 9.5, bgcolor: NODE_TYPE_COLORS[selectedNode.node_type], color: '#443627' }}
                 />
+                {selectedNode.is_virtual && <Chip label={t('inspector.virtual')} size='small' sx={{ height: 21, fontSize: 10, bgcolor: VIRTUAL_NODE.fill, color: VIRTUAL_NODE.ink, border: `1px dashed ${VIRTUAL_NODE.ink}` }} />}
                 <Chip
                   label={!selectedNode.active ? t('inspector.inactive') : selectedNode.attended ? t('inspector.active') : t('inspector.unattended')}
                   size='small'
@@ -173,7 +174,7 @@ export function NodeInspector({
             </Box>
             <Metric label={t('inspector.weightLabel')} value={Math.abs(selectedEdge.weight)} color={selectedEdge.polarity === 'Excitatory' ? '#477c54' : '#a24e4b'} />
             <Typography sx={{ fontSize: 10.5, color: '#75674f' }}>{t('inspector.polarity', { value: t(`graph.relation.${selectedEdge.polarity}`) })}</Typography>
-            <Typography sx={{ fontSize: 10.5, color: '#75674f' }}>{t('inspector.learnType', { value: !selectedEdge.learnable ? t(selectedEdge.learn_type === 'Classical' ? 'graph.relation.innate' : 'graph.relation.fixed') : t(`graph.relation.${selectedEdge.learn_type}`, { defaultValue: t('graph.relation.association') }) })}</Typography>
+            <Typography sx={{ fontSize: 10.5, color: '#75674f' }}>{t('inspector.learnType', { value: relationLabel(selectedEdge, targetNode ?? undefined) })}</Typography>
             <Typography sx={{ fontSize: 10.5, color: selectedEdge.learnable ? '#477c54' : '#77838c' }}>{selectedEdge.learnable ? t('inspector.learnable') : t('inspector.fixed')}</Typography>
             <LearningTrace updates={learningUpdates.filter((update) => update.edge_id === selectedEdge.edge_id).slice(0, 5)} nodes={nodes} />
           </>
@@ -197,7 +198,7 @@ export function NodeInspector({
                 <Typography sx={{ color: edge.polarity === 'Excitatory' ? '#477c54' : '#a24e4b', fontSize: 15 }}>{incoming ? '←' : '→'}</Typography>
                 <Box sx={{ minWidth: 0, flex: 1 }}>
                   <Typography noWrap sx={{ fontSize: 10.5, color: '#747b80' }}>{other ? graphNodeLabel(other) : t('graph.unknown')}</Typography>
-                  <Typography sx={{ fontSize: 9.5, color: '#718392' }}>{!edge.learnable ? t(edge.learn_type === 'Classical' ? 'graph.relation.innate' : 'graph.relation.fixed') : t(`graph.relation.${edge.learn_type}`, { defaultValue: t('graph.relation.association') })} · {edge.weight.toFixed(2)}</Typography>
+                  <Typography sx={{ fontSize: 9.5, color: '#718392' }}>{relationLabel(edge, nodeMap.get(edge.target_instance_id))} · {edge.weight.toFixed(2)}</Typography>
                 </Box>
                 {edge.learnable && <Chip label={t('graph.edge.learnable')} size='small' sx={{ height: 18, fontSize: 8.5 }} />}
               </ButtonBase>
@@ -220,7 +221,7 @@ export function NodeInspector({
             <Typography sx={{ fontSize: 10.5, color: '#75674f' }}>{t('inspector.createdAt', { value: selectedNode.created_at })}</Typography>
             <Typography sx={{ fontSize: 10.5, color: '#75674f' }}>{t('inspector.ttl', { value: selectedNode.ttl ?? '∞' })}</Typography>
             <Typography sx={{ fontSize: 10.5, color: '#75674f' }}>{t('inspector.realityLayer', { value: selectedNode.reality_layer })}</Typography>
-            <Typography sx={{ fontSize: 10.5, color: selectedNode.is_virtual ? '#ab8bea' : '#477c54' }}>{selectedNode.is_virtual ? t('inspector.virtual') : t('inspector.physical')}</Typography>
+            <Typography sx={{ fontSize: 10.5, color: selectedNode.is_virtual ? VIRTUAL_NODE.ink : '#477c54' }}>{selectedNode.is_virtual ? t('inspector.virtual') : t('inspector.physical')}</Typography>
             <Divider sx={{ my: 1 }} />
             <Typography sx={{ fontSize: 9.5, color: '#687985' }}>{t('inspector.instanceId')}</Typography>
             <Typography sx={{ fontSize: 9.5, color: '#525c64', wordBreak: 'break-all' }}>{selectedNode.instance_id}</Typography>

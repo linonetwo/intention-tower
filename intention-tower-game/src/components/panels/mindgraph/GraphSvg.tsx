@@ -7,7 +7,7 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next';
 import { nodeTypeLabel } from '../../../i18n';
 import type { NodeType } from '../../../types/backend';
-import { graphNodeLabel, NODE_TYPE_COLORS } from './constants';
+import { graphNodeLabel, NODE_TYPE_COLORS, relationLabel, VIRTUAL_NODE } from './constants';
 import type { GraphEdge, GraphNode } from './types';
 
 type Props = {
@@ -139,6 +139,7 @@ export function GraphSvg({
   } | null>(null);
   const suppressClickRef = useRef<string | null>(null);
   const [livePositions, setLivePositions] = useState<Record<string, Point>>({});
+  const [focusedEdgeId, setFocusedEdgeId] = useState<string | null>(null);
 
   useEffect(() => {
     setLivePositions((previous) => {
@@ -442,10 +443,10 @@ export function GraphSvg({
               && !matchedNodeIds.has(source.instance_id)
               && !matchedNodeIds.has(target.instance_id);
             const dimmed = focusDimmed || searchDimmed;
-            const showLabel = selected || highlighted || visibleEdges.length <= 14;
-            const phaseLabel = !edge.learnable
-              ? t(edge.learn_type === 'Classical' ? 'graph.relation.innate' : 'graph.relation.fixed')
-              : phase ? t(`graph.learning.${phase}`) : t(`graph.relation.${edge.learn_type}`, { defaultValue: t('graph.relation.association') });
+            const showLabel = selected || highlighted || focusedEdgeId === edge.edge_id;
+            const relation = relationLabel(edge, target);
+            const phaseLabel = edge.learnable && phase ? t(`graph.learning.${phase}`) : relation;
+            const edgeName = `${t('graph.edge.aria', { source: graphNodeLabel(source), target: graphNodeLabel(target), weight: edge.weight.toFixed(2) })} · ${relation}`;
             const label = selected ? `${edge.polarity === 'Excitatory' ? '+' : '−'}${edge.weight.toFixed(2)} · ${phaseLabel}` : phaseLabel;
             const relationLabelWidth = Math.max(48, [...label].reduce((sum, char) => sum + (char.charCodeAt(0) > 255 ? 10 : 5), 16));
             return (
@@ -454,7 +455,9 @@ export function GraphSvg({
                 className='graph-edge'
                 role='button'
                 tabIndex={0}
-                aria-label={t('graph.edge.aria', { source: graphNodeLabel(source), target: graphNodeLabel(target), weight: edge.weight.toFixed(2) })}
+                aria-label={edgeName}
+                onFocus={() => setFocusedEdgeId(edge.edge_id)}
+                onBlur={() => setFocusedEdgeId(null)}
                 onMouseDown={(event) => event.stopPropagation()}
                 onClick={(event) => { event.stopPropagation(); onSelectEdge(edge.edge_id); }}
                 onKeyDown={(event) => {
@@ -466,6 +469,7 @@ export function GraphSvg({
                 style={{ cursor: 'pointer', outline: 'none' }}
                 opacity={dimmed ? 0.14 : 1}
               >
+                <title>{edgeName}</title>
                 <path d={geometry.path} fill='none' stroke='transparent' strokeWidth={14} />
                 <path
                   className={`edge-visible ${shouldAnimateEdges && !dimmed ? `edge-flow ${motion.reverse ? 'reverse' : ''}` : ''}`}
@@ -478,9 +482,7 @@ export function GraphSvg({
                   markerEnd={`url(#${prefix}-${edge.polarity === 'Excitatory' ? 'arrow-excite' : 'arrow-inhibit'})`}
                   style={shouldAnimateEdges ? { animationDuration: motion.duration } : undefined}
                   filter={highlighted ? `url(#${prefix}-glow)` : undefined}
-                >
-                  <title>{`${edge.edge_id}\n${edge.polarity} · ${edge.learn_type}\nweight ${edge.weight.toFixed(3)} · ${edge.learnable ? 'learnable' : 'fixed'}`}</title>
-                </path>
+                />
                 {showLabel && !dimmed && (
                   <g pointerEvents='none'>
                     <rect
@@ -506,10 +508,14 @@ export function GraphSvg({
             const selected = selectedNodeId === node.instance_id;
             const color = NODE_TYPE_COLORS[node.node_type];
             const unknown = !!node.isUnknown;
+            const virtual = !unknown && node.is_virtual;
+            const accessibleName = unknown ? t('graph.node.unknownAria') : t('graph.node.aria', { label: graphNodeLabel(node), type: nodeTypeLabel(node.node_type), value: node.value.toFixed(2) });
             const focusDimmed = hasFocus && !focusNodeIds.has(node.instance_id);
             const searchDimmed = matchedNodeIds !== null && !matchedNodeIds.has(node.instance_id);
             const dimmed = focusDimmed || searchDimmed;
-            const label = unknown ? t('graph.unknown') : graphNodeLabel(node).slice(0, 18);
+            const fullLabel = unknown ? t('graph.unknown') : graphNodeLabel(node);
+            const letters = [...fullLabel];
+            const label = letters.length > 18 ? `${letters.slice(0, 17).join('').trimEnd()}…` : fullLabel;
             const labelWidth = Math.max(26, [...label].reduce((sum, char) => sum + (char.charCodeAt(0) > 255 ? 11.5 : 6), 14));
             const circumference = 2 * Math.PI * (node.r + 4);
             return (
@@ -519,9 +525,7 @@ export function GraphSvg({
                 transform={`translate(${node.x}, ${node.y})`}
                 role='button'
                 tabIndex={0}
-                aria-label={unknown
-                  ? t('graph.node.unknownAria')
-                  : t('graph.node.aria', { label: graphNodeLabel(node), type: nodeTypeLabel(node.node_type), value: node.value.toFixed(2) })}
+                aria-label={virtual ? `${accessibleName} · ${t('inspector.virtual')}` : accessibleName}
                 onMouseDown={(event) => {
                   if (event.button !== 0) return;
                   event.stopPropagation();
@@ -561,6 +565,7 @@ export function GraphSvg({
                 }}
                 style={{ cursor: onMoveNode ? 'grab' : 'pointer', outline: 'none' }}
               >
+                <title>{virtual ? `${accessibleName} · ${t('inspector.virtual')}` : accessibleName}</title>
                 <circle className='node-focus' r={node.r + (selected ? 7 : 5)} fill='none' stroke={selected ? '#8b5735' : color} strokeOpacity={selected ? 1 : 0.18} strokeWidth={selected ? 2.4 : 1.2} />
                 <circle
                   r={node.r + 4}
@@ -574,11 +579,12 @@ export function GraphSvg({
                 />
                 <circle
                   r={node.r}
-                  fill={unknown ? '#d9cbb2' : color}
+                  fill={unknown ? '#d9cbb2' : virtual ? VIRTUAL_NODE.fill : color}
                   fillOpacity={dimmed ? 0.18 : unknown ? 0.8 : node.active ? (node.attended ? 0.85 : 0.65) : 0.42}
                   stroke={node.suppression > 0 ? '#ffb74d' : 'rgba(149,112,64,0.18)'}
                   strokeWidth={node.suppression > 0 ? 2.2 : 0.8}
                 />
+                {virtual && <circle r={node.r - 2.5} fill='none' stroke={VIRTUAL_NODE.ink} strokeWidth={1.5} strokeDasharray='3 2' opacity={dimmed ? 0.2 : 1} aria-hidden='true' pointerEvents='none' />}
                 <text x={0} y={4} textAnchor='middle' fill='#443627' fontSize={unknown ? 15 : 11} fontWeight={700} pointerEvents='none'>
                   {unknown ? '?' : nodeGlyph(node.node_type)}
                 </text>

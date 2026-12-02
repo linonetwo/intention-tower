@@ -104,6 +104,7 @@ for (const [id, sprite] of Object.entries(manifest.spritesByCharacter)) {
   else if (/agent|investigator/.test(src)) outfitId = 'teal';
   characters[id] = { headId, outfitId, height: 150 };
 }
+for (const id of ['it:entity/real-friend', 'real-friend']) characters[id] = { headId: 'student-girl', outfitId: 'teal', height: 150 };
 manifest.paperDoll = { version: 1, heads, outfits, characters };
 manifest.backgrounds.pavlov_lab = manifest.backgrounds.pavlov;
 manifest.backgroundsMetadata.pavlov_lab = { ...manifest.backgroundsMetadata.pavlov };

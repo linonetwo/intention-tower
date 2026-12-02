@@ -70,6 +70,7 @@ impl System for ActionExecutionSystem {
                 continue;
             }
             let effect = action.action.as_ref().unwrap().physical_effect.clone();
+            let graph_driven = action.action.as_ref().unwrap().graph_driven;
             if let Some(ActionPhysicalEffect::Regurgitate { need_schema_id, .. }) = effect.as_ref() {
                 let Some(source) = graph.regurgitation_source(&request.action_id).filter(|e| e.executed_at < state.tick).cloned() else { continue; };
                 let Some(ActionPhysicalOutcome::OfferedItem { item_id, need_before: before_drink, need_after: after_drink, .. }) = source.physical_outcome else { continue; };
@@ -106,6 +107,10 @@ impl System for ActionExecutionSystem {
                         action_id: request.action_id.clone(),
                         stimulus: stimulus.clone(),
                     });
+            }
+            if graph_driven {
+                motor_results.insert(char_id, (request.action_id, stimulus, ActionPhysicalOutcome::Choice));
+                continue;
             }
             if let Some(ActionPhysicalEffect::SocialExclusion {
                 group_id,

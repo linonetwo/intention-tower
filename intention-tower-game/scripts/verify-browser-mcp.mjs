@@ -3,11 +3,13 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { waterBreadRoute, hinesSelfExperimentRoute } from './water-bread-route.mjs';
 import { billiChoiceRoute } from './billi-choice-route.mjs';
+import { teenRealityRoute } from './teen-reality-route.mjs';
 
 const endpoint = process.env.BROWSER_MCP_URL ?? 'http://127.0.0.1:9233/mcp';
 const output = resolve(process.env.EVIDENCE_DIR ?? 'verification-evidence');
 const pavlovOnly = process.argv.includes('--pavlov-tempo');
 const billiOnly = process.argv.includes('--billi-choice');
+const teenOnly = process.argv.includes('--teen-reality-choice');
 const waterOnly = process.argv.includes('--water-bread') || process.argv.includes('--hines-self-experiment');
 const language = process.env.UI_LANGUAGE ?? 'zh-CN';
 assert.ok(['zh-CN', 'en'].includes(language), 'Supported browser evidence language');
@@ -124,7 +126,7 @@ async function clickWorldX(x, fractionY) {
 async function advance(count) {
   const events = [];
   for (let i = 0; i < count; i++) {
-    if (!pavlovOnly && !waterOnly && !billiOnly) { events.push(...((await call('step_tick')).events ?? [])); continue; }
+    if (!pavlovOnly && !waterOnly && !billiOnly && !teenOnly) { events.push(...((await call('step_tick')).events ?? [])); continue; }
     const before = await call('snapshot');
     if (before.progress.status === 'Won') break;
     await call('click', { selector: '[data-testid="step-tick"]' });
@@ -186,6 +188,54 @@ try {
   await evaluate(`localStorage.setItem('it-language', ${JSON.stringify(language)})`);
   await call('open_main_menu');
   await waitReady();
+  if (teenOnly) {
+    report.teenReality = [];
+    for (const viewport of [{ name: 'desktop', width: 1440, height: 900, language: 'en' }, { name: 'narrow', width: 390, height: 844, language: 'zh-CN' }]) {
+      await call('set_viewport', viewport);
+      await evaluate(`localStorage.setItem('it-language', ${JSON.stringify(viewport.language)})`);
+      await call('open_main_menu');
+      await call('click', { selector: '[data-testid="level-card-internet-addict"]' });
+      await waitScene(); await clickMode('observe');
+      const friendRig = await rigEvidence('real-friend');
+      assert.ok(friendRig.headSrc.includes('student-girl'), 'Real friend uses formal identity head, not a placeholder');
+      await call('click', { selector: '[data-testid="scene-character-addict-teen"]' });
+      await call('click', { selector: '[data-testid="mode-graph"]' });
+      await settle('teen-virtual-graph');
+      const virtualMarkers = await evaluate(`[...document.querySelectorAll('.graph-node')].filter(n=>n.querySelector('circle[stroke-dasharray="3 2"]')).map(n=>({label:n.getAttribute('aria-label'),stroke:n.querySelector('circle[stroke-dasharray="3 2"]').getAttribute('stroke'),fills:[...n.querySelectorAll('circle')].map(c=>getComputedStyle(c).fill)}))`);
+      assert.equal(virtualMarkers.length, 4, 'Four authored virtual nodes have actual graph markers');
+      const graphLabels = await evaluate(`[...document.querySelectorAll('.graph-node')].map(n=>({label:n.getAttribute('aria-label'),rect:n.getBoundingClientRect().toJSON()}))`);
+      assert.ok(graphLabels.some(n => /Real-World Learning|现实学习/.test(n.label)), 'Reality and virtual nodes share the rendered graph');
+      if (viewport.name === 'narrow') await shot('narrow-virtual-green-markers');
+      await call('click', { selector: viewport.name === 'narrow' ? '[role="dialog"] > button' : '[data-testid="mode-graph"]' });
+      await call('click', { selector: '[data-testid="scene-character-real-friend"]' });
+      await call('click', { selector: '[data-testid="scene-select-target"]' });
+      await call('click', { selector: '[data-testid="scene-character-addict-teen"]' });
+      assert.equal(await evaluate(`window.__itSceneDebug().actorId`), 'real-friend', 'Explicit target selection preserves friend as actor');
+      await call('click', { selector: '[data-testid="experiment-menu-open"]' });
+      if (!await evaluate(`document.querySelector('[data-testid="auto-step-command"]').className.includes('contained')`)) await call('click', { selector: '[data-testid="auto-step-command"]' });
+      await closeNotebook();
+      let commandClicks = 0, stepClicks = 0;
+      const journey = await teenRealityRoute({
+        snapshot: () => call('snapshot'),
+        step: async () => { stepClicks++; await advance(1); },
+        execute: async commandId => {
+          commandClicks++; const before = (await call('snapshot')).tick;
+          await call('click', { selector: `[data-testid="command-${commandId}"]` });
+          await evaluate(`new Promise((resolve,reject)=>{const start=performance.now();const poll=()=>{if(window.__INTENTION_TEST__.state().tick>${before})resolve(true);else if(performance.now()-start>5000)reject(new Error('Real invitation/meaning command did not advance'));else requestAnimationFrame(poll)};poll()})`);
+        },
+        record: async stage => {
+          if (stage.label === 'baseline-game' || stage.label === 'first-real-study') await motionEvidence('addict-teen', stage.label === 'baseline-game' ? 'game' : 'read');
+          stage.visibleFeedback = await evaluate(`document.querySelector('[data-testid="dialogue-hud"]')?.textContent.slice(0,320)`);
+          assert.match(stage.visibleFeedback, viewport.language === 'en' ? /game invitation/i : /游戏邀请/);
+          if (viewport.name === 'desktop' && ['baseline-game', 'repeat-real-study-2'].includes(stage.label)) await shot(`desktop-${stage.label}`);
+        },
+      });
+      const bodyReceipts = await evaluate(`[...document.querySelectorAll('[data-testid="outcome-body-receipt"]')].map(e=>e.textContent)`);
+      assert.equal(bodyReceipts.length, 1);
+      assert.match(bodyReceipts[0], viewport.language === 'en' ? /game invitation.*Real-World Learning/i : /游戏邀请.*学习/);
+      report.teenReality.push({ viewport, friendRig, virtualMarkers, graphLabels, commandClicks, stepClicks, ...journey, bodyReceipts });
+    }
+  }
   if (billiOnly) {
     report.billiChoices = [];
     const clickBilliButton = async testid => {
@@ -327,7 +377,7 @@ try {
     const vomitMotion = report.hinesSelfExperiment.motion.findIndex(sample => sample.clip === 'vomit');
     assert.ok(drinkMotion >= 0 && vomitMotion > drinkMotion, 'Real Hines DOM presents drinking before vomiting');
   }
-  if (!waterOnly && !billiOnly) {
+  if (!waterOnly && !billiOnly && !teenOnly) {
   try {
   // At least one run enters the level through the actual visible menu card.
   await call('click', { selector: '[data-testid="level-card-pavlov"]' });

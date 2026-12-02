@@ -2,6 +2,8 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { GraphEdge, GraphNode } from './types';
 import { GraphSvg } from './GraphSvg';
+import teenMind from '../../../../assets/levels/internet-addict/teen-mind.jsonld?raw';
+import dogMind from '../../../../assets/levels/pavlov/dog-mind.jsonld?raw';
 
 function graphNode(id: string, label: string, x: number, y: number): GraphNode {
   return {
@@ -54,16 +56,39 @@ afterEach(cleanup);
 
 describe('React-owned graph SVG', () => {
   it('does not expose raw generated schema IDs as node names', () => {
-    render(<GraphSvg nodes={[{ ...nodes[0], label: 'it:emergent/raw-test', node_type: 'Meme' }]} edges={[]} width={600} height={400}
+    render(<GraphSvg nodes={[{ ...nodes[0], label: 'it:emergent/raw-test', node_type: 'Meme' }, { ...nodes[1], label: 'Real-World Learning Opportunity' }]} edges={[]} width={600} height={400}
       selectedNodeId={null} selectedEdgeId={null} highlightedEdgeIds={new Set()} onSelectNode={vi.fn()} onSelectEdge={vi.fn()} onDeselect={vi.fn()} />);
     expect(screen.getByText('新形成的模因')).toBeTruthy();
     expect(screen.queryByText(/it:emergent/)).toBeNull();
+    const longName = screen.getByRole('button', { name: /^Real-World Learning Opportunity/ });
+    expect(longName.querySelector('title')?.textContent).toContain('Real-World Learning Opportunity');
+    expect(longName.textContent).toMatch(/…$/);
   });
-  it('distinguishes an innate fixed reflex from a learned classical association', () => {
-    render(<GraphSvg nodes={nodes} edges={[{ ...edges[0], learnable: false, learn_type: 'Classical' }]} width={600} height={400}
-      selectedNodeId={null} selectedEdgeId={null} highlightedEdgeIds={new Set()} onSelectNode={vi.fn()} onSelectEdge={vi.fn()} onDeselect={vi.fn()} />);
-    expect(screen.getByText('先天反射')).toBeTruthy();
-    expect(screen.queryByText(/条件联结/)).toBeNull();
+  it('reveals the authored relation on focus without labelling every fixed classical edge a reflex', () => {
+    for (const [raw, id, relation] of [
+      [teenMind, 'game-rank-to-play-game', '固定联结'], [teenMind, 'real-opportunity-to-study', '固定联结'], [dogMind, 'food-to-salivate', '先天反射'],
+    ]) {
+      const fixture = JSON.parse(raw) as {
+        nodes: { instanceId: string; nodeType: GraphNode['node_type']; 'it:action'?: { innate: boolean } }[];
+        edges: { edgeId: string; sourceInstanceId: string; targetInstanceId: string; learnable: boolean; learnType: string }[];
+      };
+      const authored = fixture.edges.find(e => e.edgeId === id)!;
+      const mapped = [authored.sourceInstanceId, authored.targetInstanceId].map((key, index) => {
+        // Opportunity is an observation materialized by the command at runtime.
+        const n: typeof fixture.nodes[number] | undefined = fixture.nodes.find(candidate => candidate.instanceId === key) ??
+          (index === 0 && key.startsWith('obs_') ? { instanceId: key, nodeType: 'Observation' } : undefined);
+        if (!n) throw new Error(`Missing authored node ${key}`);
+        return { ...graphNode(key, key, 180 + 200 * index, 190), node_type: n.nodeType, action: n['it:action'] ? { innate: n['it:action'].innate, goap: false, proficiency_level: 0, selected: false } : null };
+      });
+      const edge = { ...edges[0], source_instance_id: mapped[0].instance_id, target_instance_id: mapped[1].instance_id, edge_id: id, learnable: authored.learnable, learn_type: authored.learnType };
+      const { unmount } = render(<GraphSvg nodes={mapped} edges={[edge]} width={600} height={400}
+        selectedNodeId={null} selectedEdgeId={null} highlightedEdgeIds={new Set()} onSelectNode={vi.fn()} onSelectEdge={vi.fn()} onDeselect={vi.fn()} />);
+      const control = screen.getByRole('button', { name: new RegExp(`${relation}$`) });
+      expect(control.querySelector('text')).toBeNull();
+      fireEvent.focus(control);
+      expect(control.querySelector('text')?.textContent).toBe(relation);
+      unmount();
+    }
   });
   it('exposes keyboard-accessible nodes and relationships without D3 DOM ownership', () => {
     const onSelectNode = vi.fn();

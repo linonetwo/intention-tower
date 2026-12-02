@@ -136,6 +136,7 @@ export interface FailureRule {
 }
 
 export type LevelCondition =
+  | { type: 'stableActionChoice'; characterId: string; stimulusSchemaId: string; initialActionSchemaId: string; chosenActionSchemaId: string; minCount: number }
   | { type: 'offeredItemDecision'; characterId: string; itemId: string; decision: OfferedItemDecision; needSchemaId: string; afterDecision?: OfferedItemDecision | null; afterItemId?: string | null }
   | { type: 'regurgitated' | 'regurgitationReady'; characterId: string; actionSchemaId: string }
   | { type: 'not'; condition: LevelCondition }
@@ -282,6 +283,7 @@ export interface ActionCreditPin {
 
 export type OfferedItemDecision = 'Consume' | 'Decline';
 export type ActionPhysicalOutcome =
+  | { type: 'Choice' }
   | { type: 'OfferedItem'; decision: OfferedItemDecision; item_id: string; need_schema_id: string; quantity_before: number; quantity_after: number; need_before: number; need_after: number }
   | { type: 'Regurgitated'; consume_action_id: string; consumed_at: number; item_id: string; need_schema_id: string; need_before: number; need_after: number }
   | { type: 'ActorPosture'; from: CharacterPosture; to: CharacterPosture }
@@ -430,6 +432,7 @@ export interface ImprintingEvidence {
 }
 
 export interface ActionData {
+  graph_driven?: boolean;
   need_directed?: boolean;
   instruction_cue?: InstructionCue | null;
   physical_effect?: ActionPhysicalEffect | null;
@@ -496,6 +499,7 @@ export interface CommandDef {
 }
 
 export type Precondition =
+  | { ObjectiveComplete: { objective_id: string } }
   | { ActorIs: { character_ids: string[] } }
   | { TargetIs: { character_ids: string[] } }
   | 'TargetIsNotActor'

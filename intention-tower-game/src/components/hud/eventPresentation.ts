@@ -38,6 +38,11 @@ export function episodeFeedback(episode: ActionEpisode, actorLabel: string, worl
     }),
   };
   const outcome = episode.physical_outcome;
+  if (outcome?.type === 'Choice' && episode.stimulus?.observation_schema_id === 'it:concept/game-invitation') return {
+    icon: '↗', color: '#446b50', text: i18n.t('event.invitedChoice', {
+      name: readable(actorLabel, 'event.character'), action: objectName(world, episode.action_id),
+    }),
+  };
   if (outcome?.type !== 'OfferedItem' && outcome?.type !== 'Regurgitated') return;
   const facts = {
     name: readable(actorLabel, 'event.character'), item: objectName(world, outcome.item_id), need: objectName(world, outcome.need_schema_id),

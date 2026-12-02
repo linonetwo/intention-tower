@@ -43,6 +43,25 @@ describe('shared humanoid-v1 authored rig', () => {
     }
     expect(sampleCharacterPose('climb', .5, 1).leftArm.upper).toBeLessThan(-100);
     expect(sampleCharacterPose('stairs', .5, 1).torso).toBeLessThan(0);
+    for (const seat of [0, 1]) {
+      const rest = sampleCharacterPose('idle', 0, 0, seat);
+      const hand = (clip: 'read' | 'game', p: number, side: 'leftArm' | 'rightArm') => {
+        const pose = sampleCharacterPose(clip, p, 0, seat);
+        return limbEndpoint(pose.hip, pose[side], 39, 39);
+      };
+      expect(hand('read', .25, 'leftArm').x - hand('read', .7, 'leftArm').x).toBeGreaterThan(35);
+      expect(hand('read', .25, 'rightArm')).toEqual(hand('read', .7, 'rightArm'));
+      expect(hand('game', .34, 'leftArm').y - hand('game', .66, 'leftArm').y).toBeGreaterThan(20);
+      expect(hand('game', .66, 'rightArm').y - hand('game', .34, 'rightArm').y).toBeGreaterThan(20);
+      for (const clip of ['read', 'game'] as const) {
+        for (const p of [0, .2, .34, .5, .66, .8, 1]) {
+          const pose = sampleCharacterPose(clip, p, 0, seat);
+          expect([pose.hip, pose.leftLeg, pose.rightLeg]).toEqual([rest.hip, rest.leftLeg, rest.rightLeg]);
+          expect(sampleCharacterPose(clip, p, 5, seat, true)).toEqual(rest);
+          if (p === 0 || p === 1) expect(pose).toEqual(rest);
+        }
+      }
+    }
   });
   it('braces the mouth and abdomen, folds forward on planted feet, and recovers', () => {
     const origin = { x: 0, y: 0 };

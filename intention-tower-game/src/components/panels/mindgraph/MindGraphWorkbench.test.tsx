@@ -67,6 +67,18 @@ afterEach(() => {
 });
 
 describe('Neo4j/Palantir mind graph workbench', () => {
+  it('distinguishes virtual concepts without hiding their type or keyboard selection', () => {
+    const nodes = { ...character.mind_graph.nodes, signal: { ...character.mind_graph.nodes.signal, is_virtual: true } };
+    render(<MindGraphWorkbench character={{ ...character, mind_graph: { ...character.mind_graph, nodes } }} levelId='test-level' recentEvents={[]} graphWidth={760} graphHeight={520} />);
+    const virtual = screen.getByRole('button', { name: /^Signal，.*虚拟情境对象/ });
+    const physical = screen.getByRole('button', { name: /^Desire，/ });
+    expect(virtual.textContent).toContain('◎');
+    expect(virtual.querySelector('circle[stroke-dasharray="3 2"]')).toBeTruthy();
+    expect(physical.getAttribute('aria-label')).not.toContain('虚拟情境对象');
+    expect(physical.querySelector('circle[stroke-dasharray="3 2"]')).toBeNull();
+    fireEvent.keyDown(virtual, { key: 'Enter' });
+    expect(screen.getByTestId('mind-graph-inspector').textContent).toContain('虚拟情境对象');
+  });
   it('keeps isolated resources as live badges while making their graph nodes opt-in', () => {
     const resource = { ...node('dopamine', 'Dopamine'), node_type: 'PriorInstinct' as const,
       prior_instinct: { is_resource: true, is_mood: false, set_point: 1, satisfied_by_about: [], brain_region: null, overridable_by_meme: false } };

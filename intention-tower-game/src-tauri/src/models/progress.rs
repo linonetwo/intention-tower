@@ -25,6 +25,13 @@ pub enum LevelStatus {
     rename_all_fields = "camelCase"
 )]
 pub enum LevelCondition {
+    StableActionChoice {
+        character_id: String,
+        stimulus_schema_id: String,
+        initial_action_schema_id: String,
+        chosen_action_schema_id: String,
+        min_count: u32,
+    },
     Regurgitated { character_id: String, action_schema_id: String },
     RegurgitationReady { character_id: String, action_schema_id: String },
     Not { condition: Box<LevelCondition> },
@@ -195,6 +202,26 @@ pub struct SocialExclusionFilter {
 impl LevelCondition {
     pub fn evaluate(&self, world: &WorldState) -> bool {
         match self {
+            Self::StableActionChoice { character_id, stimulus_schema_id, initial_action_schema_id, chosen_action_schema_id, min_count } =>
+                world.characters.get(character_id).is_some_and(|character| {
+                    let mut baseline = false;
+                    let mut consecutive = 0;
+                    let mut previous = None;
+                    for episode in &character.mind_graph.action_episodes {
+                        let Some(stimulus) = episode.stimulus.as_ref().filter(|s|
+                            s.observation_schema_id == *stimulus_schema_id && s.presentation_count > 0
+                                && s.presented_at <= episode.executed_at) else { continue; };
+                        if !matches!(episode.physical_outcome, Some(ActionPhysicalOutcome::Choice)) { continue; }
+                        if previous.as_ref() == Some(stimulus) { continue; }
+                        previous = Some(stimulus.clone());
+                        if episode.action_schema_id == *initial_action_schema_id {
+                            baseline = true; consecutive = 0;
+                        } else if baseline && episode.action_schema_id == *chosen_action_schema_id {
+                            consecutive += 1;
+                        } else { consecutive = 0; }
+                    }
+                    baseline && *min_count > 0 && consecutive >= *min_count
+                }),
             Self::Regurgitated { character_id, action_schema_id } => world.characters.get(character_id).is_some_and(|c| c.mind_graph.action_episodes.iter().any(|e| e.action_schema_id == *action_schema_id && matches!(&e.physical_outcome, Some(ActionPhysicalOutcome::Regurgitated { consumed_at, need_before, need_after, .. }) if *consumed_at < e.executed_at && need_after > need_before))),
             Self::RegurgitationReady { character_id, action_schema_id } => world.characters.get(character_id).is_some_and(|c| c.mind_graph.nodes.values().any(|n| n.schema_id == *action_schema_id && c.mind_graph.regurgitation_source(&n.instance_id).is_some())),
             Self::Not { condition } => !condition.evaluate(world),

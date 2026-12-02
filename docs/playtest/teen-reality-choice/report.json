@@ -1,0 +1,2024 @@
+{
+  "status": "passed",
+  "productionAsset": "index-CgrhQH3_.js",
+  "started": "2026-12-02T23:41:44.427Z",
+  "finished": "2026-12-02T23:41:55.282Z",
+  "mcp": {
+    "expected": 21,
+    "passed": 21,
+    "failures": [],
+    "levels": [
+      {
+        "level": "antimeme-division",
+        "tick": 16,
+        "status": "Won"
+      },
+      {
+        "level": "chen-sheng-uprising",
+        "tick": 10,
+        "status": "Won"
+      },
+      {
+        "level": "collapse",
+        "tick": 5,
+        "status": "Won"
+      },
+      {
+        "level": "consumerism-magic",
+        "tick": 9,
+        "status": "Won"
+      },
+      {
+        "level": "crowd",
+        "tick": 11,
+        "status": "Won"
+      },
+      {
+        "level": "cthulhu",
+        "tick": 3,
+        "status": "Won"
+      },
+      {
+        "level": "cyber-dream",
+        "tick": 11,
+        "status": "Won"
+      },
+      {
+        "level": "destroy-hive-mind",
+        "tick": 9,
+        "status": "Won"
+      },
+      {
+        "level": "face-saving",
+        "tick": 4,
+        "status": "Won"
+      },
+      {
+        "level": "gosling",
+        "tick": 14,
+        "status": "Won"
+      },
+      {
+        "level": "hive-self",
+        "tick": 7,
+        "status": "Won"
+      },
+      {
+        "level": "ideology",
+        "tick": 7,
+        "status": "Won"
+      },
+      {
+        "level": "illusion-trap",
+        "tick": 8,
+        "status": "Won"
+      },
+      {
+        "level": "internet-addict",
+        "tick": 11,
+        "status": "Won"
+      },
+      {
+        "level": "meme-magic",
+        "tick": 6,
+        "status": "Won"
+      },
+      {
+        "level": "pavlov",
+        "tick": 117,
+        "status": "Won"
+      },
+      {
+        "level": "postmodern-vagrant",
+        "tick": 8,
+        "status": "Won"
+      },
+      {
+        "level": "smart-cat",
+        "tick": 293,
+        "status": "Won"
+      },
+      {
+        "level": "the-wave",
+        "tick": 47,
+        "status": "Won"
+      },
+      {
+        "level": "trigger-addiction",
+        "tick": 4,
+        "status": "Won"
+      },
+      {
+        "level": "water-is-poison",
+        "tick": 22,
+        "status": "Won"
+      }
+    ]
+  },
+  "journeys": [
+    {
+      "viewport": {
+        "name": "desktop",
+        "width": 1440,
+        "height": 900,
+        "language": "en"
+      },
+      "friendRig": {
+        "pose": "standing",
+        "outfit": "teal",
+        "head": "student-girl",
+        "headSrc": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/student-girl.png?rev=1",
+        "torsoSrc": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/teal-torso.png?rev=1",
+        "parts": [
+          {
+            "part": "left-leg-upper",
+            "width": 66,
+            "height": 138,
+            "complete": true
+          },
+          {
+            "part": "left-leg-lower",
+            "width": 66,
+            "height": 150,
+            "complete": true
+          },
+          {
+            "part": "right-leg-upper",
+            "width": 66,
+            "height": 138,
+            "complete": true
+          },
+          {
+            "part": "right-leg-lower",
+            "width": 66,
+            "height": 150,
+            "complete": true
+          },
+          {
+            "part": "right-arm-upper",
+            "width": 54,
+            "height": 117,
+            "complete": true
+          },
+          {
+            "part": "right-arm-lower",
+            "width": 54,
+            "height": 117,
+            "complete": true
+          },
+          {
+            "part": "torso",
+            "width": 180,
+            "height": 216,
+            "complete": true
+          },
+          {
+            "part": "head",
+            "width": 168,
+            "height": 168,
+            "complete": true
+          },
+          {
+            "part": "left-arm-upper",
+            "width": 54,
+            "height": 117,
+            "complete": true
+          },
+          {
+            "part": "left-arm-lower",
+            "width": 54,
+            "height": 117,
+            "complete": true
+          }
+        ],
+        "bounds": {
+          "left": 709.987548828125,
+          "right": 794.7802734375,
+          "top": 351.8143005371094,
+          "bottom": 622.5049438476562
+        },
+        "actor": {
+          "x": 601.71875,
+          "y": 351,
+          "width": 308.5625,
+          "height": 270,
+          "top": 351,
+          "right": 910.28125,
+          "bottom": 621,
+          "left": 601.71875
+        },
+        "stage": {
+          "x": 0,
+          "y": 0,
+          "width": 1440,
+          "height": 679,
+          "top": 0,
+          "right": 1440,
+          "bottom": 679,
+          "left": 0
+        },
+        "ground": 621
+      },
+      "virtualMarkers": [
+        {
+          "label": "Virtual Pleasure, Prior Instinct, value 0.60 · Virtual-context object",
+          "stroke": "#146049",
+          "fills": [
+            "none",
+            "none",
+            "rgb(128, 235, 187)",
+            "none"
+          ]
+        },
+        {
+          "label": "Game Rank, Meme, value 0.80 · Virtual-context object",
+          "stroke": "#146049",
+          "fills": [
+            "none",
+            "none",
+            "rgb(128, 235, 187)",
+            "none"
+          ]
+        },
+        {
+          "label": "Gaming Achievement, Meme, value 0.70 · Virtual-context object",
+          "stroke": "#146049",
+          "fills": [
+            "none",
+            "none",
+            "rgb(128, 235, 187)",
+            "none"
+          ]
+        },
+        {
+          "label": "Gaming Social Ties, Meme, value 0.60 · Virtual-context object",
+          "stroke": "#146049",
+          "fills": [
+            "none",
+            "none",
+            "rgb(128, 235, 187)",
+            "none"
+          ]
+        }
+      ],
+      "graphLabels": [
+        {
+          "label": "Virtual Pleasure, Prior Instinct, value 0.60 · Virtual-context object",
+          "rect": {
+            "x": 835.7747192382812,
+            "y": 375.565673828125,
+            "width": 149.42596435546875,
+            "height": 97.80609130859375,
+            "top": 375.565673828125,
+            "right": 985.20068359375,
+            "bottom": 473.37176513671875,
+            "left": 835.7747192382812
+          }
+        },
+        {
+          "label": "Play Games, Action, value 0.00",
+          "rect": {
+            "x": 661.826171875,
+            "y": 446.723876953125,
+            "width": 100.52288818359375,
+            "height": 97.80609130859375,
+            "top": 446.723876953125,
+            "right": 762.3490600585938,
+            "bottom": 544.5299682617188,
+            "left": 661.826171875
+          }
+        },
+        {
+          "label": "Real-World Learning, Action, value 0.00",
+          "rect": {
+            "x": 535.0853881835938,
+            "y": 624.31640625,
+            "width": 173.1982421875,
+            "height": 97.8060302734375,
+            "top": 624.31640625,
+            "right": 708.2836303710938,
+            "bottom": 722.1224365234375,
+            "left": 535.0853881835938
+          }
+        },
+        {
+          "label": "Game Rank, Meme, value 0.80 · Virtual-context object",
+          "rect": {
+            "x": 783.9612426757812,
+            "y": 539.3256225585938,
+            "width": 92.3724365234375,
+            "height": 97.80609130859375,
+            "top": 539.3256225585938,
+            "right": 876.3336791992188,
+            "bottom": 637.1317138671875,
+            "left": 783.9612426757812
+          }
+        },
+        {
+          "label": "Gaming Achievement, Meme, value 0.70 · Virtual-context object",
+          "rect": {
+            "x": 640.3051147460938,
+            "y": 287.0303039550781,
+            "width": 165.72698974609375,
+            "height": 97.80606079101562,
+            "top": 287.0303039550781,
+            "right": 806.0321044921875,
+            "bottom": 384.83636474609375,
+            "left": 640.3051147460938
+          }
+        },
+        {
+          "label": "Gaming Social Ties, Meme, value 0.60 · Virtual-context object",
+          "rect": {
+            "x": 491.84124755859375,
+            "y": 315.3625183105469,
+            "width": 165.72698974609375,
+            "height": 97.80609130859375,
+            "top": 315.3625183105469,
+            "right": 657.5682373046875,
+            "bottom": 413.1686096191406,
+            "left": 491.84124755859375
+          }
+        },
+        {
+          "label": "Real-World Friendship, Meme, value 0.10",
+          "rect": {
+            "x": 442.9131774902344,
+            "y": 452.0791015625,
+            "width": 173.19827270507812,
+            "height": 97.80609130859375,
+            "top": 452.0791015625,
+            "right": 616.1114501953125,
+            "bottom": 549.8851928710938,
+            "left": 442.9131774902344
+          }
+        }
+      ],
+      "commandClicks": 9,
+      "stepClicks": 2,
+      "tick": 11,
+      "status": "Won",
+      "commands": {
+        "build-real-meaning": 2,
+        "cut-game-connection": 2,
+        "game-invitation": 4,
+        "show-real-world": 1
+      },
+      "stages": [
+        {
+          "label": "baseline-game",
+          "invitationAfterTick": 0,
+          "tick": 2,
+          "status": "InProgress",
+          "episode": {
+            "action": "it:concept/play-game",
+            "executed_at": 2,
+            "outcome": {
+              "type": "Choice"
+            },
+            "stimulus": {
+              "emitter_id": "real-friend",
+              "group_context": null,
+              "observation_instance_id": "obs_it_concept_game-invitation",
+              "observation_schema_id": "it:concept/game-invitation",
+              "presentation_count": 1,
+              "presented_at": 1
+            }
+          },
+          "objectives": [
+            {
+              "id": "observe-game-choice",
+              "completed": true
+            },
+            {
+              "id": "choose-real-study",
+              "completed": false
+            },
+            {
+              "id": "stable-real-choice",
+              "completed": false
+            }
+          ],
+          "visibleFeedback": "↗ Faced with a game invitation, Gaming-Addicted Teen chose Play Games✅ Invite the teenager to play and observe the initial gaming choice📌 ↑ Gaming-Addicted Teen: Dopamine 0.82📌 Attention allocation changed📌 ↑ Gaming-Addicted Teen: Boredom 0.42Real-world Friend→Gaming-Addicted Teen1.Show Study Opportunity1Need target"
+        },
+        {
+          "label": "first-real-study",
+          "invitationAfterTick": 7,
+          "tick": 9,
+          "status": "InProgress",
+          "episode": {
+            "action": "it:concept/real-study",
+            "executed_at": 9,
+            "outcome": {
+              "type": "Choice"
+            },
+            "stimulus": {
+              "emitter_id": "real-friend",
+              "group_context": null,
+              "observation_instance_id": "obs_it_concept_game-invitation",
+              "observation_schema_id": "it:concept/game-invitation",
+              "presentation_count": 2,
+              "presented_at": 8
+            }
+          },
+          "objectives": [
+            {
+              "id": "observe-game-choice",
+              "completed": true
+            },
+            {
+              "id": "choose-real-study",
+              "completed": true
+            },
+            {
+              "id": "stable-real-choice",
+              "completed": false
+            }
+          ],
+          "visibleFeedback": "↗ Faced with a game invitation, Gaming-Addicted Teen chose Real-World Learning✅ After changing the motivations, invite again and observe a choice to study↗ Faced with a game invitation, Gaming-Addicted Teen chose Play Games✅ Invite the teenager to play and observe the initial gaming choice📌 ↑ Gaming-Addicted Teen: Dop"
+        },
+        {
+          "label": "repeat-real-study-1",
+          "invitationAfterTick": 9,
+          "tick": 10,
+          "status": "InProgress",
+          "episode": {
+            "action": "it:concept/real-study",
+            "executed_at": 10,
+            "outcome": {
+              "type": "Choice"
+            },
+            "stimulus": {
+              "emitter_id": "real-friend",
+              "group_context": null,
+              "observation_instance_id": "obs_it_concept_game-invitation",
+              "observation_schema_id": "it:concept/game-invitation",
+              "presentation_count": 3,
+              "presented_at": 10
+            }
+          },
+          "objectives": [
+            {
+              "id": "observe-game-choice",
+              "completed": true
+            },
+            {
+              "id": "choose-real-study",
+              "completed": true
+            },
+            {
+              "id": "stable-real-choice",
+              "completed": false
+            }
+          ],
+          "visibleFeedback": "↗ Faced with a game invitation, Gaming-Addicted Teen chose Real-World Learning↗ Faced with a game invitation, Gaming-Addicted Teen chose Real-World Learning✅ After changing the motivations, invite again and observe a choice to study↗ Faced with a game invitation, Gaming-Addicted Teen chose Play Games✅ Invite the teenag"
+        },
+        {
+          "label": "repeat-real-study-2",
+          "invitationAfterTick": 10,
+          "tick": 11,
+          "status": "Won",
+          "episode": {
+            "action": "it:concept/real-study",
+            "executed_at": 11,
+            "outcome": {
+              "type": "Choice"
+            },
+            "stimulus": {
+              "emitter_id": "real-friend",
+              "group_context": null,
+              "observation_instance_id": "obs_it_concept_game-invitation",
+              "observation_schema_id": "it:concept/game-invitation",
+              "presentation_count": 4,
+              "presented_at": 11
+            }
+          },
+          "objectives": [
+            {
+              "id": "observe-game-choice",
+              "completed": true
+            },
+            {
+              "id": "choose-real-study",
+              "completed": true
+            },
+            {
+              "id": "stable-real-choice",
+              "completed": true
+            }
+          ],
+          "visibleFeedback": "↗ Faced with a game invitation, Gaming-Addicted Teen chose Real-World Learning✅ Repeat the same invitation and observe three consecutive choices to study↗ Faced with a game invitation, Gaming-Addicted Teen chose Real-World Learning↗ Faced with a game invitation, Gaming-Addicted Teen chose Real-World Learning✅ After cha"
+        }
+      ],
+      "bodyReceipts": [
+        "Faced with a game invitation, Gaming-Addicted Teen chose Real-World Learning"
+      ]
+    },
+    {
+      "viewport": {
+        "name": "narrow",
+        "width": 390,
+        "height": 844,
+        "language": "zh-CN"
+      },
+      "friendRig": {
+        "pose": "standing",
+        "outfit": "teal",
+        "head": "student-girl",
+        "headSrc": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/student-girl.png?rev=1",
+        "torsoSrc": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/teal-torso.png?rev=1",
+        "parts": [
+          {
+            "part": "left-leg-upper",
+            "width": 66,
+            "height": 138,
+            "complete": true
+          },
+          {
+            "part": "left-leg-lower",
+            "width": 66,
+            "height": 150,
+            "complete": true
+          },
+          {
+            "part": "right-leg-upper",
+            "width": 66,
+            "height": 138,
+            "complete": true
+          },
+          {
+            "part": "right-leg-lower",
+            "width": 66,
+            "height": 150,
+            "complete": true
+          },
+          {
+            "part": "right-arm-upper",
+            "width": 54,
+            "height": 117,
+            "complete": true
+          },
+          {
+            "part": "right-arm-lower",
+            "width": 54,
+            "height": 117,
+            "complete": true
+          },
+          {
+            "part": "torso",
+            "width": 180,
+            "height": 216,
+            "complete": true
+          },
+          {
+            "part": "head",
+            "width": 168,
+            "height": 168,
+            "complete": true
+          },
+          {
+            "part": "left-arm-upper",
+            "width": 54,
+            "height": 117,
+            "complete": true
+          },
+          {
+            "part": "left-arm-lower",
+            "width": 54,
+            "height": 117,
+            "complete": true
+          }
+        ],
+        "bounds": {
+          "left": 166.7930450439453,
+          "right": 218.75904846191406,
+          "top": 335.2552185058594,
+          "bottom": 501.1346130371094
+        },
+        "actor": {
+          "x": 100.4453125,
+          "y": 334.625,
+          "width": 189.109375,
+          "height": 165.46875,
+          "top": 334.625,
+          "right": 289.5546875,
+          "bottom": 500.09375,
+          "left": 100.4453125
+        },
+        "stage": {
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 607.109375,
+          "top": 0,
+          "right": 390,
+          "bottom": 607.109375,
+          "left": 0
+        },
+        "ground": 500.109375
+      },
+      "virtualMarkers": [
+        {
+          "label": "虚拟快感，先验本能，值 0.60 · 虚拟情境对象",
+          "stroke": "#146049",
+          "fills": [
+            "none",
+            "none",
+            "rgb(128, 235, 187)",
+            "none"
+          ]
+        },
+        {
+          "label": "游戏排名，模因，值 0.80 · 虚拟情境对象",
+          "stroke": "#146049",
+          "fills": [
+            "none",
+            "none",
+            "rgb(128, 235, 187)",
+            "none"
+          ]
+        },
+        {
+          "label": "游戏成就，模因，值 0.70 · 虚拟情境对象",
+          "stroke": "#146049",
+          "fills": [
+            "none",
+            "none",
+            "rgb(128, 235, 187)",
+            "none"
+          ]
+        },
+        {
+          "label": "游戏社交，模因，值 0.60 · 虚拟情境对象",
+          "stroke": "#146049",
+          "fills": [
+            "none",
+            "none",
+            "rgb(128, 235, 187)",
+            "none"
+          ]
+        }
+      ],
+      "graphLabels": [
+        {
+          "label": "虚拟快感，先验本能，值 0.60 · 虚拟情境对象",
+          "rect": {
+            "x": 253.7216339111328,
+            "y": 478.3775634765625,
+            "width": 77.55162048339844,
+            "height": 93.06195068359375,
+            "top": 478.3775634765625,
+            "right": 331.27325439453125,
+            "bottom": 571.4395141601562,
+            "left": 253.7216339111328
+          }
+        },
+        {
+          "label": "玩游戏，行动，值 0.00",
+          "rect": {
+            "x": 182.49061584472656,
+            "y": 633.2718505859375,
+            "width": 67.21141052246094,
+            "height": 93.0618896484375,
+            "top": 633.2718505859375,
+            "right": 249.7020263671875,
+            "bottom": 726.333740234375,
+            "left": 182.49061584472656
+          }
+        },
+        {
+          "label": "现实学习，行动，值 0.00",
+          "rect": {
+            "x": 58.72673797607422,
+            "y": 662.1524658203125,
+            "width": 77.55162811279297,
+            "height": 93.0618896484375,
+            "top": 662.1524658203125,
+            "right": 136.2783660888672,
+            "bottom": 755.21435546875,
+            "left": 58.72673797607422
+          }
+        },
+        {
+          "label": "游戏排名，模因，值 0.80 · 虚拟情境对象",
+          "rect": {
+            "x": 58.72673797607422,
+            "y": 547.3081665039062,
+            "width": 77.55162811279297,
+            "height": 93.06195068359375,
+            "top": 547.3081665039062,
+            "right": 136.2783660888672,
+            "bottom": 640.3701171875,
+            "left": 58.72673797607422
+          }
+        },
+        {
+          "label": "游戏成就，模因，值 0.70 · 虚拟情境对象",
+          "rect": {
+            "x": 160.641357421875,
+            "y": 298.0111083984375,
+            "width": 77.55162048339844,
+            "height": 93.06198120117188,
+            "top": 298.0111083984375,
+            "right": 238.19297790527344,
+            "bottom": 391.0730895996094,
+            "left": 160.641357421875
+          }
+        },
+        {
+          "label": "游戏社交，模因，值 0.60 · 虚拟情境对象",
+          "rect": {
+            "x": 125.388427734375,
+            "y": 430.4054260253906,
+            "width": 77.5516357421875,
+            "height": 93.06198120117188,
+            "top": 430.4054260253906,
+            "right": 202.9400634765625,
+            "bottom": 523.4674072265625,
+            "left": 125.388427734375
+          }
+        },
+        {
+          "label": "现实友谊，模因，值 0.10",
+          "rect": {
+            "x": 58.72673797607422,
+            "y": 480.6490783691406,
+            "width": 77.55162811279297,
+            "height": 93.06198120117188,
+            "top": 480.6490783691406,
+            "right": 136.2783660888672,
+            "bottom": 573.7110595703125,
+            "left": 58.72673797607422
+          }
+        }
+      ],
+      "commandClicks": 9,
+      "stepClicks": 2,
+      "tick": 11,
+      "status": "Won",
+      "commands": {
+        "build-real-meaning": 2,
+        "cut-game-connection": 2,
+        "game-invitation": 4,
+        "show-real-world": 1
+      },
+      "stages": [
+        {
+          "label": "baseline-game",
+          "invitationAfterTick": 0,
+          "tick": 2,
+          "status": "InProgress",
+          "episode": {
+            "action": "it:concept/play-game",
+            "executed_at": 2,
+            "outcome": {
+              "type": "Choice"
+            },
+            "stimulus": {
+              "emitter_id": "real-friend",
+              "group_context": null,
+              "observation_instance_id": "obs_it_concept_game-invitation",
+              "observation_schema_id": "it:concept/game-invitation",
+              "presentation_count": 1,
+              "presented_at": 1
+            }
+          },
+          "objectives": [
+            {
+              "id": "observe-game-choice",
+              "completed": true
+            },
+            {
+              "id": "choose-real-study",
+              "completed": false
+            },
+            {
+              "id": "stable-real-choice",
+              "completed": false
+            }
+          ],
+          "visibleFeedback": "↗ 网瘾少年面对游戏邀请，选择了玩游戏✅ 发出游戏邀请，观察少年原本选择玩游戏📌 ↑ 网瘾少年: 多巴胺 0.82📌 注意力分配变化📌 ↑ 网瘾少年: 无聊感 0.42现实中的朋友→网瘾少年1.展示学习机会1需目标• 产生观察: 看到现实世界 (视觉)2.减弱排名驱动2需目标• 削弱 游戏排名→玩游戏3.增强一起学习的意义3需目标• 修改 现实友谊 +0.354.发出游戏邀请4需目标• 产生观察: 游戏邀请 (视觉)先在场景中选执行者和目标，再选择行动卡。"
+        },
+        {
+          "label": "first-real-study",
+          "invitationAfterTick": 7,
+          "tick": 9,
+          "status": "InProgress",
+          "episode": {
+            "action": "it:concept/real-study",
+            "executed_at": 9,
+            "outcome": {
+              "type": "Choice"
+            },
+            "stimulus": {
+              "emitter_id": "real-friend",
+              "group_context": null,
+              "observation_instance_id": "obs_it_concept_game-invitation",
+              "observation_schema_id": "it:concept/game-invitation",
+              "presentation_count": 2,
+              "presented_at": 8
+            }
+          },
+          "objectives": [
+            {
+              "id": "observe-game-choice",
+              "completed": true
+            },
+            {
+              "id": "choose-real-study",
+              "completed": true
+            },
+            {
+              "id": "stable-real-choice",
+              "completed": false
+            }
+          ],
+          "visibleFeedback": "↗ 网瘾少年面对游戏邀请，选择了现实学习✅ 调整意义后再次邀请，观察少年选择现实学习↗ 网瘾少年面对游戏邀请，选择了玩游戏✅ 发出游戏邀请，观察少年原本选择玩游戏📌 ↑ 网瘾少年: 多巴胺 0.89现实中的朋友→网瘾少年1.展示学习机会1需目标• 产生观察: 看到现实世界 (视觉)2.减弱排名驱动2需目标• 削弱 游戏排名→玩游戏3.增强一起学习的意义3需目标• 修改 现实友谊 +0.354.发出游戏邀请4需目标• 产生观察: 游戏邀请 (视觉)先在场景中选执行者和目标，再选择行动卡。"
+        },
+        {
+          "label": "repeat-real-study-1",
+          "invitationAfterTick": 9,
+          "tick": 10,
+          "status": "InProgress",
+          "episode": {
+            "action": "it:concept/real-study",
+            "executed_at": 10,
+            "outcome": {
+              "type": "Choice"
+            },
+            "stimulus": {
+              "emitter_id": "real-friend",
+              "group_context": null,
+              "observation_instance_id": "obs_it_concept_game-invitation",
+              "observation_schema_id": "it:concept/game-invitation",
+              "presentation_count": 3,
+              "presented_at": 10
+            }
+          },
+          "objectives": [
+            {
+              "id": "observe-game-choice",
+              "completed": true
+            },
+            {
+              "id": "choose-real-study",
+              "completed": true
+            },
+            {
+              "id": "stable-real-choice",
+              "completed": false
+            }
+          ],
+          "visibleFeedback": "↗ 网瘾少年面对游戏邀请，选择了现实学习↗ 网瘾少年面对游戏邀请，选择了现实学习✅ 调整意义后再次邀请，观察少年选择现实学习↗ 网瘾少年面对游戏邀请，选择了玩游戏✅ 发出游戏邀请，观察少年原本选择玩游戏现实中的朋友→网瘾少年1.展示学习机会1需目标• 产生观察: 看到现实世界 (视觉)2.减弱排名驱动2需目标• 削弱 游戏排名→玩游戏3.增强一起学习的意义3需目标• 修改 现实友谊 +0.354.发出游戏邀请4需目标• 产生观察: 游戏邀请 (视觉)先在场景中选执行者和目标，再选择行动卡。"
+        },
+        {
+          "label": "repeat-real-study-2",
+          "invitationAfterTick": 10,
+          "tick": 11,
+          "status": "Won",
+          "episode": {
+            "action": "it:concept/real-study",
+            "executed_at": 11,
+            "outcome": {
+              "type": "Choice"
+            },
+            "stimulus": {
+              "emitter_id": "real-friend",
+              "group_context": null,
+              "observation_instance_id": "obs_it_concept_game-invitation",
+              "observation_schema_id": "it:concept/game-invitation",
+              "presentation_count": 4,
+              "presented_at": 11
+            }
+          },
+          "objectives": [
+            {
+              "id": "observe-game-choice",
+              "completed": true
+            },
+            {
+              "id": "choose-real-study",
+              "completed": true
+            },
+            {
+              "id": "stable-real-choice",
+              "completed": true
+            }
+          ],
+          "visibleFeedback": "↗ 网瘾少年面对游戏邀请，选择了现实学习✅ 继续用相同邀请观察，连续三次选择现实学习↗ 网瘾少年面对游戏邀请，选择了现实学习↗ 网瘾少年面对游戏邀请，选择了现实学习✅ 调整意义后再次邀请，观察少年选择现实学习现实中的朋友→网瘾少年当前无可用命令先在场景中选执行者和目标，再选择行动卡。"
+        }
+      ],
+      "bodyReceipts": [
+        "网瘾少年面对游戏邀请，选择了现实学习"
+      ]
+    }
+  ],
+  "animation": [
+    {
+      "character": "addict-teen",
+      "clip": "game",
+      "samples": [
+        {
+          "at": 2886.300000190735,
+          "clip": "game",
+          "sequence": "1",
+          "facing": "right",
+          "progress": 0.007052631478560502,
+          "selectedActorId": "real-friend",
+          "worldPosition": {
+            "x": 300,
+            "y": 300
+          },
+          "position": {
+            "x": 300,
+            "y": 0
+          },
+          "joints": [
+            {
+              "name": "hip",
+              "transform": "none",
+              "left": "128px",
+              "top": "144.235px"
+            },
+            {
+              "name": "left-leg",
+              "transform": "matrix(0.99734, -0.0728863, 0.0728863, 0.99734, 0, 0)",
+              "left": "-8px",
+              "top": "0px"
+            },
+            {
+              "name": "left-leg-lower",
+              "transform": "matrix(0.990208, 0.139599, -0.139599, 0.990208, 0, 0)",
+              "left": "0px",
+              "top": "46px"
+            },
+            {
+              "name": "right-leg",
+              "transform": "matrix(0.99734, -0.0728863, 0.0728863, 0.99734, 0, 0)",
+              "left": "8px",
+              "top": "0px"
+            },
+            {
+              "name": "right-leg-lower",
+              "transform": "matrix(0.990208, 0.139599, -0.139599, 0.990208, 0, 0)",
+              "left": "0px",
+              "top": "46px"
+            },
+            {
+              "name": "torso",
+              "transform": "matrix(1, 6.54324e-06, -6.54324e-06, 1, 0, 0)",
+              "left": "0px",
+              "top": "0px"
+            },
+            {
+              "name": "right-arm",
+              "transform": "matrix(0.992543, -0.121894, 0.121894, 0.992543, 0, 0)",
+              "left": "18px",
+              "top": "-58px"
+            },
+            {
+              "name": "right-arm-lower",
+              "transform": "matrix(0.990278, 0.139106, -0.139106, 0.990278, 0, 0)",
+              "left": "0px",
+              "top": "39px"
+            },
+            {
+              "name": "head",
+              "transform": "matrix(1, -6.54324e-06, 6.54324e-06, 1, 0, 0)",
+              "left": "0px",
+              "top": "-72px"
+            },
+            {
+              "name": "left-arm",
+              "transform": "matrix(0.992552, 0.121823, -0.121823, 0.992552, 0, 0)",
+              "left": "-24px",
+              "top": "-58px"
+            },
+            {
+              "name": "left-arm-lower",
+              "transform": "matrix(0.990262, -0.139217, 0.139217, 0.990262, 0, 0)",
+              "left": "0px",
+              "top": "39px"
+            }
+          ],
+          "animal": [],
+          "head": {
+            "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/student-boy.png?rev=1",
+            "width": 56,
+            "height": 56
+          }
+        },
+        {
+          "at": 2980.300000190735,
+          "clip": "game",
+          "sequence": "1",
+          "facing": "right",
+          "progress": 0.1122105262154027,
+          "selectedActorId": "real-friend",
+          "worldPosition": {
+            "x": 300,
+            "y": 300
+          },
+          "position": {
+            "x": 300,
+            "y": 0
+          },
+          "joints": [
+            {
+              "name": "hip",
+              "transform": "none",
+              "left": "128px",
+              "top": "144.096px"
+            },
+            {
+              "name": "left-leg",
+              "transform": "matrix(0.998912, -0.046629, 0.046629, 0.998912, 0, 0)",
+              "left": "-8px",
+              "top": "0px"
+            },
+            {
+              "name": "left-leg-lower",
+              "transform": "matrix(0.995992, 0.089438, -0.089438, 0.995992, 0, 0)",
+              "left": "0px",
+              "top": "46px"
+            },
+            {
+              "name": "right-leg",
+              "transform": "matrix(0.998912, -0.046629, 0.046629, 0.998912, 0, 0)",
+              "left": "8px",
+              "top": "0px"
+            },
+            {
+              "name": "right-leg-lower",
+              "transform": "matrix(0.995992, 0.089438, -0.089438, 0.995992, 0, 0)",
+              "left": "0px",
+              "top": "46px"
+            },
+            {
+              "name": "torso",
+              "transform": "matrix(0.996596, 0.0824428, -0.0824428, 0.996596, 0, 0)",
+              "left": "0px",
+              "top": "0px"
+            },
+            {
+              "name": "right-arm",
+              "transform": "matrix(0.908262, -0.418402, 0.418402, 0.908262, 0, 0)",
+              "left": "18px",
+              "top": "-58px"
+            },
+            {
+              "name": "right-arm-lower",
+              "transform": "matrix(0.753985, -0.656892, 0.656892, 0.753985, 0, 0)",
+              "left": "0px",
+              "top": "39px"
+            },
+            {
+              "name": "head",
+              "transform": "matrix(0.996596, -0.0824428, 0.0824428, 0.996596, 0, 0)",
+              "left": "0px",
+              "top": "-72px"
+            },
+            {
+              "name": "left-arm",
+              "transform": "matrix(0.893418, -0.449226, 0.449226, 0.893418, 0, 0)",
+              "left": "-24px",
+              "top": "-58px"
+            },
+            {
+              "name": "left-arm-lower",
+              "transform": "matrix(0.766934, -0.641727, 0.641727, 0.766934, 0, 0)",
+              "left": "0px",
+              "top": "39px"
+            }
+          ],
+          "animal": [],
+          "head": {
+            "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/student-boy.png?rev=1",
+            "width": 56,
+            "height": 56
+          }
+        },
+        {
+          "at": 3063.800000190735,
+          "clip": "game",
+          "sequence": "1",
+          "facing": "right",
+          "progress": 0.1999999998996133,
+          "selectedActorId": "real-friend",
+          "worldPosition": {
+            "x": 300,
+            "y": 300
+          },
+          "position": {
+            "x": 300,
+            "y": 0
+          },
+          "joints": [
+            {
+              "name": "hip",
+              "transform": "none",
+              "left": "128px",
+              "top": "144.042px"
+            },
+            {
+              "name": "left-leg",
+              "transform": "matrix(0.999528, -0.0307056, 0.0307056, 0.999528, 0, 0)",
+              "left": "-8px",
+              "top": "0px"
+            },
+            {
+              "name": "left-leg-lower",
+              "transform": "matrix(0.998262, 0.0589291, -0.0589291, 0.998262, 0, 0)",
+              "left": "0px",
+              "top": "46px"
+            },
+            {
+              "name": "right-leg",
+              "transform": "matrix(0.999528, -0.0307056, 0.0307056, 0.999528, 0, 0)",
+              "left": "8px",
+              "top": "0px"
+            },
+            {
+              "name": "right-leg-lower",
+              "transform": "matrix(0.998262, 0.0589291, -0.0589291, 0.998262, 0, 0)",
+              "left": "0px",
+              "top": "46px"
+            },
+            {
+              "name": "torso",
+              "transform": "matrix(0.990268, 0.139173, -0.139173, 0.990268, 0, 0)",
+              "left": "0px",
+              "top": "0px"
+            },
+            {
+              "name": "right-arm",
+              "transform": "matrix(0.798636, -0.601815, 0.601815, 0.798636, 0, 0)",
+              "left": "18px",
+              "top": "-58px"
+            },
+            {
+              "name": "right-arm-lower",
+              "transform": "matrix(0.258819, -0.965926, 0.965926, 0.258819, 0, 0)",
+              "left": "0px",
+              "top": "39px"
+            },
+            {
+              "name": "head",
+              "transform": "matrix(0.990268, -0.139173, 0.139173, 0.990268, 0, 0)",
+              "left": "0px",
+              "top": "-72px"
+            },
+            {
+              "name": "left-arm",
+              "transform": "matrix(0.642788, -0.766044, 0.766044, 0.642788, 0, 0)",
+              "left": "-24px",
+              "top": "-58px"
+            },
+            {
+              "name": "left-arm-lower",
+              "transform": "matrix(0.469472, -0.882948, 0.882948, 0.469472, 0, 0)",
+              "left": "0px",
+              "top": "39px"
+            }
+          ],
+          "animal": [],
+          "head": {
+            "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/student-boy.png?rev=1",
+            "width": 56,
+            "height": 56
+          }
+        }
+      ]
+    },
+    {
+      "character": "addict-teen",
+      "clip": "read",
+      "samples": [
+        {
+          "at": 4749.100000143051,
+          "clip": "read",
+          "sequence": "2",
+          "facing": "right",
+          "progress": 0.017391304306361828,
+          "selectedActorId": "real-friend",
+          "worldPosition": {
+            "x": 300,
+            "y": 300
+          },
+          "position": {
+            "x": 300,
+            "y": 0
+          },
+          "joints": [
+            {
+              "name": "hip",
+              "transform": "none",
+              "left": "128px",
+              "top": "145.392px"
+            },
+            {
+              "name": "left-leg",
+              "transform": "matrix(0.984228, -0.176907, 0.176907, 0.984228, 0, 0)",
+              "left": "-8px",
+              "top": "0px"
+            },
+            {
+              "name": "left-leg-lower",
+              "transform": "matrix(0.942312, 0.334736, -0.334736, 0.942312, 0, 0)",
+              "left": "0px",
+              "top": "46px"
+            },
+            {
+              "name": "right-leg",
+              "transform": "matrix(0.984228, -0.176907, 0.176907, 0.984228, 0, 0)",
+              "left": "8px",
+              "top": "0px"
+            },
+            {
+              "name": "right-leg-lower",
+              "transform": "matrix(0.942312, 0.334736, -0.334736, 0.942312, 0, 0)",
+              "left": "0px",
+              "top": "46px"
+            },
+            {
+              "name": "torso",
+              "transform": "matrix(1, 0.000232729, -0.000232729, 1, 0, 0)",
+              "left": "0px",
+              "top": "0px"
+            },
+            {
+              "name": "right-arm",
+              "transform": "matrix(0.992504, -0.122216, 0.122216, 0.992504, 0, 0)",
+              "left": "18px",
+              "top": "-58px"
+            },
+            {
+              "name": "right-arm-lower",
+              "transform": "matrix(0.99091, 0.134524, -0.134524, 0.99091, 0, 0)",
+              "left": "0px",
+              "top": "39px"
+            },
+            {
+              "name": "head",
+              "transform": "matrix(1, 0.000814554, -0.000814554, 1, 0, 0)",
+              "left": "0px",
+              "top": "-72px"
+            },
+            {
+              "name": "left-arm",
+              "transform": "matrix(0.992883, 0.119097, -0.119097, 0.992883, 0, 0)",
+              "left": "-24px",
+              "top": "-58px"
+            },
+            {
+              "name": "left-arm-lower",
+              "transform": "matrix(0.989958, -0.141362, 0.141362, 0.989958, 0, 0)",
+              "left": "0px",
+              "top": "39px"
+            }
+          ],
+          "animal": [],
+          "head": {
+            "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/student-boy.png?rev=1",
+            "width": 56,
+            "height": 56
+          }
+        },
+        {
+          "at": 4846.300000190735,
+          "clip": "read",
+          "sequence": "2",
+          "facing": "right",
+          "progress": 0.10434782604549227,
+          "selectedActorId": "real-friend",
+          "worldPosition": {
+            "x": 300,
+            "y": 300
+          },
+          "position": {
+            "x": 300,
+            "y": 0
+          },
+          "joints": [
+            {
+              "name": "hip",
+              "transform": "none",
+              "left": "128px",
+              "top": "145.335px"
+            },
+            {
+              "name": "left-leg",
+              "transform": "matrix(0.984873, -0.173279, 0.173279, 0.984873, 0, 0)",
+              "left": "-8px",
+              "top": "0px"
+            },
+            {
+              "name": "left-leg-lower",
+              "transform": "matrix(0.944654, 0.328067, -0.328067, 0.944654, 0, 0)",
+              "left": "0px",
+              "top": "46px"
+            },
+            {
+              "name": "right-leg",
+              "transform": "matrix(0.984873, -0.173279, 0.173279, 0.984873, 0, 0)",
+              "left": "8px",
+              "top": "0px"
+            },
+            {
+              "name": "right-leg-lower",
+              "transform": "matrix(0.944654, 0.328067, -0.328067, 0.944654, 0, 0)",
+              "left": "0px",
+              "top": "46px"
+            },
+            {
+              "name": "torso",
+              "transform": "matrix(0.998445, 0.0557436, -0.0557436, 0.998445, 0, 0)",
+              "left": "0px",
+              "top": "0px"
+            },
+            {
+              "name": "right-arm",
+              "transform": "matrix(0.978891, -0.204381, 0.204381, 0.978891, 0, 0)",
+              "left": "18px",
+              "top": "-58px"
+            },
+            {
+              "name": "right-arm-lower",
+              "transform": "matrix(0.552764, -0.833338, 0.833338, 0.552764, 0, 0)",
+              "left": "0px",
+              "top": "39px"
+            },
+            {
+              "name": "head",
+              "transform": "matrix(0.981008, 0.193966, -0.193966, 0.981008, 0, 0)",
+              "left": "0px",
+              "top": "-72px"
+            },
+            {
+              "name": "left-arm",
+              "transform": "matrix(0.854038, -0.52021, 0.52021, 0.854038, 0, 0)",
+              "left": "-24px",
+              "top": "-58px"
+            },
+            {
+              "name": "left-arm-lower",
+              "transform": "matrix(0.784154, -0.620567, 0.620567, 0.784154, 0, 0)",
+              "left": "0px",
+              "top": "39px"
+            }
+          ],
+          "animal": [],
+          "head": {
+            "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/student-boy.png?rev=1",
+            "width": 56,
+            "height": 56
+          }
+        },
+        {
+          "at": 4930.900000095367,
+          "clip": "read",
+          "sequence": "2",
+          "facing": "right",
+          "progress": 0.17678260865418807,
+          "selectedActorId": "real-friend",
+          "worldPosition": {
+            "x": 300,
+            "y": 300
+          },
+          "position": {
+            "x": 300,
+            "y": 0
+          },
+          "joints": [
+            {
+              "name": "hip",
+              "transform": "none",
+              "left": "128px",
+              "top": "145.271px"
+            },
+            {
+              "name": "left-leg",
+              "transform": "matrix(0.9856, -0.169092, 0.169092, 0.9856, 0, 0)",
+              "left": "-8px",
+              "top": "0px"
+            },
+            {
+              "name": "left-leg-lower",
+              "transform": "matrix(0.947297, 0.320357, -0.320357, 0.947297, 0, 0)",
+              "left": "0px",
+              "top": "46px"
+            },
+            {
+              "name": "right-leg",
+              "transform": "matrix(0.9856, -0.169092, 0.169092, 0.9856, 0, 0)",
+              "left": "8px",
+              "top": "0px"
+            },
+            {
+              "name": "right-leg-lower",
+              "transform": "matrix(0.947297, 0.320357, -0.320357, 0.947297, 0, 0)",
+              "left": "0px",
+              "top": "46px"
+            },
+            {
+              "name": "torso",
+              "transform": "matrix(0.994923, 0.100643, -0.100643, 0.994923, 0, 0)",
+              "left": "0px",
+              "top": "0px"
+            },
+            {
+              "name": "right-arm",
+              "transform": "matrix(0.96286, -0.270001, 0.270001, 0.96286, 0, 0)",
+              "left": "18px",
+              "top": "-58px"
+            },
+            {
+              "name": "right-arm-lower",
+              "transform": "matrix(-0.317085, -0.948397, 0.948397, -0.317085, 0, 0)",
+              "left": "0px",
+              "top": "39px"
+            },
+            {
+              "name": "head",
+              "transform": "matrix(0.938392, 0.345572, -0.345572, 0.938392, 0, 0)",
+              "left": "0px",
+              "top": "-72px"
+            },
+            {
+              "name": "left-arm",
+              "transform": "matrix(0.464619, -0.885511, 0.885511, 0.464619, 0, 0)",
+              "left": "-24px",
+              "top": "-58px"
+            },
+            {
+              "name": "left-arm-lower",
+              "transform": "matrix(0.45595, -0.890005, 0.890005, 0.45595, 0, 0)",
+              "left": "0px",
+              "top": "39px"
+            }
+          ],
+          "animal": [],
+          "head": {
+            "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/student-boy.png?rev=1",
+            "width": 56,
+            "height": 56
+          }
+        }
+      ]
+    },
+    {
+      "character": "addict-teen",
+      "clip": "game",
+      "samples": [
+        {
+          "at": 2913.2000000476837,
+          "clip": "game",
+          "sequence": "1",
+          "facing": "right",
+          "progress": 0.013684210576509367,
+          "selectedActorId": "real-friend",
+          "worldPosition": {
+            "x": 300,
+            "y": 300
+          },
+          "position": {
+            "x": 299.9919345020696,
+            "y": -0.014571158996834671
+          },
+          "joints": [
+            {
+              "name": "hip",
+              "transform": "none",
+              "left": "128px",
+              "top": "144.31px"
+            },
+            {
+              "name": "left-leg",
+              "transform": "matrix(0.996488, -0.0837347, 0.0837347, 0.996488, 0, 0)",
+              "left": "-8px",
+              "top": "0px"
+            },
+            {
+              "name": "left-leg-lower",
+              "transform": "matrix(0.987076, 0.160251, -0.160251, 0.987076, 0, 0)",
+              "left": "0px",
+              "top": "46px"
+            },
+            {
+              "name": "right-leg",
+              "transform": "matrix(0.996488, -0.0837347, 0.0837347, 0.996488, 0, 0)",
+              "left": "8px",
+              "top": "0px"
+            },
+            {
+              "name": "right-leg-lower",
+              "transform": "matrix(0.987076, 0.160251, -0.160251, 0.987076, 0, 0)",
+              "left": "0px",
+              "top": "46px"
+            },
+            {
+              "name": "torso",
+              "transform": "matrix(1, 8.66608e-05, -8.66608e-05, 1, 0, 0)",
+              "left": "0px",
+              "top": "0px"
+            },
+            {
+              "name": "right-arm",
+              "transform": "matrix(0.992506, -0.122192, 0.122192, 0.992506, 0, 0)",
+              "left": "18px",
+              "top": "-58px"
+            },
+            {
+              "name": "right-arm-lower",
+              "transform": "matrix(0.990393, 0.138283, -0.138283, 0.990393, 0, 0)",
+              "left": "0px",
+              "top": "39px"
+            },
+            {
+              "name": "head",
+              "transform": "matrix(1, -8.66608e-05, 8.66608e-05, 1, 0, 0)",
+              "left": "0px",
+              "top": "-72px"
+            },
+            {
+              "name": "left-arm",
+              "transform": "matrix(0.992621, 0.121256, -0.121256, 0.992621, 0, 0)",
+              "left": "-24px",
+              "top": "-58px"
+            },
+            {
+              "name": "left-arm-lower",
+              "transform": "matrix(0.990186, -0.139752, 0.139752, 0.990186, 0, 0)",
+              "left": "0px",
+              "top": "39px"
+            }
+          ],
+          "animal": [],
+          "head": {
+            "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/student-boy.png?rev=1",
+            "width": 56,
+            "height": 56
+          }
+        },
+        {
+          "at": 3001.9000000953674,
+          "clip": "game",
+          "sequence": "1",
+          "facing": "right",
+          "progress": 0.10136842110282487,
+          "selectedActorId": "real-friend",
+          "worldPosition": {
+            "x": 300,
+            "y": 300
+          },
+          "position": {
+            "x": 299.9919345020696,
+            "y": -0.014571158996834671
+          },
+          "joints": [
+            {
+              "name": "hip",
+              "transform": "none",
+              "left": "128px",
+              "top": "144.174px"
+            },
+            {
+              "name": "left-leg",
+              "transform": "matrix(0.998032, -0.0627109, 0.0627109, 0.998032, 0, 0)",
+              "left": "-8px",
+              "top": "0px"
+            },
+            {
+              "name": "left-leg-lower",
+              "transform": "matrix(0.992751, 0.120187, -0.120187, 0.992751, 0, 0)",
+              "left": "0px",
+              "top": "46px"
+            },
+            {
+              "name": "right-leg",
+              "transform": "matrix(0.998032, -0.0627109, 0.0627109, 0.998032, 0, 0)",
+              "left": "8px",
+              "top": "0px"
+            },
+            {
+              "name": "right-leg-lower",
+              "transform": "matrix(0.992751, 0.120187, -0.120187, 0.992751, 0, 0)",
+              "left": "0px",
+              "top": "46px"
+            },
+            {
+              "name": "torso",
+              "transform": "matrix(0.997483, 0.0709012, -0.0709012, 0.997483, 0, 0)",
+              "left": "0px",
+              "top": "0px"
+            },
+            {
+              "name": "right-arm",
+              "transform": "matrix(0.925563, -0.378593, 0.378593, 0.925563, 0, 0)",
+              "left": "18px",
+              "top": "-58px"
+            },
+            {
+              "name": "right-arm-lower",
+              "transform": "matrix(0.827256, -0.561826, 0.561826, 0.827256, 0, 0)",
+              "left": "0px",
+              "top": "39px"
+            },
+            {
+              "name": "head",
+              "transform": "matrix(0.997483, -0.0709012, 0.0709012, 0.997483, 0, 0)",
+              "left": "0px",
+              "top": "-72px"
+            },
+            {
+              "name": "left-arm",
+              "transform": "matrix(0.92739, -0.374096, 0.374096, 0.92739, 0, 0)",
+              "left": "-24px",
+              "top": "-58px"
+            },
+            {
+              "name": "left-arm-lower",
+              "transform": "matrix(0.814685, -0.579904, 0.579904, 0.814685, 0, 0)",
+              "left": "0px",
+              "top": "39px"
+            }
+          ],
+          "animal": [],
+          "head": {
+            "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/student-boy.png?rev=1",
+            "width": 56,
+            "height": 56
+          }
+        },
+        {
+          "at": 3084.100000143051,
+          "clip": "game",
+          "sequence": "1",
+          "facing": "right",
+          "progress": 0.18915789478703549,
+          "selectedActorId": "real-friend",
+          "worldPosition": {
+            "x": 300,
+            "y": 300
+          },
+          "position": {
+            "x": 299.9919345020696,
+            "y": -0.014571158996834671
+          },
+          "joints": [
+            {
+              "name": "hip",
+              "transform": "none",
+              "left": "128px",
+              "top": "144.098px"
+            },
+            {
+              "name": "left-leg",
+              "transform": "matrix(0.99889, -0.0471008, 0.0471008, 0.99889, 0, 0)",
+              "left": "-8px",
+              "top": "0px"
+            },
+            {
+              "name": "left-leg-lower",
+              "transform": "matrix(0.995911, 0.0903412, -0.0903412, 0.995911, 0, 0)",
+              "left": "0px",
+              "top": "46px"
+            },
+            {
+              "name": "right-leg",
+              "transform": "matrix(0.99889, -0.0471008, 0.0471008, 0.99889, 0, 0)",
+              "left": "8px",
+              "top": "0px"
+            },
+            {
+              "name": "right-leg-lower",
+              "transform": "matrix(0.995911, 0.0903412, -0.0903412, 0.995911, 0, 0)",
+              "left": "0px",
+              "top": "46px"
+            },
+            {
+              "name": "torso",
+              "transform": "matrix(0.990433, 0.137998, -0.137998, 0.990433, 0, 0)",
+              "left": "0px",
+              "top": "0px"
+            },
+            {
+              "name": "right-arm",
+              "transform": "matrix(0.801305, -0.598256, 0.598256, 0.801305, 0, 0)",
+              "left": "18px",
+              "top": "-58px"
+            },
+            {
+              "name": "right-arm-lower",
+              "transform": "matrix(0.27069, -0.962667, 0.962667, 0.27069, 0, 0)",
+              "left": "0px",
+              "top": "39px"
+            },
+            {
+              "name": "head",
+              "transform": "matrix(0.990433, -0.137998, 0.137998, 0.990433, 0, 0)",
+              "left": "0px",
+              "top": "-72px"
+            },
+            {
+              "name": "left-arm",
+              "transform": "matrix(0.649241, -0.760583, 0.760583, 0.649241, 0, 0)",
+              "left": "-24px",
+              "top": "-58px"
+            },
+            {
+              "name": "left-arm-lower",
+              "transform": "matrix(0.476528, -0.879159, 0.879159, 0.476528, 0, 0)",
+              "left": "0px",
+              "top": "39px"
+            }
+          ],
+          "animal": [],
+          "head": {
+            "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/student-boy.png?rev=1",
+            "width": 56,
+            "height": 56
+          }
+        }
+      ]
+    },
+    {
+      "character": "addict-teen",
+      "clip": "read",
+      "samples": [
+        {
+          "at": 4180.700000047684,
+          "clip": "read",
+          "sequence": "2",
+          "facing": "right",
+          "progress": 0.01765217378865086,
+          "selectedActorId": "real-friend",
+          "worldPosition": {
+            "x": 300,
+            "y": 300
+          },
+          "position": {
+            "x": 299.9919345020696,
+            "y": -0.014571158996834671
+          },
+          "joints": [
+            {
+              "name": "hip",
+              "transform": "none",
+              "left": "128px",
+              "top": "144.851px"
+            },
+            {
+              "name": "left-leg",
+              "transform": "matrix(0.990364, -0.138489, 0.138489, 0.990364, 0, 0)",
+              "left": "-8px",
+              "top": "0px"
+            },
+            {
+              "name": "left-leg-lower",
+              "transform": "matrix(0.964648, 0.263542, -0.263542, 0.964648, 0, 0)",
+              "left": "0px",
+              "top": "46px"
+            },
+            {
+              "name": "right-leg",
+              "transform": "matrix(0.990364, -0.138489, 0.138489, 0.990364, 0, 0)",
+              "left": "8px",
+              "top": "0px"
+            },
+            {
+              "name": "right-leg-lower",
+              "transform": "matrix(0.964648, 0.263542, -0.263542, 0.964648, 0, 0)",
+              "left": "0px",
+              "top": "46px"
+            },
+            {
+              "name": "torso",
+              "transform": "matrix(1, 0.000246212, -0.000246212, 1, 0, 0)",
+              "left": "0px",
+              "top": "0px"
+            },
+            {
+              "name": "right-arm",
+              "transform": "matrix(0.992501, -0.122236, 0.122236, 0.992501, 0, 0)",
+              "left": "18px",
+              "top": "-58px"
+            },
+            {
+              "name": "right-arm-lower",
+              "transform": "matrix(0.990947, 0.134254, -0.134254, 0.990947, 0, 0)",
+              "left": "0px",
+              "top": "39px"
+            },
+            {
+              "name": "head",
+              "transform": "matrix(1, 0.000861746, -0.000861746, 1, 0, 0)",
+              "left": "0px",
+              "top": "-72px"
+            },
+            {
+              "name": "left-arm",
+              "transform": "matrix(0.992902, 0.118936, -0.118936, 0.992902, 0, 0)",
+              "left": "-24px",
+              "top": "-58px"
+            },
+            {
+              "name": "left-arm-lower",
+              "transform": "matrix(0.98994, -0.141489, 0.141489, 0.98994, 0, 0)",
+              "left": "0px",
+              "top": "39px"
+            }
+          ],
+          "animal": [],
+          "head": {
+            "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/student-boy.png?rev=1",
+            "width": 56,
+            "height": 56
+          }
+        },
+        {
+          "at": 4267.299999952316,
+          "clip": "read",
+          "sequence": "2",
+          "facing": "right",
+          "progress": 0.09008695639734667,
+          "selectedActorId": "real-friend",
+          "worldPosition": {
+            "x": 300,
+            "y": 300
+          },
+          "position": {
+            "x": 299.9919345020696,
+            "y": -0.014571158996834671
+          },
+          "joints": [
+            {
+              "name": "hip",
+              "transform": "none",
+              "left": "128px",
+              "top": "145.05px"
+            },
+            {
+              "name": "left-leg",
+              "transform": "matrix(0.988102, -0.1538, 0.1538, 0.988102, 0, 0)",
+              "left": "-8px",
+              "top": "0px"
+            },
+            {
+              "name": "left-leg-lower",
+              "transform": "matrix(0.956398, 0.292065, -0.292065, 0.956398, 0, 0)",
+              "left": "0px",
+              "top": "46px"
+            },
+            {
+              "name": "right-leg",
+              "transform": "matrix(0.988102, -0.1538, 0.1538, 0.988102, 0, 0)",
+              "left": "8px",
+              "top": "0px"
+            },
+            {
+              "name": "right-leg-lower",
+              "transform": "matrix(0.956398, 0.292065, -0.292065, 0.956398, 0, 0)",
+              "left": "0px",
+              "top": "46px"
+            },
+            {
+              "name": "torso",
+              "transform": "matrix(0.999006, 0.0445849, -0.0445849, 0.999006, 0, 0)",
+              "left": "0px",
+              "top": "0px"
+            },
+            {
+              "name": "right-arm",
+              "transform": "matrix(0.982179, -0.187948, 0.187948, 0.982179, 0, 0)",
+              "left": "18px",
+              "top": "-58px"
+            },
+            {
+              "name": "right-arm-lower",
+              "transform": "matrix(0.724973, -0.688777, 0.688777, 0.724973, 0, 0)",
+              "left": "0px",
+              "top": "39px"
+            },
+            {
+              "name": "head",
+              "transform": "matrix(0.987841, 0.155466, -0.155466, 0.987841, 0, 0)",
+              "left": "0px",
+              "top": "-72px"
+            },
+            {
+              "name": "left-arm",
+              "transform": "matrix(0.915912, -0.40138, 0.40138, 0.915912, 0, 0)",
+              "left": "-24px",
+              "top": "-58px"
+            },
+            {
+              "name": "left-arm-lower",
+              "transform": "matrix(0.845485, -0.533999, 0.533999, 0.845485, 0, 0)",
+              "left": "0px",
+              "top": "39px"
+            }
+          ],
+          "animal": [],
+          "head": {
+            "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/student-boy.png?rev=1",
+            "width": 56,
+            "height": 56
+          }
+        },
+        {
+          "at": 4351.299999952316,
+          "clip": "read",
+          "sequence": "2",
+          "facing": "right",
+          "progress": 0.16260869552778193,
+          "selectedActorId": "real-friend",
+          "worldPosition": {
+            "x": 300,
+            "y": 300
+          },
+          "position": {
+            "x": 299.9919345020696,
+            "y": -0.014571158996834671
+          },
+          "joints": [
+            {
+              "name": "hip",
+              "transform": "none",
+              "left": "128px",
+              "top": "145.155px"
+            },
+            {
+              "name": "left-leg",
+              "transform": "matrix(0.986916, -0.161235, 0.161235, 0.986916, 0, 0)",
+              "left": "-8px",
+              "top": "0px"
+            },
+            {
+              "name": "left-leg-lower",
+              "transform": "matrix(0.952081, 0.305847, -0.305847, 0.952081, 0, 0)",
+              "left": "0px",
+              "top": "46px"
+            },
+            {
+              "name": "right-leg",
+              "transform": "matrix(0.986916, -0.161235, 0.161235, 0.986916, 0, 0)",
+              "left": "8px",
+              "top": "0px"
+            },
+            {
+              "name": "right-leg-lower",
+              "transform": "matrix(0.952081, 0.305847, -0.305847, 0.952081, 0, 0)",
+              "left": "0px",
+              "top": "46px"
+            },
+            {
+              "name": "torso",
+              "transform": "matrix(0.995481, 0.0949643, -0.0949643, 0.995481, 0, 0)",
+              "left": "0px",
+              "top": "0px"
+            },
+            {
+              "name": "right-arm",
+              "transform": "matrix(0.965136, -0.26175, 0.26175, 0.965136, 0, 0)",
+              "left": "18px",
+              "top": "-58px"
+            },
+            {
+              "name": "right-arm-lower",
+              "transform": "matrix(-0.206094, -0.978532, 0.978532, -0.206094, 0, 0)",
+              "left": "0px",
+              "top": "39px"
+            },
+            {
+              "name": "head",
+              "transform": "matrix(0.945106, 0.326763, -0.326763, 0.945106, 0, 0)",
+              "left": "0px",
+              "top": "-72px"
+            },
+            {
+              "name": "left-arm",
+              "transform": "matrix(0.524117, -0.851646, 0.851646, 0.524117, 0, 0)",
+              "left": "-24px",
+              "top": "-58px"
+            },
+            {
+              "name": "left-arm-lower",
+              "transform": "matrix(0.503502, -0.863994, 0.863994, 0.503502, 0, 0)",
+              "left": "0px",
+              "top": "39px"
+            }
+          ],
+          "animal": [],
+          "head": {
+            "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/student-boy.png?rev=1",
+            "width": 56,
+            "height": 56
+          }
+        }
+      ]
+    }
+  ],
+  "fontsPassed": true,
+  "errors": []
+}
