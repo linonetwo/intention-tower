@@ -13,6 +13,21 @@ const world = {
 afterEach(async () => { await i18n.changeLanguage('zh-CN'); });
 
 describe('human-readable event presentation', () => {
+  it.each(['zh-CN', 'en'])('shows actual offered-item decision, stock and need receipt in %s', async language => {
+    await i18n.changeLanguage(language);
+    const receipt = { type: 'OfferedItem', decision: 'Consume', item_id: 'water', need_schema_id: 'it:concept/thirst', quantity_before: 2, quantity_after: 1, need_before: .8, need_after: .2 };
+    const scene = { characters: { subject: { id: 'subject', label: 'Subject', mind_graph: { nodes: {}, action_episodes: [{ action_id: 'drink', executed_at: 7, physical_outcome: receipt }] } } }, items: { water: { id: 'water', label: 'Water' } } } as unknown as WorldState;
+    const event = { ActionExecuted: { character_id: 'subject', instance_id: 'drink', executed_at: 7, autonomous: false } };
+    const text = presentEvent(event, scene).text;
+    expect(text).toContain('Subject');
+    expect(text).toContain('Water');
+    expect(text).toContain('2 → 1');
+    expect(text).toContain('0.80 → 0.20');
+    Object.assign(receipt, { decision: 'Decline', quantity_after: 2, need_after: .8 });
+    expect(presentEvent(event, scene).text).toContain(language === 'en' ? 'declined' : '拒绝');
+    expect(presentEvent(event, scene).text).toContain('2 → 2');
+    expect(presentEvent(event, scene).text).toContain('0.80 → 0.80');
+  });
   it.each(['zh-CN', 'en'])('uses historical layered facts, contexts and meal receipts in %s', async language => {
     await i18n.changeLanguage(language);
     const changed = { ...world, layered_world: { dog: { context_id: 'reality', observations: {}, need_receipt: { before: .7, after: .1 } } } } as unknown as WorldState;

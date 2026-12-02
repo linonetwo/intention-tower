@@ -132,9 +132,10 @@ export interface FailureRule {
   rule_id: string;
   label: string;
   condition: LevelCondition;
+  only_if_not_won?: boolean;
 }
 
-export type LevelCondition = Record<string, unknown>;
+export type LevelCondition = { type: 'offeredItemDecision'; characterId: string; itemId: string; decision: OfferedItemDecision; needSchemaId: string; afterDecision?: OfferedItemDecision | null } | Record<string, unknown>;
 
 export interface ActionEpisodesCondition {
   type: 'actionEpisodes';
@@ -273,10 +274,13 @@ export interface ActionCreditPin {
   reserved_at: number;
 }
 
+export type OfferedItemDecision = 'Consume' | 'Decline';
 export type ActionPhysicalOutcome =
+  | { type: 'OfferedItem'; decision: OfferedItemDecision; item_id: string; need_schema_id: string; quantity_before: number; quantity_after: number; need_before: number; need_after: number }
   | { type: 'ActorPosture'; from: CharacterPosture; to: CharacterPosture }
   | { type: 'SocialExclusion'; target_character_id: string; group_id: string; target_need_schema_id: string; from: number; to: number; learned_identity_instance_id: string; social_edge_id: string; social_dopamine_spent: number };
 export type ActionPhysicalEffect =
+  | { type: 'OfferedItem'; item_id: string; decision: OfferedItemDecision; need_schema_id: string; relief: number }
   | { type: 'ActorPosture'; posture: CharacterPosture }
   | { type: 'SocialExclusion'; group_id: string; target: 'StimulusEmitter'; target_need_schema_id: string; aggravation: number; identity_schema_id: string; minimum_social_weight: number; minimum_need_value: number };
 

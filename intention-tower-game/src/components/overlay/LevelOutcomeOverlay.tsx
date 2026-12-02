@@ -10,6 +10,7 @@ import { useTranslation } from 'react-i18next';
 import { useGameState } from '../../store/useGameState';
 import { allLevels } from '../../data/levels/allLevels';
 import { translateLabel } from '../../i18n';
+import { presentEvent } from '../hud/eventPresentation';
 
 /** Terminal level result. It deliberately cannot be dismissed into a frozen game. */
 export const LevelOutcomeOverlay: React.FC = () => {
@@ -19,8 +20,16 @@ export const LevelOutcomeOverlay: React.FC = () => {
   const currentLevelId = useGameState((state) => state.currentLevelId);
   const loadLevel = useGameState((state) => state.loadLevel);
   const reset = useGameState((state) => state.reset);
-
+  const events = useGameState((state) => state.recentEvents);
   const status = worldState?.progress.status ?? 'InProgress';
+  const consumption = status === 'InProgress' ? undefined : events.find(event => {
+    if (!('ActionExecuted' in event) || !worldState) return false;
+    const action = event.ActionExecuted;
+    if (action.executed_at !== worldState.progress.completed_at_tick) return false;
+    return worldState.characters[action.character_id]?.mind_graph.action_episodes?.some(episode =>
+      episode.action_id === action.instance_id && episode.executed_at === action.executed_at
+      && episode.physical_outcome?.type === 'OfferedItem' && episode.physical_outcome.decision === 'Consume');
+  });
   const currentIndex = allLevels.findIndex((level) => level.id === currentLevelId);
   const nextLevel = status === 'Won' && currentIndex >= 0 ? allLevels[currentIndex + 1] : undefined;
 
@@ -65,6 +74,7 @@ export const LevelOutcomeOverlay: React.FC = () => {
         </Box>
       </DialogTitle>
       <DialogContent>
+        {consumption && <Typography data-testid="outcome-consumption-receipt" sx={{ fontSize: 14, color: '#355b43', fontWeight: 700, mb: 1 }}>{presentEvent(consumption, worldState).text}</Typography>}
         <Typography sx={{ fontSize: 13, color: '#6f7179', lineHeight: 1.7 }}>
           {status === 'Won'
             ? t('outcome.wonDescription')

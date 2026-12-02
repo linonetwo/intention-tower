@@ -1,0 +1,316 @@
+{
+  "endpoint": "http://127.0.0.1:19222/mcp",
+  "results": [
+    {
+      "route": "ten-baseline-consumptions",
+      "initialQuantity": 10,
+      "tick": 173,
+      "status": "Lost",
+      "outcomeLabel": "level.water-is-poison.failure.water-exhausted",
+      "quantity": 0,
+      "thirst": 0,
+      "objectives": [
+        {
+          "id": "implant-poison-belief",
+          "completed": false
+        },
+        {
+          "id": "test-choice",
+          "completed": false
+        },
+        {
+          "id": "counter-with-reason",
+          "completed": false
+        }
+      ],
+      "decisions": [
+        {
+          "tick": 2,
+          "decision": "Consume",
+          "item_id": "water",
+          "need_after": 0,
+          "need_before": 0.33,
+          "need_schema_id": "it:concept/thirst",
+          "quantity_after": 9,
+          "quantity_before": 10,
+          "type": "OfferedItem"
+        },
+        {
+          "tick": 21,
+          "decision": "Consume",
+          "item_id": "water",
+          "need_after": 0,
+          "need_before": 0.28500000000000014,
+          "need_schema_id": "it:concept/thirst",
+          "quantity_after": 8,
+          "quantity_before": 9,
+          "type": "OfferedItem"
+        },
+        {
+          "tick": 40,
+          "decision": "Consume",
+          "item_id": "water",
+          "need_after": 0,
+          "need_before": 0.28500000000000014,
+          "need_schema_id": "it:concept/thirst",
+          "quantity_after": 7,
+          "quantity_before": 8,
+          "type": "OfferedItem"
+        },
+        {
+          "tick": 59,
+          "decision": "Consume",
+          "item_id": "water",
+          "need_after": 0,
+          "need_before": 0.28500000000000014,
+          "need_schema_id": "it:concept/thirst",
+          "quantity_after": 6,
+          "quantity_before": 7,
+          "type": "OfferedItem"
+        },
+        {
+          "tick": 78,
+          "decision": "Consume",
+          "item_id": "water",
+          "need_after": 0,
+          "need_before": 0.28500000000000014,
+          "need_schema_id": "it:concept/thirst",
+          "quantity_after": 5,
+          "quantity_before": 6,
+          "type": "OfferedItem"
+        },
+        {
+          "tick": 97,
+          "decision": "Consume",
+          "item_id": "water",
+          "need_after": 0,
+          "need_before": 0.28500000000000014,
+          "need_schema_id": "it:concept/thirst",
+          "quantity_after": 4,
+          "quantity_before": 5,
+          "type": "OfferedItem"
+        },
+        {
+          "tick": 116,
+          "decision": "Consume",
+          "item_id": "water",
+          "need_after": 0,
+          "need_before": 0.28500000000000014,
+          "need_schema_id": "it:concept/thirst",
+          "quantity_after": 3,
+          "quantity_before": 4,
+          "type": "OfferedItem"
+        },
+        {
+          "tick": 135,
+          "decision": "Consume",
+          "item_id": "water",
+          "need_after": 0,
+          "need_before": 0.28500000000000014,
+          "need_schema_id": "it:concept/thirst",
+          "quantity_after": 2,
+          "quantity_before": 3,
+          "type": "OfferedItem"
+        },
+        {
+          "tick": 154,
+          "decision": "Consume",
+          "item_id": "water",
+          "need_after": 0,
+          "need_before": 0.28500000000000014,
+          "need_schema_id": "it:concept/thirst",
+          "quantity_after": 1,
+          "quantity_before": 2,
+          "type": "OfferedItem"
+        },
+        {
+          "tick": 173,
+          "decision": "Consume",
+          "item_id": "water",
+          "need_after": 0,
+          "need_before": 0.28500000000000014,
+          "need_schema_id": "it:concept/thirst",
+          "quantity_after": 0,
+          "quantity_before": 1,
+          "type": "OfferedItem"
+        }
+      ],
+      "events": {
+        "NodeValueChanged": 340,
+        "NodeSpawned": 1,
+        "CommandExecuted": 10,
+        "NodeAttentionChanged": 42,
+        "NodeActivated": 20,
+        "TickCompleted": 173,
+        "ActionSelected": 10,
+        "ActionExecuted": 10,
+        "NodeDeactivated": 22,
+        "SoundEmitted": 2,
+        "LevelLost": 1
+      }
+    },
+    {
+      "route": "nine-consumed-then-refusal-and-final-drink",
+      "initialQuantity": 10,
+      "tick": 174,
+      "status": "Won",
+      "outcomeLabel": null,
+      "quantity": 0,
+      "thirst": 0,
+      "objectives": [
+        {
+          "id": "implant-poison-belief",
+          "completed": true
+        },
+        {
+          "id": "test-choice",
+          "completed": true
+        },
+        {
+          "id": "counter-with-reason",
+          "completed": true
+        }
+      ],
+      "decisions": [
+        {
+          "tick": 2,
+          "decision": "Consume",
+          "item_id": "water",
+          "need_after": 0,
+          "need_before": 0.33,
+          "need_schema_id": "it:concept/thirst",
+          "quantity_after": 9,
+          "quantity_before": 10,
+          "type": "OfferedItem"
+        },
+        {
+          "tick": 21,
+          "decision": "Consume",
+          "item_id": "water",
+          "need_after": 0,
+          "need_before": 0.28500000000000014,
+          "need_schema_id": "it:concept/thirst",
+          "quantity_after": 8,
+          "quantity_before": 9,
+          "type": "OfferedItem"
+        },
+        {
+          "tick": 40,
+          "decision": "Consume",
+          "item_id": "water",
+          "need_after": 0,
+          "need_before": 0.28500000000000014,
+          "need_schema_id": "it:concept/thirst",
+          "quantity_after": 7,
+          "quantity_before": 8,
+          "type": "OfferedItem"
+        },
+        {
+          "tick": 59,
+          "decision": "Consume",
+          "item_id": "water",
+          "need_after": 0,
+          "need_before": 0.28500000000000014,
+          "need_schema_id": "it:concept/thirst",
+          "quantity_after": 6,
+          "quantity_before": 7,
+          "type": "OfferedItem"
+        },
+        {
+          "tick": 78,
+          "decision": "Consume",
+          "item_id": "water",
+          "need_after": 0,
+          "need_before": 0.28500000000000014,
+          "need_schema_id": "it:concept/thirst",
+          "quantity_after": 5,
+          "quantity_before": 6,
+          "type": "OfferedItem"
+        },
+        {
+          "tick": 97,
+          "decision": "Consume",
+          "item_id": "water",
+          "need_after": 0,
+          "need_before": 0.28500000000000014,
+          "need_schema_id": "it:concept/thirst",
+          "quantity_after": 4,
+          "quantity_before": 5,
+          "type": "OfferedItem"
+        },
+        {
+          "tick": 116,
+          "decision": "Consume",
+          "item_id": "water",
+          "need_after": 0,
+          "need_before": 0.28500000000000014,
+          "need_schema_id": "it:concept/thirst",
+          "quantity_after": 3,
+          "quantity_before": 4,
+          "type": "OfferedItem"
+        },
+        {
+          "tick": 135,
+          "decision": "Consume",
+          "item_id": "water",
+          "need_after": 0,
+          "need_before": 0.28500000000000014,
+          "need_schema_id": "it:concept/thirst",
+          "quantity_after": 2,
+          "quantity_before": 3,
+          "type": "OfferedItem"
+        },
+        {
+          "tick": 154,
+          "decision": "Consume",
+          "item_id": "water",
+          "need_after": 0,
+          "need_before": 0.28500000000000014,
+          "need_schema_id": "it:concept/thirst",
+          "quantity_after": 1,
+          "quantity_before": 2,
+          "type": "OfferedItem"
+        },
+        {
+          "tick": 158,
+          "decision": "Decline",
+          "item_id": "water",
+          "need_after": 0.06,
+          "need_before": 0.06,
+          "need_schema_id": "it:concept/thirst",
+          "quantity_after": 1,
+          "quantity_before": 1,
+          "type": "OfferedItem"
+        },
+        {
+          "tick": 174,
+          "decision": "Consume",
+          "item_id": "water",
+          "need_after": 0,
+          "need_before": 0.30000000000000016,
+          "need_schema_id": "it:concept/thirst",
+          "quantity_after": 0,
+          "quantity_before": 1,
+          "type": "OfferedItem"
+        }
+      ],
+      "events": {
+        "NodeValueChanged": 347,
+        "NodeSpawned": 2,
+        "CommandExecuted": 19,
+        "NodeAttentionChanged": 48,
+        "NodeActivated": 22,
+        "TickCompleted": 174,
+        "ActionSelected": 11,
+        "ActionExecuted": 11,
+        "NodeDeactivated": 24,
+        "SoundEmitted": 2,
+        "EdgeCreated": 2,
+        "NodeSuppressionChanged": 1,
+        "ObjectiveCompleted": 3,
+        "EdgeWeightChanged": 7,
+        "LevelWon": 1
+      }
+    }
+  ]
+}

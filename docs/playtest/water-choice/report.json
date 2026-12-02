@@ -1,0 +1,92 @@
+{
+  "source": "real Chromium + authoritative Rust; actual UI button clicks",
+  "languages": [
+    {
+      "language": "zh-CN",
+      "actions": [
+        "select hines",
+        "target subject",
+        "activate stamp",
+        "offer water",
+        "step",
+        "persuade ×7",
+        "offer water again",
+        "step"
+      ],
+      "decline": {
+        "decision": "Decline",
+        "item_id": "water",
+        "need_after": 0.34500000000000003,
+        "need_before": 0.34500000000000003,
+        "need_schema_id": "it:concept/thirst",
+        "quantity_after": 10,
+        "quantity_before": 10,
+        "type": "OfferedItem"
+      },
+      "declineText": "✋ 受试者拒绝了水 · 库存不变 10 → 10 · 口渴不变 0.35 → 0.35\n\n✅ 钢印后递水，观察受试者实际拒饮\n\n✅ 启动思维钢印机植入「水是有毒的」信念\n\n📌 ↑ 受试者: 多巴胺 0.83\n\n📌 ↑ 海恩斯: 多巴胺 0.83",
+      "consume": {
+        "decision": "Consume",
+        "item_id": "water",
+        "need_after": 0.08000000000000013,
+        "need_before": 0.48000000000000015,
+        "need_schema_id": "it:concept/thirst",
+        "quantity_after": 9,
+        "quantity_before": 10,
+        "type": "OfferedItem"
+      },
+      "status": "Won",
+      "tick": 12,
+      "visibleVictoryReceipt": {
+        "text": "受试者饮用了水 · 库存 10 → 9 · 口渴 0.48 → 0.08",
+        "visible": true
+      }
+    },
+    {
+      "language": "en",
+      "actions": [
+        "select hines",
+        "target subject",
+        "activate stamp",
+        "offer water",
+        "step",
+        "persuade ×7",
+        "offer water again",
+        "step"
+      ],
+      "decline": {
+        "decision": "Decline",
+        "item_id": "water",
+        "need_after": 0.34500000000000003,
+        "need_before": 0.34500000000000003,
+        "need_schema_id": "it:concept/thirst",
+        "quantity_after": 10,
+        "quantity_before": 10,
+        "type": "OfferedItem"
+      },
+      "declineText": "✋ Subject declined Water · stock unchanged 10 → 10 · Thirst unchanged 0.35 → 0.35\n\n✅ Offer water after the seal and observe the subject refuse it\n\n✅ Activate the mental-seal machine to implant the belief that water is poisonous\n\n📌 ↑ Subject: Dopamine 0.83\n\n📌 ↑ Hines: Dopamine 0.83",
+      "consume": {
+        "decision": "Consume",
+        "item_id": "water",
+        "need_after": 0.08000000000000013,
+        "need_before": 0.48000000000000015,
+        "need_schema_id": "it:concept/thirst",
+        "quantity_after": 9,
+        "quantity_before": 10,
+        "type": "OfferedItem"
+      },
+      "status": "Won",
+      "tick": 12,
+      "visibleVictoryReceipt": {
+        "text": "Subject consumed Water · stock 10 → 9 · Thirst 0.48 → 0.08",
+        "visible": true
+      }
+    }
+  ],
+  "errors": [],
+  "finalChineseCompletedTickCheck": {
+    "completedAt": 12,
+    "executedAt": 12,
+    "receipt": "受试者饮用了水 · 库存 10 → 9 · 口渴 0.48 → 0.08",
+    "status": "Won"
+  }
+}

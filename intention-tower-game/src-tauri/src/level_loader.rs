@@ -67,6 +67,8 @@ struct FailureRuleJson {
     rule_id: String,
     label: String,
     condition: LevelCondition,
+    #[serde(rename = "onlyIfNotWon", default)]
+    only_if_not_won: bool,
 }
 
 const fn default_true() -> bool {
@@ -618,6 +620,9 @@ pub fn load_level_from_path(level_dir: &std::path::Path) -> Result<WorldState, L
 fn validate_exclusion_conditions(level: &LevelJson) -> Result<(), LoadError> {
     fn valid(condition: &LevelCondition) -> bool {
         match condition {
+            LevelCondition::ItemQuantity { item_id, value, .. } => !item_id.trim().is_empty() && value.is_finite(),
+            LevelCondition::OfferedItemDecision { character_id, item_id, need_schema_id, .. } =>
+                [character_id, item_id, need_schema_id].iter().all(|id| !id.trim().is_empty()),
             LevelCondition::ActionEpisodes {
                 social_exclusion: Some(filter),
                 ..
@@ -642,7 +647,7 @@ fn validate_exclusion_conditions(level: &LevelJson) -> Result<(), LoadError> {
         || level.failure_rules.iter().any(|r| !valid(&r.condition))
     {
         return Err(LoadError::InvalidAction(
-            "socialExclusion filter requires finite minIncrease in [0,1] and nonblank identifiers"
+            "objective condition requires valid nonblank identifiers and socialExclusion minIncrease in [0,1]"
                 .into(),
         ));
     }
@@ -733,6 +738,7 @@ fn apply_level_metadata(world: &mut WorldState, level: &LevelJson) {
                 rule_id: rule.rule_id.clone(),
                 label: rule.label.clone(),
                 condition: rule.condition.clone(),
+                only_if_not_won: rule.only_if_not_won,
             })
             .collect(),
         ..LevelProgress::default()

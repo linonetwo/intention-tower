@@ -196,6 +196,18 @@ describe('backend-driven game store', () => {
       { LearningUpdated: { character_id: 'dog', edge_id: 'food-hunger', source_id: 'food', target_id: 'hunger', reward: 0.4, prediction: 0, prediction_error: 0.4, dopamine_spent: 0.1, old_weight: 0.1, new_weight: 0.2, phase: 'reinforced' } },
     ]);
     expect(gameStore.getState().sceneMotions.dog.clip).toBe('eat');
+    const water = structuredClone(fed);
+    water.characters.dog.mind_graph.nodes.drink = { instance_id: 'drink', schema_id: 'it:concept/drink', node_type: 'Action', action: { innate: false, physical_effect: { type: 'OfferedItem', decision: 'Consume', item_id: 'water', need_schema_id: 'it:concept/thirst', relief: .6 } } } as MindNode;
+    const drinkEvent = { ActionExecuted: { character_id: 'dog', instance_id: 'drink', executed_at: 8, autonomous: false } };
+    gameStore.getState().acceptWorld(water, [drinkEvent]);
+    expect(gameStore.getState().sceneMotions.dog.clip).toBe('eat');
+    water.characters.dog.mind_graph.action_episodes = [{ action_id: 'drink', executed_at: 8, physical_outcome: { type: 'OfferedItem', decision: 'Consume', item_id: 'water', need_schema_id: 'it:concept/thirst', quantity_before: 2, quantity_after: 1, need_before: .8, need_after: .2 } }] as WorldState['characters'][string]['mind_graph']['action_episodes'];
+    gameStore.getState().acceptWorld(water, [drinkEvent]);
+    expect(gameStore.getState().sceneMotions.dog.clip).toBe('drink');
+    water.characters.dog.mind_graph.nodes.drink.schema_id = 'it:concept/refuse-water';
+    water.characters.dog.mind_graph.action_episodes![0].physical_outcome = { type: 'OfferedItem', decision: 'Decline', item_id: 'water', need_schema_id: 'it:concept/thirst', quantity_before: 2, quantity_after: 2, need_before: .8, need_after: .8 };
+    gameStore.getState().acceptWorld(water, [drinkEvent]);
+    expect(gameStore.getState().sceneMotions.dog.clip).toBe('recoil');
     const activated = structuredClone(fed);
     activated.characters.dog.mind_graph.nodes.salivate = { instance_id: 'salivate', schema_id: 'it:concept/salivate', node_type: 'Action', active: true, action: { innate: true } } as MindNode;
     gameStore.getState().acceptWorld(activated, [{ NodeActivated: { character_id: 'dog', instance_id: 'salivate' } }]);

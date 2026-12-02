@@ -45,7 +45,7 @@ actions('observe', 'investigate remember-location study normal-thought stay-in-i
 actions('work', 'work work-for-group cultivator-combat combat-action struggle-action plasma-defense');
 actions('interact', 'buy buy-magic-product play-game magic-action press-button compete-for-resource');
 actions('speak', 'rebel surrender submit defy cooperate betray obey exclude-outsider');
-actions('recoil', 'give-up break-free suicide-attempt vomit');
+actions('recoil', 'give-up break-free suicide-attempt vomit refuse-water');
 actions('eat', 'eat eat-dry-food');
 actions('drink', 'drink');
 
@@ -86,14 +86,18 @@ export function deriveSceneMotions(before: WorldState | null, after: WorldState,
     } else if ('ActionExecuted' in event) {
       const { character_id, instance_id } = event.ActionExecuted;
       const node = after.characters[character_id]?.mind_graph.nodes[instance_id] ?? before.characters[character_id]?.mind_graph.nodes[instance_id];
-      const clip = node && actionClips[node.schema_id];
+      const outcome = after.characters[character_id]?.mind_graph.action_episodes?.find(episode => episode.action_id === instance_id && episode.executed_at === event.ActionExecuted.executed_at)?.physical_outcome;
+      const offered = node?.action?.physical_effect?.type === 'OfferedItem';
+      const clip = offered
+        ? outcome?.type === 'OfferedItem' ? outcome.decision === 'Decline' ? 'recoil' : outcome.quantity_after < outcome.quantity_before && outcome.need_after < outcome.need_before ? actionClips[node!.schema_id] : undefined : undefined
+        : node && actionClips[node.schema_id];
       if (clip) emit(character_id, clip);
     } else if ('NodeActivated' in event) {
       const { character_id, instance_id } = event.NodeActivated;
       const node = after.characters[character_id]?.mind_graph.nodes[instance_id];
       // Innate actions execute at activation, unlike voluntary ActionExecuted.
       // Observation activation is perception, not a second physical action.
-      if (node?.node_type === 'Action' && node.action?.innate && node.active) {
+      if (node?.node_type === 'Action' && node.action?.innate && node.active && node.action.physical_effect?.type !== 'OfferedItem') {
         const clip = actionClips[node.schema_id];
         if (clip) emit(character_id, clip);
       }

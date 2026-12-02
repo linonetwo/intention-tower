@@ -24,7 +24,7 @@ pub fn validate_level_id(id: &str) -> Result<(), String> {
 /// Both restore callers resolve authoring with their existing asset resolver.
 /// No snapshot-controlled paths are opened by this shared transformation.
 pub fn prepare_restored_world_with_authoring(
-    saved: crate::models::world_state::WorldState,
+    mut saved: crate::models::world_state::WorldState,
     authored: Option<crate::models::world_state::WorldState>,
 ) -> Result<crate::models::world_state::WorldState, String> {
     let Some(mut fresh) = authored else {
@@ -33,6 +33,27 @@ pub fn prepare_restored_world_with_authoring(
     validate_level_id(&saved.level_id)?;
     if fresh.level_id != saved.level_id {
         return Err("saved level differs from authored lookup".into());
+    }
+    if saved.level_id == "water-is-poison" {
+        // These two authored predicates distinguish the new physical-choice rules
+        // from the former command-count rules. Do not manufacture old decisions.
+        use crate::models::progress::{LevelCondition, LevelStatus};
+        for id in ["test-choice", "counter-with-reason"] {
+            let authored = fresh.progress.objectives.iter().find(|o| o.objective_id == id);
+            let previous = saved.progress.objectives.iter().find(|o| o.objective_id == id);
+            let (Some(authored), Some(previous)) = (authored, previous) else {
+                return Err("This water-level save predates the current rules; please restart the level. The original save was not changed.".into());
+            };
+            if !matches!(authored.condition, LevelCondition::OfferedItemDecision { .. })
+                || !matches!(previous.condition, LevelCondition::OfferedItemDecision { .. }) {
+                return Err("This water-level save predates the current rules; please restart the level. The original save was not changed.".into());
+            }
+            if (previous.completed || saved.progress.status == LevelStatus::Won) && !authored.condition.evaluate(&saved) {
+                return Err("This water-level save lacks the required choices; please restart the level. The original save was not changed.".into());
+            }
+        }
+        // Failure rules are current level configuration, not historical progress.
+        saved.progress.failure_rules = fresh.progress.failure_rules.clone();
     }
     if fresh.scene.layered_world.is_none() || saved.scene.layered_world.is_some() {
         return prepare_restored_world(saved);
@@ -188,6 +209,54 @@ pub fn validate_save_slot(slot: &str) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::validate_save_slot;
+
+    #[test]
+    fn offered_item_save_rejects_legacy_and_preserves_historical_decision() {
+        use crate::models::commands::CommandDTO;
+        use crate::models::mind_graph::ActionPhysicalOutcome;
+        use crate::models::mind_node::OfferedItemDecision;
+        use crate::systems::runner::SimulationRunner;
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../assets/levels/water-is-poison");
+        let authored = crate::level_loader::load_level_from_path(&path).unwrap();
+        let mut legacy = authored.clone();
+        legacy.progress.objectives[1].condition = crate::models::progress::LevelCondition::CommandUsed { command_id: "offer-water".into(), min_count: 1, distinct_targets: 0 };
+        legacy.progress.status = crate::models::progress::LevelStatus::Won;
+        assert!(super::prepare_restored_world_with_authoring(legacy, Some(authored.clone())).unwrap_err().contains("restart"));
+        let mut saved = authored.clone();
+        saved.progress.objectives[1].completed = true;
+        assert!(super::prepare_restored_world_with_authoring(saved.clone(), Some(authored.clone())).unwrap_err().contains("required choices"));
+        saved.progress.objectives[1].completed = false;
+        let runner = SimulationRunner::new();
+        for id in ["activate-mind-stamp", "offer-water"] {
+            let definition = saved.command_defs.iter().find(|c| c.command_id == id).unwrap();
+            saved.pending_commands.push(CommandDTO { command_id: id.into(), actor_id: "hines".into(), target_id: Some("subject".into()), effects: definition.effect_templates.clone() });
+            runner.tick(&mut saved, 0.5);
+        }
+        runner.tick(&mut saved, 0.5);
+        assert!(saved.characters["subject"].mind_graph.action_episodes.iter().any(|e| matches!(e.physical_outcome, Some(ActionPhysicalOutcome::OfferedItem { decision: OfferedItemDecision::Decline, .. }))));
+        assert!(saved.progress.objectives[1].completed);
+        let mut winner = saved.clone();
+        for id in std::iter::repeat_n("attempt-rational-persuasion", 7).chain(["offer-water"]) {
+            let definition = winner.command_defs.iter().find(|c| c.command_id == id).unwrap();
+            winner.pending_commands.push(CommandDTO { command_id: id.into(), actor_id: "hines".into(), target_id: Some("subject".into()), effects: definition.effect_templates.clone() });
+            runner.tick(&mut winner, 0.5);
+        }
+        runner.tick(&mut winner, 0.5);
+        assert_eq!(winner.progress.status, crate::models::progress::LevelStatus::Won);
+        winner.progress.failure_rules.clear();
+        let winner = super::prepare_restored_world_with_authoring(winner, Some(authored.clone())).unwrap();
+        assert_eq!(winner.progress.status, crate::models::progress::LevelStatus::Won);
+        assert!(!winner.progress.failure_rules.is_empty());
+        saved.progress.failure_rules.clear();
+        saved.items.get_mut("water").unwrap().quantity = 0.0;
+        let json = serde_json::to_string(&saved).unwrap();
+        let mut restored = super::prepare_restored_world_with_authoring(serde_json::from_str(&json).unwrap(), Some(authored)).unwrap();
+        assert!(restored.progress.objectives[1].completed);
+        assert!(restored.characters["subject"].mind_graph.action_episodes.iter().any(|e| matches!(e.physical_outcome, Some(ActionPhysicalOutcome::OfferedItem { decision: OfferedItemDecision::Decline, .. }))));
+        assert!(!restored.progress.failure_rules.is_empty());
+        runner.tick(&mut restored, 0.5);
+        assert_eq!(restored.progress.status, crate::models::progress::LevelStatus::Lost);
+    }
 
     #[test]
     fn rejects_path_traversal_and_accepts_portable_names() {

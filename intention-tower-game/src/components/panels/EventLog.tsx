@@ -71,6 +71,7 @@ function formatEvent(ev: WorldEvent, worldState: WorldState | null): { icon: str
     case 'ResourceConsumed':
       return { icon: '💧', text: `${charName(data.character_id as string)}: ${String(data.resource_schema_id)} -${(data.amount as number).toFixed(2)} (${(data.remaining as number).toFixed(2)})`, color: '#ab47bc' };
     case 'CommandExecuted':
+    case 'ActionExecuted':
     case 'CommandRejected':
     case 'RoomMemoryChanged':
       return presentEvent(ev, worldState);
