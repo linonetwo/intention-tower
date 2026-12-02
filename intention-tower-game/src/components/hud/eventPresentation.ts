@@ -1,5 +1,5 @@
 import { i18n, translateLabel } from '../../i18n';
-import { eventPayload, eventType, type WorldEvent, type WorldState } from '../../types/backend';
+import { eventPayload, eventType, type ActionPhysicalOutcome, type WorldEvent, type WorldState } from '../../types/backend';
 
 const readable = (label: string, fallback: string) => {
   const translated = translateLabel(label);
@@ -26,6 +26,25 @@ export function objectName(world: WorldState | null, id: string): string {
   if (item) return readable(item.label, 'event.unknownObject');
   const translated = translateLabel(id);
   return translated !== id ? readable(translated, 'event.unknownObject') : i18n.t('event.unknownObject');
+}
+
+export function bodyFeedback(outcome: ActionPhysicalOutcome | null | undefined, actorLabel: string, world: WorldState | null) {
+  if (outcome?.type !== 'OfferedItem' && outcome?.type !== 'Regurgitated') return;
+  const facts = {
+    name: readable(actorLabel, 'event.character'), item: objectName(world, outcome.item_id), need: objectName(world, outcome.need_schema_id),
+    needBefore: outcome.need_before.toFixed(2), needAfter: outcome.need_after.toFixed(2),
+  };
+  if (outcome.type === 'Regurgitated') return {
+    icon: '↩', color: '#975031', text: i18n.t('event.regurgitated', { ...facts, tick: outcome.consumed_at }),
+  };
+  const context = outcome.need_schema_id === 'it:concept/thirst' ? 'drink' : outcome.need_schema_id === 'it:concept/hunger' ? 'eat' : undefined;
+  const consumed = outcome.decision === 'Consume';
+  return {
+    icon: consumed ? (context === 'drink' ? '💧' : context === 'eat' ? '🍞' : '✓') : '✋', color: '#557647',
+    text: i18n.t(consumed ? 'event.offeredItemConsumed' : 'event.offeredItemDeclined', {
+      ...facts, context, before: outcome.quantity_before, after: outcome.quantity_after,
+    }),
+  };
 }
 
 export function presentEvent(event: WorldEvent, world: WorldState | null): { icon: string; text: string; color: string } {
@@ -78,16 +97,9 @@ export function presentEvent(event: WorldEvent, world: WorldState | null): { ico
     case 'NodeValueChanged': text = `${Number(data.new_value) > Number(data.old_value) ? '↑' : '↓'} ${name}: ${node} ${Number(data.new_value).toFixed(2)}`; break;
     case 'ActionExecuted': {
       const outcome = character?.mind_graph.action_episodes?.find(episode => episode.action_id === data.instance_id && episode.executed_at === data.executed_at)?.physical_outcome;
-      if (outcome?.type === 'OfferedItem') {
-        const context = outcome.need_schema_id === 'it:concept/thirst' ? 'drink' : outcome.need_schema_id === 'it:concept/hunger' ? 'eat' : undefined;
-        text = i18n.t(outcome.decision === 'Consume' ? 'event.offeredItemConsumed' : 'event.offeredItemDeclined', {
-          context,
-          name, item: objectName(world, outcome.item_id), need: objectName(world, outcome.need_schema_id),
-          before: outcome.quantity_before, after: outcome.quantity_after,
-          needBefore: outcome.need_before.toFixed(2), needAfter: outcome.need_after.toFixed(2),
-        });
-        icon = outcome.decision === 'Consume' ? (context === 'drink' ? '💧' : context === 'eat' ? '🍞' : '✓') : '✋'; color = '#557647';
-      } else if (outcome?.type === 'SocialExclusion') {
+      const body = character && bodyFeedback(outcome, character.label, world);
+      if (body) return body;
+      if (outcome?.type === 'SocialExclusion') {
         const target = world?.characters[outcome.target_character_id];
         text = i18n.t('event.socialExclusion', {
           name, target: target ? readable(target.label, 'event.character') : i18n.t('event.character'),

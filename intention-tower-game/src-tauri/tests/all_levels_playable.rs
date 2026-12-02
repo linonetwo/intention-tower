@@ -856,6 +856,9 @@ fn play_scenario(level_id: &str, world: &mut WorldState, runner: &SimulationRunn
                 "observe-conflict",
                 1,
             );
+            act(world, runner, "hines", None, "self-mind-stamp", 1);
+            act(world, runner, "hines", None, "self-drink-water", 1);
+            for _ in 0..3 { runner.tick(world, 0.5); }
         }
         unknown => panic!("no play scenario for {unknown}"),
     }

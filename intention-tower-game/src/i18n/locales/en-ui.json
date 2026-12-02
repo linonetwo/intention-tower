@@ -135,6 +135,7 @@
   "event.socialExclusion": "{{name}} excluded {{target}}: their {{need}} increased by {{amount}}",
   "event.commandRejected": "{{name}} could not perform {{command}}: {{reason}}",
   "event.commandName": "Command",
+  "event.regurgitated": "{{name}} vomited up what they drank at tick {{tick}} ({{item}}). {{need}} rose from {{needBefore}} to {{needAfter}}.",
   "event.commandRejection.unknown_command": "Unknown command",
   "event.commandRejection.preconditions_failed": "Command requirements are not met",
   "event.commandRejection.no_effect_applied": "The command had no applicable effect",

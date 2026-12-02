@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readdir, mkdir, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { layeredRoute } from './layered-route.mjs';
-import { waterBreadRoute } from './water-bread-route.mjs';
+import { waterBreadRoute, hinesSelfExperimentRoute } from './water-bread-route.mjs';
 
 const endpoint = process.env.MCP_URL ?? 'http://127.0.0.1:9222/mcp';
 const output = resolve(process.env.EVIDENCE_DIR ?? 'verification-evidence');
@@ -151,11 +151,12 @@ async function playLevel(levelId) {
   }
   if (levelId === 'water-is-poison') {
     const execute = async command_id => {
-      await call('execute_command', { command_id, actor_id: 'hines', target_id: 'subject' });
+      await call('execute_command', { command_id, actor_id: 'hines', target_id: ['self-mind-stamp', 'self-drink-water', 'dry-bread'].includes(command_id) ? undefined : 'subject' });
       await call('step_tick');
     };
     const journey = await waterBreadRoute({ snapshot: () => call('snapshot'), execute, step: () => call('step_tick') });
-    results.push({ levelId, ...journey });
+    const selfExperiment = await hinesSelfExperimentRoute({ snapshot: () => call('snapshot'), execute, step: () => call('step_tick') });
+    results.push({ levelId, subjectEvidence: journey, ...selfExperiment });
     return;
   }
   if (levelId === 'the-wave') {
@@ -388,7 +389,7 @@ const levelIds = (await readdir(levelsRoot, { withFileTypes: true }))
   .map((entry) => entry.name)
   .sort();
 if (levelIds.length !== 21) throw new Error(`expected 21 levels, found ${levelIds.length}`);
-const selectedLevels = process.argv.includes('--water-bread') ? ['water-is-poison'] : levelIds;
+const selectedLevels = process.argv.includes('--water-bread') || process.argv.includes('--hines-self-experiment') ? ['water-is-poison'] : levelIds;
 await mkdir(output, { recursive: true });
 try {
   for (const levelId of selectedLevels) {

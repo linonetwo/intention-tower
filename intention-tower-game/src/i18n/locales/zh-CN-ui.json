@@ -135,6 +135,7 @@
   "event.socialExclusion": "{{name}}排斥了{{target}}：对方的{{need}}增加 {{amount}}",
   "event.commandRejected": "{{name}}未能执行「{{command}}」：{{reason}}",
   "event.commandName": "命令",
+  "event.regurgitated": "{{name}}吐出了第 {{tick}} 刻喝下的{{item}}，没能留住水分。{{need}} {{needBefore}} → {{needAfter}}",
   "event.commandRejection.unknown_command": "命令不存在",
   "event.commandRejection.preconditions_failed": "未满足命令执行条件",
   "event.commandRejection.no_effect_applied": "命令没有可应用的效果",

@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
-import { waterBreadRoute } from './water-bread-route.mjs';
+import { waterBreadRoute, hinesSelfExperimentRoute } from './water-bread-route.mjs';
 
 const endpoint = process.env.BROWSER_MCP_URL ?? 'http://127.0.0.1:9233/mcp';
 const output = resolve(process.env.EVIDENCE_DIR ?? 'verification-evidence');
 const pavlovOnly = process.argv.includes('--pavlov-tempo');
-const waterOnly = process.argv.includes('--water-bread');
+const waterOnly = process.argv.includes('--water-bread') || process.argv.includes('--hines-self-experiment');
 const language = process.env.UI_LANGUAGE ?? 'zh-CN';
 assert.ok(['zh-CN', 'en'].includes(language), 'Supported browser evidence language');
 await mkdir(output, { recursive: true });
@@ -199,15 +199,45 @@ try {
       snapshot: () => call('snapshot'), step: () => advance(1),
       execute: async commandId => { await clickCommand(commandId); await advance(1); },
       record: async stage => {
-        if (['wet-refused', 'dry-consumed', 'water-consumed'].includes(stage.label)) await shot(`water-bread-${stage.label}`);
+        if (stage.label === 'water-consumed') await shot('subject-complete-not-won');
         stage.visibleFeedback = await evaluate(`document.querySelector('[data-testid="dialogue-hud"]')?.textContent`);
         if (stage.label === 'wet-refused') assert.match(stage.visibleFeedback, language === 'en' ? /declined/ : /拒绝了/);
         if (stage.label === 'dry-consumed') assert.match(stage.visibleFeedback, language === 'en' ? /\bate\b/ : /吃下了/);
       },
     });
-    report.waterBread.consumptionReceipt = await evaluate(`document.querySelector('[data-testid="outcome-consumption-receipt"]')?.textContent`);
-    assert.ok(report.waterBread.consumptionReceipt, 'Real drinking receipt remains visible in the victory dialog');
-    assert.match(report.waterBread.consumptionReceipt, language === 'en' ? /\bdrank\b/ : /饮用了/);
+    assert.equal(await evaluate(`!!document.querySelector('[role="dialog"]')`), false, 'Subject completion has no victory dialog');
+    await call('click', { selector: '[data-testid="scene-character-hines"]' });
+    await evaluate(`(()=>{
+      const actor=document.querySelector('[data-testid="scene-character-hines"]');
+      window.__hinesMotion=[];
+      const capture=()=>window.__hinesMotion.push({at:performance.now(),clip:actor.dataset.motionClip,sequence:actor.dataset.motionSequence});
+      capture();
+      window.__hinesMotionObserver=new MutationObserver(capture);
+      window.__hinesMotionObserver.observe(actor,{attributes:true,attributeFilter:['data-motion-clip','data-motion-sequence']});
+    })()`);
+    report.hinesSelfExperiment = await hinesSelfExperimentRoute({
+      snapshot: () => call('snapshot'), step: () => advance(1),
+      execute: async commandId => { await clickCommand(commandId); await advance(1); },
+      record: async stage => {
+        stage.visibleFeedback = await evaluate(`document.querySelector('[data-testid="dialogue-hud"]')?.textContent`);
+        if (stage.label === 'hines-stamped') {
+          await call('click', { selector: '[data-testid="mode-graph"]' });
+          await shot('hines-stamped-graph');
+          await call('click', { selector: '[data-testid="mode-graph"]' });
+        }
+        if (stage.label === 'hines-drank' || stage.label === 'hines-vomited') await shot(stage.label);
+        if (stage.label === 'hines-drank') assert.match(stage.visibleFeedback, language === 'en' ? /\bdrank\b/ : /饮用了/);
+        if (stage.label === 'hines-vomited') assert.match(stage.visibleFeedback, language === 'en' ? /vomited up/ : /吐出了/);
+      },
+    });
+    report.hinesSelfExperiment.visibleOutcome = await evaluate(`document.querySelector('[role="dialog"]')?.textContent`);
+    assert.ok(report.hinesSelfExperiment.visibleOutcome, 'Actual final bodily reaction opens victory dialog');
+    report.hinesSelfExperiment.bodyReceipt = await evaluate(`document.querySelector('[data-testid="outcome-body-receipt"]')?.textContent`);
+    assert.match(report.hinesSelfExperiment.bodyReceipt, language === 'en' ? /vomited up/ : /吐出了/);
+    report.hinesSelfExperiment.motion = await evaluate(`(()=>{window.__hinesMotionObserver.disconnect();return window.__hinesMotion})()`);
+    const drinkMotion = report.hinesSelfExperiment.motion.findIndex(sample => sample.clip === 'drink');
+    const vomitMotion = report.hinesSelfExperiment.motion.findIndex(sample => sample.clip === 'vomit');
+    assert.ok(drinkMotion >= 0 && vomitMotion > drinkMotion, 'Real Hines DOM presents drinking before vomiting');
   }
   if (!waterOnly) {
   try {

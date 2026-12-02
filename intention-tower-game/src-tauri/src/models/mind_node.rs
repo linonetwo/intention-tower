@@ -277,7 +277,17 @@ pub struct InstructionCue {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(tag = "type")]
 pub enum ActionPhysicalEffect {
+    Regurgitate {
+        #[serde(alias = "consumeActionSchemaId")]
+        consume_action_schema_id: String,
+        #[serde(alias = "needSchemaId")]
+        need_schema_id: String,
+        #[serde(alias = "requiredContexts")]
+        required_contexts: Vec<NodeRequirement>,
+    },
     OfferedItem {
+        #[serde(default, alias = "allowSelfVisual")]
+        allow_self_visual: bool,
         #[serde(alias = "itemId")]
         item_id: String,
         decision: OfferedItemDecision,
@@ -302,6 +312,14 @@ pub enum ActionPhysicalEffect {
     ActorPosture {
         posture: super::scene::CharacterPosture,
     },
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct NodeRequirement {
+    #[serde(alias = "schemaId")]
+    pub schema_id: String,
+    #[serde(alias = "minValue")]
+    pub min_value: f64,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]

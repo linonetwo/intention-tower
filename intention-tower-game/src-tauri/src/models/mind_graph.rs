@@ -100,6 +100,7 @@ pub struct ActionExecutionRequest {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(tag = "type")]
 pub enum ActionPhysicalOutcome {
+    Regurgitated { consume_action_id: String, consumed_at: u64, item_id: String, need_schema_id: String, need_before: f64, need_after: f64 },
     OfferedItem {
         decision: super::mind_node::OfferedItemDecision,
         item_id: String,
@@ -168,6 +169,21 @@ pub struct ConditioningStats {
 }
 
 impl MindGraph {
+    pub fn regurgitation_drive(&self, action_id: &str) -> f64 {
+        self.edges.values().filter(|e| !e.learnable && e.target_instance_id == action_id).filter_map(|e| self.nodes.get(&e.source_instance_id).filter(|n| n.active && n.attended).map(|n| match e.polarity { super::mind_node::Polarity::Excitatory => e.weight * n.value, super::mind_node::Polarity::Inhibitory => -e.weight * n.value })).sum::<f64>().clamp(0.0, 1.0)
+    }
+    pub fn regurgitation_source(&self, action_id: &str) -> Option<&ActionEpisode> {
+        let effect = self.nodes.get(action_id)?.action.as_ref()?.physical_effect.as_ref()?;
+        let super::mind_node::ActionPhysicalEffect::Regurgitate { consume_action_schema_id, need_schema_id, required_contexts } = effect else { return None; };
+        if !self.nodes.values().any(|n| n.schema_id == *need_schema_id && n.value.is_finite() && n.value < 1.0 && n.node_type == super::mind_node::NodeType::PriorInstinct && n.prior_instinct.as_ref().is_some_and(|p| !p.is_resource)) { return None; }
+        if required_contexts.is_empty() || !required_contexts.iter().all(|r| r.min_value.is_finite() && (0.0..=1.0).contains(&r.min_value) && self.nodes.values().any(|n| n.schema_id == r.schema_id && n.value.is_finite() && n.value >= r.min_value)) { return None; }
+        self.action_episodes.iter().rev().find(|source| {
+            source.action_schema_id == *consume_action_schema_id
+                && required_contexts.iter().all(|r| source.contexts.iter().any(|c| c.schema_id == r.schema_id && c.value.is_finite() && c.value >= r.min_value))
+                && matches!(&source.physical_outcome, Some(ActionPhysicalOutcome::OfferedItem { decision: super::mind_node::OfferedItemDecision::Consume, need_schema_id: need, quantity_before, quantity_after, need_before, need_after, .. }) if need == need_schema_id && *quantity_after == *quantity_before - 1.0 && *quantity_after >= 0.0 && need_before.is_finite() && need_after.is_finite() && need_before > need_after)
+                && !self.action_episodes.iter().any(|episode| matches!(&episode.physical_outcome, Some(ActionPhysicalOutcome::Regurgitated { consume_action_id, consumed_at, .. }) if consume_action_id == &source.action_id && *consumed_at == source.executed_at))
+        })
+    }
     /// Match a completed, unconsumed receipt. Never infer action from selection.
     pub fn credit_episode(
         &self,
@@ -292,6 +308,7 @@ impl MindGraph {
             decision,
             need_schema_id,
             relief,
+            ..
         }) = self
             .nodes
             .get(action_id)
@@ -358,7 +375,8 @@ impl MindGraph {
                     || node.created_at > tick
                     || tick - node.created_at > cue.max_age_ticks
                     || !cue.observation_schema_ids.contains(&node.schema_id)
-                    || observation.emitter_id.as_ref() == Some(&self.character_id)
+                    || (observation.emitter_id.as_ref() == Some(&self.character_id)
+                        && !(self.nodes.get(action_id).and_then(|n| n.action.as_ref()).is_some_and(|a| matches!(a.physical_effect.as_ref(), Some(super::mind_node::ActionPhysicalEffect::OfferedItem { allow_self_visual: true, .. }))) && matches!(observation.modality, Some(super::mind_node::Modality::Visual))))
                     || observation.emitter_id.is_none()
                     || cue
                         .emitter_id

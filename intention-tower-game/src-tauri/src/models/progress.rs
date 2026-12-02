@@ -25,6 +25,8 @@ pub enum LevelStatus {
     rename_all_fields = "camelCase"
 )]
 pub enum LevelCondition {
+    Regurgitated { character_id: String, action_schema_id: String },
+    RegurgitationReady { character_id: String, action_schema_id: String },
     Not { condition: Box<LevelCondition> },
     ItemQuantity {
         item_id: String,
@@ -191,6 +193,8 @@ pub struct SocialExclusionFilter {
 impl LevelCondition {
     pub fn evaluate(&self, world: &WorldState) -> bool {
         match self {
+            Self::Regurgitated { character_id, action_schema_id } => world.characters.get(character_id).is_some_and(|c| c.mind_graph.action_episodes.iter().any(|e| e.action_schema_id == *action_schema_id && matches!(&e.physical_outcome, Some(ActionPhysicalOutcome::Regurgitated { consumed_at, need_before, need_after, .. }) if *consumed_at < e.executed_at && need_after > need_before))),
+            Self::RegurgitationReady { character_id, action_schema_id } => world.characters.get(character_id).is_some_and(|c| c.mind_graph.nodes.values().any(|n| n.schema_id == *action_schema_id && c.mind_graph.regurgitation_source(&n.instance_id).is_some())),
             Self::Not { condition } => !condition.evaluate(world),
             Self::ItemQuantity { item_id, op, value } => world.items.get(item_id)
                 .is_some_and(|item| item.quantity.is_finite() && value.is_finite() && op.evaluate(item.quantity, *value)),

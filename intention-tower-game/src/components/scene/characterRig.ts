@@ -69,6 +69,16 @@ export function sampleCharacterPose(clip: MotionClip, progress: number, phase: n
     case 'eat': case 'drink':
       pose.head = (clip === 'drink' ? -16 : 12) * pulse; pose.torso = -5 * pulse;
       pose.leftArm.upper -= 40 * pulse; pose.leftArm.lower -= 115 * pulse; break;
+    case 'vomit': {
+      const brace = ease(progress / .25) * (1 - ease((progress - .58) / .42));
+      const heave = ease((progress - .15) / .22) * (1 - ease((progress - .44) / .48));
+      pose.torso = 13 * brace + 30 * heave; pose.head = 15 * heave;
+      pose.leftArm.upper += (-98 - pose.leftArm.upper) * brace;
+      pose.leftArm.lower += (-113 - pose.leftArm.lower) * brace;
+      pose.rightArm.upper += (-35 - pose.rightArm.upper) * brace;
+      pose.rightArm.lower += (139 - pose.rightArm.lower) * brace;
+      break;
+    }
     case 'work': {
       const effort = pulse * (.5 + .5 * Math.sin(progress * Math.PI * 6));
       pose.torso = -20 * effort; pose.head = 9 * effort;
