@@ -3,7 +3,7 @@ import { Box, ButtonBase, Chip, Divider, IconButton, LinearProgress, Tab, Tabs, 
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { nodeTypeLabel } from '../../../i18n';
-import { graphNodeLabel, NODE_TYPE_COLORS, VIRTUAL_NODE } from './constants';
+import { graphNodeLabel, NODE_TYPE_COLORS, relationLabel, VIRTUAL_NODE } from './constants';
 import type { GraphEdge, GraphNode } from './types';
 import { LearningTrace, type LearningUpdate } from './LearningTrace';
 
@@ -174,7 +174,7 @@ export function NodeInspector({
             </Box>
             <Metric label={t('inspector.weightLabel')} value={Math.abs(selectedEdge.weight)} color={selectedEdge.polarity === 'Excitatory' ? '#477c54' : '#a24e4b'} />
             <Typography sx={{ fontSize: 10.5, color: '#75674f' }}>{t('inspector.polarity', { value: t(`graph.relation.${selectedEdge.polarity}`) })}</Typography>
-            <Typography sx={{ fontSize: 10.5, color: '#75674f' }}>{t('inspector.learnType', { value: !selectedEdge.learnable ? t(selectedEdge.learn_type === 'Classical' ? 'graph.relation.innate' : 'graph.relation.fixed') : t(`graph.relation.${selectedEdge.learn_type}`, { defaultValue: t('graph.relation.association') }) })}</Typography>
+            <Typography sx={{ fontSize: 10.5, color: '#75674f' }}>{t('inspector.learnType', { value: relationLabel(selectedEdge, targetNode ?? undefined) })}</Typography>
             <Typography sx={{ fontSize: 10.5, color: selectedEdge.learnable ? '#477c54' : '#77838c' }}>{selectedEdge.learnable ? t('inspector.learnable') : t('inspector.fixed')}</Typography>
             <LearningTrace updates={learningUpdates.filter((update) => update.edge_id === selectedEdge.edge_id).slice(0, 5)} nodes={nodes} />
           </>
@@ -198,7 +198,7 @@ export function NodeInspector({
                 <Typography sx={{ color: edge.polarity === 'Excitatory' ? '#477c54' : '#a24e4b', fontSize: 15 }}>{incoming ? '←' : '→'}</Typography>
                 <Box sx={{ minWidth: 0, flex: 1 }}>
                   <Typography noWrap sx={{ fontSize: 10.5, color: '#747b80' }}>{other ? graphNodeLabel(other) : t('graph.unknown')}</Typography>
-                  <Typography sx={{ fontSize: 9.5, color: '#718392' }}>{!edge.learnable ? t(edge.learn_type === 'Classical' ? 'graph.relation.innate' : 'graph.relation.fixed') : t(`graph.relation.${edge.learn_type}`, { defaultValue: t('graph.relation.association') })} · {edge.weight.toFixed(2)}</Typography>
+                  <Typography sx={{ fontSize: 9.5, color: '#718392' }}>{relationLabel(edge, nodeMap.get(edge.target_instance_id))} · {edge.weight.toFixed(2)}</Typography>
                 </Box>
                 {edge.learnable && <Chip label={t('graph.edge.learnable')} size='small' sx={{ height: 18, fontSize: 8.5 }} />}
               </ButtonBase>
