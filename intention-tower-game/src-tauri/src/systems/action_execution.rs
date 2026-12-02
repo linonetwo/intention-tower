@@ -70,6 +70,14 @@ impl System for ActionExecutionSystem {
                 continue;
             }
             let effect = action.action.as_ref().unwrap().physical_effect.clone();
+            if matches!(effect, Some(ActionPhysicalEffect::OfferedItem { .. })) {
+                if stimulus.is_none()
+                    || state.progress.status != crate::models::progress::LevelStatus::InProgress
+                    || !graph.offered_item_available(&request.action_id, &state.items, state.tick)
+                {
+                    continue;
+                }
+            }
             let learned = effect
                 .as_ref()
                 .and_then(|e| crate::models::social::exclusion_learning(graph, e));
@@ -135,6 +143,67 @@ impl System for ActionExecutionSystem {
                             learned_identity_instance_id: identity,
                             social_edge_id: edge,
                             social_dopamine_spent: paid,
+                        },
+                    ),
+                );
+                continue;
+            }
+            if let Some(ActionPhysicalEffect::OfferedItem {
+                item_id,
+                decision,
+                need_schema_id,
+                relief,
+            }) = effect.as_ref()
+            {
+                let quantity_before = state.items[item_id].quantity;
+                let need = state
+                    .characters
+                    .get_mut(&char_id)
+                    .unwrap()
+                    .mind_graph
+                    .nodes
+                    .values_mut()
+                    .find(|n| {
+                        n.schema_id == *need_schema_id
+                            && n.node_type == NodeType::PriorInstinct
+                            && n.prior_instinct.as_ref().is_some_and(|p| !p.is_resource)
+                    })
+                    .unwrap();
+                let need_before = need.value;
+                let consume = *decision == crate::models::mind_node::OfferedItemDecision::Consume;
+                let need_after = if consume {
+                    (need_before - relief).clamp(0.0, 1.0)
+                } else {
+                    need_before
+                };
+                let quantity_after = if consume {
+                    quantity_before - 1.0
+                } else {
+                    quantity_before
+                };
+                need.value = need_after;
+                if need_after != need_before {
+                    state.pending_events.push(WorldEvent::NodeValueChanged {
+                        character_id: char_id.clone(),
+                        instance_id: need.instance_id.clone(),
+                        old_value: need_before,
+                        new_value: need_after,
+                    });
+                }
+                state.items.get_mut(item_id).unwrap().quantity = quantity_after;
+                motor_results.insert(
+                    char_id,
+                    (
+                        request.action_id,
+                        stimulus,
+                        ActionPhysicalOutcome::OfferedItem {
+                            decision: *decision,
+                            item_id: item_id.clone(),
+                            need_schema_id: need_schema_id.clone(),
+                            quantity_before,
+                            quantity_after,
+                            need_before,
+                            need_after,
                         },
                     ),
                 );

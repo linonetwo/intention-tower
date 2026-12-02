@@ -100,6 +100,15 @@ pub struct ActionExecutionRequest {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(tag = "type")]
 pub enum ActionPhysicalOutcome {
+    OfferedItem {
+        decision: super::mind_node::OfferedItemDecision,
+        item_id: String,
+        need_schema_id: String,
+        quantity_before: f64,
+        quantity_after: f64,
+        need_before: f64,
+        need_after: f64,
+    },
     SocialExclusion {
         target_character_id: String,
         group_id: String,
@@ -254,6 +263,42 @@ impl MindGraph {
         }
     }
 
+    /// Shared offer gate, checked both during selection and immediately before execution.
+    pub fn offered_item_available(
+        &self,
+        action_id: &str,
+        items: &std::collections::HashMap<String, super::world_state::WorldItem>,
+        tick: u64,
+    ) -> bool {
+        use super::mind_node::{ActionPhysicalEffect, NodeType, OfferedItemDecision};
+        let Some(ActionPhysicalEffect::OfferedItem {
+            item_id,
+            decision,
+            need_schema_id,
+            relief,
+        }) = self
+            .nodes
+            .get(action_id)
+            .and_then(|n| n.action.as_ref())
+            .and_then(|a| a.physical_effect.as_ref())
+        else {
+            return true;
+        };
+        items
+            .get(item_id)
+            .is_some_and(|item| item.quantity.is_finite() && item.quantity >= 1.0)
+            && relief.is_finite()
+            && *relief > 0.0
+            && self.nodes.values().any(|need| {
+                need.schema_id == *need_schema_id
+                    && need.node_type == NodeType::PriorInstinct
+                    && need.value.is_finite()
+                    && need.prior_instinct.as_ref().is_some_and(|p| !p.is_resource)
+                    && (*decision == OfferedItemDecision::Decline || need.value > 0.0)
+            })
+            && self.action_stimulus(action_id, tick).is_some()
+    }
+
     /// Snapshot the exact attended external presentation; durable receipts prevent replay.
     pub fn action_stimulus(&self, action_id: &str, tick: u64) -> Option<ActionStimulus> {
         self.action_stimuli(action_id, tick)
@@ -262,6 +307,17 @@ impl MindGraph {
     }
 
     pub fn action_stimuli(&self, action_id: &str, tick: u64) -> Vec<ActionStimulus> {
+        let offered_item = self
+            .nodes
+            .get(action_id)
+            .and_then(|n| n.action.as_ref())
+            .and_then(|a| a.physical_effect.as_ref())
+            .and_then(|effect| match effect {
+                super::mind_node::ActionPhysicalEffect::OfferedItem { item_id, .. } => {
+                    Some(item_id.as_str())
+                }
+                _ => None,
+            });
         let Some(cue) = self
             .nodes
             .get(action_id)
@@ -274,6 +330,10 @@ impl MindGraph {
             .values()
             .filter_map(|node| {
                 let observation = node.observation.as_ref()?;
+                if offered_item.is_some_and(|item| observation.about.as_deref() != Some(item)
+                    && observation.about.as_deref() != Some(format!("it:entity/{item}").as_str())) {
+                    return None;
+                }
                 if node.node_type != super::mind_node::NodeType::Observation
                     || !node.active
                     || !node.attended
@@ -303,10 +363,22 @@ impl MindGraph {
                     presented_at: node.created_at,
                     presentation_count: observation.presentation_count,
                 };
+                // Successful decisions remain settled even if their action node
+                // is subsequently deleted or replaced by a cognitive edit.
+                if offered_item.is_some_and(|item| self.action_episodes.iter().any(|episode| {
+                    episode.stimulus.as_ref() == Some(&stimulus)
+                        && matches!(episode.physical_outcome.as_ref(), Some(ActionPhysicalOutcome::OfferedItem { item_id, .. }) if item_id == item)
+                })) {
+                    return None;
+                }
                 (!self
                     .consumed_action_stimuli
                     .iter()
-                    .any(|receipt| receipt.action_id == action_id && receipt.stimulus == stimulus))
+                    .any(|receipt| (receipt.action_id == action_id || offered_item.is_some_and(|item| {
+                        self.nodes.get(&receipt.action_id).and_then(|n| n.action.as_ref())
+                            .and_then(|a| a.physical_effect.as_ref()).is_some_and(|e| matches!(e,
+                                super::mind_node::ActionPhysicalEffect::OfferedItem { item_id, .. } if item_id == item))
+                    })) && receipt.stimulus == stimulus))
                 .then_some(stimulus)
             })
             .collect()

@@ -807,6 +807,14 @@ fn play_scenario(level_id: &str, world: &mut WorldState, runner: &SimulationRunn
             );
         }
         "water-is-poison" => {
+            use intention_tower_game_lib::models::mind_graph::ActionPhysicalOutcome;
+            use intention_tower_game_lib::models::mind_node::OfferedItemDecision;
+            let mut baseline = load_level_from_path(&levels_dir().join("water-is-poison")).unwrap();
+            runner.tick(&mut baseline, 0.5);
+            act(&mut baseline, runner, "hines", Some("subject"), "offer-water", 1);
+            runner.tick(&mut baseline, 0.5);
+            assert!(baseline.characters["subject"].mind_graph.action_episodes.iter().any(|episode|
+                matches!(&episode.physical_outcome, Some(ActionPhysicalOutcome::OfferedItem { decision: OfferedItemDecision::Consume, .. }))), "episodes: {:?}", baseline.characters["subject"].mind_graph.action_episodes);
             act(
                 world,
                 runner,
@@ -816,15 +824,22 @@ fn play_scenario(level_id: &str, world: &mut WorldState, runner: &SimulationRunn
                 1,
             );
             act(world, runner, "hines", Some("subject"), "offer-water", 1);
+            runner.tick(world, 0.5);
+            assert!(world.characters["subject"].mind_graph.action_episodes.iter().any(|episode|
+                matches!(&episode.physical_outcome, Some(ActionPhysicalOutcome::OfferedItem { decision: OfferedItemDecision::Decline, quantity_before, quantity_after, need_before, need_after, .. }) if quantity_before == quantity_after && need_before == need_after)));
+            let thirst_before = world.characters["subject"].mind_graph.nodes.values().find(|n| n.schema_id == "it:concept/thirst").unwrap().value;
             act(world, runner, "hines", Some("subject"), "offer-dry-food", 1);
+            let thirst_after = world.characters["subject"].mind_graph.nodes.values().find(|n| n.schema_id == "it:concept/thirst").unwrap().value;
+            assert!(thirst_after >= thirst_before, "dry food must not relieve thirst");
             act(
                 world,
                 runner,
                 "hines",
                 Some("subject"),
                 "attempt-rational-persuasion",
-                3,
+                7,
             );
+            act(world, runner, "hines", Some("subject"), "offer-water", 1);
             act(
                 world,
                 runner,

@@ -277,6 +277,14 @@ pub struct InstructionCue {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(tag = "type")]
 pub enum ActionPhysicalEffect {
+    OfferedItem {
+        #[serde(alias = "itemId")]
+        item_id: String,
+        decision: OfferedItemDecision,
+        #[serde(alias = "needSchemaId")]
+        need_schema_id: String,
+        relief: f64,
+    },
     SocialExclusion {
         #[serde(alias = "groupId")]
         group_id: String,
@@ -294,6 +302,12 @@ pub enum ActionPhysicalEffect {
     ActorPosture {
         posture: super::scene::CharacterPosture,
     },
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum OfferedItemDecision {
+    Consume,
+    Decline,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

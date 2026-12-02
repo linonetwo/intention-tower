@@ -127,6 +127,8 @@
   "scene.outfit.teacher": "教师装",
   "scene.outfit.scientist": "科研装",
   "scene.outfit.teal": "青绿装",
+  "event.offeredItemConsumed": "{{name}}饮用了{{item}} · 库存 {{before}} → {{after}} · {{need}} {{needBefore}} → {{needAfter}}",
+  "event.offeredItemDeclined": "{{name}}拒绝了{{item}} · 库存不变 {{before}} → {{after}} · {{need}}不变 {{needBefore}} → {{needAfter}}",
   "event.socialExclusion": "{{name}}排斥了{{target}}：对方的{{need}}增加 {{amount}}",
   "event.commandRejected": "{{name}}未能执行「{{command}}」：{{reason}}",
   "event.commandName": "命令",

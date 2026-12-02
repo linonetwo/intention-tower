@@ -25,6 +25,14 @@ pub enum LevelStatus {
     rename_all_fields = "camelCase"
 )]
 pub enum LevelCondition {
+    OfferedItemDecision {
+        character_id: String,
+        item_id: String,
+        decision: super::mind_node::OfferedItemDecision,
+        need_schema_id: String,
+        #[serde(default)]
+        after_decision: Option<super::mind_node::OfferedItemDecision>,
+    },
     LayeredJourney {
         character_id: String,
         complete: bool,
@@ -171,6 +179,23 @@ pub struct SocialExclusionFilter {
 impl LevelCondition {
     pub fn evaluate(&self, world: &WorldState) -> bool {
         match self {
+            Self::OfferedItemDecision { character_id, item_id, decision, need_schema_id, after_decision } => world.characters.get(character_id).is_some_and(|character| {
+                let valid = |episode: &super::mind_graph::ActionEpisode, expected: &super::mind_node::OfferedItemDecision| {
+                    let Some(ActionPhysicalOutcome::OfferedItem { decision: actual, item_id: item, need_schema_id: need, quantity_before, quantity_after, need_before, need_after }) = &episode.physical_outcome else { return false; };
+                    let stimulus = episode.stimulus.as_ref().is_some_and(|s| s.presentation_count > 0 && s.presented_at <= episode.executed_at && s.emitter_id.as_ref().is_some_and(|id| !id.is_empty() && id != character_id));
+                    stimulus && actual == expected && item == item_id && need == need_schema_id
+                        && [quantity_before, quantity_after, need_before, need_after].iter().all(|v| v.is_finite())
+                        && *quantity_before >= 1.0 && *quantity_after >= 0.0 && (0.0..=1.0).contains(need_before) && (0.0..=1.0).contains(need_after)
+                        && match expected {
+                            super::mind_node::OfferedItemDecision::Consume => *quantity_after == *quantity_before - 1.0 && need_after < need_before,
+                            super::mind_node::OfferedItemDecision::Decline => quantity_after == quantity_before && need_after == need_before,
+                        }
+                };
+                character.mind_graph.action_episodes.iter().enumerate().any(|(index, episode)| {
+                    valid(episode, decision) && after_decision.as_ref().is_none_or(|earlier|
+                        character.mind_graph.action_episodes[..index].iter().any(|previous| valid(previous, earlier)))
+                })
+            }),
             Self::LayeredJourney { character_id, complete } => crate::layered_world::evidence(world, character_id, *complete),
             Self::RoomMemoryEvidence { character_id, room_id, evidence } => crate::room_memory::evidence(world, character_id, room_id.as_deref(), *evidence),
             Self::ActionEpisodes {

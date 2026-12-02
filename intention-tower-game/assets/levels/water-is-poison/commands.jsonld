@@ -39,12 +39,7 @@
           "about": "it:entity/water",
           "ttl": 300,
           "strength": 0.8,
-          "targetCharacterId": "__target"
-        },
-        {
-          "type": "ModifyNodeValue",
-          "schemaId": "it:concept/thirst",
-          "delta": -0.1,
+          "emitterId": "hines",
           "targetCharacterId": "__target"
         }
       ]

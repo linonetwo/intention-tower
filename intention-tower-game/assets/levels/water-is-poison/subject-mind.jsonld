@@ -35,13 +35,26 @@
       "schemaId": "it:concept/drink",
       "nodeType": "Action",
       "value": 0.0,
-      "strength": 0.5,
+      "strength": 0.4,
       "active": false,
       "it:action": {
-        "innate": true,
+        "innate": false,
+        "instructionCue": { "observationSchemaIds": ["it:concept/see-water"], "emitterId": "hines", "maxAgeTicks": 3, "minValue": 0.5 },
+        "physicalEffect": { "type": "OfferedItem", "itemId": "water", "decision": "Consume", "needSchemaId": "it:concept/thirst", "relief": 0.4 },
         "goap": false,
         "proficiencyLevel": 1.0
       }
+    },
+    {
+      "instanceId": "subj-refuse-water",
+      "schemaId": "it:concept/refuse-water",
+      "nodeType": "Action",
+      "value": 0.0,
+      "strength": 0.3,
+      "active": false,
+      "it:action": { "innate": false, "goap": false, "proficiencyLevel": 1.0,
+        "instructionCue": { "observationSchemaIds": ["it:concept/see-water"], "emitterId": "hines", "maxAgeTicks": 3, "minValue": 0.5 },
+        "physicalEffect": { "type": "OfferedItem", "itemId": "water", "decision": "Decline", "needSchemaId": "it:concept/thirst", "relief": 0.4 } }
     },
     {
       "instanceId": "subj-vomit",
@@ -62,7 +75,7 @@
       "nodeType": "PriorInstinct",
       "value": 0.0,
       "valueVelocity": 0.0,
-      "strength": 0.1,
+      "strength": 1.0,
       "active": true,
       "it:priorInstinct": {
         "setPoint": 0.0,
@@ -78,7 +91,7 @@
       "schemaId": "it:concept/rational-knowledge",
       "nodeType": "Meme",
       "value": 0.7,
-      "strength": 0.6,
+      "strength": 1.0,
       "active": true,
       "it:meme": {
         "isBelief": false,
@@ -171,6 +184,7 @@
     }
   ],
   "edges": [
+    { "edgeId": "fear-to-refuse", "sourceInstanceId": "subj-fear-of-water", "targetInstanceId": "subj-refuse-water", "polarity": "Excitatory", "weight": 0.4, "learnable": false, "decayRatePerTick": 0.0, "learnType": "Classical", "evidence": { "coOccurrenceCount": 0, "lastCoOccurredAt": 0, "windowSec": 10.0 } },
     {
       "edgeId": "thirst-to-want-drink",
       "sourceInstanceId": "subj-thirst",

@@ -16,6 +16,7 @@ impl System for ActionSelectionSystem {
 
     fn run(&self, state: &mut WorldState, _dt: f64) {
         let exclusion_cues: std::collections::BTreeMap<_, _> = state.characters.iter().flat_map(|(id, c)| c.mind_graph.nodes.values().filter(|n| n.action.as_ref().is_some_and(|a| matches!(a.physical_effect, Some(crate::models::mind_node::ActionPhysicalEffect::SocialExclusion { .. })))).map(|n| ((id.clone(), n.instance_id.clone()), crate::models::social::exclusion_stimulus(state, id, &n.instance_id))).collect::<Vec<_>>()).collect();
+        let items = &state.items;
         for character in state.characters.values_mut() {
             let character_id = character.id.clone();
             let graph = &mut character.mind_graph;
@@ -32,6 +33,9 @@ impl System for ActionSelectionSystem {
                         && node.action.as_ref().is_some_and(|action| !action.innate)
                 })
                 .filter_map(|node| {
+                    if !graph.offered_item_available(&node.instance_id, items, state.tick) {
+                        return Some((node.instance_id.clone(), 0.0));
+                    }
                     if exclusion_cues
                         .get(&(character_id.clone(), node.instance_id.clone()))
                         .is_some_and(|cue| cue.is_none())
@@ -144,13 +148,21 @@ impl System for ActionSelectionSystem {
                 {
                     score += crate::models::social::exclusion_drive(graph, effect);
                 }
-                if let Some(stimulus) = exclusion_cues
-                    .get(&(character_id.clone(), action_id.clone()))
-                    .cloned()
-                    .unwrap_or_else(|| graph.action_stimulus(action_id, state.tick))
-                {
-                    if let Some(cue) = graph.nodes.get(&stimulus.observation_instance_id) {
-                        score += cue.value * cue.effective_strength();
+                if !matches!(
+                    action_node
+                        .action
+                        .as_ref()
+                        .and_then(|a| a.physical_effect.as_ref()),
+                    Some(crate::models::mind_node::ActionPhysicalEffect::OfferedItem { .. })
+                ) {
+                    if let Some(stimulus) = exclusion_cues
+                        .get(&(character_id.clone(), action_id.clone()))
+                        .cloned()
+                        .unwrap_or_else(|| graph.action_stimulus(action_id, state.tick))
+                    {
+                        if let Some(cue) = graph.nodes.get(&stimulus.observation_instance_id) {
+                            score += cue.value * cue.effective_strength();
+                        }
                     }
                 }
 

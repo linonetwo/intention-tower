@@ -45,6 +45,88 @@ fn command(
 }
 
 #[test]
+fn offered_water_settles_once_and_cannot_consume_without_need_or_stock() {
+    use intention_tower_game_lib::models::mind_graph::ActionPhysicalOutcome;
+    use intention_tower_game_lib::models::mind_node::OfferedItemDecision;
+    use intention_tower_game_lib::systems::action_execution::ActionExecutionSystem;
+    let mut world = load_level_from_path(&level_dir("water-is-poison")).unwrap();
+    let quantity = world.items["water"].quantity;
+    world.pending_commands.push(command(&world, "offer-water"));
+    CommandSystem.run(&mut world, 0.0);
+    ActionSelectionSystem.run(&mut world, 0.0);
+    ActionExecutionSystem.run(&mut world, 0.0);
+    assert_eq!(world.items["water"].quantity, quantity - 1.0);
+    let graph = &world.characters["subject"].mind_graph;
+    assert_eq!(graph.nodes["subj-thirst"].value, 0.0);
+    assert!(matches!(
+        graph.action_episodes.last().unwrap().physical_outcome,
+        Some(ActionPhysicalOutcome::OfferedItem {
+            decision: OfferedItemDecision::Consume,
+            ..
+        })
+    ));
+    assert!(graph.action_stimulus("subj-drink", world.tick).is_none());
+    assert!(graph
+        .action_stimulus("subj-refuse-water", world.tick)
+        .is_none());
+    world.pending_events.clear();
+    ActionSelectionSystem.run(&mut world, 0.0);
+    ActionExecutionSystem.run(&mut world, 0.0);
+    assert_eq!(
+        world.characters["subject"].mind_graph.action_episodes.len(),
+        1
+    );
+
+    // A new presentation with zero thirst can be declined, but not consumed.
+    world.tick += 1;
+    world.pending_commands.push(command(&world, "offer-water"));
+    CommandSystem.run(&mut world, 0.0);
+    ActionSelectionSystem.run(&mut world, 0.0);
+    ActionExecutionSystem.run(&mut world, 0.0);
+    assert_eq!(world.items["water"].quantity, quantity - 1.0);
+    assert!(matches!(
+        world.characters["subject"]
+            .mind_graph
+            .action_episodes
+            .last()
+            .unwrap()
+            .physical_outcome,
+        Some(ActionPhysicalOutcome::OfferedItem {
+            decision: OfferedItemDecision::Decline,
+            need_before: 0.0,
+            need_after: 0.0,
+            ..
+        })
+    ));
+
+    world.tick += 1;
+    world.items.get_mut("water").unwrap().quantity = 0.0;
+    world
+        .characters
+        .get_mut("subject")
+        .unwrap()
+        .mind_graph
+        .nodes
+        .get_mut("subj-thirst")
+        .unwrap()
+        .value = 0.7;
+    world.pending_events.clear();
+    world.pending_commands.push(command(&world, "offer-water"));
+    CommandSystem.run(&mut world, 0.0);
+    ActionSelectionSystem.run(&mut world, 0.0);
+    ActionExecutionSystem.run(&mut world, 0.0);
+    assert_eq!(world.items["water"].quantity, 0.0);
+    assert_eq!(
+        world.characters["subject"].mind_graph.nodes["subj-thirst"].value,
+        0.7
+    );
+    assert_eq!(
+        world.characters["subject"].mind_graph.action_episodes.len(),
+        2
+    );
+}
+
+#[test]
 fn virtual_context_is_nested_and_stamps_observation_layer() {
     let mut world = load_level_from_path(&level_dir("cyber-dream")).expect("load cyber-dream");
     // Legacy worlds retain their global flag semantics; opt-in layered worlds

@@ -148,6 +148,25 @@ async function playLevel(levelId) {
     console.log(`MCP verified antimeme-division with forgotten revisit, witness and drug-backed anchored return in ${won.tick} ticks`);
     return;
   }
+  if (levelId === 'water-is-poison') {
+    const execute = async command_id => {
+      await call('execute_command', { command_id, actor_id: 'hines', target_id: 'subject' });
+      await call('step_tick');
+    };
+    await execute('activate-mind-stamp');
+    await execute('offer-water');
+    await call('step_tick');
+    let world = await call('snapshot');
+    assert.ok(world.progress.objectives.find(o => o.objective_id === 'test-choice').completed);
+    assert.notEqual(world.progress.status, 'Won');
+    for (let i = 0; i < 7; i++) await execute('attempt-rational-persuasion');
+    await execute('offer-water');
+    await call('step_tick');
+    world = await call('snapshot');
+    assert.equal(world.progress.status, 'Won');
+    results.push({ levelId, tick: world.tick, status: world.progress.status });
+    return;
+  }
   if (levelId === 'the-wave') {
     const execute = (command_id, target_id) => call('execute_command', { command_id, actor_id: 'teacher-wenger', target_id });
     const advance = async count => { for (let tick = 0; tick < count; tick++) await call('step_tick'); };
