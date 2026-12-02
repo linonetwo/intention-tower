@@ -1,0 +1,1693 @@
+{
+  "status": "passed",
+  "productionAsset": "index-BPgrjjNI.js",
+  "backend": "real Rust standalone MCP",
+  "browser": "real Playwright Chromium production page",
+  "started": "2026-12-02T22:37:13.640Z",
+  "finished": "2026-12-02T22:38:14.754Z",
+  "mcp": {
+    "expectedLevels": 21,
+    "results": [
+      {
+        "levelId": "antimeme-division",
+        "tick": 16,
+        "status": "Won"
+      },
+      {
+        "levelId": "chen-sheng-uprising",
+        "tick": 10,
+        "status": "Won"
+      },
+      {
+        "levelId": "collapse",
+        "tick": 5,
+        "status": "Won"
+      },
+      {
+        "levelId": "consumerism-magic",
+        "tick": 9,
+        "status": "Won"
+      },
+      {
+        "levelId": "crowd",
+        "tick": 11,
+        "status": "Won"
+      },
+      {
+        "levelId": "cthulhu",
+        "tick": 3,
+        "status": "Won"
+      },
+      {
+        "levelId": "cyber-dream",
+        "tick": 11,
+        "status": "Won"
+      },
+      {
+        "levelId": "destroy-hive-mind",
+        "tick": 9,
+        "status": "Won"
+      },
+      {
+        "levelId": "face-saving",
+        "tick": 4,
+        "status": "Won"
+      },
+      {
+        "levelId": "gosling",
+        "tick": 14,
+        "status": "Won"
+      },
+      {
+        "levelId": "hive-self",
+        "tick": 7,
+        "status": "Won"
+      },
+      {
+        "levelId": "ideology",
+        "tick": 7,
+        "status": "Won"
+      },
+      {
+        "levelId": "illusion-trap",
+        "tick": 8,
+        "status": "Won"
+      },
+      {
+        "levelId": "internet-addict",
+        "tick": 6,
+        "status": "Won"
+      },
+      {
+        "levelId": "meme-magic",
+        "tick": 6,
+        "status": "Won"
+      },
+      {
+        "levelId": "pavlov",
+        "tick": 117,
+        "status": "Won"
+      },
+      {
+        "levelId": "postmodern-vagrant",
+        "tick": 8,
+        "status": "Won"
+      },
+      {
+        "levelId": "smart-cat",
+        "tick": 293,
+        "status": "Won"
+      },
+      {
+        "levelId": "the-wave",
+        "tick": 47,
+        "status": "Won"
+      },
+      {
+        "levelId": "trigger-addiction",
+        "tick": 4,
+        "status": "Won"
+      },
+      {
+        "levelId": "water-is-poison",
+        "tick": 22,
+        "status": "Won"
+      }
+    ],
+    "failures": []
+  },
+  "billiChoices": [
+    {
+      "viewport": {
+        "name": "desktop",
+        "width": 1440,
+        "height": 900
+      },
+      "language": "en",
+      "elapsedMs": 27823,
+      "tick": 293,
+      "status": "Won",
+      "commands": {
+        "demonstrate-catnip-press": 8,
+        "demonstrate-press": 7,
+        "feed": 11,
+        "feed-after-press": 4,
+        "offer-catnip": 8,
+        "reward-catnip-press": 5
+      },
+      "commandCount": 43,
+      "observationCount": 27,
+      "observations": [
+        {
+          "from": 32,
+          "to": 44
+        },
+        {
+          "from": 47,
+          "to": 59
+        },
+        {
+          "from": 60,
+          "to": 72
+        },
+        {
+          "from": 75,
+          "to": 87
+        },
+        {
+          "from": 88,
+          "to": 100
+        },
+        {
+          "from": 103,
+          "to": 115
+        },
+        {
+          "from": 116,
+          "to": 128
+        },
+        {
+          "from": 131,
+          "to": 143
+        },
+        {
+          "from": 144,
+          "to": 145
+        },
+        {
+          "from": 165,
+          "to": 166
+        },
+        {
+          "from": 167,
+          "to": 179
+        },
+        {
+          "from": 182,
+          "to": 194
+        },
+        {
+          "from": 195,
+          "to": 207
+        },
+        {
+          "from": 210,
+          "to": 211
+        },
+        {
+          "from": 212,
+          "to": 213
+        },
+        {
+          "from": 213,
+          "to": 225
+        },
+        {
+          "from": 228,
+          "to": 229
+        },
+        {
+          "from": 230,
+          "to": 231
+        },
+        {
+          "from": 231,
+          "to": 243
+        },
+        {
+          "from": 246,
+          "to": 247
+        },
+        {
+          "from": 248,
+          "to": 249
+        },
+        {
+          "from": 249,
+          "to": 261
+        },
+        {
+          "from": 264,
+          "to": 265
+        },
+        {
+          "from": 266,
+          "to": 267
+        },
+        {
+          "from": 267,
+          "to": 279
+        },
+        {
+          "from": 279,
+          "to": 291
+        },
+        {
+          "from": 292,
+          "to": 293
+        }
+      ],
+      "stages": [
+        {
+          "label": "food-paired",
+          "tick": 31,
+          "status": "InProgress",
+          "needs": {
+            "hunger": 0.7800000000000002,
+            "curiosity": 1
+          },
+          "actions": [
+            {
+              "id": "cat-press-button",
+              "value": 0,
+              "selected": false
+            },
+            {
+              "id": "cat-press-catnip-button",
+              "value": 0,
+              "selected": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "obs_it_concept_hear-button-sound",
+              "to": "cat-press-button",
+              "type": "Classical",
+              "weight": 0.488
+            },
+            {
+              "from": "cat-hunger",
+              "to": "cat-press-button",
+              "type": "Operant",
+              "weight": 0.08
+            }
+          ],
+          "visibleFeedback": "🔗 Billi the Cat: Reinforced relation 0.36 → 0.49🔗 Billi the Cat: New relation 0.00 → 0.08✅ Pair the button sound with food at least three times🐾 Billi the Cat chose Press Food Button: Hunger (0.12) outweighed Curiosity (1.00).🔗 Billi the Cat: Reinforced re",
+          "receiptIds": [
+            "it:concept/press-button@17"
+          ]
+        },
+        {
+          "label": "food-autonomous",
+          "tick": 145,
+          "status": "InProgress",
+          "needs": {
+            "hunger": 1,
+            "curiosity": 0.25
+          },
+          "actions": [
+            {
+              "id": "cat-press-button",
+              "value": 0.34091847680000004,
+              "selected": true
+            },
+            {
+              "id": "cat-press-catnip-button",
+              "value": 0,
+              "selected": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "obs_it_concept_hear-button-sound",
+              "to": "cat-press-button",
+              "type": "Classical",
+              "weight": 0.6703006720000001
+            },
+            {
+              "from": "cat-hunger",
+              "to": "cat-press-button",
+              "type": "Operant",
+              "weight": 0.34091847680000004
+            }
+          ],
+          "visibleFeedback": "🐾 Billi the Cat chose Press Food Button: Hunger (1.00) outweighed Curiosity (0.25).✅ Wait until hunger dominates and observe an unprompted food-button press🔗 Billi the Cat: Reinforced relation 0.66 → 0.67🔗 Billi the Cat: Reinforced relation 0.28 → 0.34🐾 Bi",
+          "receiptIds": [
+            "it:concept/press-button@17",
+            "it:concept/press-button@46",
+            "it:concept/press-button@74",
+            "it:concept/press-button@102",
+            "it:concept/press-button@130",
+            "it:concept/press-button@145"
+          ]
+        },
+        {
+          "label": "catnip-paired",
+          "tick": 164,
+          "status": "InProgress",
+          "needs": {
+            "hunger": 1,
+            "curiosity": 0.05
+          },
+          "actions": [
+            {
+              "id": "cat-press-button",
+              "value": 0.34091847680000004,
+              "selected": true
+            },
+            {
+              "id": "cat-press-catnip-button",
+              "value": 0.488,
+              "selected": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "obs_it_concept_hear-button-sound",
+              "to": "cat-press-button",
+              "type": "Classical",
+              "weight": 0.6703006720000001
+            },
+            {
+              "from": "obs_it_concept_hear-catnip-button-sound",
+              "to": "cat-press-catnip-button",
+              "type": "Classical",
+              "weight": 0.488
+            },
+            {
+              "from": "cat-hunger",
+              "to": "cat-press-button",
+              "type": "Operant",
+              "weight": 0.34091847680000004
+            }
+          ],
+          "visibleFeedback": "🔗 Billi the Cat: Reinforced relation 0.36 → 0.49🐾 Billi the Cat chose Press Food Button: Hunger (1.00) outweighed Curiosity (0.15).🐾 Billi the Cat chose Press Catnip Button: Curiosity (0.10) outweighed Hunger (1.00).🔗 Billi the Cat: Reinforced relation 0.2",
+          "receiptIds": [
+            "it:concept/press-button@17",
+            "it:concept/press-button@46",
+            "it:concept/press-button@74",
+            "it:concept/press-button@102",
+            "it:concept/press-button@130",
+            "it:concept/press-button@145"
+          ]
+        },
+        {
+          "label": "catnip-autonomous",
+          "tick": 293,
+          "status": "Won",
+          "needs": {
+            "hunger": 0.27,
+            "curiosity": 1
+          },
+          "actions": [
+            {
+              "id": "cat-press-button",
+              "value": 0,
+              "selected": false
+            },
+            {
+              "id": "cat-press-catnip-button",
+              "value": 0.34091847680000004,
+              "selected": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "obs_it_concept_hear-button-sound",
+              "to": "cat-press-button",
+              "type": "Classical",
+              "weight": 0.6703006720000001
+            },
+            {
+              "from": "obs_it_concept_hear-catnip-button-sound",
+              "to": "cat-press-catnip-button",
+              "type": "Classical",
+              "weight": 0.712243712
+            },
+            {
+              "from": "cat-curiosity",
+              "to": "cat-press-catnip-button",
+              "type": "Operant",
+              "weight": 0.34091847680000004
+            },
+            {
+              "from": "cat-hunger",
+              "to": "cat-press-button",
+              "type": "Operant",
+              "weight": 0.5656115457763679
+            }
+          ],
+          "visibleFeedback": "🐾 Billi the Cat chose Press Catnip Button: Curiosity (1.00) outweighed Hunger (0.27).✅ Wait until curiosity dominates and observe an unprompted catnip-button press🐾 Billi the Cat chose Press Catnip Button: Curiosity (0.70) outweighed Hunger (0.27).🔗 Billi t",
+          "receiptIds": [
+            "it:concept/press-button@17",
+            "it:concept/press-button@46",
+            "it:concept/press-button@74",
+            "it:concept/press-button@102",
+            "it:concept/press-button@130",
+            "it:concept/press-button@145",
+            "it:concept/press-button@163",
+            "it:concept/press-catnip-button@181",
+            "it:concept/press-catnip-button@209",
+            "it:concept/press-button@211",
+            "it:concept/press-catnip-button@227",
+            "it:concept/press-button@229",
+            "it:concept/press-catnip-button@245",
+            "it:concept/press-button@247",
+            "it:concept/press-catnip-button@263",
+            "it:concept/press-button@265",
+            "it:concept/press-catnip-button@293"
+          ]
+        }
+      ],
+      "directCommandClicks": 22,
+      "demonstrationClicks": 15,
+      "observationClicks": 27,
+      "actionClicks": 64,
+      "manualSingleSteps": 0,
+      "bodyReceipts": [
+        "Billi the Cat chose Press Catnip Button: Curiosity (1.00) outweighed Hunger (0.27)."
+      ],
+      "media": [
+        {
+          "src": "http://127.0.0.1:4173/audio/button-food-en.wav",
+          "playingCount": 19,
+          "errors": []
+        },
+        {
+          "src": "http://127.0.0.1:4173/audio/button-catnip-en.wav",
+          "playingCount": 19,
+          "errors": []
+        }
+      ],
+      "receipts": [
+        {
+          "action": "it:concept/press-button",
+          "tick": 17,
+          "autonomous": false,
+          "need_choice": {
+            "alternative": {
+              "instance_id": "cat-curiosity",
+              "schema_id": "it:concept/curiosity",
+              "value": 1
+            },
+            "need": {
+              "instance_id": "cat-hunger",
+              "schema_id": "it:concept/hunger",
+              "value": 0.12
+            }
+          },
+          "rewarded_at": 19,
+          "dopamine_spent": 0.03
+        },
+        {
+          "action": "it:concept/press-button",
+          "tick": 46,
+          "autonomous": false,
+          "need_choice": {
+            "alternative": {
+              "instance_id": "cat-curiosity",
+              "schema_id": "it:concept/curiosity",
+              "value": 0.9000000000000002
+            },
+            "need": {
+              "instance_id": "cat-hunger",
+              "schema_id": "it:concept/hunger",
+              "value": 1
+            }
+          },
+          "rewarded_at": 47,
+          "dopamine_spent": 0.027600000000000006
+        },
+        {
+          "action": "it:concept/press-button",
+          "tick": 74,
+          "autonomous": false,
+          "need_choice": {
+            "alternative": {
+              "instance_id": "cat-curiosity",
+              "schema_id": "it:concept/curiosity",
+              "value": 0.9000000000000002
+            },
+            "need": {
+              "instance_id": "cat-hunger",
+              "schema_id": "it:concept/hunger",
+              "value": 1
+            }
+          },
+          "rewarded_at": 75,
+          "dopamine_spent": 0.025391999999999998
+        },
+        {
+          "action": "it:concept/press-button",
+          "tick": 102,
+          "autonomous": false,
+          "need_choice": {
+            "alternative": {
+              "instance_id": "cat-curiosity",
+              "schema_id": "it:concept/curiosity",
+              "value": 0.9000000000000002
+            },
+            "need": {
+              "instance_id": "cat-hunger",
+              "schema_id": "it:concept/hunger",
+              "value": 1
+            }
+          },
+          "rewarded_at": 103,
+          "dopamine_spent": 0.02336064000000001
+        },
+        {
+          "action": "it:concept/press-button",
+          "tick": 130,
+          "autonomous": false,
+          "need_choice": {
+            "alternative": {
+              "instance_id": "cat-curiosity",
+              "schema_id": "it:concept/curiosity",
+              "value": 0.9000000000000002
+            },
+            "need": {
+              "instance_id": "cat-hunger",
+              "schema_id": "it:concept/hunger",
+              "value": 1
+            }
+          },
+          "rewarded_at": 131,
+          "dopamine_spent": 0.0214917888
+        },
+        {
+          "action": "it:concept/press-button",
+          "tick": 145,
+          "autonomous": true,
+          "need_choice": {
+            "alternative": {
+              "instance_id": "cat-curiosity",
+              "schema_id": "it:concept/curiosity",
+              "value": 0.25
+            },
+            "need": {
+              "instance_id": "cat-hunger",
+              "schema_id": "it:concept/hunger",
+              "value": 1
+            }
+          },
+          "rewarded_at": null,
+          "dopamine_spent": 0
+        },
+        {
+          "action": "it:concept/press-button",
+          "tick": 163,
+          "autonomous": false,
+          "need_choice": {
+            "alternative": {
+              "instance_id": "cat-curiosity",
+              "schema_id": "it:concept/curiosity",
+              "value": 0.15000000000000002
+            },
+            "need": {
+              "instance_id": "cat-hunger",
+              "schema_id": "it:concept/hunger",
+              "value": 1
+            }
+          },
+          "rewarded_at": 165,
+          "dopamine_spent": 0.019772445696000007
+        },
+        {
+          "action": "it:concept/press-catnip-button",
+          "tick": 181,
+          "autonomous": false,
+          "need_choice": {
+            "alternative": {
+              "instance_id": "cat-hunger",
+              "schema_id": "it:concept/hunger",
+              "value": 0.9000000000000004
+            },
+            "need": {
+              "instance_id": "cat-curiosity",
+              "schema_id": "it:concept/curiosity",
+              "value": 0.9000000000000002
+            }
+          },
+          "rewarded_at": 182,
+          "dopamine_spent": 0.03
+        },
+        {
+          "action": "it:concept/press-catnip-button",
+          "tick": 209,
+          "autonomous": false,
+          "need_choice": {
+            "alternative": {
+              "instance_id": "cat-hunger",
+              "schema_id": "it:concept/hunger",
+              "value": 1
+            },
+            "need": {
+              "instance_id": "cat-curiosity",
+              "schema_id": "it:concept/curiosity",
+              "value": 1
+            }
+          },
+          "rewarded_at": 210,
+          "dopamine_spent": 0.027600000000000006
+        },
+        {
+          "action": "it:concept/press-button",
+          "tick": 211,
+          "autonomous": false,
+          "need_choice": {
+            "alternative": {
+              "instance_id": "cat-curiosity",
+              "schema_id": "it:concept/curiosity",
+              "value": 0.6000000000000001
+            },
+            "need": {
+              "instance_id": "cat-hunger",
+              "schema_id": "it:concept/hunger",
+              "value": 1
+            }
+          },
+          "rewarded_at": 212,
+          "dopamine_spent": 0.01819065004032
+        },
+        {
+          "action": "it:concept/press-catnip-button",
+          "tick": 227,
+          "autonomous": false,
+          "need_choice": {
+            "alternative": {
+              "instance_id": "cat-hunger",
+              "schema_id": "it:concept/hunger",
+              "value": 1
+            },
+            "need": {
+              "instance_id": "cat-curiosity",
+              "schema_id": "it:concept/curiosity",
+              "value": 1
+            }
+          },
+          "rewarded_at": 228,
+          "dopamine_spent": 0.025391999999999998
+        },
+        {
+          "action": "it:concept/press-button",
+          "tick": 229,
+          "autonomous": false,
+          "need_choice": {
+            "alternative": {
+              "instance_id": "cat-curiosity",
+              "schema_id": "it:concept/curiosity",
+              "value": 0.6000000000000001
+            },
+            "need": {
+              "instance_id": "cat-hunger",
+              "schema_id": "it:concept/hunger",
+              "value": 1
+            }
+          },
+          "rewarded_at": 230,
+          "dopamine_spent": 0.016735398037094402
+        },
+        {
+          "action": "it:concept/press-catnip-button",
+          "tick": 245,
+          "autonomous": false,
+          "need_choice": {
+            "alternative": {
+              "instance_id": "cat-hunger",
+              "schema_id": "it:concept/hunger",
+              "value": 1
+            },
+            "need": {
+              "instance_id": "cat-curiosity",
+              "schema_id": "it:concept/curiosity",
+              "value": 1
+            }
+          },
+          "rewarded_at": 246,
+          "dopamine_spent": 0.02336064000000001
+        },
+        {
+          "action": "it:concept/press-button",
+          "tick": 247,
+          "autonomous": false,
+          "need_choice": {
+            "alternative": {
+              "instance_id": "cat-curiosity",
+              "schema_id": "it:concept/curiosity",
+              "value": 0.6000000000000001
+            },
+            "need": {
+              "instance_id": "cat-hunger",
+              "schema_id": "it:concept/hunger",
+              "value": 1
+            }
+          },
+          "rewarded_at": 248,
+          "dopamine_spent": 0.015396566194126826
+        },
+        {
+          "action": "it:concept/press-catnip-button",
+          "tick": 263,
+          "autonomous": false,
+          "need_choice": {
+            "alternative": {
+              "instance_id": "cat-hunger",
+              "schema_id": "it:concept/hunger",
+              "value": 1
+            },
+            "need": {
+              "instance_id": "cat-curiosity",
+              "schema_id": "it:concept/curiosity",
+              "value": 1
+            }
+          },
+          "rewarded_at": 264,
+          "dopamine_spent": 0.0214917888
+        },
+        {
+          "action": "it:concept/press-button",
+          "tick": 265,
+          "autonomous": false,
+          "need_choice": {
+            "alternative": {
+              "instance_id": "cat-curiosity",
+              "schema_id": "it:concept/curiosity",
+              "value": 0.6000000000000001
+            },
+            "need": {
+              "instance_id": "cat-hunger",
+              "schema_id": "it:concept/hunger",
+              "value": 1
+            }
+          },
+          "rewarded_at": 266,
+          "dopamine_spent": 0.014164840898596695
+        },
+        {
+          "action": "it:concept/press-catnip-button",
+          "tick": 293,
+          "autonomous": true,
+          "need_choice": {
+            "alternative": {
+              "instance_id": "cat-hunger",
+              "schema_id": "it:concept/hunger",
+              "value": 0.27
+            },
+            "need": {
+              "instance_id": "cat-curiosity",
+              "schema_id": "it:concept/curiosity",
+              "value": 1
+            }
+          },
+          "rewarded_at": null,
+          "dopamine_spent": 0
+        }
+      ]
+    },
+    {
+      "viewport": {
+        "name": "narrow",
+        "width": 390,
+        "height": 844
+      },
+      "language": "zh-CN",
+      "toolbarGeometry": {
+        "viewport": 390,
+        "ground": {
+          "x": -76,
+          "y": 632.609375,
+          "width": 390,
+          "height": 58,
+          "top": 632.609375,
+          "right": 314,
+          "bottom": 690.609375,
+          "left": -76
+        },
+        "dialogue": {
+          "x": 0,
+          "y": 690.609375,
+          "width": 390,
+          "height": 153.390625,
+          "top": 690.609375,
+          "right": 390,
+          "bottom": 844,
+          "left": 0
+        },
+        "buttons": [
+          {
+            "text": "◀",
+            "testid": "scene-move-left",
+            "rect": {
+              "x": 17.5,
+              "y": 641.609375,
+              "width": 44,
+              "height": 44,
+              "top": 641.609375,
+              "right": 61.5,
+              "bottom": 685.609375,
+              "left": 17.5
+            }
+          },
+          {
+            "text": "◎",
+            "testid": "scene-select-target",
+            "rect": {
+              "x": 66.5,
+              "y": 641.609375,
+              "width": 44,
+              "height": 44,
+              "top": 641.609375,
+              "right": 110.5,
+              "bottom": 685.609375,
+              "left": 66.5
+            }
+          },
+          {
+            "text": "▱",
+            "testid": "scene-posture",
+            "rect": {
+              "x": 115.5,
+              "y": 641.609375,
+              "width": 44,
+              "height": 44,
+              "top": 641.609375,
+              "right": 159.5,
+              "bottom": 685.609375,
+              "left": 115.5
+            }
+          },
+          {
+            "text": "⇅",
+            "testid": "scene-traverse",
+            "rect": {
+              "x": 164.5,
+              "y": 641.609375,
+              "width": 44,
+              "height": 44,
+              "top": 641.609375,
+              "right": 208.5,
+              "bottom": 685.609375,
+              "left": 164.5
+            }
+          },
+          {
+            "text": "▶",
+            "testid": "scene-move-right",
+            "rect": {
+              "x": 213.5,
+              "y": 641.609375,
+              "width": 44,
+              "height": 44,
+              "top": 641.609375,
+              "right": 257.5,
+              "bottom": 685.609375,
+              "left": 213.5
+            }
+          },
+          {
+            "text": "显示物品",
+            "testid": "scene-toggle-items",
+            "rect": {
+              "x": 262.5,
+              "y": 641.609375,
+              "width": 110,
+              "height": 44,
+              "top": 641.609375,
+              "right": 372.5,
+              "bottom": 685.609375,
+              "left": 262.5
+            }
+          }
+        ],
+        "trainer": {
+          "groundTop": 487.8125,
+          "dialogueTop": 594.8125,
+          "buttons": [
+            {
+              "testid": "scene-wardrobe",
+              "rect": {
+                "x": 48.5,
+                "y": 496.8125,
+                "width": 48,
+                "height": 44,
+                "top": 496.8125,
+                "right": 96.5,
+                "bottom": 540.8125,
+                "left": 48.5
+              }
+            },
+            {
+              "testid": "scene-move-left",
+              "rect": {
+                "x": 101.5,
+                "y": 496.8125,
+                "width": 44,
+                "height": 44,
+                "top": 496.8125,
+                "right": 145.5,
+                "bottom": 540.8125,
+                "left": 101.5
+              }
+            },
+            {
+              "testid": "scene-select-target",
+              "rect": {
+                "x": 150.5,
+                "y": 496.8125,
+                "width": 44,
+                "height": 44,
+                "top": 496.8125,
+                "right": 194.5,
+                "bottom": 540.8125,
+                "left": 150.5
+              }
+            },
+            {
+              "testid": "scene-posture",
+              "rect": {
+                "x": 199.5,
+                "y": 496.8125,
+                "width": 44,
+                "height": 44,
+                "top": 496.8125,
+                "right": 243.5,
+                "bottom": 540.8125,
+                "left": 199.5
+              }
+            },
+            {
+              "testid": "scene-traverse",
+              "rect": {
+                "x": 248.5,
+                "y": 496.8125,
+                "width": 44,
+                "height": 44,
+                "top": 496.8125,
+                "right": 292.5,
+                "bottom": 540.8125,
+                "left": 248.5
+              }
+            },
+            {
+              "testid": "scene-move-right",
+              "rect": {
+                "x": 297.5,
+                "y": 496.8125,
+                "width": 44,
+                "height": 44,
+                "top": 496.8125,
+                "right": 341.5,
+                "bottom": 540.8125,
+                "left": 297.5
+              }
+            },
+            {
+              "testid": "scene-toggle-items",
+              "rect": {
+                "x": 140,
+                "y": 545.8125,
+                "width": 110,
+                "height": 44,
+                "top": 545.8125,
+                "right": 250,
+                "bottom": 589.8125,
+                "left": 140
+              }
+            }
+          ]
+        }
+      },
+      "elapsedMs": 25700,
+      "tick": 293,
+      "status": "Won",
+      "commands": {
+        "demonstrate-catnip-press": 8,
+        "demonstrate-press": 7,
+        "feed": 11,
+        "feed-after-press": 4,
+        "offer-catnip": 8,
+        "reward-catnip-press": 5
+      },
+      "commandCount": 43,
+      "observationCount": 27,
+      "observations": [
+        {
+          "from": 32,
+          "to": 44
+        },
+        {
+          "from": 47,
+          "to": 59
+        },
+        {
+          "from": 60,
+          "to": 72
+        },
+        {
+          "from": 75,
+          "to": 87
+        },
+        {
+          "from": 88,
+          "to": 100
+        },
+        {
+          "from": 103,
+          "to": 115
+        },
+        {
+          "from": 116,
+          "to": 128
+        },
+        {
+          "from": 131,
+          "to": 143
+        },
+        {
+          "from": 144,
+          "to": 145
+        },
+        {
+          "from": 165,
+          "to": 166
+        },
+        {
+          "from": 167,
+          "to": 179
+        },
+        {
+          "from": 182,
+          "to": 194
+        },
+        {
+          "from": 195,
+          "to": 207
+        },
+        {
+          "from": 210,
+          "to": 211
+        },
+        {
+          "from": 212,
+          "to": 213
+        },
+        {
+          "from": 213,
+          "to": 225
+        },
+        {
+          "from": 228,
+          "to": 229
+        },
+        {
+          "from": 230,
+          "to": 231
+        },
+        {
+          "from": 231,
+          "to": 243
+        },
+        {
+          "from": 246,
+          "to": 247
+        },
+        {
+          "from": 248,
+          "to": 249
+        },
+        {
+          "from": 249,
+          "to": 261
+        },
+        {
+          "from": 264,
+          "to": 265
+        },
+        {
+          "from": 266,
+          "to": 267
+        },
+        {
+          "from": 267,
+          "to": 279
+        },
+        {
+          "from": 279,
+          "to": 291
+        },
+        {
+          "from": 292,
+          "to": 293
+        }
+      ],
+      "stages": [
+        {
+          "label": "food-paired",
+          "tick": 31,
+          "status": "InProgress",
+          "needs": {
+            "hunger": 0.7800000000000002,
+            "curiosity": 1
+          },
+          "actions": [
+            {
+              "id": "cat-press-button",
+              "value": 0,
+              "selected": false
+            },
+            {
+              "id": "cat-press-catnip-button",
+              "value": 0,
+              "selected": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "obs_it_concept_hear-button-sound",
+              "to": "cat-press-button",
+              "type": "Classical",
+              "weight": 0.488
+            },
+            {
+              "from": "cat-hunger",
+              "to": "cat-press-button",
+              "type": "Operant",
+              "weight": 0.08
+            }
+          ],
+          "visibleFeedback": "🔗 猫比利: 强化关系 0.36 → 0.49🔗 猫比利: 新建关系 0.00 → 0.08✅ 展示按钮并训练猫学会「按按钮→得食物」的关联🐾 猫比利主动按食物键：饥饿感 0.12 高于好奇心 1.00。🔗 猫比利: 强化关系 0.20 → 0.36训练员→猫比利1.提供猫薄荷需目标• 产生观察: 闻到猫薄荷 (嗅觉)• 修改 好奇心 -0.852.示范猫薄荷按钮需目标• 产生观察: 听到猫薄荷按钮 (听觉)3.展示按钮1需目标• 产生观察: 看到按钮 (视觉)4.示范食物键3需目标• 产生观察: 看到按钮",
+          "receiptIds": [
+            "it:concept/press-button@17"
+          ]
+        },
+        {
+          "label": "food-autonomous",
+          "tick": 145,
+          "status": "InProgress",
+          "needs": {
+            "hunger": 1,
+            "curiosity": 0.25
+          },
+          "actions": [
+            {
+              "id": "cat-press-button",
+              "value": 0.34091847680000004,
+              "selected": true
+            },
+            {
+              "id": "cat-press-catnip-button",
+              "value": 0,
+              "selected": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "obs_it_concept_hear-button-sound",
+              "to": "cat-press-button",
+              "type": "Classical",
+              "weight": 0.6703006720000001
+            },
+            {
+              "from": "cat-hunger",
+              "to": "cat-press-button",
+              "type": "Operant",
+              "weight": 0.34091847680000004
+            }
+          ],
+          "visibleFeedback": "🐾 猫比利主动按食物键：饥饿感 1.00 高于好奇心 0.25。✅ 等待饥饿成为主要需求，观察猫没有示范时主动按食物按钮🔗 猫比利: 强化关系 0.66 → 0.67🔗 猫比利: 强化关系 0.28 → 0.34🐾 猫比利主动按食物键：饥饿感 1.00 高于好奇心 0.90。训练员→猫比利1.提供猫薄荷需目标• 产生观察: 闻到猫薄荷 (嗅觉)• 修改 好奇心 -0.852.示范猫薄荷按钮需目标• 产生观察: 听到猫薄荷按钮 (听觉)3.展示按钮1需目标• 产生观察: 看到按钮 (视觉)4.按后喂食2需目标",
+          "receiptIds": [
+            "it:concept/press-button@17",
+            "it:concept/press-button@46",
+            "it:concept/press-button@74",
+            "it:concept/press-button@102",
+            "it:concept/press-button@130",
+            "it:concept/press-button@145"
+          ]
+        },
+        {
+          "label": "catnip-paired",
+          "tick": 164,
+          "status": "InProgress",
+          "needs": {
+            "hunger": 1,
+            "curiosity": 0.05
+          },
+          "actions": [
+            {
+              "id": "cat-press-button",
+              "value": 0.34091847680000004,
+              "selected": true
+            },
+            {
+              "id": "cat-press-catnip-button",
+              "value": 0.488,
+              "selected": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "obs_it_concept_hear-button-sound",
+              "to": "cat-press-button",
+              "type": "Classical",
+              "weight": 0.6703006720000001
+            },
+            {
+              "from": "obs_it_concept_hear-catnip-button-sound",
+              "to": "cat-press-catnip-button",
+              "type": "Classical",
+              "weight": 0.488
+            },
+            {
+              "from": "cat-hunger",
+              "to": "cat-press-button",
+              "type": "Operant",
+              "weight": 0.34091847680000004
+            }
+          ],
+          "visibleFeedback": "🔗 猫比利: 强化关系 0.36 → 0.49🐾 猫比利主动按食物键：饥饿感 1.00 高于好奇心 0.15。🐾 猫比利主动按猫薄荷按钮：好奇心 0.10 高于饥饿感 1.00。🔗 猫比利: 强化关系 0.20 → 0.36🔗 猫比利: 新建关系 0.00 → 0.20训练员→猫比利1.提供猫薄荷需目标• 产生观察: 闻到猫薄荷 (嗅觉)• 修改 好奇心 -0.852.示范猫薄荷按钮需目标• 产生观察: 听到猫薄荷按钮 (听觉)3.展示按钮1需目标• 产生观察: 看到按钮 (视觉)4.按后喂食2需目标• ",
+          "receiptIds": [
+            "it:concept/press-button@17",
+            "it:concept/press-button@46",
+            "it:concept/press-button@74",
+            "it:concept/press-button@102",
+            "it:concept/press-button@130",
+            "it:concept/press-button@145"
+          ]
+        },
+        {
+          "label": "catnip-autonomous",
+          "tick": 293,
+          "status": "Won",
+          "needs": {
+            "hunger": 0.27,
+            "curiosity": 1
+          },
+          "actions": [
+            {
+              "id": "cat-press-button",
+              "value": 0,
+              "selected": false
+            },
+            {
+              "id": "cat-press-catnip-button",
+              "value": 0.34091847680000004,
+              "selected": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "obs_it_concept_hear-button-sound",
+              "to": "cat-press-button",
+              "type": "Classical",
+              "weight": 0.6703006720000001
+            },
+            {
+              "from": "obs_it_concept_hear-catnip-button-sound",
+              "to": "cat-press-catnip-button",
+              "type": "Classical",
+              "weight": 0.712243712
+            },
+            {
+              "from": "cat-curiosity",
+              "to": "cat-press-catnip-button",
+              "type": "Operant",
+              "weight": 0.34091847680000004
+            },
+            {
+              "from": "cat-hunger",
+              "to": "cat-press-button",
+              "type": "Operant",
+              "weight": 0.5656115457763679
+            }
+          ],
+          "visibleFeedback": "🐾 猫比利主动按猫薄荷按钮：好奇心 1.00 高于饥饿感 0.27。✅ 等待好奇成为主要需求，观察猫没有示范时主动按猫薄荷按钮🐾 猫比利主动按猫薄荷按钮：好奇心 0.70 高于饥饿感 0.27。🔗 猫比利: 强化关系 0.53 → 0.57🐾 猫比利主动按食物键：饥饿感 1.00 高于好奇心 0.60。训练员→猫比利当前无可用命令先在场景中选执行者和目标，再选择行动卡。",
+          "receiptIds": [
+            "it:concept/press-button@17",
+            "it:concept/press-button@46",
+            "it:concept/press-button@74",
+            "it:concept/press-button@102",
+            "it:concept/press-button@130",
+            "it:concept/press-button@145",
+            "it:concept/press-button@163",
+            "it:concept/press-catnip-button@181",
+            "it:concept/press-catnip-button@209",
+            "it:concept/press-button@211",
+            "it:concept/press-catnip-button@227",
+            "it:concept/press-button@229",
+            "it:concept/press-catnip-button@245",
+            "it:concept/press-button@247",
+            "it:concept/press-catnip-button@263",
+            "it:concept/press-button@265",
+            "it:concept/press-catnip-button@293"
+          ]
+        }
+      ],
+      "directCommandClicks": 22,
+      "demonstrationClicks": 15,
+      "observationClicks": 27,
+      "actionClicks": 64,
+      "manualSingleSteps": 0,
+      "bodyReceipts": [
+        "猫比利主动按猫薄荷按钮：好奇心 1.00 高于饥饿感 0.27。"
+      ],
+      "media": [
+        {
+          "src": "http://127.0.0.1:4173/audio/button-food-zh.wav",
+          "playingCount": 19,
+          "errors": []
+        },
+        {
+          "src": "http://127.0.0.1:4173/audio/button-catnip-zh.wav",
+          "playingCount": 19,
+          "errors": []
+        }
+      ],
+      "receipts": [
+        {
+          "action": "it:concept/press-button",
+          "tick": 17,
+          "autonomous": false,
+          "need_choice": {
+            "alternative": {
+              "instance_id": "cat-curiosity",
+              "schema_id": "it:concept/curiosity",
+              "value": 1
+            },
+            "need": {
+              "instance_id": "cat-hunger",
+              "schema_id": "it:concept/hunger",
+              "value": 0.12
+            }
+          },
+          "rewarded_at": 19,
+          "dopamine_spent": 0.03
+        },
+        {
+          "action": "it:concept/press-button",
+          "tick": 46,
+          "autonomous": false,
+          "need_choice": {
+            "alternative": {
+              "instance_id": "cat-curiosity",
+              "schema_id": "it:concept/curiosity",
+              "value": 0.9000000000000002
+            },
+            "need": {
+              "instance_id": "cat-hunger",
+              "schema_id": "it:concept/hunger",
+              "value": 1
+            }
+          },
+          "rewarded_at": 47,
+          "dopamine_spent": 0.027600000000000006
+        },
+        {
+          "action": "it:concept/press-button",
+          "tick": 74,
+          "autonomous": false,
+          "need_choice": {
+            "alternative": {
+              "instance_id": "cat-curiosity",
+              "schema_id": "it:concept/curiosity",
+              "value": 0.9000000000000002
+            },
+            "need": {
+              "instance_id": "cat-hunger",
+              "schema_id": "it:concept/hunger",
+              "value": 1
+            }
+          },
+          "rewarded_at": 75,
+          "dopamine_spent": 0.025391999999999998
+        },
+        {
+          "action": "it:concept/press-button",
+          "tick": 102,
+          "autonomous": false,
+          "need_choice": {
+            "alternative": {
+              "instance_id": "cat-curiosity",
+              "schema_id": "it:concept/curiosity",
+              "value": 0.9000000000000002
+            },
+            "need": {
+              "instance_id": "cat-hunger",
+              "schema_id": "it:concept/hunger",
+              "value": 1
+            }
+          },
+          "rewarded_at": 103,
+          "dopamine_spent": 0.02336064000000001
+        },
+        {
+          "action": "it:concept/press-button",
+          "tick": 130,
+          "autonomous": false,
+          "need_choice": {
+            "alternative": {
+              "instance_id": "cat-curiosity",
+              "schema_id": "it:concept/curiosity",
+              "value": 0.9000000000000002
+            },
+            "need": {
+              "instance_id": "cat-hunger",
+              "schema_id": "it:concept/hunger",
+              "value": 1
+            }
+          },
+          "rewarded_at": 131,
+          "dopamine_spent": 0.0214917888
+        },
+        {
+          "action": "it:concept/press-button",
+          "tick": 145,
+          "autonomous": true,
+          "need_choice": {
+            "alternative": {
+              "instance_id": "cat-curiosity",
+              "schema_id": "it:concept/curiosity",
+              "value": 0.25
+            },
+            "need": {
+              "instance_id": "cat-hunger",
+              "schema_id": "it:concept/hunger",
+              "value": 1
+            }
+          },
+          "rewarded_at": null,
+          "dopamine_spent": 0
+        },
+        {
+          "action": "it:concept/press-button",
+          "tick": 163,
+          "autonomous": false,
+          "need_choice": {
+            "alternative": {
+              "instance_id": "cat-curiosity",
+              "schema_id": "it:concept/curiosity",
+              "value": 0.15000000000000002
+            },
+            "need": {
+              "instance_id": "cat-hunger",
+              "schema_id": "it:concept/hunger",
+              "value": 1
+            }
+          },
+          "rewarded_at": 165,
+          "dopamine_spent": 0.019772445696000007
+        },
+        {
+          "action": "it:concept/press-catnip-button",
+          "tick": 181,
+          "autonomous": false,
+          "need_choice": {
+            "alternative": {
+              "instance_id": "cat-hunger",
+              "schema_id": "it:concept/hunger",
+              "value": 0.9000000000000004
+            },
+            "need": {
+              "instance_id": "cat-curiosity",
+              "schema_id": "it:concept/curiosity",
+              "value": 0.9000000000000002
+            }
+          },
+          "rewarded_at": 182,
+          "dopamine_spent": 0.03
+        },
+        {
+          "action": "it:concept/press-catnip-button",
+          "tick": 209,
+          "autonomous": false,
+          "need_choice": {
+            "alternative": {
+              "instance_id": "cat-hunger",
+              "schema_id": "it:concept/hunger",
+              "value": 1
+            },
+            "need": {
+              "instance_id": "cat-curiosity",
+              "schema_id": "it:concept/curiosity",
+              "value": 1
+            }
+          },
+          "rewarded_at": 210,
+          "dopamine_spent": 0.027600000000000006
+        },
+        {
+          "action": "it:concept/press-button",
+          "tick": 211,
+          "autonomous": false,
+          "need_choice": {
+            "alternative": {
+              "instance_id": "cat-curiosity",
+              "schema_id": "it:concept/curiosity",
+              "value": 0.6000000000000001
+            },
+            "need": {
+              "instance_id": "cat-hunger",
+              "schema_id": "it:concept/hunger",
+              "value": 1
+            }
+          },
+          "rewarded_at": 212,
+          "dopamine_spent": 0.01819065004032
+        },
+        {
+          "action": "it:concept/press-catnip-button",
+          "tick": 227,
+          "autonomous": false,
+          "need_choice": {
+            "alternative": {
+              "instance_id": "cat-hunger",
+              "schema_id": "it:concept/hunger",
+              "value": 1
+            },
+            "need": {
+              "instance_id": "cat-curiosity",
+              "schema_id": "it:concept/curiosity",
+              "value": 1
+            }
+          },
+          "rewarded_at": 228,
+          "dopamine_spent": 0.025391999999999998
+        },
+        {
+          "action": "it:concept/press-button",
+          "tick": 229,
+          "autonomous": false,
+          "need_choice": {
+            "alternative": {
+              "instance_id": "cat-curiosity",
+              "schema_id": "it:concept/curiosity",
+              "value": 0.6000000000000001
+            },
+            "need": {
+              "instance_id": "cat-hunger",
+              "schema_id": "it:concept/hunger",
+              "value": 1
+            }
+          },
+          "rewarded_at": 230,
+          "dopamine_spent": 0.016735398037094402
+        },
+        {
+          "action": "it:concept/press-catnip-button",
+          "tick": 245,
+          "autonomous": false,
+          "need_choice": {
+            "alternative": {
+              "instance_id": "cat-hunger",
+              "schema_id": "it:concept/hunger",
+              "value": 1
+            },
+            "need": {
+              "instance_id": "cat-curiosity",
+              "schema_id": "it:concept/curiosity",
+              "value": 1
+            }
+          },
+          "rewarded_at": 246,
+          "dopamine_spent": 0.02336064000000001
+        },
+        {
+          "action": "it:concept/press-button",
+          "tick": 247,
+          "autonomous": false,
+          "need_choice": {
+            "alternative": {
+              "instance_id": "cat-curiosity",
+              "schema_id": "it:concept/curiosity",
+              "value": 0.6000000000000001
+            },
+            "need": {
+              "instance_id": "cat-hunger",
+              "schema_id": "it:concept/hunger",
+              "value": 1
+            }
+          },
+          "rewarded_at": 248,
+          "dopamine_spent": 0.015396566194126826
+        },
+        {
+          "action": "it:concept/press-catnip-button",
+          "tick": 263,
+          "autonomous": false,
+          "need_choice": {
+            "alternative": {
+              "instance_id": "cat-hunger",
+              "schema_id": "it:concept/hunger",
+              "value": 1
+            },
+            "need": {
+              "instance_id": "cat-curiosity",
+              "schema_id": "it:concept/curiosity",
+              "value": 1
+            }
+          },
+          "rewarded_at": 264,
+          "dopamine_spent": 0.0214917888
+        },
+        {
+          "action": "it:concept/press-button",
+          "tick": 265,
+          "autonomous": false,
+          "need_choice": {
+            "alternative": {
+              "instance_id": "cat-curiosity",
+              "schema_id": "it:concept/curiosity",
+              "value": 0.6000000000000001
+            },
+            "need": {
+              "instance_id": "cat-hunger",
+              "schema_id": "it:concept/hunger",
+              "value": 1
+            }
+          },
+          "rewarded_at": 266,
+          "dopamine_spent": 0.014164840898596695
+        },
+        {
+          "action": "it:concept/press-catnip-button",
+          "tick": 293,
+          "autonomous": true,
+          "need_choice": {
+            "alternative": {
+              "instance_id": "cat-hunger",
+              "schema_id": "it:concept/hunger",
+              "value": 0.27
+            },
+            "need": {
+              "instance_id": "cat-curiosity",
+              "schema_id": "it:concept/curiosity",
+              "value": 1
+            }
+          },
+          "rewarded_at": null,
+          "dopamine_spent": 0
+        }
+      ]
+    }
+  ],
+  "autoStepOff": {
+    "tickAfterClick": 14,
+    "tickAfterTwoManualSteps": 16,
+    "commands": {
+      "demonstrate-press": 1,
+      "feed": 1
+    }
+  },
+  "errors": [],
+  "fontsPassed": true
+}

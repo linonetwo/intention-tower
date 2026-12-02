@@ -2,10 +2,12 @@ import assert from 'node:assert/strict';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { waterBreadRoute, hinesSelfExperimentRoute } from './water-bread-route.mjs';
+import { billiChoiceRoute } from './billi-choice-route.mjs';
 
 const endpoint = process.env.BROWSER_MCP_URL ?? 'http://127.0.0.1:9233/mcp';
 const output = resolve(process.env.EVIDENCE_DIR ?? 'verification-evidence');
 const pavlovOnly = process.argv.includes('--pavlov-tempo');
+const billiOnly = process.argv.includes('--billi-choice');
 const waterOnly = process.argv.includes('--water-bread') || process.argv.includes('--hines-self-experiment');
 const language = process.env.UI_LANGUAGE ?? 'zh-CN';
 assert.ok(['zh-CN', 'en'].includes(language), 'Supported browser evidence language');
@@ -122,7 +124,7 @@ async function clickWorldX(x, fractionY) {
 async function advance(count) {
   const events = [];
   for (let i = 0; i < count; i++) {
-    if (!pavlovOnly && !waterOnly) { events.push(...((await call('step_tick')).events ?? [])); continue; }
+    if (!pavlovOnly && !waterOnly && !billiOnly) { events.push(...((await call('step_tick')).events ?? [])); continue; }
     const before = await call('snapshot');
     if (before.progress.status === 'Won') break;
     await call('click', { selector: '[data-testid="step-tick"]' });
@@ -184,6 +186,92 @@ try {
   await evaluate(`localStorage.setItem('it-language', ${JSON.stringify(language)})`);
   await call('open_main_menu');
   await waitReady();
+  if (billiOnly) {
+    report.billiChoices = [];
+    const clickBilliButton = async testid => {
+      const before = (await call('snapshot')).tick;
+      await call('click', { selector: `[data-testid="${testid}"]` });
+      await evaluate(`new Promise((resolve,reject)=>{let n=0;const timer=setInterval(()=>{const w=window.__INTENTION_TEST__.state();if(w.tick>${before}&&(w.progress.status!=='InProgress'||!document.querySelector('[data-testid="billi-observe"]')?.disabled)){clearInterval(timer);resolve(true)}else if(++n>300){clearInterval(timer);reject(new Error('Visible Billi observation did not finish'))}},20)})`);
+    };
+    for (const viewport of [{ name: 'desktop', width: 1440, height: 900 }, { name: 'narrow', width: 390, height: 844 }].filter(viewport => !process.argv.includes('--narrow-only') || viewport.name === 'narrow')) {
+      await call('set_viewport', viewport);
+      const journeyLanguage = viewport.name === 'desktop' ? 'en' : 'zh-CN';
+      await evaluate(`localStorage.setItem('it-language', ${JSON.stringify(journeyLanguage)})`);
+      await call('open_main_menu');
+      await evaluate(`(()=>{const NativeAudio=window.Audio;window.__billiMedia=[];window.Audio=function(...args){const audio=new NativeAudio(...args);for(const type of ['playing','error'])audio.addEventListener(type,()=>window.__billiMedia.push({type,src:audio.currentSrc,readyState:audio.readyState,muted:audio.muted,error:audio.error?.message??null}));return audio};window.Audio.prototype=NativeAudio.prototype})()`);
+      await call('click', { selector: '[data-testid="level-card-smart-cat"]' });
+      await waitScene(); await clickMode('observe');
+      await call('click', { selector: '[data-testid="scene-character-trainer"]' });
+      await call('click', { selector: '[data-testid="scene-select-target"]' });
+      await call('click', { selector: '[data-testid="scene-character-cat-billi"]' });
+      let toolbarGeometry;
+      if (viewport.name === 'narrow') {
+        await call('click', { selector: '[data-testid="scene-character-cat-billi"]' });
+        await settle('billi-narrow-selected-cat');
+        toolbarGeometry = await evaluate(`(()=>{const ground=document.querySelector('[data-testid="scene-ground"]').getBoundingClientRect(),dialogue=document.querySelector('[data-testid="dialogue-hud"]').getBoundingClientRect();return{viewport:innerWidth,ground:ground.toJSON(),dialogue:dialogue.toJSON(),buttons:[...document.querySelectorAll('[data-testid="scene-selected-info"] button')].filter(b=>b.getClientRects().length).map(b=>({text:b.textContent,testid:b.dataset.testid,rect:b.getBoundingClientRect().toJSON()}))}})()`);
+        assert.ok(toolbarGeometry.buttons.length > 0);
+        for (const button of toolbarGeometry.buttons) {
+          const r = button.rect;
+          assert.ok(r.width >= 44 && r.height >= 44, `${button.testid}: 44px touch target`);
+          assert.ok(r.left >= 0 && r.right <= toolbarGeometry.viewport, `${button.testid}: toolbar stays on screen`);
+          assert.ok(r.top >= toolbarGeometry.ground.top && r.bottom <= toolbarGeometry.dialogue.top, `${button.testid}: toolbar stays between ground and dialogue`);
+        }
+        await shot('billi-narrow-selected-cat');
+        await call('click', { selector: '[data-testid="scene-character-trainer"]' });
+        await settle('billi-narrow-selected-trainer');
+        toolbarGeometry.trainer = await evaluate(`(()=>{const ground=document.querySelector('[data-testid="scene-ground"]').getBoundingClientRect(),dialogue=document.querySelector('[data-testid="dialogue-hud"]').getBoundingClientRect();return{groundTop:ground.top,dialogueTop:dialogue.top,buttons:[...document.querySelectorAll('[data-testid="scene-selected-info"] button')].filter(b=>b.getClientRects().length).map(b=>({testid:b.dataset.testid,rect:b.getBoundingClientRect().toJSON()}))}})()`);
+        assert.ok(toolbarGeometry.trainer.buttons.some(b => b.testid === 'scene-wardrobe'));
+        for (const button of toolbarGeometry.trainer.buttons) {
+          const r = button.rect;
+          assert.ok(r.width >= 44 && r.height >= 44 && r.left >= 0 && r.right <= viewport.width && r.top >= toolbarGeometry.trainer.groundTop && r.bottom <= toolbarGeometry.trainer.dialogueTop, `${button.testid}: trainer toolbar touch target stays above dialogue and below ground`);
+        }
+      }
+      await call('click', { selector: '[data-testid="experiment-menu-open"]' });
+      if (!await evaluate(`document.querySelector('[data-testid="auto-step-command"]').className.includes('contained')`)) await call('click', { selector: '[data-testid="auto-step-command"]' });
+      await closeNotebook();
+      const started = Date.now();
+      let directCommandClicks = 0, demonstrationClicks = 0, observationClicks = 0;
+      const journey = await billiChoiceRoute({
+        snapshot: () => call('snapshot'),
+        execute: async commandId => {
+          directCommandClicks++;
+          await closeNotebook();
+          const before = (await call('snapshot')).tick;
+          await call('click', { selector: `[data-testid="command-${commandId}"]` });
+          await evaluate(`new Promise((resolve,reject)=>{let n=0;const timer=setInterval(()=>{if(window.__INTENTION_TEST__.state().tick>${before}){clearInterval(timer);resolve(true)}else if(++n>250){clearInterval(timer);reject(new Error('Command auto-step did not complete'))}},20)})`);
+        },
+        observe: async () => {
+          observationClicks++; await clickBilliButton('billi-observe');
+        },
+        demonstrate: async () => { demonstrationClicks++; await clickBilliButton('billi-demonstrate'); },
+        record: async stage => {
+          stage.visibleFeedback = await evaluate(`document.querySelector('[data-testid="dialogue-hud"]')?.textContent.slice(0,260)`);
+          if ((viewport.name === 'narrow' && stage.label === 'food-autonomous') || (viewport.name === 'desktop' && stage.label === 'catnip-autonomous')) await shot(`billi-${viewport.name}-${stage.label}`);
+        },
+      });
+      const bodyReceipts = await evaluate(`[...document.querySelectorAll('[data-testid="outcome-body-receipt"]')].map(e=>e.textContent)`);
+      assert.equal(bodyReceipts.length, 1, 'Victory visibly explains the final real need-directed choice');
+      const finalChoice = journey.stages.at(-1).episodes.filter(e => e.autonomous && e.action === 'it:concept/press-catnip-button').at(-1).need_choice;
+      assert.ok(bodyReceipts[0].includes(finalChoice.need.value.toFixed(2)) && bodyReceipts[0].includes(finalChoice.alternative.value.toFixed(2)), 'Final receipt displays the actual competing need values');
+      const media = await evaluate(`window.__billiMedia`);
+      assert.ok(!media.some(event => event.type === 'error'));
+      for (const board of ['food', 'catnip']) assert.ok(media.some(event => event.type === 'playing' && !event.muted && event.src.endsWith('/audio/button-' + board + '-' + (journeyLanguage === 'en' ? 'en' : 'zh') + '.wav')), `${board}: actual localized media playback`);
+      report.billiChoices.push({ viewport, language: journeyLanguage, toolbarGeometry, elapsedMs: Date.now() - started, ...journey, directCommandClicks, demonstrationClicks, observationClicks, actionClicks: directCommandClicks + demonstrationClicks + observationClicks, manualSingleSteps: 0, bodyReceipts, media });
+    }
+    await call('open_main_menu');
+    await call('click', { selector: '[data-testid="level-card-smart-cat"]' }); await waitScene(); await clickMode('observe');
+    await call('click', { selector: '[data-testid="scene-character-trainer"]' });
+    await call('click', { selector: '[data-testid="scene-select-target"]' });
+    await call('click', { selector: '[data-testid="scene-character-cat-billi"]' });
+    await call('click', { selector: '[data-testid="experiment-menu-open"]' });
+    if (await evaluate(`document.querySelector('[data-testid="auto-step-command"]').className.includes('contained')`)) await call('click', { selector: '[data-testid="auto-step-command"]' });
+    await closeNotebook(); await clickBilliButton('billi-demonstrate');
+    const once = await call('snapshot');
+    assert.equal(once.progress.command_counts['demonstrate-press'], 1); assert.equal(once.progress.command_counts.feed, 1);
+    await advance(2); const later = await call('snapshot');
+    assert.deepEqual(later.progress.command_counts, once.progress.command_counts, 'Auto-step off runs exactly one pairing, no delayed duplicate');
+    report.billiAutoStepOff = { tickAfterClick: once.tick, tickAfterTwoManualSteps: later.tick, commands: later.progress.command_counts };
+  }
   if (pavlovOnly) await evaluate(`(()=>{const NativeAudio=window.Audio;window.__pavlovMedia=[];window.Audio=function(...args){const audio=new NativeAudio(...args);for(const type of ['playing','timeupdate','error'])audio.addEventListener(type,()=>window.__pavlovMedia.push({type,src:audio.currentSrc,time:audio.currentTime,readyState:audio.readyState,muted:audio.muted,error:audio.error?.message??null}));return audio};window.Audio.prototype=NativeAudio.prototype})()`);
   if (waterOnly) {
     await call('click', { selector: '[data-testid="level-card-water-is-poison"]' });
@@ -239,7 +327,7 @@ try {
     const vomitMotion = report.hinesSelfExperiment.motion.findIndex(sample => sample.clip === 'vomit');
     assert.ok(drinkMotion >= 0 && vomitMotion > drinkMotion, 'Real Hines DOM presents drinking before vomiting');
   }
-  if (!waterOnly) {
+  if (!waterOnly && !billiOnly) {
   try {
   // At least one run enters the level through the actual visible menu card.
   await call('click', { selector: '[data-testid="level-card-pavlov"]' });
