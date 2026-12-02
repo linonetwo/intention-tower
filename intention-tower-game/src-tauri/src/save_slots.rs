@@ -111,6 +111,29 @@ pub fn prepare_restored_world_with_authoring(
                 saved.progress.outcome_label = None;
             }
         }
+        if !saved.progress.objectives.iter().any(|o| o.objective_id == "hines-self-experiment") {
+            let restart = || "This water-level save cannot be upgraded; please restart the level. The original save was not changed.".to_owned();
+            let source = fresh.characters.get("hines").ok_or_else(restart)?;
+            let target = saved.characters.get_mut("hines").ok_or_else(restart)?;
+            for (id, node) in &source.mind_graph.nodes {
+                target.mind_graph.nodes.entry(id.clone()).or_insert_with(|| node.clone());
+            }
+            for (id, edge) in &source.mind_graph.edges {
+                target.mind_graph.edges.entry(id.clone()).or_insert_with(|| edge.clone());
+            }
+            saved.items.insert("hines-water".into(), fresh.items.get("hines-water").ok_or_else(restart)?.clone());
+            for id in ["self-mind-stamp", "self-drink-water"] {
+                let command = fresh.command_defs.iter().find(|c| c.command_id == id).ok_or_else(restart)?;
+                saved.command_defs.retain(|c| c.command_id != id);
+                saved.command_defs.push(command.clone());
+            }
+            saved.progress.objectives.push(fresh.progress.objectives.iter().find(|o| o.objective_id == "hines-self-experiment").ok_or_else(restart)?.clone());
+            if saved.progress.status == LevelStatus::Won {
+                saved.progress.status = LevelStatus::InProgress;
+                saved.progress.completed_at_tick = None;
+                saved.progress.outcome_label = None;
+            }
+        }
         // Failure rules are current level configuration, not historical progress.
         saved.progress.failure_rules = fresh.progress.failure_rules.clone();
     }
@@ -308,6 +331,14 @@ mod tests {
         assert!(super::prepare_restored_world_with_authoring(saved.clone(), Some(authored.clone())).unwrap_err().contains("required choices"));
         saved.progress.objectives[1].completed = false;
         let runner = SimulationRunner::new();
+        let self_experiment = |world: &mut crate::models::world_state::WorldState| {
+            for id in ["self-mind-stamp", "self-drink-water"] {
+                let def = world.command_defs.iter().find(|c| c.command_id == id).unwrap();
+                world.pending_commands.push(CommandDTO { command_id: id.into(), actor_id: "hines".into(), target_id: None, effects: def.effect_templates.clone() });
+                runner.tick(world, 0.5);
+            }
+            for _ in 0..3 { runner.tick(world, 0.5); }
+        };
         for id in ["activate-mind-stamp", "offer-water"] {
             let definition = saved.command_defs.iter().find(|c| c.command_id == id).unwrap();
             saved.pending_commands.push(CommandDTO { command_id: id.into(), actor_id: "hines".into(), target_id: Some("subject".into()), effects: definition.effect_templates.clone() });
@@ -340,7 +371,8 @@ mod tests {
                 if id == "offer-wet-bread" { runner.tick(&mut migrated, 0.5); }
             }
             runner.tick(&mut migrated, 0.5);
-            assert_eq!(migrated.progress.status, crate::models::progress::LevelStatus::Won);
+            self_experiment(&mut migrated);
+            assert_eq!(migrated.progress.status, crate::models::progress::LevelStatus::Won, "hines: {:?}", migrated.characters["hines"].mind_graph);
         let mut winner = saved.clone();
         for (id, target) in [("offer-wet-bread", Some("subject")), ("dry-bread", None), ("offer-dry-food", Some("subject"))] {
             let definition = winner.command_defs.iter().find(|c| c.command_id == id).unwrap();
@@ -354,11 +386,38 @@ mod tests {
             runner.tick(&mut winner, 0.5);
         }
         runner.tick(&mut winner, 0.5);
+        self_experiment(&mut winner);
         assert_eq!(winner.progress.status, crate::models::progress::LevelStatus::Won);
         winner.progress.failure_rules.clear();
         let winner = super::prepare_restored_world_with_authoring(winner, Some(authored.clone())).unwrap();
         assert_eq!(winner.progress.status, crate::models::progress::LevelStatus::Won);
         assert!(!winner.progress.failure_rules.is_empty());
+        let old_bread: crate::models::world_state::WorldState = serde_json::from_str(include_str!("../tests/fixtures/water-bread-b8c37ac-won.json")).unwrap();
+        let old_water = old_bread.items["water"].quantity;
+        let old_position = old_bread.characters["subject"].position.clone();
+        let old_weight = old_bread.characters["subject"].mind_graph.edges["rational-to-drink"].weight;
+        let mut resumed = super::prepare_restored_world_with_authoring(old_bread, Some(authored.clone())).unwrap();
+        assert_eq!(resumed.progress.status, crate::models::progress::LevelStatus::InProgress);
+        assert_eq!(resumed.items["water"].quantity, old_water);
+        assert_eq!(resumed.characters["subject"].position.x, old_position.x);
+        assert_eq!(resumed.characters["subject"].mind_graph.edges["rational-to-drink"].weight, old_weight);
+        assert!(!resumed.progress.objectives.iter().find(|o| o.objective_id == "hines-self-experiment").unwrap().completed);
+        for id in ["self-mind-stamp", "self-drink-water"] {
+            let def = resumed.command_defs.iter().find(|c| c.command_id == id).unwrap();
+            resumed.pending_commands.push(CommandDTO { command_id: id.into(), actor_id: "hines".into(), target_id: None, effects: def.effect_templates.clone() });
+            runner.tick(&mut resumed, 0.5);
+        }
+        for _ in 0..5 {
+            if resumed.items["hines-water"].quantity == 0.0 { break; }
+            runner.tick(&mut resumed, 0.5);
+        }
+        assert_eq!(resumed.items["hines-water"].quantity, 0.0);
+        let snapshot = serde_json::to_string(&resumed).unwrap();
+        resumed = super::prepare_restored_world_with_authoring(serde_json::from_str(&snapshot).unwrap(), Some(authored.clone())).unwrap();
+        for _ in 0..4 { runner.tick(&mut resumed, 0.5); }
+        assert_eq!(resumed.items["hines-water"].quantity, 0.0);
+        assert_eq!(resumed.characters["hines"].mind_graph.action_episodes.iter().filter(|e| matches!(e.physical_outcome, Some(ActionPhysicalOutcome::Regurgitated { .. }))).count(), 1);
+        assert_eq!(resumed.progress.status, crate::models::progress::LevelStatus::Won);
         saved.progress.failure_rules.clear();
         saved.items.get_mut("water").unwrap().quantity = 0.0;
         let json = serde_json::to_string(&saved).unwrap();

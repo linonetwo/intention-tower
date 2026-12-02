@@ -184,6 +184,23 @@ describe('backend-driven game store', () => {
     expect(gameStore.getState().sceneMotions).toEqual({});
   });
 
+  it('plays the retch only for an executed action with its own matching bodily receipt', async () => {
+    const initial = world();
+    initial.characters.dog.mind_graph.nodes.retch = { instance_id: 'retch', schema_id: 'it:concept/regurgitate', node_type: 'Action', active: true } as MindNode;
+    api.loadLevel.mockResolvedValue(initial);
+    await gameStore.getState().loadLevel('pavlov');
+    const state = structuredClone(initial);
+    const activation = { NodeActivated: { character_id: 'dog', instance_id: 'retch' } };
+    const executed = (tick: number) => ({ ActionExecuted: { character_id: 'dog', instance_id: 'retch', executed_at: tick, autonomous: true } });
+    gameStore.getState().acceptWorld(state, [activation, executed(8)]);
+    expect(gameStore.getState().sceneMotions.dog).toBeUndefined();
+    state.characters.dog.mind_graph.action_episodes = [{ action_id: 'retch', executed_at: 8, physical_outcome: { type: 'Regurgitated', consume_action_id: 'drink', consumed_at: 7, item_id: 'water', need_schema_id: 'it:concept/thirst', need_before: .2, need_after: .6 } }] as WorldState['characters'][string]['mind_graph']['action_episodes'];
+    gameStore.getState().acceptWorld(state, [activation, executed(9)]);
+    expect(gameStore.getState().sceneMotions.dog).toBeUndefined();
+    gameStore.getState().acceptWorld(state, [executed(8)]);
+    expect(gameStore.getState().sceneMotions.dog.clip).toBe('vomit');
+  });
+
   it('animates authoritative posture, executed action schemas and actual feeding results', async () => {
     const initial = world();
     initial.characters.dog.mind_graph.nodes.hunger = { instance_id: 'hunger', schema_id: 'it:concept/hunger', value: 0.8 } as MindNode;

@@ -5,6 +5,33 @@
   "belongsToCharacter": "it:entity/hines",
   "nodes": [
     {
+      "instanceId": "hines-drink", "schemaId": "it:concept/self-drink", "nodeType": "Action", "value": 0.0, "strength": 0.7, "active": false,
+      "it:action": { "innate": false, "goap": false, "proficiencyLevel": 1.0,
+        "instructionCue": { "observationSchemaIds": ["it:concept/prepare-self-drink"], "emitterId": "hines", "maxAgeTicks": 3, "minValue": 0.5 },
+        "physicalEffect": { "type": "OfferedItem", "itemId": "hines-water", "decision": "Consume", "needSchemaId": "it:concept/thirst", "relief": 0.4, "allowSelfVisual": true } }
+    },
+    {
+      "instanceId": "hines-vomit", "schemaId": "it:concept/regurgitate", "nodeType": "Action", "value": 0.0, "strength": 0.4, "active": false,
+      "it:action": { "innate": false, "goap": false, "proficiencyLevel": 1.0,
+        "physicalEffect": { "type": "Regurgitate", "consumeActionSchemaId": "it:concept/self-drink", "needSchemaId": "it:concept/thirst", "requiredContexts": [
+          { "schemaId": "it:concept/water-is-poison", "minValue": 0.1 },
+          { "schemaId": "it:concept/rational-knowledge", "minValue": 0.3 },
+          { "schemaId": "it:concept/fear-of-water", "minValue": 0.3 }
+        ] } }
+    },
+    {
+      "instanceId": "hines-thirst", "schemaId": "it:concept/thirst", "nodeType": "PriorInstinct", "value": 0.5, "valueVelocity": 0.03, "strength": 0.7, "active": true,
+      "it:priorInstinct": { "setPoint": 0.0, "brainRegion": "Hypothalamus", "isResource": false, "isMood": false, "overridableByMeme": true, "satisfiedByAbout": [] }
+    },
+    {
+      "instanceId": "hines-fear-of-water", "schemaId": "it:concept/fear-of-water", "nodeType": "PriorInstinct", "value": 0.0, "valueVelocity": 0.0, "strength": 1.0, "active": true,
+      "it:priorInstinct": { "setPoint": 0.0, "brainRegion": "Limbic", "isResource": false, "isMood": true, "overridableByMeme": false, "satisfiedByAbout": [] }
+    },
+    {
+      "instanceId": "hines-rational-knowledge", "schemaId": "it:concept/rational-knowledge", "nodeType": "Meme", "value": 0.7, "strength": 1.0, "active": true,
+      "it:meme": { "isBelief": false, "isIdentity": false, "isAntiMeme": false, "isAttentionFlood": false, "isMagic": false }
+    },
+    {
       "instanceId": "hines-attention",
       "schemaId": "it:concept/attention",
       "nodeType": "PriorInstinct",
@@ -56,5 +83,7 @@
       }
     }
   ],
-  "edges": []
+  "edges": [
+    { "edgeId": "hines-fear-to-vomit", "sourceInstanceId": "hines-fear-of-water", "targetInstanceId": "hines-vomit", "polarity": "Excitatory", "weight": 0.8, "learnable": false, "decayRatePerTick": 0.0, "learnType": "Classical", "evidence": { "coOccurrenceCount": 0, "lastCoOccurredAt": 0, "windowSec": 10.0 } }
+  ]
 }

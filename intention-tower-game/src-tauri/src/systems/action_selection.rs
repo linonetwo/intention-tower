@@ -83,7 +83,7 @@ impl System for ActionSelectionSystem {
                         .map_or(0.0, |cue| cue.value);
                     Some((
                         node.instance_id.clone(),
-                        (drive + cue_drive).clamp(0.0, 1.0),
+                        if graph.regurgitation_source(&node.instance_id).is_some_and(|source| source.executed_at < state.tick) { graph.regurgitation_drive(&node.instance_id) } else { (drive + cue_drive).clamp(0.0, 1.0) },
                     ))
                 })
                 .collect();
@@ -133,6 +133,8 @@ impl System for ActionSelectionSystem {
                 .collect();
 
             for action_id in &action_ids {
+                if graph.nodes.get(action_id).and_then(|n| n.action.as_ref()).is_some_and(|a| matches!(a.physical_effect, Some(crate::models::mind_node::ActionPhysicalEffect::Regurgitate { .. })))
+                    && graph.regurgitation_source(action_id).is_none_or(|source| source.executed_at >= state.tick) { continue; }
                 if exclusion_cues
                     .get(&(character_id.clone(), action_id.clone()))
                     .is_some_and(|cue| cue.is_none())
@@ -210,7 +212,7 @@ impl System for ActionSelectionSystem {
                     node.action
                         .as_ref()
                         .is_some_and(|action| action.physical_effect.is_some() && !action.selected)
-                }) && graph.learned_action_drive(action_id) >= 0.3
+                }) && (graph.learned_action_drive(action_id) >= 0.3 || (graph.regurgitation_source(action_id).is_some_and(|source| source.executed_at < state.tick) && graph.regurgitation_drive(action_id) >= 0.3))
                 {
                     graph.pending_action_request =
                         Some(crate::models::mind_graph::ActionExecutionRequest {

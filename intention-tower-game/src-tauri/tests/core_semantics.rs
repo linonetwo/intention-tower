@@ -45,6 +45,46 @@ fn command(
 }
 
 #[test]
+fn self_drink_regurgitation_requires_historical_conflict_and_cannot_reuse_water() {
+    use intention_tower_game_lib::models::mind_graph::ActionPhysicalOutcome;
+    use intention_tower_game_lib::systems::runner::SimulationRunner;
+    let runner = SimulationRunner::new();
+    let step_command = |world: &mut intention_tower_game_lib::models::world_state::WorldState, id: &str| {
+        let mut cmd = command(world, id); cmd.target_id = None;
+        world.pending_commands.push(cmd); runner.tick(world, 0.5);
+    };
+    let mut world = load_level_from_path(&level_dir("water-is-poison")).unwrap();
+    step_command(&mut world, "self-mind-stamp");
+    step_command(&mut world, "self-drink-water");
+    for _ in 0..3 { if world.items["hines-water"].quantity == 0.0 { break; } runner.tick(&mut world, 0.5); }
+    let drink = world.characters["hines"].mind_graph.action_episodes.iter().find(|e| e.action_schema_id == "it:concept/self-drink").expect("actual self drink").clone();
+    assert_eq!(world.items["hines-water"].quantity, 0.0);
+    assert!(world.characters["hines"].mind_graph.regurgitation_source("hines-vomit").is_some());
+    let mut saturated = world.clone();
+    saturated.characters.get_mut("hines").unwrap().mind_graph.nodes.values_mut().find(|n| n.schema_id == "it:concept/thirst").unwrap().value = 1.0;
+    assert!(saturated.characters["hines"].mind_graph.regurgitation_source("hines-vomit").is_none());
+    runner.tick(&mut saturated, 0.5);
+    assert_eq!(saturated.progress.status, intention_tower_game_lib::models::progress::LevelStatus::Lost);
+    assert!(!world.characters["hines"].mind_graph.action_episodes.iter().any(|e| matches!(e.physical_outcome, Some(ActionPhysicalOutcome::Regurgitated { .. }))));
+    for _ in 0..3 { runner.tick(&mut world, 0.5); }
+    let graph = &world.characters["hines"].mind_graph;
+    let vomit = graph.action_episodes.iter().find(|e| matches!(e.physical_outcome, Some(ActionPhysicalOutcome::Regurgitated { .. }))).expect("later physical regurgitation");
+    assert!(vomit.executed_at > drink.executed_at);
+    assert!(graph.regurgitation_source("hines-vomit").is_none());
+    for _ in 0..3 { runner.tick(&mut world, 0.5); }
+    assert_eq!(world.items["hines-water"].quantity, 0.0);
+    assert_eq!(world.characters["hines"].mind_graph.action_episodes.iter().filter(|e| matches!(e.physical_outcome, Some(ActionPhysicalOutcome::Regurgitated { .. }))).count(), 1);
+    let mut control = load_level_from_path(&level_dir("water-is-poison")).unwrap();
+    step_command(&mut control, "self-drink-water");
+    for _ in 0..3 { if control.items["hines-water"].quantity == 0.0 { break; } runner.tick(&mut control, 0.5); }
+    assert_eq!(control.items["hines-water"].quantity, 0.0);
+    // A later stamp must not rewrite the drink's absent historical fear.
+    control.progress.status = intention_tower_game_lib::models::progress::LevelStatus::InProgress;
+    step_command(&mut control, "self-mind-stamp");
+    assert!(control.characters["hines"].mind_graph.regurgitation_source("hines-vomit").is_none());
+}
+
+#[test]
 fn bread_choices_use_real_offer_receipts_and_only_eating_relivers_hunger() {
     use intention_tower_game_lib::models::mind_graph::ActionPhysicalOutcome;
     use intention_tower_game_lib::models::mind_node::OfferedItemDecision;

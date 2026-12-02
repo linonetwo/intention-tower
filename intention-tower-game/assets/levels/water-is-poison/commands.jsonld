@@ -3,6 +3,19 @@
   "@id": "it:level/water-is-poison/commands",
   "commands": [
     {
+      "commandId": "self-drink-water", "label": "command.self-drink-water.label", "targeting": "NoTarget",
+      "preconditions": [{ "type": "ActorIs", "characterIds": ["hines"] }],
+      "effects": [{ "type": "SpawnObservation", "schemaId": "it:concept/prepare-self-drink", "modality": "Visual", "about": "it:entity/hines-water", "ttl": 10, "strength": 0.8, "targetCharacterId": "hines" }]
+    },
+    {
+      "commandId": "self-mind-stamp", "label": "command.self-mind-stamp.label", "targeting": "NoTarget",
+      "preconditions": [{ "type": "ActorIs", "characterIds": ["hines"] }],
+      "effects": [
+        { "type": "InjectMeme", "memeSchemaId": "it:concept/water-is-poison", "targetCharacterId": "hines", "meme": { "bindingSites": ["it:concept/rational-knowledge", "it:concept/thirst"], "isBelief": true, "overridesInstinct": ["it:concept/thirst"], "conflictResolution": "BeliefWins", "resilience": 0.98 } },
+        { "type": "ModifyNodeValue", "schemaId": "it:concept/fear-of-water", "delta": 0.8, "targetCharacterId": "hines" }
+      ]
+    },
+    {
       "commandId": "activate-mind-stamp",
       "label": "command.activate-mind-stamp.label",
       "hotkey": "1",

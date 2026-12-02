@@ -64,12 +64,25 @@ impl System for ActionExecutionSystem {
                     };
                     live.as_ref() == Some(stimulus)
                 }
-                None => graph.learned_action_drive(&request.action_id) >= 0.3,
+                None => (graph.regurgitation_source(&request.action_id).is_some_and(|source| source.executed_at < state.tick) && graph.regurgitation_drive(&request.action_id) >= 0.3) || graph.learned_action_drive(&request.action_id) >= 0.3,
             };
             if !valid_request {
                 continue;
             }
             let effect = action.action.as_ref().unwrap().physical_effect.clone();
+            if let Some(ActionPhysicalEffect::Regurgitate { need_schema_id, .. }) = effect.as_ref() {
+                let Some(source) = graph.regurgitation_source(&request.action_id).filter(|e| e.executed_at < state.tick).cloned() else { continue; };
+                let Some(ActionPhysicalOutcome::OfferedItem { item_id, need_before: before_drink, need_after: after_drink, .. }) = source.physical_outcome else { continue; };
+                let graph = &mut state.characters.get_mut(&char_id).unwrap().mind_graph;
+                let Some(need) = graph.nodes.values_mut().find(|n| n.schema_id == *need_schema_id && n.node_type == NodeType::PriorInstinct && n.prior_instinct.as_ref().is_some_and(|p| !p.is_resource) && n.value.is_finite()) else { continue; };
+                let before = need.value;
+                let after = (before + before_drink - after_drink).clamp(0.0, 1.0);
+                if after <= before { continue; }
+                need.value = after;
+                state.pending_events.push(WorldEvent::NodeValueChanged { character_id: char_id.clone(), instance_id: need.instance_id.clone(), old_value: before, new_value: after });
+                motor_results.insert(char_id, (request.action_id, None, ActionPhysicalOutcome::Regurgitated { consume_action_id: source.action_id, consumed_at: source.executed_at, item_id, need_schema_id: need_schema_id.clone(), need_before: before, need_after: after }));
+                continue;
+            }
             if matches!(effect, Some(ActionPhysicalEffect::OfferedItem { .. })) {
                 if stimulus.is_none()
                     || state.progress.status != crate::models::progress::LevelStatus::InProgress
@@ -153,6 +166,7 @@ impl System for ActionExecutionSystem {
                 decision,
                 need_schema_id,
                 relief,
+                ..
             }) = effect.as_ref()
             {
                 let quantity_before = state.items[item_id].quantity;
@@ -362,6 +376,14 @@ impl System for ActionExecutionSystem {
                     })
                     .collect();
                 contexts.sort_by(|a, b| a.instance_id.cmp(&b.instance_id));
+                if matches!(motor_result, Some((_, _, ActionPhysicalOutcome::OfferedItem { .. }))) {
+                    let required: Vec<_> = graph.nodes.values().filter_map(|n| n.action.as_ref()?.physical_effect.as_ref()).filter_map(|effect| match effect {
+                        ActionPhysicalEffect::Regurgitate { consume_action_schema_id, required_contexts, .. } if *consume_action_schema_id == action_schema_id => Some(required_contexts), _ => None,
+                    }).flatten().collect();
+                    for node in graph.nodes.values().filter(|n| required.iter().any(|r| r.schema_id == n.schema_id)) {
+                        if !contexts.iter().any(|c| c.instance_id == node.instance_id) { contexts.push(ActionContext { instance_id: node.instance_id.clone(), schema_id: node.schema_id.clone(), value: node.value }); }
+                    }
+                }
                 let recent_prompt = graph
                     .last_external_observation_at
                     .is_some_and(|tick| state.tick.saturating_sub(tick) <= 10);

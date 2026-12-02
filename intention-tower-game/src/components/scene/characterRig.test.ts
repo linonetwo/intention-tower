@@ -44,6 +44,24 @@ describe('shared humanoid-v1 authored rig', () => {
     expect(sampleCharacterPose('climb', .5, 1).leftArm.upper).toBeLessThan(-100);
     expect(sampleCharacterPose('stairs', .5, 1).torso).toBeLessThan(0);
   });
+  it('braces the mouth and abdomen, folds forward on planted feet, and recovers', () => {
+    const origin = { x: 0, y: 0 };
+    for (const sitting of [0, 1]) {
+      const idle = sampleCharacterPose('idle', 0, 0, sitting);
+      for (const p of [0, .15, .4, .65, .9, 1]) {
+        const pose = sampleCharacterPose('vomit', p, 0, sitting);
+        for (const side of ['leftLeg', 'rightLeg'] as const)
+          expect(limbEndpoint(pose.hip, pose[side], 46, 50)).toEqual(limbEndpoint(idle.hip, idle[side], 46, 50));
+        if (p === .4) {
+          expect(pose.torso).toBeGreaterThan(35);
+          expect(limbEndpoint(origin, pose.leftArm, 39, 39).y).toBeLessThan(-80);
+          expect(limbEndpoint(origin, pose.rightArm, 39, 39).y).toBeGreaterThan(-45);
+        }
+        if (p === 0 || p === 1) expect(pose).toEqual(idle);
+        expect(sampleCharacterPose('vomit', p, 9, sitting, true)).toEqual(idle);
+      }
+    }
+  });
   it('retargets 65ms walk updates from the rendered point without restarting gait, then snaps resets', () => {
     const player = createPlayback({ x: 100, y: 300 }, false, 'right', 0);
     const motion: SceneMotion = { sequence: 1, clip: 'walk', startedAt: 0, durationMs: 180, from: { x: 100, y: 300 }, to: { x: 118, y: 300 }, fromPosture: 'standing', toPosture: 'standing', facing: 'right' };

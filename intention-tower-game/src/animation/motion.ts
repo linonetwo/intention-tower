@@ -1,6 +1,6 @@
 import type { CharacterPosture, WorldEvent, WorldState } from '../types/backend';
 
-export type MotionClip = 'idle' | 'walk' | 'sit-down' | 'stand-up' | 'stairs' | 'climb' | 'observe' | 'interact' | 'speak' | 'offer' | 'eat' | 'drink' | 'work' | 'celebrate' | 'recoil';
+export type MotionClip = 'idle' | 'walk' | 'sit-down' | 'stand-up' | 'stairs' | 'climb' | 'observe' | 'interact' | 'speak' | 'offer' | 'eat' | 'drink' | 'vomit' | 'work' | 'celebrate' | 'recoil';
 export interface MotionPoint { x: number; y: number }
 export interface SceneMotion {
   sequence: number;
@@ -49,7 +49,7 @@ actions('recoil', 'give-up break-free suicide-attempt vomit refuse-water');
 actions('eat', 'eat eat-dry-food');
 actions('drink', 'drink');
 
-const durations: Partial<Record<MotionClip, number>> = { 'sit-down': 350, 'stand-up': 350, observe: 700, interact: 650, speak: 800, offer: 800, eat: 900, drink: 900, work: 1000, celebrate: 650, recoil: 500 };
+const durations: Partial<Record<MotionClip, number>> = { 'sit-down': 350, 'stand-up': 350, observe: 700, interact: 650, speak: 800, offer: 800, eat: 900, drink: 900, vomit: 1400, work: 1000, celebrate: 650, recoil: 500 };
 
 /** Pure presentation reduction: snapshots remain authoritative; only this response's events execute. */
 export function deriveSceneMotions(before: WorldState | null, after: WorldState, events: WorldEvent[], previous: Record<string, SceneMotion>, now: number, options: AcceptWorldOptions = {}): Record<string, SceneMotion> {
@@ -87,10 +87,21 @@ export function deriveSceneMotions(before: WorldState | null, after: WorldState,
       const { character_id, instance_id } = event.ActionExecuted;
       const node = after.characters[character_id]?.mind_graph.nodes[instance_id] ?? before.characters[character_id]?.mind_graph.nodes[instance_id];
       const outcome = after.characters[character_id]?.mind_graph.action_episodes?.find(episode => episode.action_id === instance_id && episode.executed_at === event.ActionExecuted.executed_at)?.physical_outcome;
-      const offered = node?.action?.physical_effect?.type === 'OfferedItem';
-      const clip = offered
-        ? outcome?.type === 'OfferedItem' ? outcome.decision === 'Decline' ? 'recoil' : outcome.quantity_after < outcome.quantity_before && outcome.need_after < outcome.need_before ? actionClips[node!.schema_id] : undefined : undefined
-        : node && actionClips[node.schema_id];
+      if (outcome?.type === 'Regurgitated') {
+        emit(character_id, 'vomit', null, 4);
+        continue;
+      }
+      if (node?.action?.physical_effect?.type === 'OfferedItem') {
+        if (outcome?.type === 'OfferedItem') {
+          if (outcome.decision === 'Decline') emit(character_id, 'recoil');
+          else if (outcome.quantity_after < outcome.quantity_before && outcome.need_after < outcome.need_before) {
+            const clip = node.schema_id === 'it:concept/self-drink' ? 'drink' : actionClips[node.schema_id];
+            if (clip) emit(character_id, clip);
+          }
+        }
+        continue;
+      }
+      const clip = node && actionClips[node.schema_id];
       if (clip) emit(character_id, clip);
     } else if ('NodeActivated' in event) {
       const { character_id, instance_id } = event.NodeActivated;
