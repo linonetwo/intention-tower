@@ -51,7 +51,7 @@ def sheets():
     result = {}
     names = ['idle','walk-1','walk-2','walk-3','walk-4','sit']
     for identity in ['student-male','teacher','researcher']:
-        w,h,c,rows = load(ROOT/f'{identity}-sheet.png')
+        w,h,c,rows = load(Path(__file__).resolve().parents[2] / f'docs/art/source/gpt-image-2-pack/sideview/{identity}-sheet.png')
         assert c == 4
         projection = [sum(rows[y][x*4+3]>48 for y in range(h)) for x in range(w)]
         occupied = [x for x,n in enumerate(projection) if n>4]
@@ -90,7 +90,7 @@ def sheets():
             frames.append({'name':names[index],'file':framepath.name,'rect':[index*canvas_w,0,canvas_w,canvas_h], 'anchor':[canvas_w/2,700],'sourceBounds':[left,top,right-left,bottom-top]})
         atlaspath=ROOT/f'{identity}-atlas.png'
         save(atlaspath,canvas_w*6,canvas_h,4,atlas)
-        result[identity]={'source':f'{identity}-sheet.png','atlas':atlaspath.name,'size':[canvas_w*6,canvas_h],'cellSize':[canvas_w,canvas_h],'anchor':[192,700],'facing':'right','alphaRange':[alpha_min,alpha_max],'frames':frames,'animations':{'idle':[0],'walk':[1,2,3,4],'sit':[5]},'walkFps':7}
+        result[identity]={'sourceFile':f'docs/art/source/gpt-image-2-pack/sideview/{identity}-sheet.png','atlas':atlaspath.name,'size':[canvas_w*6,canvas_h],'cellSize':[canvas_w,canvas_h],'anchor':[192,700],'facing':'right','alphaRange':[alpha_min,alpha_max],'frames':frames,'animations':{'idle':[0],'walk':[1,2,3,4],'sit':[5]},'walkFps':7}
         print(identity,groups,'alpha',alpha_min,alpha_max)
     return result
 

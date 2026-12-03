@@ -96,6 +96,31 @@ describe('backend-driven game store', () => {
     api.loadSave.mockReset();
   });
 
+  it('installs levels and saves atomically and discards commands from the previous selection', async () => {
+    api.loadLevel.mockResolvedValue(world());
+    await gameStore.getState().loadLevel('pavlov');
+    let resolveOld!: (commands: CommandDef[]) => void;
+    api.listCommands.mockImplementationOnce(() => new Promise<CommandDef[]>(resolve => { resolveOld = resolve; }));
+    const pending = gameStore.getState().refreshCommands();
+    const next = world();
+    next.level_id = 'other';
+    next.default_actor_id = 'other-actor';
+    next.default_target_id = null;
+    next.characters = { 'other-actor': { ...next.characters.pavlov, id: 'other-actor' } };
+    const seen: Array<{ level: string | null; world: string | undefined; actor: string | null; commands: CommandDef[] }> = [];
+    const unsubscribe = gameStore.subscribe(s => seen.push({ level: s.currentLevelId, world: s.worldState?.level_id, actor: s.selectedActorId, commands: s.availableCommands }));
+    api.loadSave.mockResolvedValue(next);
+    api.listCommands.mockResolvedValueOnce([]);
+    await gameStore.getState().loadSave('other-tick1');
+    resolveOld([command]);
+    await pending;
+    unsubscribe();
+    const installed = seen.filter(s => s.world === 'other');
+    expect(installed.length).toBeGreaterThan(0);
+    for (const state of installed) expect(state).toEqual({ level: 'other', world: 'other', actor: 'other-actor', commands: [] });
+    expect(gameStore.getState().availableCommands).toEqual([]);
+  });
+
   it('mirrors an authoritative micro-control movement snapshot', async () => {
     api.loadLevel.mockResolvedValue(world());
     await gameStore.getState().loadLevel('pavlov');

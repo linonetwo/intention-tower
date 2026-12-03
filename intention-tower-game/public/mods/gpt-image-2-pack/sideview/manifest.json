@@ -326,7 +326,7 @@
   },
   "characters": {
     "student-male": {
-      "source": "student-male-sheet.png",
+      "sourceFile": "docs/art/source/gpt-image-2-pack/sideview/student-male-sheet.png",
       "atlas": "student-male-atlas.png",
       "size": [
         2304,
@@ -484,7 +484,7 @@
       "walkFps": 7
     },
     "teacher": {
-      "source": "teacher-sheet.png",
+      "sourceFile": "docs/art/source/gpt-image-2-pack/sideview/teacher-sheet.png",
       "atlas": "teacher-atlas.png",
       "size": [
         2304,
@@ -642,7 +642,7 @@
       "walkFps": 7
     },
     "researcher": {
-      "source": "researcher-sheet.png",
+      "sourceFile": "docs/art/source/gpt-image-2-pack/sideview/researcher-sheet.png",
       "atlas": "researcher-atlas.png",
       "size": [
         2304,
@@ -800,7 +800,7 @@
       "walkFps": 7
     },
     "cat": {
-      "source": "animals/cat-sheet.png",
+      "sourceFile": "docs/art/source/gpt-image-2-pack/sideview/animals/cat-sheet.png",
       "atlas": "animals/cat-atlas.png",
       "size": [
         2202,
@@ -958,7 +958,7 @@
       "walkFps": 7
     },
     "dog": {
-      "source": "animals/dog-sheet.png",
+      "sourceFile": "docs/art/source/gpt-image-2-pack/sideview/animals/dog-sheet.png",
       "atlas": "animals/dog-atlas.png",
       "size": [
         2280,
@@ -1116,7 +1116,7 @@
       "walkFps": 7
     },
     "gosling": {
-      "source": "animals/gosling-sheet.png",
+      "sourceFile": "docs/art/source/gpt-image-2-pack/sideview/animals/gosling-sheet.png",
       "atlas": "animals/gosling-atlas.png",
       "size": [
         2160,

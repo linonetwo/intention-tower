@@ -15,7 +15,6 @@ export interface SceneMotion {
   facing: 'left' | 'right';
 }
 export interface AcceptWorldOptions {
-  resetMotions?: boolean;
   traversal?: { characterId: string; kind: 'stairs' | 'ladder'; from: MotionPoint; via: MotionPoint; to: MotionPoint };
 }
 
@@ -58,7 +57,7 @@ const durations: Partial<Record<MotionClip, number>> = { 'sit-down': 350, 'stand
 
 /** Pure presentation reduction: snapshots remain authoritative; only this response's events execute. */
 export function deriveSceneMotions(before: WorldState | null, after: WorldState, events: WorldEvent[], previous: Record<string, SceneMotion>, now: number, options: AcceptWorldOptions = {}): Record<string, SceneMotion> {
-  if (!before || options.resetMotions || before.level_id !== after.level_id) return {};
+  if (!before || before.level_id !== after.level_id) return {};
   const result: Record<string, SceneMotion> = {};
   const actorLocalLayers = Boolean(before.scene?.layered_world || after.scene?.layered_world || Object.keys(before.layered_world ?? {}).length || Object.keys(after.layered_world ?? {}).length);
   const changedLayer = (id: string) => actorLocalLayers
