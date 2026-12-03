@@ -23,6 +23,52 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.useRealTimers(); });
 
 describe('continuous multi-room scene', () => {
+  it('keeps a detached board body at its authored feet, then leaves an empty place on removal', () => {
+    const guard = 'enemy-target', player = 'player-agent';
+    const world = makeWorld();
+    world.level_id = 'trigger-addiction';
+    world.default_actor_id = player;
+    world.characters = { [player]: person(player, 280), [guard]: person(guard, 405) };
+    world.character_rooms = { [player]: 'lab', [guard]: 'lab' };
+    world.scene!.portals = [];
+    world.layered_world = { [guard]: { context_id: 'base', stack: [] } } as unknown as WorldState['layered_world'];
+    const manifest = modAssetsStore.getState().manifest!;
+    modAssetsStore.setState({ manifest: { ...manifest, paperDoll: { ...manifest.paperDoll!, characters: { [guard]: { headId: 'boy', outfitId: 'teal' } } } } });
+    gameStore.setState({ worldState: world, selectedActorId: player, selectedTargetId: guard, currentLevelId: world.level_id });
+    render(<GameScene width={390} height={844} />);
+    const marker = screen.getByTestId(`scene-board-body-${guard}`);
+    const left = marker.style.left, top = marker.style.top;
+    expect(marker.dataset.phase).toBe('awake');
+    expect(screen.getByTestId(`scene-character-rig-${guard}`)).toBeTruthy();
+    const below = structuredClone(world);
+    below.layered_world![guard].stack = [{ context_id: 'base', room_id: 'lab', position: { ...world.characters[guard].position }, entered_at_tick: 5 }];
+    below.characters[guard].position = { x: 985, y: 300 };
+    below.character_rooms![guard] = 'pantry';
+    act(() => gameStore.setState({ worldState: below }));
+    expect(marker.dataset.phase).toBe('absent');
+    expect([marker.style.left, marker.style.top]).toEqual([left, top]);
+    expect(screen.getByTestId(`scene-character-rig-board-body-${guard}`).dataset.outfit).toBe('teal');
+    expect(screen.queryByTestId(`scene-character-${guard}`)).toBeNull();
+    expect(marker.querySelector('button')).toBeNull();
+    fireEvent.click(screen.getByTestId('scene-board-view'));
+    expect(screen.getByTestId(`scene-character-rig-${guard}`)).toBeTruthy();
+    expect(screen.queryByTestId(`scene-board-body-${guard}`)).toBeNull();
+    const guardImage = screen.getByTestId(`scene-character-${guard}`) as HTMLButtonElement;
+    expect(guardImage.disabled).toBe(true);
+    fireEvent.click(guardImage);
+    expect(gameStore.getState()).toMatchObject({ selectedActorId: player, selectedTargetId: guard });
+    expect(screen.getByTestId('scene-selected-info').querySelectorAll('button')).toHaveLength(1);
+    expect(screen.queryByTestId('scene-wardrobe')).toBeNull();
+    expect(screen.queryByTestId('scene-move-left')).toBeNull();
+    fireEvent.click(screen.getByTestId('scene-board-view'));
+    expect(gameStore.getState()).toMatchObject({ selectedActorId: player, selectedTargetId: guard });
+    const erased = structuredClone(below);
+    erased.layered_world![guard].board_piece_erased_at = 6;
+    act(() => gameStore.setState({ worldState: erased }));
+    expect(screen.getByTestId(`scene-board-body-${guard}`).dataset.phase).toBe('removed');
+    expect(screen.queryByTestId(`scene-character-rig-board-body-${guard}`)).toBeNull();
+    expect(screen.getByTestId(`scene-character-${player}`)).toBeTruthy();
+  });
   it('covers all six mobile layer backgrounds without resizing the cast or clipping an open notebook', () => {
     const floors = [692, 697, 726, 766, 719, 848];
     const world = makeWorld();

@@ -17,7 +17,7 @@ export function useReducedMotion() {
 
 export function CharacterRig({ doll, characterId, revision, pose, clip, facing, onError, height, reducedMotion }: {
   doll: ResolvedPaperDoll; characterId: string; revision: number; pose: CharacterPose; clip: MotionClip; reducedMotion: boolean;
-  facing: 'left' | 'right'; onError: () => void; height: number;
+  facing: 'left' | 'right'; onError?: () => void; height: number;
 }) {
   const overlap = HUMANOID_RIG.jointOverlap;
   const image = (src: string | undefined, name: string, width: number, height: number, left: number, top: number) =>
@@ -32,7 +32,7 @@ export function CharacterRig({ doll, characterId, revision, pose, clip, facing, 
       </span>
     </span>;
   const parts = doll.parts;
-  useEffect(() => { if (!doll.headSrc || !parts || Object.values(parts).some(src => !src)) onError(); }, [doll, parts, onError]);
+  useEffect(() => { if (!doll.headSrc || !parts || Object.values(parts).some(src => !src)) onError?.(); }, [doll, parts, onError]);
   if (!parts) return null;
   return <span data-testid={`scene-character-rig-${characterId}`} data-rig="humanoid-v1" data-outfit={doll.outfitId} data-head={doll.headId}
     data-pose={clip} data-reduced-motion={reducedMotion} style={{ position: 'absolute', width: '100%', height: '100%', left: 0, top: 0 }}>

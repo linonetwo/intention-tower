@@ -17,6 +17,8 @@ impl System for ActionSelectionSystem {
     fn run(&self, state: &mut WorldState, _dt: f64) {
         let exclusion_cues: std::collections::BTreeMap<_, _> = state.characters.iter().flat_map(|(id, c)| c.mind_graph.nodes.values().filter(|n| n.action.as_ref().is_some_and(|a| matches!(a.physical_effect, Some(crate::models::mind_node::ActionPhysicalEffect::SocialExclusion { .. })))).map(|n| ((id.clone(), n.instance_id.clone()), crate::models::social::exclusion_stimulus(state, id, &n.instance_id))).collect::<Vec<_>>()).collect();
         let items = &state.items;
+        let depths: std::collections::BTreeMap<_, _> = state.characters.keys()
+            .map(|id| (id.clone(), crate::layered_world::depth(state, id))).collect();
         for character in state.characters.values_mut() {
             let character_id = character.id.clone();
             let graph = &mut character.mind_graph;
@@ -34,6 +36,9 @@ impl System for ActionSelectionSystem {
                 })
                 .filter_map(|node| {
                     if node.action.as_ref().is_some_and(|a| a.graph_driven) {
+                        if node.reality_layer != depths[&character_id] {
+                            return Some((node.instance_id.clone(), 0.0));
+                        }
                         let drive = if graph.action_stimulus(&node.instance_id, state.tick).is_some() {
                             graph.edges.values().filter(|edge| edge.target_instance_id == node.instance_id)
                                 .filter_map(|edge| graph.nodes.get(&edge.source_instance_id)

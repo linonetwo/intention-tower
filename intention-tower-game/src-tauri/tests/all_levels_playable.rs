@@ -785,38 +785,7 @@ fn play_scenario(level_id: &str, world: &mut WorldState, runner: &SimulationRunn
             }
         }
         "trigger-addiction" => {
-            act(
-                world,
-                runner,
-                "player-agent",
-                Some("enemy-target"),
-                "hack-bci",
-                1,
-            );
-            act(
-                world,
-                runner,
-                "player-agent",
-                Some("enemy-target"),
-                "inject-game-meme",
-                1,
-            );
-            act(
-                world,
-                runner,
-                "player-agent",
-                Some("enemy-target"),
-                "boost-virtual-reward",
-                1,
-            );
-            act(
-                world,
-                runner,
-                "player-agent",
-                Some("enemy-target"),
-                "attack-body",
-                1,
-            );
+            trigger_story_route(world, runner);
         }
         "water-is-poison" => {
             use intention_tower_game_lib::models::mind_graph::ActionPhysicalOutcome;
@@ -920,6 +889,60 @@ fn teen_invitation(world: &mut WorldState, runner: &SimulationRunner) -> String 
     assert_eq!(world.characters["addict-teen"].mind_graph.action_episodes.len(), before + 1,
         "the losing option cannot act on the same already-settled opportunity");
     chosen
+}
+
+fn trigger_story_route(world: &mut WorldState, runner: &SimulationRunner) {
+    let target = Some("enemy-target");
+    let root = world.characters["enemy-target"].position.clone();
+    act(world, runner, "player-agent", target, "present-story-token", 1);
+    for _ in 0..3 { runner.tick(world, 0.5); }
+    assert!(world.characters["enemy-target"].mind_graph.action_episodes.iter()
+        .any(|e| e.action_schema_id == "it:concept/guard-post" && e.stimulus.is_some()));
+    assert!(world.layered_world["enemy-target"].stack.is_empty());
+    act(world, runner, "player-agent", target, "cast-game-meme", 1);
+    assert!(world.layered_world["enemy-target"].stack.is_empty(), "meaning edits do not fabricate an action or layer entry");
+    act(world, runner, "player-agent", target, "present-story-token", 1);
+    for _ in 0..3 { runner.tick(world, 0.5); }
+    let state = &world.layered_world["enemy-target"];
+    assert_eq!(state.stack.len(), 1);
+    assert_eq!(state.stack[0].position.x, root.x);
+    assert_eq!(state.stack[0].position.y, root.y);
+    assert_eq!(state.stack[0].room_id, "base-board");
+    assert_eq!(world.character_rooms["enemy-target"], "game-story");
+    assert_eq!(world.character_rooms["player-agent"], "base-board");
+    assert!(intention_tower_game_lib::layered_world::narrative_immersion(world, "enemy-target", "it:concept/play-game"));
+    let before = world.characters["enemy-target"].mind_graph.action_episodes.len();
+    for _ in 0..15 { runner.tick(world, 0.5); }
+    assert_eq!(world.characters["enemy-target"].mind_graph.action_episodes.len(), before,
+        "a consciousness in the story cannot execute its root guard action");
+    let mut wrong_layer = world.clone();
+    wrong_layer.scene.layered_world.as_mut().unwrap().contexts[0].entry_item_id = Some("story-token".into());
+    wrong_layer.characters.get_mut("player-agent").unwrap().position.x = 405.0;
+    intention_tower_game_lib::layered_world::apply(&mut wrong_layer, "player-agent", None,
+        &intention_tower_game_lib::models::commands::CommandEffect::EnterLayer).unwrap();
+    assert!(intention_tower_game_lib::layered_world::erase_board_piece(&mut wrong_layer,
+        "player-agent", "enemy-target", "it:concept/play-game").is_err());
+    assert!(world.layered_world["enemy-target"].board_piece_erased_at.is_none());
+    act(world, runner, "player-agent", target, "erase-board-piece", 1);
+    assert_eq!(world.characters["enemy-target"].mind_graph.find_by_schema("it:concept/health").unwrap().value, 0.0);
+    assert!(world.layered_world["enemy-target"].board_piece_erased_at.is_some());
+    assert_eq!(world.progress.status, LevelStatus::Won);
+    intention_tower_game_lib::layered_world::validate_world(world).unwrap();
+}
+
+#[test]
+fn trigger_story_requires_actual_target_immersion_before_board_erasure() {
+    let mut world = load_level_from_path(&levels_dir().join("trigger-addiction")).unwrap();
+    let runner = SimulationRunner::new();
+    for (actor, target) in [("player-agent", "enemy-target"), ("player-agent", "player-agent"), ("enemy-target", "player-agent")] {
+        let effects = world.command_defs.iter().find(|c| c.command_id == "erase-board-piece").unwrap().effect_templates.clone();
+        world.pending_commands.push(CommandDTO { command_id: "erase-board-piece".into(), actor_id: actor.into(), target_id: Some(target.into()), effects });
+        let events = runner.tick(&mut world, 0.5);
+        assert!(events.iter().any(|e| matches!(e, WorldEvent::CommandRejected { command_id, .. } if command_id == "erase-board-piece")));
+        assert_eq!(world.characters["enemy-target"].mind_graph.find_by_schema("it:concept/health").unwrap().value, 1.0);
+        assert!(world.layered_world["enemy-target"].board_piece_erased_at.is_none());
+    }
+    trigger_story_route(&mut world, &runner);
 }
 
 fn teen_choice_route(world: &mut WorldState, runner: &SimulationRunner) -> WorldState {

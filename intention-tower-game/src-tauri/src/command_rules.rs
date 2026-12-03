@@ -117,13 +117,16 @@ pub fn command_available(
     if target_id.is_some_and(|id| !world.characters.contains_key(id)) {
         return false;
     }
-    if target_id.is_some_and(|id| !world.same_room(actor_id, id)) {
+    let board_piece_effect = !command.effect_templates.is_empty() && command.effect_templates.iter()
+        .all(|effect| matches!(effect, CommandEffect::EraseBoardPiece { .. }));
+    if target_id.is_some_and(|id| !world.same_room(actor_id, id)) && !board_piece_effect {
         return false;
     }
     if command.effect_templates.iter().any(|effect| {
         matches!(
             effect,
             CommandEffect::EnterLayer
+                | CommandEffect::EraseBoardPiece { .. }
                 | CommandEffect::ExitLayer
                 | CommandEffect::ObserveLayer
                 | CommandEffect::CompareLayers

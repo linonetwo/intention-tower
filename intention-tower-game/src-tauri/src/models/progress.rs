@@ -25,6 +25,7 @@ pub enum LevelStatus {
     rename_all_fields = "camelCase"
 )]
 pub enum LevelCondition {
+    NarrativeImmersion { character_id: String, action_schema_id: String, #[serde(default)] body_erased: bool },
     StableActionChoice {
         character_id: String,
         stimulus_schema_id: String,
@@ -202,6 +203,11 @@ pub struct SocialExclusionFilter {
 impl LevelCondition {
     pub fn evaluate(&self, world: &WorldState) -> bool {
         match self {
+            Self::NarrativeImmersion { character_id, action_schema_id, body_erased } =>
+                crate::layered_world::narrative_immersion(world, character_id, action_schema_id)
+                    && (!body_erased || world.layered_world.get(character_id).is_some_and(|s|
+                        s.board_piece_erased_at.is_some_and(|at| at >= s.stack[0].entered_at_tick)
+                            && world.characters[character_id].mind_graph.find_by_schema("it:concept/health").is_some_and(|n| n.value == 0.0))),
             Self::StableActionChoice { character_id, stimulus_schema_id, initial_action_schema_id, chosen_action_schema_id, min_count } =>
                 world.characters.get(character_id).is_some_and(|character| {
                     let mut baseline = false;

@@ -143,6 +143,8 @@
     "smart-cat": "/mods/gpt-image-2-pack/sideview/cat-room.png",
     "the-wave": "/mods/gpt-image-2-pack/sideview/classroom.png",
     "trigger-addiction": "/mods/gpt-image-2-pack/sideview/rooms/trigger-addiction.png",
+    "narrative_board": "/mods/gpt-image-2-pack/sideview/rooms/trigger-addiction.png",
+    "narrative_game": "/mods/gpt-image-2-pack/sideview/rooms/narrative-game.webp",
     "water-is-poison": "/mods/gpt-image-2-pack/sideview/rooms/water-is-poison.png",
     "pavlov_lab": "/mods/gpt-image-2-pack/sideview/research-room.png",
     "pavlov_pantry": "/mods/gpt-image-2-pack/sideview/pavlov-pantry.png",
@@ -1074,6 +1076,16 @@
       "width": 1536,
       "height": 1024,
       "floorY": 753
+    },
+    "narrative_board": {
+      "width": 1536,
+      "height": 1024,
+      "floorY": 753
+    },
+    "narrative_game": {
+      "width": 1536,
+      "height": 1024,
+      "floorY": 785
     },
     "water-is-poison": {
       "width": 1536,
@@ -2463,13 +2475,13 @@
         "height": 150
       },
       "it:entity/player-agent": {
-        "headId": "student-boy",
-        "outfitId": "teal",
+        "headId": "student-girl",
+        "outfitId": "student",
         "height": 150
       },
       "player-agent": {
-        "headId": "student-boy",
-        "outfitId": "teal",
+        "headId": "student-girl",
+        "outfitId": "student",
         "height": 150
       },
       "it:entity/ally-agent": {
@@ -2483,12 +2495,12 @@
         "height": 150
       },
       "it:entity/enemy-target": {
-        "headId": "student-boy",
+        "headId": "teacher",
         "outfitId": "teal",
         "height": 150
       },
       "enemy-target": {
-        "headId": "student-boy",
+        "headId": "teacher",
         "outfitId": "teal",
         "height": 150
       },

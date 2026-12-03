@@ -17,8 +17,8 @@ pub struct LayerContext {
     pub arrival_room: String,
     pub entry_item_id: Option<String>,
     pub return_item_id: Option<String>,
-    pub cue_item_id: String,
-    pub cue_fact: String,
+    pub cue_item_id: Option<String>,
+    pub cue_fact: Option<String>,
 }
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -27,10 +27,15 @@ pub struct LayeredConfig {
     /// Ordered root-to-leaf; a terminal in context N enters context N+1 only.
     pub contexts: Vec<LayerContext>,
     pub interaction_range: f64,
-    pub need_schema_id: String,
-    pub meal_item_id: String,
-    pub need_relief: f64,
-    pub need_max: f64,
+    pub need_schema_id: Option<String>,
+    pub meal_item_id: Option<String>,
+    pub need_relief: Option<f64>,
+    pub need_max: Option<f64>,
+}
+
+fn physical_need(config: &LayeredConfig) -> Option<(&str, &str, f64, f64)> {
+    Some((config.need_schema_id.as_deref()?, config.meal_item_id.as_deref()?,
+        config.need_relief?, config.need_max?))
 }
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ReturnFrame {
@@ -70,6 +75,8 @@ pub struct NeedReceipt {
 }
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct LayerTransition {
+    #[serde(default)]
+    pub source_action_id: Option<String>,
     pub sequence: u64,
     pub kind: String,
     pub from_context_id: String,
@@ -82,6 +89,8 @@ pub struct LayerTransition {
 }
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct LayeredState {
+    #[serde(default)]
+    pub board_piece_erased_at: Option<u64>,
     #[serde(default)]
     pub next_sequence: u64,
     pub context_id: String,
@@ -124,6 +133,44 @@ pub fn depth(world: &WorldState, actor: &str) -> u8 {
     context(world, actor)
         .map(|(_, d)| d)
         .unwrap_or_else(|| world.virtual_context_stack.len().min(255) as u8)
+}
+
+pub fn narrative_immersion(world: &WorldState, actor: &str, action_schema: &str) -> bool {
+    let Some(state) = world.layered_world.get(actor) else { return false; };
+    let Some(anchor) = state.stack.first() else { return false; };
+    world.characters.get(actor).is_some_and(|character| character.mind_graph.action_episodes.iter().any(|episode|
+        episode.action_schema_id == action_schema && episode.executed_at == anchor.entered_at_tick
+            && matches!(episode.physical_outcome, Some(crate::models::mind_graph::ActionPhysicalOutcome::Choice))
+            && episode.stimulus.as_ref().is_some_and(|cue| cue.presentation_count > 0 && cue.presented_at <= episode.executed_at)
+            && state.transitions.iter().any(|transition| transition.kind == "entered"
+                && transition.source_action_id.as_ref() == Some(&episode.action_id)
+                && transition.at_tick == anchor.entered_at_tick && transition.from_context_id == anchor.context_id)))
+}
+
+pub fn erase_board_piece(world: &mut WorldState, actor: &str, target: &str, action_schema: &str) -> Result<(), &'static str> {
+    if actor == target || depth(world, actor) != 0 || !narrative_immersion(world, target, action_schema) {
+        return Err("board_piece_not_abandoned");
+    }
+    let state = &world.layered_world[target];
+    let anchor = &state.stack[0];
+    if state.board_piece_erased_at.is_some() || context(world, actor).map(|c| c.0) != Some(anchor.context_id.as_str())
+        || world.entity_room(actor) != Some(anchor.room_id.as_str()) {
+        return Err("board_piece_in_other_context");
+    }
+    let position = anchor.position.clone();
+    let health = world.characters.get_mut(target).unwrap().mind_graph.find_by_schema_mut("it:concept/health")
+        .ok_or("board_piece_health_missing")?;
+    if !health.value.is_finite() || health.value <= 0.0 { return Err("board_piece_already_empty"); }
+    let before = health.value;
+    let id = health.instance_id.clone();
+    health.value = 0.0;
+    health.value_velocity = 0.0;
+    world.layered_world.get_mut(target).unwrap().board_piece_erased_at = Some(world.tick);
+    world.emit_event(WorldEvent::NodeValueChanged { character_id: target.into(), instance_id: id, old_value: before, new_value: 0.0 });
+    world.emit_event(WorldEvent::LayeredWorldChanged { actor_id: target.into(), context_id: world.layered_world[target].context_id.clone(),
+        depth: world.layered_world[target].stack.len() as u8, kind: "board-piece-erased".into(),
+        fact: Some(serde_json::json!({"actor_id":actor,"target_id":target,"body_position":position,"health_before":before,"health_after":0})) });
+    Ok(())
 }
 pub fn initialize(world: &mut WorldState) {
     let Some(config) = world.scene.layered_world.clone() else {
@@ -195,6 +242,7 @@ pub fn evidence(world: &WorldState, actor: &str, complete: bool) -> bool {
     let Some(state) = world.layered_world.get(actor) else {
         return false;
     };
+    let Some((need_schema_id, _, _, need_max)) = physical_need(config) else { return false; };
     let journey =
         state.max_depth as usize == config.contexts.len() - 1 && valid_comparison(state, config);
     journey
@@ -205,12 +253,12 @@ pub fn evidence(world: &WorldState, actor: &str, complete: bool) -> bool {
                 && state
                     .need_receipt
                     .as_ref()
-                    .is_some_and(|r| r.before - r.after >= 0.5 && r.after <= config.need_max)
+                    .is_some_and(|r| r.before - r.after >= 0.5 && r.after <= need_max)
                 && world.characters.get(actor).is_some_and(|c| {
                     c.mind_graph
                         .nodes
                         .values()
-                        .any(|n| n.schema_id == config.need_schema_id && n.value <= config.need_max)
+                        .any(|n| n.schema_id == need_schema_id && n.value <= need_max)
                 })))
 }
 
@@ -219,6 +267,28 @@ pub fn apply(
     actor: &str,
     target: Option<&str>,
     effect: &CommandEffect,
+) -> Result<(), &'static str> {
+    apply_transition(world, actor, target, effect, None)
+}
+
+/// A perceived opportunity is an entrance only after its graph-driven action
+/// actually wins. Ordinary EnterLayer still requires a nearby device.
+pub fn enter_from_choice(world: &mut WorldState, actor: &str, action_id: &str) -> Result<(), &'static str> {
+    let graph = &world.characters.get(actor).ok_or("layered_actor_invalid")?.mind_graph;
+    let valid = graph.nodes.get(action_id).is_some_and(|node| {
+        node.active && node.attended && node.reality_layer == depth(world, actor)
+            && node.action.as_ref().is_some_and(|action| action.graph_driven && action.enters_layer && action.selected)
+    }) && graph.action_stimulus(action_id, world.tick).is_some();
+    if !valid { return Err("layer_choice_not_executed"); }
+    apply_transition(world, actor, None, &CommandEffect::EnterLayer, Some(action_id))
+}
+
+fn apply_transition(
+    world: &mut WorldState,
+    actor: &str,
+    target: Option<&str>,
+    effect: &CommandEffect,
+    source_action_id: Option<&str>,
 ) -> Result<(), &'static str> {
     let config = world
         .scene
@@ -249,15 +319,15 @@ pub fn apply(
         .ok_or("actor_room_missing")?
         .to_owned();
     let from_position = world.characters[actor].position.clone();
+    if !ctx.room_ids.contains(&from_room) { return Err("layer_source_context_invalid"); }
     match effect {
         CommandEffect::EnterLayer => {
             let next = config.contexts.get(d + 1).ok_or("layer_limit")?;
-            let terminal = ctx
-                .entry_item_id
-                .as_deref()
-                .ok_or("entry_terminal_missing")?;
-            if !near(world, actor, terminal, config.interaction_range) {
-                return Err("entry_terminal_out_of_range");
+            if source_action_id.is_none() {
+                let terminal = ctx.entry_item_id.as_deref().ok_or("entry_terminal_missing")?;
+                if !near(world, actor, terminal, config.interaction_range) {
+                    return Err("entry_terminal_out_of_range");
+                }
             }
             state.stack.push(ReturnFrame {
                 context_id: ctx.id.clone(),
@@ -292,7 +362,9 @@ pub fn apply(
             kind = "returned";
         }
         CommandEffect::ObserveLayer => {
-            if !near(world, actor, &ctx.cue_item_id, config.interaction_range) {
+            let cue_item = ctx.cue_item_id.as_ref().ok_or("layer_cue_unconfigured")?;
+            let cue_fact = ctx.cue_fact.as_ref().ok_or("layer_cue_unconfigured")?;
+            if !near(world, actor, cue_item, config.interaction_range) {
                 return Err("cue_out_of_range");
             }
             if state.observations.contains_key(&ctx.id) {
@@ -310,8 +382,8 @@ pub fn apply(
                 id: observation_id(actor, &ctx.id),
                 context_id: ctx.id.clone(),
                 room_id: world.entity_room(actor).unwrap().into(),
-                item_id: ctx.cue_item_id.clone(),
-                fact: ctx.cue_fact.clone(),
+                item_id: cue_item.clone(),
+                fact: cue_fact.clone(),
                 depth: d as u8,
                 is_virtual: d > 0,
                 observed_at_tick: world.tick,
@@ -383,7 +455,8 @@ pub fn apply(
             kind = "compared";
         }
         CommandEffect::EarnLayerReward => {
-            if d == 0 || !near(world, actor, &ctx.cue_item_id, config.interaction_range) {
+            let cue_item = ctx.cue_item_id.as_ref().ok_or("layer_cue_unconfigured")?;
+            if d == 0 || !near(world, actor, cue_item, config.interaction_range) {
                 return Err("virtual_reward_unavailable");
             }
             if state.rewards.get(&ctx.id).copied().unwrap_or(0) >= 1 {
@@ -396,6 +469,7 @@ pub fn apply(
             kind = "rewarded";
         }
         CommandEffect::SatisfyLayerNeed => {
+            let (need_schema_id, meal_item_id, need_relief, need_max) = physical_need(&config).ok_or("physical_need_unconfigured")?;
             if d != 0
                 || !valid_comparison(&state, &config)
                 || state.max_depth as usize != config.contexts.len() - 1
@@ -404,13 +478,13 @@ pub fn apply(
                 return Err("journey_incomplete");
             }
             if state.need_receipt.is_some()
-                || !near(world, actor, &config.meal_item_id, config.interaction_range)
+                || !near(world, actor, meal_item_id, config.interaction_range)
             {
                 return Err("real_meal_unavailable");
             }
             if world
                 .items
-                .get(&config.meal_item_id)
+                .get(meal_item_id)
                 .is_none_or(|i| i.quantity < 1.0)
             {
                 return Err("real_meal_exhausted");
@@ -422,18 +496,18 @@ pub fn apply(
                 .mind_graph
                 .nodes
                 .values_mut()
-                .find(|n| n.schema_id == config.need_schema_id)
+                .find(|n| n.schema_id == need_schema_id)
                 .ok_or("physical_need_missing")?;
             let before = node.value;
-            let after = (before - config.need_relief).max(0.0);
-            if before - after < 0.5 || after > config.need_max {
+            let after = (before - need_relief).max(0.0);
+            if before - after < 0.5 || after > need_max {
                 return Err("insufficient_real_relief");
             }
             node.value = after;
-            world.items.get_mut(&config.meal_item_id).unwrap().quantity -= 1.0;
+            world.items.get_mut(meal_item_id).unwrap().quantity -= 1.0;
             let receipt = NeedReceipt {
                 sequence,
-                item_id: config.meal_item_id.clone(),
+                item_id: meal_item_id.to_owned(),
                 before,
                 after,
                 satisfied_at_tick: world.tick,
@@ -448,6 +522,7 @@ pub fn apply(
     }
     if matches!(effect, CommandEffect::EnterLayer | CommandEffect::ExitLayer) {
         let transition = LayerTransition {
+            source_action_id: source_action_id.map(str::to_owned),
             sequence,
             kind: kind.into(),
             from_context_id: ctx.id.clone(),
@@ -495,38 +570,30 @@ pub fn validate_world(world: &WorldState) -> Result<(), String> {
         || !config.interaction_range.is_finite()
         || config.interaction_range <= 0.0
         || config.interaction_range > 60.0
-        || !config.need_relief.is_finite()
-        || config.need_relief < 0.5
-        || !config.need_max.is_finite()
-        || !(0.0..=0.5).contains(&config.need_max)
-        || !world.items.contains_key(&config.meal_item_id)
-        || !unique(
-            config
-                .contexts
-                .iter()
-                .map(|c| c.cue_fact.as_str())
-                .collect(),
-        )
-        || !unique(
-            config
-                .contexts
-                .iter()
-                .map(|c| c.cue_item_id.as_str())
-                .collect(),
-        )
-        || !config.contexts[0]
-            .room_ids
-            .iter()
-            .any(|r| world.entity_room(&config.meal_item_id) == Some(r.as_str()))
-        || !world.items[&config.meal_item_id].quantity.is_finite()
-        || !(0.0..=1.0).contains(&world.items[&config.meal_item_id].quantity)
     {
         return Err("invalid layered config".into());
     }
+    let any_need = config.need_schema_id.is_some() || config.meal_item_id.is_some()
+        || config.need_relief.is_some() || config.need_max.is_some();
+    if any_need {
+        let (_, meal, relief, maximum) = physical_need(config).ok_or("incomplete physical need config")?;
+        if !relief.is_finite() || relief < 0.5 || !maximum.is_finite() || !(0.0..=0.5).contains(&maximum)
+            || world.items.get(meal).is_none_or(|item| !item.quantity.is_finite() || !(0.0..=1.0).contains(&item.quantity))
+            || !config.contexts[0].room_ids.iter().any(|r| world.entity_room(meal) == Some(r.as_str())) {
+            return Err("invalid physical need config".into());
+        }
+    }
+    let cues: Vec<_> = config.contexts.iter().filter_map(|c| c.cue_item_id.as_deref()).collect();
+    let facts: Vec<_> = config.contexts.iter().filter_map(|c| c.cue_fact.as_deref()).collect();
+    if (!cues.is_empty() && !unique(cues)) || (!facts.is_empty() && !unique(facts)) {
+        return Err("invalid layered cue config".into());
+    }
     let mut rooms = HashSet::new();
     for (d, ctx) in config.contexts.iter().enumerate() {
-        if ctx.cue_fact.is_empty()
-            || !world.items.contains_key(&ctx.cue_item_id)
+        if ctx.cue_fact.is_some() != ctx.cue_item_id.is_some()
+            || (any_need && ctx.cue_item_id.is_none())
+            || ctx.cue_fact.as_ref().is_some_and(|fact| fact.is_empty())
+            || ctx.cue_item_id.as_ref().is_some_and(|id| !world.items.contains_key(id))
             || ctx.room_ids.is_empty()
             || !ctx.room_ids.contains(&ctx.arrival_room)
             || world
@@ -537,12 +604,10 @@ pub fn validate_world(world: &WorldState) -> Result<(), String> {
                 .room_ids
                 .iter()
                 .all(|r| rooms.insert(r) && world.scene.rooms.iter().any(|room| &room.id == r))
-            || !ctx
-                .room_ids
-                .iter()
-                .any(|r| world.entity_room(&ctx.cue_item_id) == Some(r.as_str()))
-            || (d + 1 < config.contexts.len() && ctx.entry_item_id.is_none())
-            || (d > 0 && ctx.return_item_id.is_none())
+            || ctx.cue_item_id.as_ref().is_some_and(|id| !ctx.room_ids.iter()
+                .any(|r| world.entity_room(id) == Some(r.as_str())))
+            || (d + 1 < config.contexts.len() && any_need && ctx.entry_item_id.is_none())
+            || (d > 0 && any_need && ctx.return_item_id.is_none())
             || ctx
                 .entry_item_id
                 .iter()
@@ -557,7 +622,7 @@ pub fn validate_world(world: &WorldState) -> Result<(), String> {
         {
             return Err("invalid layered context topology".into());
         }
-        for id in std::iter::once(&ctx.cue_item_id)
+        for id in ctx.cue_item_id.iter()
             .chain(ctx.entry_item_id.iter())
             .chain(ctx.return_item_id.iter())
         {
@@ -584,14 +649,14 @@ pub fn validate_world(world: &WorldState) -> Result<(), String> {
     }
     for actor in &config.actor_ids {
         if !world.characters.contains_key(actor)
-            || !world.characters[actor].mind_graph.nodes.values().any(|n| {
-                n.schema_id == config.need_schema_id
+            || config.need_schema_id.as_ref().is_some_and(|schema| !world.characters[actor].mind_graph.nodes.values().any(|n| {
+                n.schema_id == *schema
                     && n.node_type == NodeType::PriorInstinct
                     && n.prior_instinct.is_some()
                     && !n.is_resource()
                     && !n.is_virtual
                     && n.reality_layer == 0
-            })
+            }))
         {
             return Err("layered actor or physical need missing".into());
         }
@@ -606,6 +671,15 @@ pub fn validate_world(world: &WorldState) -> Result<(), String> {
                     .is_none_or(|s| !s.observations.contains_key(&ctx.id))
             {
                 return Err("layer observation ID collides with existing node".into());
+            }
+        }
+        if let Some(at) = world.layered_world.get(actor).and_then(|state| state.board_piece_erased_at) {
+            let state = &world.layered_world[actor];
+            if state.stack.first().is_none_or(|anchor| at < anchor.entered_at_tick)
+                || at > world.tick
+                || world.characters[actor].mind_graph.find_by_schema("it:concept/health").is_none_or(|health| health.value != 0.0)
+            {
+                return Err("invalid board erasure receipt".into());
             }
         }
     }
@@ -655,14 +729,20 @@ pub fn validate_world(world: &WorldState) -> Result<(), String> {
                     return Err("invalid layer transition depth".into());
                 }
                 let source = &config.contexts[replay_depth];
-                let terminal = world
-                    .entity_position(source.entry_item_id.as_ref().unwrap())
-                    .unwrap();
-                if world.entity_room(source.entry_item_id.as_ref().unwrap())
-                    != Some(t.from_room.as_str())
-                    || (t.from_position.x - terminal.x).abs() > config.interaction_range
-                {
-                    return Err("invalid layer transition terminal".into());
+                if let Some(action) = &t.source_action_id {
+                    if !world.characters[actor].mind_graph.action_episodes.iter().any(|episode|
+                        episode.action_id == *action && episode.executed_at == t.at_tick
+                            && matches!(episode.physical_outcome, Some(crate::models::mind_graph::ActionPhysicalOutcome::Choice))
+                            && episode.stimulus.as_ref().is_some_and(|cue| cue.presentation_count > 0 && cue.presented_at <= t.at_tick)) {
+                        return Err("layer entry lacks actual choice receipt".into());
+                    }
+                } else {
+                    let terminal_id = source.entry_item_id.as_ref().ok_or("layer entry lacks device")?;
+                    let terminal = world.entity_position(terminal_id).unwrap();
+                    if world.entity_room(terminal_id) != Some(t.from_room.as_str())
+                        || (t.from_position.x - terminal.x).abs() > config.interaction_range {
+                        return Err("invalid layer transition terminal".into());
+                    }
                 }
                 replay_depth += 1;
                 let destination = &config.contexts[replay_depth];
@@ -730,14 +810,13 @@ pub fn validate_world(world: &WorldState) -> Result<(), String> {
             {
                 return Err("layer frame differs from entry history".into());
             }
-            let terminal = world
-                .entity_position(ctx.entry_item_id.as_ref().unwrap())
-                .unwrap();
-            if world.entity_room(ctx.entry_item_id.as_ref().unwrap())
-                != Some(frame.room_id.as_str())
-                || (terminal.x - frame.position.x).abs() > config.interaction_range
-            {
-                return Err("return frame lacks terminal proximity".into());
+            if entered.source_action_id.is_none() {
+                let terminal_id = ctx.entry_item_id.as_ref().ok_or("return frame lacks entry device")?;
+                let terminal = world.entity_position(terminal_id).unwrap();
+                if world.entity_room(terminal_id) != Some(frame.room_id.as_str())
+                    || (terminal.x - frame.position.x).abs() > config.interaction_range {
+                    return Err("return frame lacks terminal proximity".into());
+                }
             }
             last = frame.entered_at_tick;
         }
@@ -751,8 +830,8 @@ pub fn validate_world(world: &WorldState) -> Result<(), String> {
                 || o.context_id != *key
                 || o.depth != i as u8
                 || o.is_virtual != (i > 0)
-                || o.item_id != ctx.cue_item_id
-                || o.fact != ctx.cue_fact
+                || ctx.cue_item_id.as_ref() != Some(&o.item_id)
+                || ctx.cue_fact.as_ref() != Some(&o.fact)
                 || world.entity_room(&o.item_id) != Some(o.room_id.as_str())
                 || o.observed_at_tick > world.tick
                 || i > state.max_depth as usize
@@ -791,7 +870,7 @@ pub fn validate_world(world: &WorldState) -> Result<(), String> {
                                     })
                         })
                         || n.observation.as_ref().and_then(|o| o.about.as_deref())
-                            != Some(format!("it:entity/{}", ctx.cue_item_id).as_str())
+                            != Some(format!("it:entity/{}", o.item_id).as_str())
                 })
             {
                 return Err("invalid layered observation receipt".into());
@@ -816,14 +895,15 @@ pub fn validate_world(world: &WorldState) -> Result<(), String> {
             return Err("invalid layer rewards".into());
         }
         if let Some(r) = &state.need_receipt {
+            let (_, meal_item_id, need_relief, need_max) = physical_need(config).ok_or("physical need receipt without config")?;
             if !r.before.is_finite()
                 || !r.after.is_finite()
                 || r.before > 1.0
                 || r.after < 0.0
                 || r.before - r.after < 0.5
-                || r.after > config.need_max
+                || r.after > need_max
                 || r.satisfied_at_tick > world.tick
-                || r.after != (r.before - config.need_relief).max(0.0)
+                || r.after != (r.before - need_relief).max(0.0)
                 || !config.contexts[0].room_ids.contains(&r.room_id)
                 || world.entity_room(&r.item_id) != Some(r.room_id.as_str())
                 || world
@@ -840,7 +920,7 @@ pub fn validate_world(world: &WorldState) -> Result<(), String> {
                     .comparison
                     .as_ref()
                     .is_some_and(|c| c.compared_at_tick > r.satisfied_at_tick)
-                || r.item_id != config.meal_item_id
+                || r.item_id != meal_item_id
                 || world.items[&r.item_id].quantity != 0.0
             {
                 return Err("invalid physical need receipt".into());
@@ -853,9 +933,12 @@ pub fn validate_world(world: &WorldState) -> Result<(), String> {
     ) -> bool {
         use crate::models::progress::LevelCondition;
         match c {
-            LevelCondition::LayeredJourney { character_id, .. } => {
+            LevelCondition::LayeredJourney { character_id, complete } => {
                 config.actor_ids.contains(character_id)
+                    && config.contexts.iter().all(|ctx| ctx.cue_item_id.is_some() && ctx.cue_fact.is_some())
+                    && (!complete || physical_need(config).is_some())
             }
+            LevelCondition::NarrativeImmersion { character_id, .. } => config.actor_ids.contains(character_id),
             LevelCondition::All { conditions } | LevelCondition::Any { conditions } => {
                 conditions.iter().all(|c| valid_objective(c, config))
             }

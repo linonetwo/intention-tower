@@ -2,7 +2,7 @@
 
 一款以“意义之塔”心智图谱为核心的确定性模拟策略游戏。玩家通过环境刺激、条件反射、模因、群体动力和信息攻防改变角色的动机与行动，并在 21 个关卡中观察结果。
 
-[下载 Windows x64 试玩版：同伴的游戏邀请](https://github.com/linonetwo/intention-tower/releases/tag/demo-2026-12-02-teen) · [安装和校验](docs/playtest/windows.md)
+[下载 Windows x64 试玩版：棋身与下层叙事](https://github.com/linonetwo/intention-tower/releases/tag/demo-2026-12-03-duel) · [安装和校验](docs/playtest/windows.md)
 
 ## 当前内容
 

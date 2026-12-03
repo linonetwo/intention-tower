@@ -105,6 +105,8 @@ for (const [id, sprite] of Object.entries(manifest.spritesByCharacter)) {
   characters[id] = { headId, outfitId, height: 150 };
 }
 for (const id of ['it:entity/real-friend', 'real-friend']) characters[id] = { headId: 'student-girl', outfitId: 'teal', height: 150 };
+for (const id of ['it:entity/player-agent', 'player-agent']) characters[id] = { headId: 'student-girl', outfitId: 'student', height: 150 };
+for (const id of ['it:entity/enemy-target', 'enemy-target']) characters[id] = { headId: 'teacher', outfitId: 'teal', height: 150 };
 manifest.paperDoll = { version: 1, heads, outfits, characters };
 manifest.backgrounds.pavlov_lab = manifest.backgrounds.pavlov;
 manifest.backgroundsMetadata.pavlov_lab = { ...manifest.backgroundsMetadata.pavlov };

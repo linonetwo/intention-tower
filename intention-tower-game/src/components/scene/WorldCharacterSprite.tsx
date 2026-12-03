@@ -7,10 +7,10 @@ import { CharacterRig, useReducedMotion } from './CharacterRig';
 import type { SceneMotion } from '../../animation/motion';
 import { locomotion, useSceneMotion } from './sceneMotionPlayer';
 
-export function WorldCharacterSprite({ character, asset, revision, x, ground, scale, worldScale = 1, motion, selected, targeted, onSelect, posture = 'standing' }: {
+export function WorldCharacterSprite({ character, asset, revision, x, ground, scale, worldScale = 1, motion, selected, targeted, onSelect, posture = 'standing', readOnly = false }: {
   character: WorldCharacter; asset?: CharacterSpriteAsset; revision: number; x: number; ground: number;
   scale: number; selected: boolean; targeted: boolean; onSelect: (event: React.MouseEvent) => void;
-  posture?: 'standing' | 'sitting';
+  posture?: 'standing' | 'sitting'; readOnly?: boolean;
   worldScale?: number; motion?: SceneMotion;
 }) {
   const { t } = useTranslation();
@@ -41,7 +41,7 @@ export function WorldCharacterSprite({ character, asset, revision, x, ground, sc
   return <button data-testid={`scene-character-${character.id}`} data-world-x={character.position.x} data-world-y={character.position.y}
     data-motion-clip={frame.clip} data-motion-sequence={motion?.sequence ?? 0} data-motion-progress={frame.progress} data-gait-phase={frame.phase} data-render-x={frame.position.x} data-render-y={frame.position.y}
     data-facing={facing} data-moving={moving} data-posture={posture} data-ground-y={ground} data-asset-missing={!asset || failed} aria-label={translateLabel(character.label)}
-    aria-pressed={selected} onClick={onSelect} onContextMenu={event => { event.preventDefault(); window.dispatchEvent(new CustomEvent('scene-context-menu', { detail: { charId: character.id, clientX: event.clientX, clientY: event.clientY } })); }}
+    disabled={readOnly} aria-pressed={selected} onClick={onSelect} onContextMenu={event => { event.preventDefault(); if (!readOnly) window.dispatchEvent(new CustomEvent('scene-context-menu', { detail: { charId: character.id, clientX: event.clientX, clientY: event.clientY } })); }}
     style={{ position: 'absolute', left: renderedX, top: renderedGround - artHeight, transform: 'translateX(-50%)', width: artHeight * (asset?.paperDoll ? 256 / 224 : aspect), minWidth: 44, height: artHeight, padding: 0, border: 0, color, background: 'none', cursor: 'pointer', pointerEvents: 'auto', zIndex: Math.round(frame.position.y) }}>
     <span style={{ position: 'absolute', left: '15%', width: '70%', height: 12, bottom: -5, background: '#0007', borderRadius: '50%', boxShadow: selected || targeted ? `0 0 0 2px ${color}99` : undefined }} />
     {frame.sitting > 0 && asset?.chairSrc && <img data-testid={`scene-chair-${character.id}`} src={`${asset.chairSrc}?rev=${revision}`} alt="" style={{ position: 'absolute', bottom: 0, left: '10%', width: '80%', height: '55%', objectFit: 'contain', opacity: frame.sitting }} />}

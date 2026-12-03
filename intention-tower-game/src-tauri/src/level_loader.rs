@@ -238,6 +238,8 @@ struct PriorInstinctJson {
 
 #[derive(Deserialize, Debug)]
 struct ActionJson {
+    #[serde(rename = "entersLayer", default)]
+    enters_layer: bool,
     #[serde(rename = "graphDriven", default)]
     graph_driven: bool,
     #[serde(rename = "needDirected", default)]
@@ -873,6 +875,11 @@ fn parse_mind_graph(char_id: &str, mg: &MindGraphJson) -> Result<MindGraph, Load
     let mut graph = MindGraph::new(char_id.to_string());
 
     for node_json in &mg.nodes {
+        if node_json.action.as_ref().is_some_and(|a| a.enters_layer && !a.graph_driven) {
+            return Err(LoadError::InvalidAction(format!(
+                "character '{}', node '{}': entersLayer requires graphDriven choice",
+                char_id, node_json.instance_id)));
+        }
         if node_json.action.as_ref().is_some_and(|a| a.graph_driven
             && (a.instruction_cue.is_none() || a.physical_effect.is_some() || a.innate == Some(true))) {
             return Err(LoadError::InvalidAction(format!(
@@ -971,6 +978,7 @@ fn parse_mind_graph(char_id: &str, mg: &MindGraphJson) -> Result<MindGraph, Load
             });
 
         let action = node_json.action.as_ref().map(|a| ActionData {
+            enters_layer: a.enters_layer,
             graph_driven: a.graph_driven,
             need_directed: a.need_directed,
             instruction_cue: a.instruction_cue.clone(),
@@ -1249,6 +1257,7 @@ fn parse_effect(e: &EffectJson) -> Option<CommandEffect> {
         }
     }
     match e.type_.as_str() {
+        "EraseBoardPiece" => Some(CommandEffect::EraseBoardPiece { action_schema_id: e.schema_id.clone()? }),
         "EnterLayer" => Some(CommandEffect::EnterLayer),
         "ExitLayer" => Some(CommandEffect::ExitLayer),
         "ObserveLayer" => Some(CommandEffect::ObserveLayer),

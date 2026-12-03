@@ -19,7 +19,7 @@ interface GuideStep {
   highlightTarget?: string;
 }
 
-const TUTORIAL_LEVELS = new Set(['pavlov', 'smart-cat', 'gosling', 'internet-addict']);
+const TUTORIAL_LEVELS = new Set(['pavlov', 'smart-cat', 'gosling', 'internet-addict', 'trigger-addiction']);
 export const SHORT_LANDSCAPE_QUERY = '(min-width: 600px) and (max-width: 1100px) and (max-height: 500px)';
 const shortId = (id: string | null) => id?.split('/').pop() ?? '';
 
@@ -92,6 +92,9 @@ export const TutorialGuidePanel: React.FC<{ embedded?: boolean }> = ({ embedded 
   const teenBaseline = objectiveDone('observe-game-choice');
   const teenStudy = objectiveDone('choose-real-study');
   const teenStable = objectiveDone('stable-real-choice');
+  const guardHeld = objectiveDone('guard-holds-post');
+  const guardEntered = objectiveDone('guard-enters-story');
+  const boardErased = objectiveDone('board-piece-erased');
   const catGraph = worldState?.characters['cat-billi']?.mind_graph;
   const paidPresses = (schema: string) => catGraph?.action_episodes?.filter(e => e.action_schema_id === schema && (e.reinforcement_dopamine_spent ?? 0) > 0).length ?? 0;
   const paidFood = paidPresses('it:concept/press-button');
@@ -176,6 +179,14 @@ export const TutorialGuidePanel: React.FC<{ embedded?: boolean }> = ({ embedded 
       ];
     }
 
+    if (currentLevelId === 'trigger-addiction') {
+      return [
+        { id: 'guard-select', done: shortId(selectedActorId) === 'player-agent' && shortId(selectedTargetId) === 'enemy-target', text: t('tutorial.trigger-addiction.select'), highlightTarget: 'actor-selector' },
+        { id: 'guard-baseline', done: guardHeld, text: t('tutorial.trigger-addiction.baseline'), highlightTarget: 'command-present-story-token' },
+        { id: 'guard-story', done: guardEntered, text: t('tutorial.trigger-addiction.story'), highlightTarget: 'command-cast-game-meme' },
+        { id: 'guard-piece', done: boardErased, text: t('tutorial.trigger-addiction.piece'), highlightTarget: 'command-erase-board-piece' },
+      ];
+    }
     if (currentLevelId === 'internet-addict') {
       return [
         { id: 'teen-select', done: shortId(selectedActorId) === 'real-friend' && shortId(selectedTargetId) === 'addict-teen', text: t('tutorial.internet-addict.select'), highlightTarget: 'actor-selector' },
@@ -208,6 +219,9 @@ export const TutorialGuidePanel: React.FC<{ embedded?: boolean }> = ({ embedded 
     teenBaseline,
     teenStudy,
     teenStable,
+    guardHeld,
+    guardEntered,
+    boardErased,
     paidFood,
     paidCatnip,
     catnipPairs,

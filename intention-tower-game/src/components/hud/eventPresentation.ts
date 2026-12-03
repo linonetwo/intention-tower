@@ -38,6 +38,11 @@ export function episodeFeedback(episode: ActionEpisode, actorLabel: string, worl
     }),
   };
   const outcome = episode.physical_outcome;
+  if (outcome?.type === 'Choice' && episode.stimulus?.observation_schema_id === 'it:concept/story-invitation') return {
+    icon: '♟', color: '#446b50', text: i18n.t('event.storyChoice', {
+      name: readable(actorLabel, 'event.character'), action: objectName(world, episode.action_id),
+    }),
+  };
   if (outcome?.type === 'Choice' && episode.stimulus?.observation_schema_id === 'it:concept/game-invitation') return {
     icon: '↗', color: '#446b50', text: i18n.t('event.invitedChoice', {
       name: readable(actorLabel, 'event.character'), action: objectName(world, episode.action_id),
@@ -74,6 +79,11 @@ export function presentEvent(event: WorldEvent, world: WorldState | null): { ico
     case 'LayeredWorldChanged': {
       // Historical payload only: today's context and notebook may be different.
       const fact = data.fact && typeof data.fact === 'object' ? data.fact as Record<string, unknown> : {};
+      if (data.kind === 'board-piece-erased') return {
+        icon: '♧', color: '#466960', text: i18n.t('event.boardErased', {
+          name, before: Number(fact.health_before).toFixed(2), after: Number(fact.health_after).toFixed(2),
+        }),
+      };
       const context = i18n.t(`layer.context.${String(data.context_id)}`, { defaultValue: i18n.t('layer.context.unknown') });
       const detail = typeof fact.fact === 'string' ? translateLabel(fact.fact) : '';
       text = i18n.t(`event.layer.${String(data.kind)}`, { name, context, depth: data.depth, detail, before: typeof fact.before === 'number' ? fact.before.toFixed(2) : '—', after: typeof fact.after === 'number' ? fact.after.toFixed(2) : '—', defaultValue: i18n.t('event.layer.unknown', { name, context }) });

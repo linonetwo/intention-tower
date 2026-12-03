@@ -32,6 +32,8 @@ commands('drink', 'take-memory-drug');
 commands('eat', 'satisfy-real-need');
 commands('speak', 'ask-bystander announce-situation inspire-hope plant-prophecy rally-troops deliver-bad-news deliver-good-news encourage-intrinsic add-pressure cast-magic-ad enhance-brand persuade-luddite humiliate offer-respect threaten-life praise-loyalty make-sound inject-distrust preach reinforce-faith challenge-belief show-evidence trigger-memory-fragment shake-illusion call-name build-real-meaning inject-meme spread-via-carrier deconstruct-narrative accept-new-narrative request-sit request-stand teach-gesture enforce-discipline give-weak-approval give-approval voice-dissent inject-game-meme boost-virtual-reward attempt-rational-persuasion');
 commands('interact', 'pheromone-attack inflict-real-pain attack-body');
+commands('offer', 'present-story-token');
+commands('interact', 'cast-game-meme erase-board-piece');
 commands('observe', 'resist-madness');
 commands('observe', 'reduce-resources restore-resources reinforce-protocol activate-mind-stamp seize-bonds approach-gosling go-to-wilderness');
 // move-away animates only its authoritative movement, never a second inferred action.
@@ -43,6 +45,7 @@ function actions(clip: MotionClip, ids: string) {
 // actions only acquire physical motion from the authoritative snapshot below.
 actions('observe', 'investigate remember-location study normal-thought stay-in-illusion salivate follow-target enter-deeper escape-virtual sit-on-command stand-on-command');
 actions('read', 'real-study');
+actions('observe', 'guard-post');
 actions('game', 'play-game');
 actions('work', 'work work-for-group cultivator-combat combat-action struggle-action plasma-defense');
 actions('interact', 'buy buy-magic-product magic-action press-button press-catnip-button compete-for-resource');
