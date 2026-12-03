@@ -53,8 +53,15 @@ describe('continuous multi-room scene', () => {
     fireEvent.click(screen.getByTestId('scene-board-view'));
     expect(screen.getByTestId(`scene-character-rig-${guard}`)).toBeTruthy();
     expect(screen.queryByTestId(`scene-board-body-${guard}`)).toBeNull();
+    const guardImage = screen.getByTestId(`scene-character-${guard}`) as HTMLButtonElement;
+    expect(guardImage.disabled).toBe(true);
+    fireEvent.click(guardImage);
+    expect(gameStore.getState()).toMatchObject({ selectedActorId: player, selectedTargetId: guard });
+    expect(screen.getByTestId('scene-selected-info').querySelectorAll('button')).toHaveLength(1);
+    expect(screen.queryByTestId('scene-wardrobe')).toBeNull();
+    expect(screen.queryByTestId('scene-move-left')).toBeNull();
     fireEvent.click(screen.getByTestId('scene-board-view'));
-    expect(gameStore.getState().selectedActorId).toBe(player);
+    expect(gameStore.getState()).toMatchObject({ selectedActorId: player, selectedTargetId: guard });
     const erased = structuredClone(below);
     erased.layered_world![guard].board_piece_erased_at = 6;
     act(() => gameStore.setState({ worldState: erased }));

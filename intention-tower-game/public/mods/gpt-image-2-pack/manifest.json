@@ -2475,13 +2475,13 @@
         "height": 150
       },
       "it:entity/player-agent": {
-        "headId": "student-boy",
-        "outfitId": "teal",
+        "headId": "student-girl",
+        "outfitId": "student",
         "height": 150
       },
       "player-agent": {
-        "headId": "student-boy",
-        "outfitId": "teal",
+        "headId": "student-girl",
+        "outfitId": "student",
         "height": 150
       },
       "it:entity/ally-agent": {
@@ -2495,12 +2495,12 @@
         "height": 150
       },
       "it:entity/enemy-target": {
-        "headId": "student-boy",
+        "headId": "teacher",
         "outfitId": "teal",
         "height": 150
       },
       "enemy-target": {
-        "headId": "student-boy",
+        "headId": "teacher",
         "outfitId": "teal",
         "height": 150
       },
