@@ -1,5 +1,7 @@
 {
-  "@context": { "@import": "../../schema/context.jsonld" },
+  "@context": {
+    "@import": "../../schema/context.jsonld"
+  },
   "@id": "it:level/trigger-addiction/enemy-mind",
   "@type": "it:MindGraph",
   "belongsToCharacter": "it:entity/enemy-target",
@@ -11,7 +13,10 @@
       "value": 0.7,
       "strength": 0.8,
       "active": true,
-      "it:motivation": { "goal": "guard-post", "lookbackWindowSec": 10.0 }
+      "it:motivation": {
+        "goal": "guard-post",
+        "lookbackWindowSec": 10
+      }
     },
     {
       "instanceId": "enemy-alertness",
@@ -21,54 +26,76 @@
       "valueVelocity": 0.01,
       "strength": 0.7,
       "active": true,
-      "it:priorInstinct": { "setPoint": 0.5, "brainRegion": "Brainstem", "isResource": false, "isMood": false, "overridableByMeme": true, "satisfiedByAbout": [] }
+      "it:priorInstinct": {
+        "setPoint": 0.5,
+        "brainRegion": "Brainstem",
+        "isResource": false,
+        "isMood": false,
+        "overridableByMeme": true,
+        "satisfiedByAbout": []
+      }
     },
     {
-      "instanceId": "enemy-curiosity",
-      "schemaId": "it:concept/curiosity",
-      "nodeType": "PriorInstinct",
-      "value": 0.3,
-      "valueVelocity": 0.01,
-      "strength": 0.4,
-      "active": true,
-      "it:priorInstinct": { "setPoint": 0.3, "brainRegion": "Limbic", "isResource": false, "isMood": false, "overridableByMeme": false, "satisfiedByAbout": [] }
-    },
-    {
-      "instanceId": "enemy-virtual-pleasure",
-      "schemaId": "it:concept/virtual-pleasure",
-      "nodeType": "PriorInstinct",
-      "value": 0.0,
-      "strength": 0.3,
-      "active": false,
-      "it:priorInstinct": { "setPoint": 0.0, "brainRegion": "Limbic", "isResource": false, "isMood": true, "overridableByMeme": false, "satisfiedByAbout": [] }
-    },
-    {
-      "instanceId": "enemy-combat-action",
-      "schemaId": "it:concept/combat-action",
+      "instanceId": "enemy-guard-post",
+      "schemaId": "it:concept/guard-post",
       "nodeType": "Action",
-      "value": 0.0,
+      "value": 0,
       "strength": 0.6,
       "active": false,
-      "it:action": { "innate": true, "goap": false, "proficiencyLevel": 0.8 }
+      "it:action": {
+        "innate": false,
+        "goap": false,
+        "proficiencyLevel": 0.8,
+        "graphDriven": true,
+        "instructionCue": {
+          "observationSchemaIds": [
+            "it:concept/story-invitation"
+          ],
+          "emitterId": "player-agent",
+          "maxAgeTicks": 12,
+          "minValue": 0.3
+        }
+      }
     },
     {
       "instanceId": "enemy-play-game",
       "schemaId": "it:concept/play-game",
       "nodeType": "Action",
-      "value": 0.0,
-      "strength": 0.2,
+      "value": 0,
+      "strength": 0.6,
       "active": false,
-      "it:action": { "innate": false, "goap": false, "proficiencyLevel": 0.3 }
+      "it:action": {
+        "innate": false,
+        "goap": false,
+        "proficiencyLevel": 0.3,
+        "graphDriven": true,
+        "instructionCue": {
+          "observationSchemaIds": [
+            "it:concept/story-invitation"
+          ],
+          "emitterId": "player-agent",
+          "maxAgeTicks": 12,
+          "minValue": 0.3
+        },
+        "entersLayer": true
+      }
     },
     {
       "instanceId": "enemy-attention",
       "schemaId": "it:concept/attention",
       "nodeType": "PriorInstinct",
-      "value": 1.0,
+      "value": 1,
       "valueVelocity": 0.05,
-      "strength": 1.0,
+      "strength": 1,
       "active": true,
-      "it:priorInstinct": { "setPoint": 1.0, "brainRegion": "PFC", "isResource": true, "isMood": false, "overridableByMeme": false, "satisfiedByAbout": [] }
+      "it:priorInstinct": {
+        "setPoint": 1,
+        "brainRegion": "PFC",
+        "isResource": true,
+        "isMood": false,
+        "overridableByMeme": false,
+        "satisfiedByAbout": []
+      }
     },
     {
       "instanceId": "enemy-dopamine",
@@ -78,41 +105,96 @@
       "valueVelocity": 0.02,
       "strength": 0.8,
       "active": true,
-      "it:priorInstinct": { "setPoint": 1.0, "brainRegion": "Limbic", "isResource": true, "isMood": false, "overridableByMeme": false, "satisfiedByAbout": [] }
+      "it:priorInstinct": {
+        "setPoint": 1,
+        "brainRegion": "Limbic",
+        "isResource": true,
+        "isMood": false,
+        "overridableByMeme": false,
+        "satisfiedByAbout": []
+      }
     },
     {
       "instanceId": "enemy-health",
       "schemaId": "it:concept/health",
       "nodeType": "PriorInstinct",
-      "value": 1.0,
-      "valueVelocity": 0.01,
-      "strength": 1.0,
+      "value": 1,
+      "valueVelocity": 0,
+      "strength": 1,
       "active": true,
-      "it:priorInstinct": { "setPoint": 1.0, "brainRegion": "Brainstem", "isResource": true, "isMood": false, "overridableByMeme": false, "satisfiedByAbout": [] }
+      "it:priorInstinct": {
+        "setPoint": 1,
+        "brainRegion": "Brainstem",
+        "isResource": true,
+        "isMood": false,
+        "overridableByMeme": false,
+        "satisfiedByAbout": []
+      }
+    },
+    {
+      "instanceId": "enemy-game-meaning",
+      "schemaId": "it:concept/game-achievement",
+      "nodeType": "Meme",
+      "value": 0.1,
+      "strength": 0.9,
+      "active": true,
+      "isVirtual": true,
+      "it:meme": {
+        "bindingSites": [],
+        "isBelief": false,
+        "isIdentity": false,
+        "isAttentionFlood": false,
+        "isAntiMeme": false,
+        "isMagic": false,
+        "overridesInstinct": []
+      }
     }
   ],
   "edges": [
     {
       "edgeId": "duty-to-combat-action",
       "sourceInstanceId": "enemy-duty",
-      "targetInstanceId": "enemy-combat-action",
+      "targetInstanceId": "enemy-guard-post",
       "polarity": "Excitatory",
       "weight": 0.8,
       "learnable": false,
-      "decayRatePerTick": 0.0,
+      "decayRatePerTick": 0,
       "learnType": "Classical",
-      "evidence": { "coOccurrenceCount": 0, "lastCoOccurredAt": 0, "windowSec": 10.0 }
+      "evidence": {
+        "coOccurrenceCount": 0,
+        "lastCoOccurredAt": 0,
+        "windowSec": 10
+      }
     },
     {
       "edgeId": "alertness-to-combat-action",
       "sourceInstanceId": "enemy-alertness",
-      "targetInstanceId": "enemy-combat-action",
+      "targetInstanceId": "enemy-guard-post",
       "polarity": "Excitatory",
       "weight": 0.6,
       "learnable": false,
-      "decayRatePerTick": 0.0,
+      "decayRatePerTick": 0,
       "learnType": "Classical",
-      "evidence": { "coOccurrenceCount": 0, "lastCoOccurredAt": 0, "windowSec": 10.0 }
+      "evidence": {
+        "coOccurrenceCount": 0,
+        "lastCoOccurredAt": 0,
+        "windowSec": 10
+      }
+    },
+    {
+      "edgeId": "game-meaning-to-play",
+      "sourceInstanceId": "enemy-game-meaning",
+      "targetInstanceId": "enemy-play-game",
+      "polarity": "Excitatory",
+      "weight": 1.0,
+      "learnable": false,
+      "decayRatePerTick": 0,
+      "learnType": "Classical",
+      "evidence": {
+        "coOccurrenceCount": 0,
+        "lastCoOccurredAt": 0,
+        "windowSec": 10
+      }
     }
   ]
 }

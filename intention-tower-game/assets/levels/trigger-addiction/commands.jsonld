@@ -1,83 +1,101 @@
 {
-  "@context": { "@import": "../../schema/context.jsonld" },
+  "@context": {
+    "@import": "../../schema/context.jsonld"
+  },
   "@id": "it:level/trigger-addiction/commands",
   "commands": [
     {
-      "commandId": "hack-bci",
-      "label": "command.hack-bci.label",
+      "commandId": "present-story-token",
+      "label": "command.present-story-token.label",
       "hotkey": "1",
       "targeting": "RequiresTarget",
       "preconditions": [
-        { "type": "EnvHasItem", "itemSchemaId": "it:entity-type/bci-hack-tool" }
+        {
+          "type": "ActorIs",
+          "characterIds": [
+            "player-agent"
+          ]
+        },
+        {
+          "type": "TargetIs",
+          "characterIds": [
+            "enemy-target"
+          ]
+        }
       ],
       "effects": [
         {
           "type": "SpawnObservation",
-          "schemaId": "it:concept/enter-virtual",
+          "schemaId": "it:concept/story-invitation",
           "modality": "Visual",
-          "about": "it:entity/vr-terminal",
-          "ttl": 600,
-          "strength": 0.9,
+          "about": "it:entity/story-token",
+          "ttl": 12,
+          "strength": 0.8,
           "targetCharacterId": "__target"
         }
       ]
     },
     {
-      "commandId": "inject-game-meme",
-      "label": "command.inject-game-meme.label",
+      "commandId": "cast-game-meme",
+      "label": "command.cast-game-meme.label",
       "hotkey": "2",
       "targeting": "RequiresTarget",
-      "preconditions": [],
+      "preconditions": [
+        {
+          "type": "ActorIs",
+          "characterIds": [
+            "player-agent"
+          ]
+        },
+        {
+          "type": "TargetIs",
+          "characterIds": [
+            "enemy-target"
+          ]
+        },
+        {
+          "type": "ObjectiveComplete",
+          "objectiveId": "guard-holds-post"
+        }
+      ],
       "effects": [
         {
           "type": "InjectMeme",
           "memeSchemaId": "it:concept/game-achievement",
           "targetCharacterId": "__target",
-          "meme": { "bindingSites": ["it:concept/virtual-pleasure"], "resilience": 0.62 }
+          "meme": { "bindingSites": [], "resilience": 0.62 }
         },
         {
           "type": "ModifyNodeValue",
-          "schemaId": "it:concept/virtual-pleasure",
-          "delta": 0.3,
+          "schemaId": "it:concept/game-achievement",
+          "delta": 0.65,
           "targetCharacterId": "__target"
         }
       ]
     },
     {
-      "commandId": "boost-virtual-reward",
-      "label": "command.boost-virtual-reward.label",
+      "commandId": "erase-board-piece",
+      "label": "command.erase-board-piece.label",
       "hotkey": "3",
       "targeting": "RequiresTarget",
-      "preconditions": [],
-      "effects": [
+      "preconditions": [
         {
-          "type": "ModifyNodeValue",
-          "schemaId": "it:concept/virtual-pleasure",
-          "delta": 0.5,
-          "targetCharacterId": "__target"
+          "type": "ActorIs",
+          "characterIds": [
+            "player-agent"
+          ]
         },
         {
-          "type": "ModifyNodeValue",
-          "schemaId": "it:concept/play-game",
-          "delta": 0.5,
-          "targetCharacterId": "__target"
+          "type": "TargetIs",
+          "characterIds": [
+            "enemy-target"
+          ]
         }
-      ]
-    },
-    {
-      "commandId": "attack-body",
-      "label": "command.attack-body.label",
-      "hotkey": "4",
-      "targeting": "RequiresTarget",
-      "preconditions": [
-        { "type": "TargetNodeValue", "schemaId": "it:concept/play-game", "op": "GTE", "threshold": 0.5 }
       ],
       "effects": [
         {
-          "type": "ModifyNodeValue",
-          "schemaId": "it:concept/health",
-          "delta": -0.5,
-          "targetCharacterId": "__target"
+          "type": "EraseBoardPiece",
+          "schemaId": "it:concept/play-game"
         }
       ]
     }

@@ -10,7 +10,7 @@ import { useTranslation } from 'react-i18next';
 import { useGameState } from '../../store/useGameState';
 import { allLevels } from '../../data/levels/allLevels';
 import { translateLabel } from '../../i18n';
-import { episodeFeedback } from '../hud/eventPresentation';
+import { episodeFeedback, presentEvent } from '../hud/eventPresentation';
 
 /** Terminal level result. It deliberately cannot be dismissed into a frozen game. */
 export const LevelOutcomeOverlay: React.FC = () => {
@@ -28,6 +28,10 @@ export const LevelOutcomeOverlay: React.FC = () => {
       return feedback ? [{ id: `${character.id}:${episode.action_id}`, text: feedback.text }] : [];
     });
   });
+  if (worldState && status === 'Won' && currentLevelId === 'trigger-addiction') {
+    const erase = worldState.event_log.find(event => 'LayeredWorldChanged' in event && event.LayeredWorldChanged.kind === 'board-piece-erased');
+    if (erase) receipts.push({ id: 'board-piece-erased', text: presentEvent(erase, worldState).text });
+  }
   const currentIndex = allLevels.findIndex((level) => level.id === currentLevelId);
   const nextLevel = status === 'Won' && currentIndex >= 0 ? allLevels[currentIndex + 1] : undefined;
 

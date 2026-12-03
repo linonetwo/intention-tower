@@ -6,6 +6,7 @@ import { useModAssets, resolveCharacterSprite, canCharacterSit } from '../../sto
 import { translateLabel } from '../../i18n';
 import { useResponsiveLayout } from '../../hooks/useResponsiveLayout';
 import { WorldCharacterSprite } from './WorldCharacterSprite';
+import { BoardBody, boardBodySnapshot } from './BoardBody';
 import { RoomMemoryNotes } from './RoomMemoryNotes';
 import { LayeredWorldActionRail, LayeredWorldHotspots, LayeredWorldStatus } from './LayeredWorldUI';
 import { roomMemoryPresentation } from './roomMemory';
@@ -41,14 +42,18 @@ export const GameScene: React.FC<{ width: number; height: number }> = ({ width, 
   const stripRooms = connectedSceneRooms(world?.scene, room);
   const hasRoomMemory = !!world?.scene?.room_memory;
   const layerState = actorId ? world?.layered_world?.[actorId] : undefined;
-  const hasLayers = !!layerState && !!world?.scene?.layered_world;
+  const boardBody = boardBodySnapshot(world);
+  // The board duel uses the context stack, not the VR investigation's meal/terminal HUD.
+  const hasLayers = !boardBody && !!layerState && !!world?.scene?.layered_world;
   const presentationFor = (id: string | undefined) => {
     const r = world?.scene?.rooms?.find(candidate => candidate.id === id);
     return r ? roomMemoryPresentation(world, r) : undefined;
   };
   const fallbackRoom = world?.scene?.rooms?.[0]?.id;
   const inStrip = (occupancy: Record<string, string> | undefined, id: string) => !room || stripRooms.some(r => entityInRoom(r.id, occupancy, id, fallbackRoom));
-  const characters = Object.values(world?.characters ?? {}).filter(c => inStrip(world?.character_rooms, c.id) && !presentationFor(world?.character_rooms?.[c.id] ?? fallbackRoom)?.hidden);
+  const boardBodyVisible = boardBody && stripRooms.some(r => r.id === boardBody.roomId);
+  const characters = Object.values(world?.characters ?? {}).filter(c => inStrip(world?.character_rooms, c.id) && !presentationFor(world?.character_rooms?.[c.id] ?? fallbackRoom)?.hidden
+    && !(boardBodyVisible && boardBody.phase !== 'awake' && c.id === boardBody.actorId && world?.character_rooms?.[c.id] === boardBody.roomId));
   const platforms = (world?.scene?.platforms ?? []).filter(p => !room || stripRooms.some(r => r.platform_ids.includes(p.id)));
   const platformPresentation = (id: string) => presentationFor(world?.scene?.rooms?.find(r => r.platform_ids.includes(id))?.id);
   const actorAsset = resolveCharacterSprite(manifest, actorId ?? '', selectedOutfits[actorId ?? '']);
@@ -231,6 +236,8 @@ export const GameScene: React.FC<{ width: number; height: number }> = ({ width, 
             return <div key={i} style={{ position: 'absolute', left: x * worldScale + cameraX, top: projectY(y), width: Math.max(14, Math.abs(c.to_x - c.from_x) / steps + 3) * worldScale, height: (Math.abs(to.y - from.y) / steps + 2) * worldScale, background: '#ad7b4c', borderTop: '3px solid #e2bd7a', borderRight: '2px solid #765232', pointerEvents: 'none' }} />;
           })}</div>;
         })}
+        {boardBodyVisible && <BoardBody actorId={boardBody.actorId} phase={boardBody.phase} asset={resolveCharacterSprite(manifest, boardBody.actorId, selectedOutfits[boardBody.actorId])} revision={revision}
+          x={boardBody.position.x * worldScale + cameraX} ground={projectY(boardBody.position.y)} scale={scale} />}
         {characters.map(character => <div key={`${levelId}:${character.id}`} style={{ position: 'absolute', inset: 0, pointerEvents: 'none', filter: presentationFor(world?.character_rooms?.[character.id] ?? fallbackRoom)?.filter, opacity: presentationFor(world?.character_rooms?.[character.id] ?? fallbackRoom)?.opacity }}><WorldCharacterSprite character={character} asset={resolveCharacterSprite(manifest, character.id, selectedOutfits[character.id])} revision={revision} posture={world?.character_postures?.[character.id] ?? 'standing'}
           x={character.position.x * worldScale + cameraX} ground={projectY(character.position.y)} scale={scale} worldScale={worldScale} motion={sceneMotions[character.id]} selected={character.id === actorId} targeted={character.id === targetId}
           onSelect={e => { walkRun.current++; const state = gameStore.getState(); if (e.shiftKey || targetSelection) state.selectTarget(character.id); else state.selectActor(character.id); state.inspectCharacter(character.id); setTargetSelection(false); }} /></div>)}
@@ -255,6 +262,15 @@ export const GameScene: React.FC<{ width: number; height: number }> = ({ width, 
       {/* Focusing a distant character can scroll the clipped world viewport.
           Keep the control dock in screen space, below the reserved floor line. */}
       <div ref={dockRef} data-testid="scene-selected-info" style={{ position: 'absolute', bottom: height - stageHeight + 5, left: 8, right: 8, display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 5 }}>
+        {boardBody && (actorId === boardBody.actorId || boardBody.phase !== 'awake') && <button data-testid="scene-board-view" style={{ ...controlStyle, fontSize: 13 }} onClick={() => {
+          const player = world?.default_actor_id;
+          if (!player) return;
+          walkRun.current++;
+          const toPlayer = actorId === boardBody.actorId;
+          // Refresh once for the final actor/target pair; never query a transient self-target.
+          gameStore.setState({ selectedActorId: toPlayer ? player : boardBody.actorId, selectedTargetId: toPlayer ? boardBody.actorId : player });
+          void gameStore.getState().refreshCommands();
+        }}>{t(actorId === boardBody.actorId ? 'scene.boardBody.viewPlayer' : 'scene.boardBody.viewGuard')}</button>}
         {hasRoomMemory && <button data-testid="scene-memory-map" aria-label={t('memory.notes')} aria-expanded={notesVisible} onClick={() => { setNotesVisible(!notesVisible); setWardrobeVisible(false); }} style={{ ...controlStyle, fontSize: 13 }}>{t('memory.map')}</button>}
         {hasLayers && <button data-testid="scene-layer-map" aria-label={t('layer.notebook')} aria-expanded={notesVisible} onClick={() => { setNotesVisible(!notesVisible); setWardrobeVisible(false); }} style={{ ...controlStyle, fontSize: 13 }}>{t('layer.map')}</button>}
         {actorAsset?.paperDoll && <div data-testid="scene-wardrobe-anchor" style={{ position: 'relative', zIndex: 600, flexShrink: 0 }}>

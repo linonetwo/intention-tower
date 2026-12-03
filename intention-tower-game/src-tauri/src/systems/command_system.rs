@@ -208,6 +208,13 @@ pub(crate) fn apply_effect(
     let event_count = state.pending_events.len();
     let mut outcome = EffectOutcome::NoOp;
     match effect {
+        CommandEffect::EraseBoardPiece { action_schema_id } => {
+            let Some(target) = cmd.target_id.as_deref() else { return EffectOutcome::Rejected("board_target_required"); };
+            return match crate::layered_world::erase_board_piece(state, &cmd.actor_id, target, action_schema_id) {
+                Ok(()) => EffectOutcome::Applied,
+                Err(reason) => EffectOutcome::Rejected(reason),
+            };
+        }
         CommandEffect::TransformItem { from_item_id, to_item_id } => {
             if from_item_id == to_item_id { return EffectOutcome::Rejected("invalid_item_transformation"); }
             let (Some(source), Some(destination)) = (state.items.get(from_item_id), state.items.get(to_item_id)) else { return EffectOutcome::Rejected("item_not_found"); };
