@@ -170,7 +170,7 @@ try {
   assert(doll?.version === 1, 'missing version-one articulated paper-doll pack');
   const provenance = JSON.parse(await fs.readFile(path.join(packRoot, 'paper-doll/provenance.json'), 'utf8'));
   assert(provenance.model === 'gpt-image-2' && provenance.generator === 'proxy-imagegen', 'paper-doll source has incorrect generator provenance');
-  const source = await fs.readFile(path.join(packRoot, 'paper-doll/source-v1.png'));
+  const source = await fs.readFile(path.resolve(projectRoot, '..', 'docs/art/source/gpt-image-2-pack/paper-doll/source-v1.png'));
   assert(createHash('sha256').update(source).digest('hex') === provenance.source.sha256, 'paper-doll source hash differs from reviewed generation');
   assert(provenance.parts?.length === 20, 'paper-doll atlas must derive exactly twenty distinct source parts');
   const expectedSizes = { head: [56, 56], torso: [60, 72], upperArm: [18, 39], forearm: [18, 39], thigh: [22, 46], shin: [22, 50] };

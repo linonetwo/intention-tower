@@ -2219,7 +2219,7 @@
     "outsider": "student-worker"
   },
   "spriteArtDirection": "Four-head-tall full-body anime side-scrolling characters; transparent generated RGBA atlas crops with intact feet.",
-  "spriteSource": "/mods/gpt-image-2-pack/sprites/ensemble-source.png",
+  "spriteSourceFile": "docs/art/source/gpt-image-2-pack/sprites/ensemble-source.png",
   "paperDoll": {
     "version": 1,
     "heads": {

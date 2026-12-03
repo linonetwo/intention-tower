@@ -87,6 +87,7 @@ interface GameActions {
 }
 
 export type GameStore = GameState & GameActions;
+let commandsRequest = 0;
 
 function pickInitialSelection(state: WorldState): {
   actorId: string | null;
@@ -102,6 +103,26 @@ function pickInitialSelection(state: WorldState): {
     ? state.default_target_id
     : ids.find((id) => id !== actorId) ?? null;
   return { actorId, targetId, inspectId: targetId ?? actorId };
+}
+
+function installSnapshot(state: WorldState, levelId: string | null) {
+  commandsRequest++;
+  stopMetronome();
+  const initial = pickInitialSelection(state);
+  gameStore.setState({
+    worldState: state,
+    sceneMotions: {},
+    sceneNotebookOpen: false,
+    currentLevelId: levelId,
+    selectedActorId: initial.actorId,
+    selectedTargetId: initial.targetId,
+    inspectedCharacterId: initial.inspectId,
+    availableCommands: [],
+    uiMode: state.initial_mode ?? 'observe',
+    recentEvents: [],
+    page: 'game',
+    loading: false,
+  });
 }
 
 export const gameStore = createStore<GameStore>()((set, get) => ({
@@ -126,13 +147,13 @@ export const gameStore = createStore<GameStore>()((set, get) => ({
   // ── Actions ──
 
   acceptWorld: (state, events = [], options = {}) => {
-    if (options.resetMotions || get().worldState?.level_id !== state.level_id) stopMetronome();
+    if (get().worldState?.level_id !== state.level_id) stopMetronome();
     else playMetronomeEvents(events, state);
     const meaningful = events.filter(event => !('TickCompleted' in event));
     set(previous => ({
       worldState: state,
       sceneMotions: deriveSceneMotions(previous.worldState, state, events, previous.sceneMotions, performance.now(), options),
-      recentEvents: options.resetMotions ? [] : [...meaningful, ...previous.recentEvents].slice(0, 500),
+      recentEvents: [...meaningful, ...previous.recentEvents].slice(0, 500),
     }));
   },
 
@@ -145,20 +166,7 @@ export const gameStore = createStore<GameStore>()((set, get) => ({
       // Immediately pause so the player can orient before time starts
       await api.setTimeSpeed(0);
       const pausedState = { ...state, time_speed: 0 as 0, paused: true };
-      const initial = pickInitialSelection(state);
-      get().acceptWorld(pausedState, [], { resetMotions: true });
-
-      set({
-        sceneNotebookOpen: false,
-        currentLevelId: levelId,
-        selectedActorId: initial.actorId,
-        selectedTargetId: initial.targetId,
-        inspectedCharacterId: initial.inspectId,
-        uiMode: state.initial_mode ?? 'observe',
-        recentEvents: [],
-        page: 'game',
-        loading: false,
-      });
+      installSnapshot(pausedState, levelId);
 
       // Auto-refresh commands after loading
       await get().refreshCommands();
@@ -169,13 +177,13 @@ export const gameStore = createStore<GameStore>()((set, get) => ({
   },
 
   selectActor: (id) => {
-    set({ selectedActorId: id });
+    set({ selectedActorId: id, availableCommands: [] });
     // Fire-and-forget refresh
     get().refreshCommands();
   },
 
   selectTarget: (id) => {
-    set({ selectedTargetId: id });
+    set({ selectedTargetId: id, availableCommands: [] });
     get().refreshCommands();
   },
 
@@ -192,6 +200,7 @@ export const gameStore = createStore<GameStore>()((set, get) => ({
   },
 
   refreshCommands: async () => {
+    const request = ++commandsRequest;
     const { selectedActorId, selectedTargetId, worldState } = get();
     if (!selectedActorId || worldState?.progress.status !== 'InProgress') {
       set({ availableCommands: [] });
@@ -199,9 +208,9 @@ export const gameStore = createStore<GameStore>()((set, get) => ({
     }
     try {
       const cmds = await api.listCommands(selectedActorId, selectedTargetId);
-      set({ availableCommands: cmds });
+      if (request === commandsRequest) set({ availableCommands: cmds });
     } catch {
-      set({ availableCommands: [] });
+      if (request === commandsRequest) set({ availableCommands: [] });
     }
   },
 
@@ -371,19 +380,7 @@ export const gameStore = createStore<GameStore>()((set, get) => ({
     set({ loading: true, error: null });
     try {
       const state = await api.loadSave(slot);
-      const initial = pickInitialSelection(state);
-      get().acceptWorld(state, [], { resetMotions: true });
-      set({
-        currentLevelId: state.level_id || slot.split('-tick')[0] || null,
-        sceneNotebookOpen: false,
-        selectedActorId: initial.actorId,
-        selectedTargetId: initial.targetId,
-        inspectedCharacterId: initial.inspectId,
-        uiMode: state.initial_mode ?? 'observe',
-        recentEvents: [],
-        page: 'game',
-        loading: false,
-      });
+      installSnapshot(state, state.level_id || slot.split('-tick')[0] || null);
       await get().refreshCommands();
       if (state.progress.status === 'InProgress') get().startTickLoop();
     } catch (err) {
@@ -412,6 +409,7 @@ export const gameStore = createStore<GameStore>()((set, get) => ({
   clearError: () => set({ error: null }),
 
   reset: () => {
+    commandsRequest++;
     stopMetronome();
     get().stopTickLoop();
     set({

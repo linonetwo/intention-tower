@@ -7,7 +7,8 @@ import { decodeRgbaPng, encodeRgbaPng, cropRgba, alphaBounds } from './lib/png-r
 
 const pack = path.resolve(import.meta.dirname, '../public/mods/gpt-image-2-pack');
 const directory = path.join(pack, 'paper-doll');
-const sourceBytes = await fs.readFile(path.join(directory, 'source-v1.png'));
+const sourceFile = 'docs/art/source/gpt-image-2-pack/paper-doll/source-v1.png';
+const sourceBytes = await fs.readFile(path.resolve(import.meta.dirname, '../..', sourceFile));
 const source = decodeRgbaPng(sourceBytes);
 const sizes = { head: [56, 56], torso: [60, 72], upperArm: [18, 39], forearm: [18, 39], thigh: [22, 46], shin: [22, 50] };
 const pixelRatio = 3;
@@ -115,5 +116,5 @@ if (!manifest.backgrounds.pavlov_pantry) {
   manifest.backgroundsMetadata.pavlov_pantry = { ...manifest.backgroundsMetadata.pavlov, temporaryReuse: true, note: 'Existing research-room art reused until dedicated pantry artwork is generated.' };
 }
 await fs.writeFile(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
-await fs.writeFile(path.join(directory, 'provenance.json'), `${JSON.stringify({ version: 1, generator: 'proxy-imagegen', model: 'gpt-image-2', generated: '2026-10-23', promptFile: 'docs/art/paper-doll-v1-prompt.md', source: { file: 'source-v1.png', size: [source.width, source.height], sha256: createHash('sha256').update(sourceBytes).digest('hex') }, processing: 'Per-cell largest 8-connected alpha>=16 component; nearby low-alpha edge retained; tight crop; premultiplied-alpha bilinear resize, transparent 3px padding (one canonical unit). Heads retain aspect and bottom-centered neck.', pixelRatio, runtimeSizes: sizes, parts: records, characters }, null, 2)}\n`);
+await fs.writeFile(path.join(directory, 'provenance.json'), `${JSON.stringify({ version: 1, generator: 'proxy-imagegen', model: 'gpt-image-2', generated: '2026-10-23', promptFile: 'docs/art/paper-doll-v1-prompt.md', source: { file: sourceFile, size: [source.width, source.height], sha256: createHash('sha256').update(sourceBytes).digest('hex') }, processing: 'Per-cell largest 8-connected alpha>=16 component; nearby low-alpha edge retained; tight crop; premultiplied-alpha bilinear resize, transparent 3px padding (one canonical unit). Heads retain aspect and bottom-centered neck.', pixelRatio, runtimeSizes: sizes, parts: records, characters }, null, 2)}\n`);
 console.log(`Derived ${records.length} authentic paper-doll PNG parts and ${Object.keys(characters).length} human mappings.`);

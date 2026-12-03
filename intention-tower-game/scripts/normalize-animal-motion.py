@@ -13,7 +13,7 @@ spec.loader.exec_module(module)
 names = ['idle', 'walk-1', 'walk-2', 'walk-3', 'walk-4', 'sit']
 
 def cut(identity):
-    w,h,c,rows = module.load(ROOT/f'animals/{identity}-sheet.png')
+    w,h,c,rows = module.load(Path(__file__).resolve().parents[2] / f'docs/art/source/gpt-image-2-pack/sideview/animals/{identity}-sheet.png')
     assert c == 4, (identity, 'source must have true alpha')
     projection = [sum(rows[y][x*4+3]>48 for y in range(h)) for x in range(w)]
     occupied = [x for x,n in enumerate(projection) if n>4]
@@ -50,16 +50,7 @@ def cut(identity):
             atlas[y][index*cw*4:(index+1)*cw*4]=row
         frames.append({'name':names[index],'file':filename,'rect':[index*cw,0,cw,ch],'anchor':anchor,'sourceBounds':[left,top,right-left,bottom-top]})
     module.save(ROOT/f'animals/{identity}-atlas.png',cw*6,ch,4,atlas)
-    # Compact non-generative nearest-neighbor review copy of the six model frames.
-    tw=720
-    th=round(ch*tw/(cw*6))
-    preview=[bytearray(tw*4) for _ in range(th)]
-    for y in range(th):
-        for x in range(tw):
-            sx=min(cw*6-1,int(x*cw*6/tw)); sy=min(ch-1,int(y*ch/th))
-            preview[y][x*4:x*4+4]=atlas[sy][sx*4:sx*4+4]
-    module.save(ROOT/f'animals/{identity}-review.png',tw,th,4,preview)
-    return {'source':f'animals/{identity}-sheet.png','atlas':f'animals/{identity}-atlas.png','size':[cw*6,ch],'cellSize':[cw,ch],'anchor':anchor,'facing':'right','alphaRange':[min(row[i] for row in rows for i in range(3,len(row),4)),max(row[i] for row in rows for i in range(3,len(row),4))],'frames':frames,'animations':{'idle':[0],'walk':[1,2,3,4],'sit':[5]},'walkFps':7}
+    return {'sourceFile':f'docs/art/source/gpt-image-2-pack/sideview/animals/{identity}-sheet.png','atlas':f'animals/{identity}-atlas.png','size':[cw*6,ch],'cellSize':[cw,ch],'anchor':anchor,'facing':'right','alphaRange':[min(row[i] for row in rows for i in range(3,len(row),4)),max(row[i] for row in rows for i in range(3,len(row),4))],'frames':frames,'animations':{'idle':[0],'walk':[1,2,3,4],'sit':[5]},'walkFps':7}
 
 def patch_manifest(path,field,new):
     current=json.loads(path.read_text())

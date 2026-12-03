@@ -1,21 +1,3 @@
-/**
- * GamePage — horizontal full-body world stage with HUD overlays.
- *
- * Layout (desktop):
- * ┌──────────────────────────────────────────────────────────┐
- * │ TimeControlsHud (floating top bar)                       │
- * ├──────────┬───────────────────────────────────────────────┤
- * │ ActorBar │  PixiJS Canvas (full screen)      MiniMap ┐  │
- * │  (left)  │                                           │  │
- * │          │  CharacterPortrait      CharacterPortrait  │  │
- * │          │  (left actor)           (right target)     │  │
- * │          ├───────────────────────────────────────────┘  │
- * │          │  DialogueBox (bottom, Galgame-style)         │
- * └──────────┴──────────────────────────────────────────────┘
- *
- * Graph mode: MindGraphOverlay covers everything (semi-transparent)
- * Mobile: No side bars, top status bar, bottom dialogue, graph as overlay.
- */
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { Box, Snackbar, Alert, useMediaQuery } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
