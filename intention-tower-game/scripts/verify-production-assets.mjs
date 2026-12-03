@@ -92,6 +92,16 @@ for (const levelId of levelIds) {
   assert(typeof url === 'string', `missing background mapping for ${levelId}`);
   if (geometry) assert(Number.isFinite(geometry.floorY) && geometry.floorY > 0 && geometry.floorY < geometry.height, `invalid room floor anchor: ${levelId}`);
   if (typeof url === 'string') await verifyPng(url, geometry?.width ?? 1672, geometry?.height ?? 941, `background ${levelId}`);
+  const levelDir = path.join(projectRoot, 'assets/levels', levelId);
+  if (!(await fs.readdir(levelDir)).includes('scene.json')) continue;
+  const scene = JSON.parse(await fs.readFile(path.join(levelDir, 'scene.json'), 'utf8'));
+  for (const room of scene.rooms ?? []) {
+    if (!room.background_key) continue;
+    const image = manifest.backgrounds[room.background_key];
+    const floor = manifest.backgroundsMetadata[room.background_key];
+    assert(image && floor?.floorY > 0 && floor.floorY < floor.height, `unmapped room or floor: ${levelId}/${room.id}`);
+    if (image) await fs.access(path.join(projectRoot, 'public', image));
+  }
 }
 
 for (const item of uniquePortraitItems) {

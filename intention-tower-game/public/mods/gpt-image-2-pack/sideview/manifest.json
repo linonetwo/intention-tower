@@ -293,10 +293,21 @@
       "groundY": 753,
       "groundRatio": 0.7353515625,
       "levels": [
-        "trigger-addiction"
+        "trigger-addiction",
+        "narrative_board"
       ],
       "camera": "orthographic-side-elevation",
       "generatedFloorRatioRequested": 0.85
+    },
+    "rooms/narrative-game.webp": {
+      "file": "rooms/narrative-game.webp",
+      "size": [1536, 1024],
+      "groundY": 785,
+      "groundRatio": 0.7666015625,
+      "levels": ["narrative_game"],
+      "camera": "orthographic-side-elevation",
+      "generatedFloorRatioRequested": 0.8,
+      "promptFile": "docs/art/trigger-narrative-background.md"
     },
     "rooms/water-is-poison.png": {
       "file": "rooms/water-is-poison.png",
