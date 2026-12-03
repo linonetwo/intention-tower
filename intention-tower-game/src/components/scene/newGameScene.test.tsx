@@ -23,6 +23,42 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.useRealTimers(); });
 
 describe('continuous multi-room scene', () => {
+  it('follows the dreamer across the real return, without observing or changing actor on arrival', async () => {
+    const world = makeWorld(), dreamer = 'trapped-person', caller = 'illusionist';
+    world.level_id = 'illusion-trap';
+    world.characters = { [dreamer]: person(dreamer, 1100), [caller]: person(caller, 980) };
+    world.scene!.rooms![0].id = 'waking-room'; world.scene!.rooms![1].id = 'dream-room';
+    world.scene!.portals = [];
+    world.scene!.layered_world = { initially_immersed_actor_id: dreamer } as NonNullable<NonNullable<WorldState['scene']>['layered_world']>;
+    world.character_rooms = { [dreamer]: 'dream-room', [caller]: 'dream-room' };
+    world.layered_world = { [dreamer]: { context_id: 'dream-room', stack: [{ room_id: 'waking-room' }] } } as unknown as WorldState['layered_world'];
+    world.items['real-danger'] = { id: 'real-danger', label: 'alarm', position: { x: 355, y: 300 } } as WorldState['items'][string];
+    world.item_rooms = { 'real-danger': 'waking-room' };
+    gameStore.setState({ worldState: world, currentLevelId: world.level_id, selectedActorId: caller, selectedTargetId: dreamer, availableCommands: [] });
+    const execute = vi.spyOn(gameStore.getState(), 'executeCommand').mockResolvedValue();
+    try {
+      render(<GameScene width={390} height={844} />);
+      expect(screen.queryByTestId('scene-illusion-alarm')).toBeNull();
+      expect(screen.queryByTestId('layer-action-rail')).toBeNull();
+      const awake = structuredClone(world);
+      awake.layered_world![dreamer].context_id = 'waking-room';
+      awake.layered_world![dreamer].stack = [];
+      awake.character_rooms![dreamer] = 'waking-room';
+      awake.characters[dreamer].position.x = 300;
+      act(() => gameStore.setState({ worldState: awake }));
+      const alarm = screen.getByTestId('scene-illusion-alarm');
+      expect(screen.queryByTestId(`scene-character-${caller}`)).toBeNull();
+      fireEvent.click(alarm);
+      expect(gameStore.getState().selectedActorId).toBe(caller);
+      expect(document.activeElement).toBe(screen.getByTestId('scene-illusion-control'));
+      await act(async () => { fireEvent.click(screen.getByTestId('scene-illusion-control')); });
+      expect(gameStore.getState().selectedActorId).toBe(dreamer);
+      expect(execute).not.toHaveBeenCalled();
+      act(() => gameStore.setState({ availableCommands: [{ command_id: 'observe-real-danger' }] as WorldState['command_defs'] }));
+      fireEvent.click(alarm);
+      expect(execute).toHaveBeenCalledWith('observe-real-danger');
+    } finally { execute.mockRestore(); }
+  });
   it('keeps a detached board body at its authored feet, then leaves an empty place on removal', () => {
     const guard = 'enemy-target', player = 'player-agent';
     const world = makeWorld();

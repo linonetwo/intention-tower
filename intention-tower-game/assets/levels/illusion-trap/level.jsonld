@@ -7,7 +7,7 @@
     { "@id": "it:entity/illusionist", "@type": "schema:Person", "label": "level.illusion-trap.character.illusionist.label", "position": { "x": 980, "y": 300 }, "fallbackChar": "I", "mindGraphRef": "it:level/illusion-trap/illusionist-mind" }
   ],
   "items": [
-    { "@id": "it:entity/real-danger", "@type": "schema:Product", "label": "level.illusion-trap.item.real-danger.label", "position": { "x": 320, "y": 300 }, "fallbackChar": "!" }
+    { "@id": "it:entity/real-danger", "@type": "schema:Product", "label": "level.illusion-trap.item.real-danger.label", "position": { "x": 350, "y": 300 }, "fallbackChar": "!" }
   ],
   "objectives": ["level.illusion-trap.objective.0", "level.illusion-trap.objective.1"],
   "objectiveRules": [

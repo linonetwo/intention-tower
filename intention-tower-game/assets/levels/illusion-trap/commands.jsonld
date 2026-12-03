@@ -6,7 +6,7 @@
       "effects": [{ "type": "SpawnObservation", "schemaId": "it:concept/hear-real-name", "modality": "Auditory", "about": "it:entity/trapped-person", "ttl": 12, "strength": 0.8, "targetCharacterId": "__target" }] },
     { "commandId": "trigger-memory-fragment", "label": "command.trigger-memory-fragment.label", "hotkey": "2", "targeting": "RequiresTarget",
       "preconditions": [{ "type": "ActorIs", "characterIds": ["illusionist"] }, { "type": "TargetIs", "characterIds": ["trapped-person"] }, { "type": "ObjectiveComplete", "objectiveId": "stay-in-dream" }],
-      "effects": [{ "type": "ModifyNodeValue", "schemaId": "it:concept/real-identity", "delta": 0.9, "targetCharacterId": "__target" }, { "type": "ModifyNodeValue", "schemaId": "it:concept/illusion-happiness", "delta": -0.6, "targetCharacterId": "__target" }] },
+      "effects": [{ "type": "ModifyNodeValue", "schemaId": "it:concept/illusion-veil", "delta": -1.0, "targetCharacterId": "__target" }, { "type": "ModifyNodeValue", "schemaId": "it:concept/memory-access", "delta": 1.0, "targetCharacterId": "__target" }] },
     { "commandId": "observe-real-danger", "label": "command.observe-real-danger.label", "hotkey": "3", "targeting": "NoTarget",
       "preconditions": [{ "type": "ActorIs", "characterIds": ["trapped-person"] }], "effects": [{ "type": "ObserveLayer" }] }
   ]

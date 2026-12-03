@@ -32,6 +32,12 @@ export const LevelOutcomeOverlay: React.FC = () => {
     const erase = worldState.event_log.find(event => 'LayeredWorldChanged' in event && event.LayeredWorldChanged.kind === 'board-piece-erased');
     if (erase) receipts.push({ id: 'board-piece-erased', text: presentEvent(erase, worldState).text });
   }
+  if (worldState && status === 'Won' && currentLevelId === 'illusion-trap') {
+    const actor = worldState.scene?.layered_world?.initially_immersed_actor_id;
+    const observation = actor && worldState.layered_world?.[actor]?.observations['waking-room'];
+    if (observation && observation.item_id === 'real-danger' && observation.depth === 0 && !observation.is_virtual)
+      receipts.push({ id: observation.id, text: t('illusion.alarmReceipt', { tick: observation.observed_at_tick, fact: translateLabel(observation.fact) }) });
+  }
   const currentIndex = allLevels.findIndex((level) => level.id === currentLevelId);
   const nextLevel = status === 'Won' && currentIndex >= 0 ? allLevels[currentIndex + 1] : undefined;
 
