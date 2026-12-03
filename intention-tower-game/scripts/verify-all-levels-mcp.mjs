@@ -1,6 +1,7 @@
 import { billiChoiceRoute } from './billi-choice-route.mjs';
 import { teenRealityRoute } from './teen-reality-route.mjs';
 import { triggerDuelRoute } from './trigger-duel-route.mjs';
+import { illusionAwakeningRoute } from './illusion-awakening-route.mjs';
 import assert from 'node:assert/strict';
 import { readdir, mkdir, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
@@ -97,6 +98,13 @@ async function findTarget(world, commandId, actorId, distinctTargets) {
 async function playLevel(levelId) {
   await call('load_level', { level_id: levelId });
   await call('set_time_speed', { speed: 0 });
+  if (levelId === 'illusion-trap') {
+    const journey = await illusionAwakeningRoute({
+      snapshot: () => call('snapshot'), step: () => call('step_tick'),
+      execute: async (command_id, actor_id, target_id) => { await call('execute_command', { command_id, actor_id, ...(target_id ? {target_id} : {}) }); await call('step_tick'); },
+    });
+    results.push({ levelId, ...journey }); return;
+  }
   if (levelId === 'trigger-addiction') {
     const journey = await triggerDuelRoute({
       snapshot: () => call('snapshot'), step: () => call('step_tick'),
@@ -371,7 +379,7 @@ const levelIds = (await readdir(levelsRoot, { withFileTypes: true }))
   .map((entry) => entry.name)
   .sort();
 if (levelIds.length !== 21) throw new Error(`expected 21 levels, found ${levelIds.length}`);
-const selectedLevels = process.argv.includes('--trigger-narrative-duel') ? ['trigger-addiction'] : process.argv.includes('--teen-reality-choice') ? ['internet-addict'] : process.argv.includes('--billi-choice') ? ['smart-cat'] : process.argv.includes('--water-bread') || process.argv.includes('--hines-self-experiment') ? ['water-is-poison'] : levelIds;
+const selectedLevels = process.argv.includes('--illusion-awakening') ? ['illusion-trap'] : process.argv.includes('--trigger-narrative-duel') ? ['trigger-addiction'] : process.argv.includes('--teen-reality-choice') ? ['internet-addict'] : process.argv.includes('--billi-choice') ? ['smart-cat'] : process.argv.includes('--water-bread') || process.argv.includes('--hines-self-experiment') ? ['water-is-poison'] : levelIds;
 await mkdir(output, { recursive: true });
 try {
   for (const levelId of selectedLevels) {

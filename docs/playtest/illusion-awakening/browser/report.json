@@ -1,0 +1,1092 @@
+{
+  "backend": "authoritative Rust standalone MCP",
+  "screenshotSource": "real Chromium compositor",
+  "language": "zh-CN",
+  "started": "2026-12-03T17:14:33.140Z",
+  "viewports": [],
+  "learning": [],
+  "errors": [],
+  "illusionAwakening": [
+    {
+      "viewport": {
+        "name": "desktop",
+        "width": 1440,
+        "height": 900,
+        "language": "en"
+      },
+      "commandClicks": 4,
+      "stepClicks": 2,
+      "tick": 6,
+      "status": "Won",
+      "commands": {
+        "call-name": 2,
+        "observe-real-danger": 1,
+        "trigger-memory-fragment": 1
+      },
+      "stages": [
+        {
+          "label": "initial",
+          "tick": 0,
+          "status": "InProgress",
+          "room": "dream-room",
+          "position": {
+            "x": 1100,
+            "y": 300
+          },
+          "context": "dream-room",
+          "depth": 1,
+          "transitions": [
+            {
+              "at_tick": 0,
+              "authored_initial": true,
+              "from_context_id": "waking-room",
+              "from_position": {
+                "x": 300,
+                "y": 300
+              },
+              "from_room": "waking-room",
+              "kind": "entered",
+              "sequence": 1,
+              "source_action_id": null,
+              "to_context_id": "dream-room",
+              "to_position": {
+                "x": 1100,
+                "y": 300
+              },
+              "to_room": "dream-room"
+            }
+          ],
+          "observations": [],
+          "visible": {
+            "scene": {
+              "cameraX": -1440,
+              "scale": 1.8,
+              "artScale": 1.8,
+              "ground": 661.109375,
+              "actorId": "illusionist",
+              "targetId": "trapped-person",
+              "viewActorId": "trapped-person",
+              "boardView": null,
+              "platforms": [
+                {
+                  "id": "waking-ground",
+                  "x_max": 800,
+                  "x_min": 0,
+                  "y": 300
+                },
+                {
+                  "id": "dream-ground",
+                  "x_max": 1600,
+                  "x_min": 800,
+                  "y": 300
+                }
+              ],
+              "characters": [
+                {
+                  "id": "illusionist",
+                  "position": {
+                    "x": 980,
+                    "y": 300
+                  },
+                  "sprite": "/mods/gpt-image-2-pack/sideview/teacher-idle.png"
+                },
+                {
+                  "id": "trapped-person",
+                  "position": {
+                    "x": 1100,
+                    "y": 300
+                  },
+                  "sprite": "/mods/gpt-image-2-pack/sideview/student-male-idle.png"
+                }
+              ]
+            },
+            "background": {
+              "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/sideview/rooms/illusion-trap.png?rev=1",
+              "width": 1536,
+              "height": 1024
+            },
+            "room": "Beautiful Illusion",
+            "tutorial": "Tutorial Guide0/4Call the dreamer by their real name. Will they wake or stay?",
+            "hud": "No events yet — execute commands or wait for simulationIllusionist→Trapped Person1.Call True Name1Need target• Spawn: Hear True Name (hearing)Choose an actor and target in the scene, then choose an action card.",
+            "alarm": false,
+            "overflow": false
+          }
+        },
+        {
+          "label": "stays-in-illusion",
+          "tick": 2,
+          "status": "InProgress",
+          "room": "dream-room",
+          "position": {
+            "x": 1100,
+            "y": 300
+          },
+          "context": "dream-room",
+          "depth": 1,
+          "transitions": [
+            {
+              "at_tick": 0,
+              "authored_initial": true,
+              "from_context_id": "waking-room",
+              "from_position": {
+                "x": 300,
+                "y": 300
+              },
+              "from_room": "waking-room",
+              "kind": "entered",
+              "sequence": 1,
+              "source_action_id": null,
+              "to_context_id": "dream-room",
+              "to_position": {
+                "x": 1100,
+                "y": 300
+              },
+              "to_room": "dream-room"
+            }
+          ],
+          "observations": [],
+          "episode": {
+            "actionId": "tp-stay-in-illusion",
+            "action": "it:concept/stay-in-illusion",
+            "executedAt": 2,
+            "stimulus": {
+              "emitter_id": "illusionist",
+              "group_context": null,
+              "observation_instance_id": "obs_it_concept_hear-real-name__dream-room",
+              "observation_schema_id": "it:concept/hear-real-name",
+              "presentation_count": 1,
+              "presented_at": 1
+            },
+            "outcome": {
+              "type": "Choice"
+            }
+          },
+          "visible": {
+            "scene": {
+              "cameraX": -1440,
+              "scale": 1.8,
+              "artScale": 1.8,
+              "ground": 621,
+              "actorId": "illusionist",
+              "targetId": "trapped-person",
+              "viewActorId": "trapped-person",
+              "boardView": null,
+              "platforms": [
+                {
+                  "id": "waking-ground",
+                  "x_max": 800,
+                  "x_min": 0,
+                  "y": 300
+                },
+                {
+                  "id": "dream-ground",
+                  "x_max": 1600,
+                  "x_min": 800,
+                  "y": 300
+                }
+              ],
+              "characters": [
+                {
+                  "id": "illusionist",
+                  "position": {
+                    "x": 980,
+                    "y": 300
+                  },
+                  "sprite": "/mods/gpt-image-2-pack/sideview/teacher-idle.png"
+                },
+                {
+                  "id": "trapped-person",
+                  "position": {
+                    "x": 1100,
+                    "y": 300
+                  },
+                  "sprite": "/mods/gpt-image-2-pack/sideview/student-male-idle.png"
+                }
+              ]
+            },
+            "background": {
+              "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/sideview/rooms/illusion-trap.png?rev=1",
+              "width": 1536,
+              "height": 1024
+            },
+            "room": "Beautiful Illusion",
+            "tutorial": "Tutorial Guide1/4After they choose to stay, use a memory fragment to bring back a moment from their past.",
+            "hud": "◇ Hearing their real name, Trapped Person chose: Stay in the Illusion.✅ Call the true name and observe the trapped person choose to stay◈ Trapped Person enters Beautiful Illusion (depth 1).📌 ↑ Illusionist: Dopamine 0.82📌 ↑ Trapped Person: Dopamine 0.82Illusionist→Trapped Person1.Call True Name1Need target• Spawn: Hear True Name (hearing)2.Trigger Memory Fragment2Need target• Modify Veil of the Illusion -1• Modify Access to Memory +1Choose an actor and target in the scene, then choose an action card.",
+            "alarm": false,
+            "overflow": false
+          }
+        },
+        {
+          "label": "memory-restored",
+          "tick": 3,
+          "status": "InProgress",
+          "room": "dream-room",
+          "position": {
+            "x": 1100,
+            "y": 300
+          },
+          "context": "dream-room",
+          "depth": 1,
+          "transitions": [
+            {
+              "at_tick": 0,
+              "authored_initial": true,
+              "from_context_id": "waking-room",
+              "from_position": {
+                "x": 300,
+                "y": 300
+              },
+              "from_room": "waking-room",
+              "kind": "entered",
+              "sequence": 1,
+              "source_action_id": null,
+              "to_context_id": "dream-room",
+              "to_position": {
+                "x": 1100,
+                "y": 300
+              },
+              "to_room": "dream-room"
+            }
+          ],
+          "observations": [],
+          "visible": {
+            "scene": {
+              "cameraX": -1440,
+              "scale": 1.8,
+              "artScale": 1.8,
+              "ground": 621,
+              "actorId": "illusionist",
+              "targetId": "trapped-person",
+              "viewActorId": "trapped-person",
+              "boardView": null,
+              "platforms": [
+                {
+                  "id": "waking-ground",
+                  "x_max": 800,
+                  "x_min": 0,
+                  "y": 300
+                },
+                {
+                  "id": "dream-ground",
+                  "x_max": 1600,
+                  "x_min": 800,
+                  "y": 300
+                }
+              ],
+              "characters": [
+                {
+                  "id": "illusionist",
+                  "position": {
+                    "x": 980,
+                    "y": 300
+                  },
+                  "sprite": "/mods/gpt-image-2-pack/sideview/teacher-idle.png"
+                },
+                {
+                  "id": "trapped-person",
+                  "position": {
+                    "x": 1100,
+                    "y": 300
+                  },
+                  "sprite": "/mods/gpt-image-2-pack/sideview/student-male-idle.png"
+                }
+              ]
+            },
+            "background": {
+              "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/sideview/rooms/illusion-trap.png?rev=1",
+              "width": 1536,
+              "height": 1024
+            },
+            "room": "Beautiful Illusion",
+            "tutorial": "Tutorial Guide2/4Call the same name again and see what they choose this time.",
+            "hud": "◇ Hearing their real name, Trapped Person chose: Stay in the Illusion.✅ Call the true name and observe the trapped person choose to stay◈ Trapped Person enters Beautiful Illusion (depth 1).📌 ↑ Illusionist: Dopamine 0.83📌 ↑ Trapped Person: Dopamine 0.83Illusionist→Trapped Person1.Call True Name1Need target• Spawn: Hear True Name (hearing)2.Trigger Memory Fragment2Need target• Modify Veil of the Illusion -1• Modify Access to Memory +1Choose an actor and target in the scene, then choose an action card.",
+            "alarm": false,
+            "overflow": false
+          }
+        },
+        {
+          "label": "awakens",
+          "tick": 5,
+          "status": "InProgress",
+          "room": "waking-room",
+          "position": {
+            "x": 300,
+            "y": 300
+          },
+          "context": "waking-room",
+          "depth": 0,
+          "transitions": [
+            {
+              "at_tick": 0,
+              "authored_initial": true,
+              "from_context_id": "waking-room",
+              "from_position": {
+                "x": 300,
+                "y": 300
+              },
+              "from_room": "waking-room",
+              "kind": "entered",
+              "sequence": 1,
+              "source_action_id": null,
+              "to_context_id": "dream-room",
+              "to_position": {
+                "x": 1100,
+                "y": 300
+              },
+              "to_room": "dream-room"
+            },
+            {
+              "at_tick": 5,
+              "authored_initial": false,
+              "from_context_id": "dream-room",
+              "from_position": {
+                "x": 1100,
+                "y": 300
+              },
+              "from_room": "dream-room",
+              "kind": "returned",
+              "sequence": 2,
+              "source_action_id": "tp-break-free",
+              "to_context_id": "waking-room",
+              "to_position": {
+                "x": 300,
+                "y": 300
+              },
+              "to_room": "waking-room"
+            }
+          ],
+          "observations": [],
+          "episode": {
+            "actionId": "tp-break-free",
+            "action": "it:concept/break-free",
+            "executedAt": 5,
+            "stimulus": {
+              "emitter_id": "illusionist",
+              "group_context": null,
+              "observation_instance_id": "obs_it_concept_hear-real-name__dream-room",
+              "observation_schema_id": "it:concept/hear-real-name",
+              "presentation_count": 2,
+              "presented_at": 4
+            },
+            "outcome": {
+              "type": "Choice"
+            }
+          },
+          "visible": {
+            "scene": {
+              "cameraX": 0,
+              "scale": 1.8,
+              "artScale": 1.8,
+              "ground": 621,
+              "actorId": "illusionist",
+              "targetId": "trapped-person",
+              "viewActorId": "trapped-person",
+              "boardView": null,
+              "platforms": [
+                {
+                  "id": "waking-ground",
+                  "x_max": 800,
+                  "x_min": 0,
+                  "y": 300
+                },
+                {
+                  "id": "dream-ground",
+                  "x_max": 1600,
+                  "x_min": 800,
+                  "y": 300
+                }
+              ],
+              "characters": [
+                {
+                  "id": "trapped-person",
+                  "position": {
+                    "x": 300,
+                    "y": 300
+                  },
+                  "sprite": "/mods/gpt-image-2-pack/sideview/student-male-idle.png"
+                }
+              ]
+            },
+            "background": {
+              "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/sideview/rooms/illusion-waking.webp?rev=1",
+              "width": 1536,
+              "height": 1024
+            },
+            "room": "Real Observation Room",
+            "tutorial": "Tutorial Guide3/4After waking, choose “Act as the dreamer” to inspect the alarm in person.",
+            "hud": "◈ Trapped Person returns to Real Observation Room (depth 0).◇ Hearing their real name, Trapped Person chose: Break Free.◇ Hearing their real name, Trapped Person chose: Stay in the Illusion.✅ Call the true name and observe the trapped person choose to stay◈ Trapped Person enters Beautiful Illusion (depth 1).Illusionist→Trapped PersonNo available commandsChoose an actor and target in the scene, then choose an action card.",
+            "alarm": true,
+            "overflow": false
+          }
+        },
+        {
+          "label": "danger-observed",
+          "tick": 6,
+          "status": "Won",
+          "room": "waking-room",
+          "position": {
+            "x": 300,
+            "y": 300
+          },
+          "context": "waking-room",
+          "depth": 0,
+          "transitions": [
+            {
+              "at_tick": 0,
+              "authored_initial": true,
+              "from_context_id": "waking-room",
+              "from_position": {
+                "x": 300,
+                "y": 300
+              },
+              "from_room": "waking-room",
+              "kind": "entered",
+              "sequence": 1,
+              "source_action_id": null,
+              "to_context_id": "dream-room",
+              "to_position": {
+                "x": 1100,
+                "y": 300
+              },
+              "to_room": "dream-room"
+            },
+            {
+              "at_tick": 5,
+              "authored_initial": false,
+              "from_context_id": "dream-room",
+              "from_position": {
+                "x": 1100,
+                "y": 300
+              },
+              "from_room": "dream-room",
+              "kind": "returned",
+              "sequence": 2,
+              "source_action_id": "tp-break-free",
+              "to_context_id": "waking-room",
+              "to_position": {
+                "x": 300,
+                "y": 300
+              },
+              "to_room": "waking-room"
+            }
+          ],
+          "observations": [
+            {
+              "context_id": "waking-room",
+              "depth": 0,
+              "fact": "layer.fact.illusion-danger",
+              "id": "layer-observation:trapped-person:waking-room",
+              "is_virtual": false,
+              "item_id": "real-danger",
+              "observed_at_tick": 6,
+              "position": {
+                "x": 300,
+                "y": 300
+              },
+              "room_id": "waking-room",
+              "sequence": 3
+            }
+          ],
+          "visible": {
+            "scene": {
+              "cameraX": 0,
+              "scale": 1.8,
+              "artScale": 1.8,
+              "ground": 621,
+              "actorId": "trapped-person",
+              "targetId": "trapped-person",
+              "viewActorId": "trapped-person",
+              "boardView": null,
+              "platforms": [
+                {
+                  "id": "waking-ground",
+                  "x_max": 800,
+                  "x_min": 0,
+                  "y": 300
+                },
+                {
+                  "id": "dream-ground",
+                  "x_max": 1600,
+                  "x_min": 800,
+                  "y": 300
+                }
+              ],
+              "characters": [
+                {
+                  "id": "trapped-person",
+                  "position": {
+                    "x": 300,
+                    "y": 300
+                  },
+                  "sprite": "/mods/gpt-image-2-pack/sideview/student-male-idle.png"
+                }
+              ]
+            },
+            "background": {
+              "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/sideview/rooms/illusion-waking.webp?rev=1",
+              "width": 1536,
+              "height": 1024
+            },
+            "room": "Real Observation Room",
+            "tutorial": "Tutorial Guide4/4Select the water-level alarm in the room to check conditions outside.",
+            "hud": "◈ Trapped Person observes Real Observation Room: The water-level alarm warns that floodwater is rising outside.✅ Recall a memory and call again; after escape, observe the water-level alarm in reality◈ Trapped Person returns to Real Observation Room (depth 0).◇ Hearing their real name, Trapped Person chose: Break Free.◇ Hearing their real name, Trapped Person chose: Stay in the Illusion.Trapped Person→Trapped PersonNo available commandsChoose an actor and target in the scene, then choose an action card.",
+            "alarm": true,
+            "overflow": false
+          }
+        }
+      ],
+      "visibleOutcome": "Intention Loop CompleteStruggle in the Illusion · T6At tick 6, the dreamer checked the alarm: The water-level alarm warns that floodwater is rising outside.Every required objective is complete. This causal chain has been recorded; the next floor awaits.Level SelectRetryNext Level"
+    },
+    {
+      "viewport": {
+        "name": "narrow",
+        "width": 390,
+        "height": 844,
+        "language": "zh-CN"
+      },
+      "commandClicks": 4,
+      "stepClicks": 2,
+      "tick": 6,
+      "status": "Won",
+      "commands": {
+        "call-name": 2,
+        "observe-real-danger": 1,
+        "trigger-memory-fragment": 1
+      },
+      "stages": [
+        {
+          "label": "initial",
+          "tick": 0,
+          "status": "InProgress",
+          "room": "dream-room",
+          "position": {
+            "x": 1100,
+            "y": 300
+          },
+          "context": "dream-room",
+          "depth": 1,
+          "transitions": [
+            {
+              "at_tick": 0,
+              "authored_initial": true,
+              "from_context_id": "waking-room",
+              "from_position": {
+                "x": 300,
+                "y": 300
+              },
+              "from_room": "waking-room",
+              "kind": "entered",
+              "sequence": 1,
+              "source_action_id": null,
+              "to_context_id": "dream-room",
+              "to_position": {
+                "x": 1100,
+                "y": 300
+              },
+              "to_room": "dream-room"
+            }
+          ],
+          "observations": [],
+          "visible": {
+            "scene": {
+              "cameraX": -1203.835800807537,
+              "scale": 1.2716689098250336,
+              "artScale": 1.2716689098250336,
+              "ground": 552.109375,
+              "actorId": "illusionist",
+              "targetId": "trapped-person",
+              "viewActorId": "trapped-person",
+              "boardView": null,
+              "platforms": [
+                {
+                  "id": "waking-ground",
+                  "x_max": 800,
+                  "x_min": 0,
+                  "y": 300
+                },
+                {
+                  "id": "dream-ground",
+                  "x_max": 1600,
+                  "x_min": 800,
+                  "y": 300
+                }
+              ],
+              "characters": [
+                {
+                  "id": "illusionist",
+                  "position": {
+                    "x": 980,
+                    "y": 300
+                  },
+                  "sprite": "/mods/gpt-image-2-pack/sideview/teacher-idle.png"
+                },
+                {
+                  "id": "trapped-person",
+                  "position": {
+                    "x": 1100,
+                    "y": 300
+                  },
+                  "sprite": "/mods/gpt-image-2-pack/sideview/student-male-idle.png"
+                }
+              ]
+            },
+            "background": {
+              "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/sideview/rooms/illusion-trap.png?rev=1",
+              "width": 1536,
+              "height": 1024
+            },
+            "room": "美好幻境",
+            "tutorial": "教程引导0/4呼唤受困者的真名，看看对方是醒来，还是留在梦里。",
+            "hud": "暂无事件 — 尝试执行命令或等待仿真推进幻术师→被困者1.呼唤真名1需目标• 产生观察: 听到真名 (听觉)先在场景中选执行者和目标，再选择行动卡。",
+            "alarm": false,
+            "overflow": false
+          }
+        },
+        {
+          "label": "stays-in-illusion",
+          "tick": 2,
+          "status": "InProgress",
+          "room": "dream-room",
+          "position": {
+            "x": 1100,
+            "y": 300
+          },
+          "context": "dream-room",
+          "depth": 1,
+          "transitions": [
+            {
+              "at_tick": 0,
+              "authored_initial": true,
+              "from_context_id": "waking-room",
+              "from_position": {
+                "x": 300,
+                "y": 300
+              },
+              "from_room": "waking-room",
+              "kind": "entered",
+              "sequence": 1,
+              "source_action_id": null,
+              "to_context_id": "dream-room",
+              "to_position": {
+                "x": 1100,
+                "y": 300
+              },
+              "to_room": "dream-room"
+            }
+          ],
+          "observations": [],
+          "episode": {
+            "actionId": "tp-stay-in-illusion",
+            "action": "it:concept/stay-in-illusion",
+            "executedAt": 2,
+            "stimulus": {
+              "emitter_id": "illusionist",
+              "group_context": null,
+              "observation_instance_id": "obs_it_concept_hear-real-name__dream-room",
+              "observation_schema_id": "it:concept/hear-real-name",
+              "presentation_count": 1,
+              "presented_at": 1
+            },
+            "outcome": {
+              "type": "Choice"
+            }
+          },
+          "visible": {
+            "scene": {
+              "cameraX": -1021.0699865410497,
+              "scale": 1.1055181695827725,
+              "artScale": 1.1055181695827725,
+              "ground": 487.8125,
+              "actorId": "illusionist",
+              "targetId": "trapped-person",
+              "viewActorId": "trapped-person",
+              "boardView": null,
+              "platforms": [
+                {
+                  "id": "waking-ground",
+                  "x_max": 800,
+                  "x_min": 0,
+                  "y": 300
+                },
+                {
+                  "id": "dream-ground",
+                  "x_max": 1600,
+                  "x_min": 800,
+                  "y": 300
+                }
+              ],
+              "characters": [
+                {
+                  "id": "illusionist",
+                  "position": {
+                    "x": 980,
+                    "y": 300
+                  },
+                  "sprite": "/mods/gpt-image-2-pack/sideview/teacher-idle.png"
+                },
+                {
+                  "id": "trapped-person",
+                  "position": {
+                    "x": 1100,
+                    "y": 300
+                  },
+                  "sprite": "/mods/gpt-image-2-pack/sideview/student-male-idle.png"
+                }
+              ]
+            },
+            "background": {
+              "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/sideview/rooms/illusion-trap.png?rev=1",
+              "width": 1536,
+              "height": 1024
+            },
+            "room": "美好幻境",
+            "tutorial": "教程引导1/4第一次选择留下后，用记忆碎片唤起一段往事。",
+            "hud": "◇ 被困者听见真名，选择了留在幻境。✅ 呼唤真名，观察被困者选择留在幻境◈ 被困者进入美好幻境（深度 1）。📌 ↑ 幻术师: 多巴胺 0.82📌 ↑ 被困者: 多巴胺 0.82幻术师→被困者1.呼唤真名1需目标• 产生观察: 听到真名 (听觉)2.触发记忆碎片2需目标• 修改 幻境帷幕 -1• 修改 取回记忆的能力 +1先在场景中选执行者和目标，再选择行动卡。",
+            "alarm": false,
+            "overflow": false
+          }
+        },
+        {
+          "label": "memory-restored",
+          "tick": 3,
+          "status": "InProgress",
+          "room": "dream-room",
+          "position": {
+            "x": 1100,
+            "y": 300
+          },
+          "context": "dream-room",
+          "depth": 1,
+          "transitions": [
+            {
+              "at_tick": 0,
+              "authored_initial": true,
+              "from_context_id": "waking-room",
+              "from_position": {
+                "x": 300,
+                "y": 300
+              },
+              "from_room": "waking-room",
+              "kind": "entered",
+              "sequence": 1,
+              "source_action_id": null,
+              "to_context_id": "dream-room",
+              "to_position": {
+                "x": 1100,
+                "y": 300
+              },
+              "to_room": "dream-room"
+            }
+          ],
+          "observations": [],
+          "visible": {
+            "scene": {
+              "cameraX": -1021.0699865410497,
+              "scale": 1.1055181695827725,
+              "artScale": 1.1055181695827725,
+              "ground": 487.8125,
+              "actorId": "illusionist",
+              "targetId": "trapped-person",
+              "viewActorId": "trapped-person",
+              "boardView": null,
+              "platforms": [
+                {
+                  "id": "waking-ground",
+                  "x_max": 800,
+                  "x_min": 0,
+                  "y": 300
+                },
+                {
+                  "id": "dream-ground",
+                  "x_max": 1600,
+                  "x_min": 800,
+                  "y": 300
+                }
+              ],
+              "characters": [
+                {
+                  "id": "illusionist",
+                  "position": {
+                    "x": 980,
+                    "y": 300
+                  },
+                  "sprite": "/mods/gpt-image-2-pack/sideview/teacher-idle.png"
+                },
+                {
+                  "id": "trapped-person",
+                  "position": {
+                    "x": 1100,
+                    "y": 300
+                  },
+                  "sprite": "/mods/gpt-image-2-pack/sideview/student-male-idle.png"
+                }
+              ]
+            },
+            "background": {
+              "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/sideview/rooms/illusion-trap.png?rev=1",
+              "width": 1536,
+              "height": 1024
+            },
+            "room": "美好幻境",
+            "tutorial": "教程引导2/4用同一个名字再呼唤一次，看看这次的选择。",
+            "hud": "◇ 被困者听见真名，选择了留在幻境。✅ 呼唤真名，观察被困者选择留在幻境◈ 被困者进入美好幻境（深度 1）。📌 ↑ 幻术师: 多巴胺 0.83📌 ↑ 被困者: 多巴胺 0.83幻术师→被困者1.呼唤真名1需目标• 产生观察: 听到真名 (听觉)2.触发记忆碎片2需目标• 修改 幻境帷幕 -1• 修改 取回记忆的能力 +1先在场景中选执行者和目标，再选择行动卡。",
+            "alarm": false,
+            "overflow": false
+          }
+        },
+        {
+          "label": "awakens",
+          "tick": 5,
+          "status": "InProgress",
+          "room": "waking-room",
+          "position": {
+            "x": 300,
+            "y": 300
+          },
+          "context": "waking-room",
+          "depth": 0,
+          "transitions": [
+            {
+              "at_tick": 0,
+              "authored_initial": true,
+              "from_context_id": "waking-room",
+              "from_position": {
+                "x": 300,
+                "y": 300
+              },
+              "from_room": "waking-room",
+              "kind": "entered",
+              "sequence": 1,
+              "source_action_id": null,
+              "to_context_id": "dream-room",
+              "to_position": {
+                "x": 1100,
+                "y": 300
+              },
+              "to_room": "dream-room"
+            },
+            {
+              "at_tick": 5,
+              "authored_initial": false,
+              "from_context_id": "dream-room",
+              "from_position": {
+                "x": 1100,
+                "y": 300
+              },
+              "from_room": "dream-room",
+              "kind": "returned",
+              "sequence": 2,
+              "source_action_id": "tp-break-free",
+              "to_context_id": "waking-room",
+              "to_position": {
+                "x": 300,
+                "y": 300
+              },
+              "to_room": "waking-room"
+            }
+          ],
+          "observations": [],
+          "episode": {
+            "actionId": "tp-break-free",
+            "action": "it:concept/break-free",
+            "executedAt": 5,
+            "stimulus": {
+              "emitter_id": "illusionist",
+              "group_context": null,
+              "observation_instance_id": "obs_it_concept_hear-real-name__dream-room",
+              "observation_schema_id": "it:concept/hear-real-name",
+              "presentation_count": 2,
+              "presented_at": 4
+            },
+            "outcome": {
+              "type": "Choice"
+            }
+          },
+          "visible": {
+            "scene": {
+              "cameraX": -114.61519903498191,
+              "scale": 1.0320506634499398,
+              "artScale": 1.0320506634499398,
+              "ground": 505.609375,
+              "actorId": "illusionist",
+              "targetId": "trapped-person",
+              "viewActorId": "trapped-person",
+              "boardView": null,
+              "platforms": [
+                {
+                  "id": "waking-ground",
+                  "x_max": 800,
+                  "x_min": 0,
+                  "y": 300
+                },
+                {
+                  "id": "dream-ground",
+                  "x_max": 1600,
+                  "x_min": 800,
+                  "y": 300
+                }
+              ],
+              "characters": [
+                {
+                  "id": "trapped-person",
+                  "position": {
+                    "x": 300,
+                    "y": 300
+                  },
+                  "sprite": "/mods/gpt-image-2-pack/sideview/student-male-idle.png"
+                }
+              ]
+            },
+            "background": {
+              "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/sideview/rooms/illusion-waking.webp?rev=1",
+              "width": 1536,
+              "height": 1024
+            },
+            "room": "现实观测室",
+            "tutorial": "教程引导3/4醒来后，点「以受困者行动」，亲自在现实中查看报警器。",
+            "hud": "◈ 被困者返回现实观测室（深度 0）。◇ 被困者听见真名，选择了挣脱束缚。◇ 被困者听见真名，选择了留在幻境。✅ 呼唤真名，观察被困者选择留在幻境◈ 被困者进入美好幻境（深度 1）。幻术师→被困者当前无可用命令先在场景中选执行者和目标，再选择行动卡。",
+            "alarm": true,
+            "overflow": false
+          }
+        },
+        {
+          "label": "danger-observed",
+          "tick": 6,
+          "status": "Won",
+          "room": "waking-room",
+          "position": {
+            "x": 300,
+            "y": 300
+          },
+          "context": "waking-room",
+          "depth": 0,
+          "transitions": [
+            {
+              "at_tick": 0,
+              "authored_initial": true,
+              "from_context_id": "waking-room",
+              "from_position": {
+                "x": 300,
+                "y": 300
+              },
+              "from_room": "waking-room",
+              "kind": "entered",
+              "sequence": 1,
+              "source_action_id": null,
+              "to_context_id": "dream-room",
+              "to_position": {
+                "x": 1100,
+                "y": 300
+              },
+              "to_room": "dream-room"
+            },
+            {
+              "at_tick": 5,
+              "authored_initial": false,
+              "from_context_id": "dream-room",
+              "from_position": {
+                "x": 1100,
+                "y": 300
+              },
+              "from_room": "dream-room",
+              "kind": "returned",
+              "sequence": 2,
+              "source_action_id": "tp-break-free",
+              "to_context_id": "waking-room",
+              "to_position": {
+                "x": 300,
+                "y": 300
+              },
+              "to_room": "waking-room"
+            }
+          ],
+          "observations": [
+            {
+              "context_id": "waking-room",
+              "depth": 0,
+              "fact": "layer.fact.illusion-danger",
+              "id": "layer-observation:trapped-person:waking-room",
+              "is_virtual": false,
+              "item_id": "real-danger",
+              "observed_at_tick": 6,
+              "position": {
+                "x": 300,
+                "y": 300
+              },
+              "room_id": "waking-room",
+              "sequence": 3
+            }
+          ],
+          "visible": {
+            "scene": {
+              "cameraX": -102.24969843184562,
+              "scale": 0.9908323281061521,
+              "artScale": 0.9908323281061521,
+              "ground": 487.8125,
+              "actorId": "trapped-person",
+              "targetId": "trapped-person",
+              "viewActorId": "trapped-person",
+              "boardView": null,
+              "platforms": [
+                {
+                  "id": "waking-ground",
+                  "x_max": 800,
+                  "x_min": 0,
+                  "y": 300
+                },
+                {
+                  "id": "dream-ground",
+                  "x_max": 1600,
+                  "x_min": 800,
+                  "y": 300
+                }
+              ],
+              "characters": [
+                {
+                  "id": "trapped-person",
+                  "position": {
+                    "x": 300,
+                    "y": 300
+                  },
+                  "sprite": "/mods/gpt-image-2-pack/sideview/student-male-idle.png"
+                }
+              ]
+            },
+            "background": {
+              "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/sideview/rooms/illusion-waking.webp?rev=1",
+              "width": 1536,
+              "height": 1024
+            },
+            "room": "现实观测室",
+            "tutorial": "教程引导4/4点击场景里的水位报警器，检查窗外的情况。",
+            "hud": "◈ 被困者观察现实观测室：水位报警器警示窗外洪水正在上涨。✅ 唤起记忆并再次呼名，待被困者脱困后观察现实中的水位报警器◈ 被困者返回现实观测室（深度 0）。◇ 被困者听见真名，选择了挣脱束缚。◇ 被困者听见真名，选择了留在幻境。被困者→被困者当前无可用命令先在场景中选执行者和目标，再选择行动卡。",
+            "alarm": true,
+            "overflow": false
+          }
+        }
+      ],
+      "visibleOutcome": "意念回路已闭合幻境挣扎 · T6第 6 刻，受困者亲自检查了报警器：水位报警器警示窗外洪水正在上涨。所有必要目标已经完成。这段因果链将被记录，你可以继续攀登意义之塔。返回选关重新开始下一关"
+    }
+  ],
+  "fonts": {
+    "family": "Intention CJK",
+    "checks": 13,
+    "failures": [],
+    "passed": true,
+    "lastCheck": {
+      "family": "Intention CJK",
+      "font": "12px \"Intention CJK\"",
+      "text": "中文图谱学习奖励巴甫洛夫聪明猫",
+      "loadedFaces": [
+        {
+          "family": "Intention CJK",
+          "status": "loaded"
+        }
+      ],
+      "checked": true,
+      "passed": true
+    }
+  },
+  "status": "passed",
+  "finished": "2026-12-03T17:14:42.917Z"
+}

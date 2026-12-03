@@ -5,6 +5,7 @@ import { waterBreadRoute, hinesSelfExperimentRoute } from './water-bread-route.m
 import { billiChoiceRoute } from './billi-choice-route.mjs';
 import { teenRealityRoute } from './teen-reality-route.mjs';
 import { triggerDuelRoute } from './trigger-duel-route.mjs';
+import { illusionAwakeningRoute } from './illusion-awakening-route.mjs';
 
 const endpoint = process.env.BROWSER_MCP_URL ?? 'http://127.0.0.1:9233/mcp';
 const output = resolve(process.env.EVIDENCE_DIR ?? 'verification-evidence');
@@ -12,6 +13,7 @@ const pavlovOnly = process.argv.includes('--pavlov-tempo');
 const billiOnly = process.argv.includes('--billi-choice');
 const teenOnly = process.argv.includes('--teen-reality-choice');
 const triggerOnly = process.argv.includes('--trigger-narrative-duel');
+const illusionOnly = process.argv.includes('--illusion-awakening');
 const waterOnly = process.argv.includes('--water-bread') || process.argv.includes('--hines-self-experiment');
 const language = process.env.UI_LANGUAGE ?? 'zh-CN';
 assert.ok(['zh-CN', 'en'].includes(language), 'Supported browser evidence language');
@@ -128,7 +130,7 @@ async function clickWorldX(x, fractionY) {
 async function advance(count) {
   const events = [];
   for (let i = 0; i < count; i++) {
-    if (!pavlovOnly && !waterOnly && !billiOnly && !teenOnly && !triggerOnly) { events.push(...((await call('step_tick')).events ?? [])); continue; }
+    if (!pavlovOnly && !waterOnly && !billiOnly && !teenOnly && !triggerOnly && !illusionOnly) { events.push(...((await call('step_tick')).events ?? [])); continue; }
     const before = await call('snapshot');
     if (before.progress.status === 'Won') break;
     await call('click', { selector: '[data-testid="step-tick"]' });
@@ -190,6 +192,45 @@ try {
   await evaluate(`localStorage.setItem('it-language', ${JSON.stringify(language)})`);
   await call('open_main_menu');
   await waitReady();
+  if (illusionOnly) {
+    report.illusionAwakening = [];
+    for (const viewport of [{ name: 'desktop', width: 1440, height: 900, language: 'en' }, { name: 'narrow', width: 390, height: 844, language: 'zh-CN' }]) {
+      await call('set_viewport', viewport);
+      await evaluate(`localStorage.setItem('it-language', ${JSON.stringify(viewport.language)});localStorage.removeItem('it-paper-doll-outfits')`);
+      await call('open_main_menu');
+      await call('click', { selector: '[data-testid="level-card-illusion-trap"]' });
+      await waitScene(); await clickMode('observe');
+      assert.equal(await evaluate(`window.__itSceneDebug().actorId`), 'illusionist');
+      assert.equal(await evaluate(`window.__itSceneDebug().targetId`), 'trapped-person');
+      await call('click', { selector: '[data-testid="experiment-menu-open"]' });
+      if (!await evaluate(`document.querySelector('[data-testid="auto-step-command"]').className.includes('contained')`)) await call('click', { selector: '[data-testid="auto-step-command"]' });
+      await closeNotebook();
+      let commandClicks = 0, stepClicks = 0;
+      const journey = await illusionAwakeningRoute({
+        snapshot: () => call('snapshot'), step: async () => { stepClicks++; await advance(1); },
+        execute: async (commandId, actorId) => {
+          if (actorId === 'trapped-person') await call('click', { selector: '[data-testid="scene-illusion-control"]' });
+          assert.equal(await evaluate(`window.__itSceneDebug().actorId`), actorId);
+          const before = (await call('snapshot')).tick; commandClicks++;
+          await call('click', { selector: actorId === 'trapped-person' ? '[data-testid="scene-illusion-alarm"]' : `[data-testid="command-${commandId}"]` });
+          await evaluate(`new Promise((resolve,reject)=>{const start=performance.now();const poll=()=>{if(window.__INTENTION_TEST__.state().tick>${before})resolve(true);else if(performance.now()-start>5000)reject(new Error('Illusion command did not advance'));else requestAnimationFrame(poll)};poll()})`);
+        },
+        record: async stage => {
+          await settle(stage.label);
+          stage.visible = await evaluate(`(()=>{const image=document.querySelector('[data-testid="scene-background"]');return {scene:window.__itSceneDebug(),background:{src:image.currentSrc,width:image.naturalWidth,height:image.naturalHeight},room:document.querySelector('[data-testid="scene-room-title"]')?.textContent,tutorial:document.querySelector('[data-testid="tutorial-guide"]')?.textContent,hud:document.querySelector('[data-testid="dialogue-hud"]')?.textContent.slice(0,650),alarm:!!document.querySelector('[data-testid="scene-illusion-alarm"]'),overflow:document.documentElement.scrollWidth>innerWidth+1}})()`);
+          assert.ok(stage.visible.background.width > 0 && stage.visible.background.height > 0);
+          assert.equal(stage.visible.overflow, false);
+          if (stage.label === 'stays-in-illusion' && viewport.name === 'desktop') await shot('desktop-stays-in-illusion');
+          if (stage.label === 'awakens') { assert.ok(stage.visible.alarm); if (viewport.name === 'narrow') await shot('narrow-awake-before-observation'); }
+          if (stage.label === 'danger-observed' && viewport.name === 'desktop') await shot('desktop-real-danger-result');
+        },
+      });
+      assert.notEqual(journey.stages[0].visible.background.src, journey.stages.at(-1).visible.background.src);
+      const visibleOutcome = await evaluate(`document.querySelector('[role="dialog"]')?.textContent`);
+      assert.ok(visibleOutcome);
+      report.illusionAwakening.push({ viewport, commandClicks, stepClicks, ...journey, visibleOutcome });
+    }
+  }
   if (triggerOnly) {
     report.triggerDuel = [];
     const backgroundEvidence = async lower => {
@@ -458,7 +499,7 @@ try {
     const vomitMotion = report.hinesSelfExperiment.motion.findIndex(sample => sample.clip === 'vomit');
     assert.ok(drinkMotion >= 0 && vomitMotion > drinkMotion, 'Real Hines DOM presents drinking before vomiting');
   }
-  if (!waterOnly && !billiOnly && !teenOnly && !triggerOnly) {
+  if (!waterOnly && !billiOnly && !teenOnly && !triggerOnly && !illusionOnly) {
   try {
   // At least one run enters the level through the actual visible menu card.
   await call('click', { selector: '[data-testid="level-card-pavlov"]' });
