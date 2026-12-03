@@ -38,6 +38,9 @@ export function episodeFeedback(episode: ActionEpisode, actorLabel: string, worl
     }),
   };
   const outcome = episode.physical_outcome;
+  if (outcome?.type === 'Choice' && episode.stimulus?.observation_schema_id === 'it:concept/hear-real-name') return {
+    icon: '◇', color: '#526b74', text: i18n.t('illusion.nameChoice', { name: readable(actorLabel, 'event.character'), action: objectName(world, episode.action_id) }),
+  };
   if (outcome?.type === 'Choice' && episode.stimulus?.observation_schema_id === 'it:concept/story-invitation') return {
     icon: '♟', color: '#446b50', text: i18n.t('event.storyChoice', {
       name: readable(actorLabel, 'event.character'), action: objectName(world, episode.action_id),

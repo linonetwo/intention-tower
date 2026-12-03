@@ -23,6 +23,8 @@ pub struct LayerContext {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct LayeredConfig {
+    #[serde(default)]
+    pub initially_immersed_actor_id: Option<String>,
     pub actor_ids: Vec<String>,
     /// Ordered root-to-leaf; a terminal in context N enters context N+1 only.
     pub contexts: Vec<LayerContext>,
@@ -75,6 +77,9 @@ pub struct NeedReceipt {
 }
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct LayerTransition {
+    /// Authored starting situation, never a player choice or an earned goal.
+    #[serde(default)]
+    pub authored_initial: bool,
     #[serde(default)]
     pub source_action_id: Option<String>,
     pub sequence: u64,
@@ -147,6 +152,31 @@ pub fn narrative_immersion(world: &WorldState, actor: &str, action_schema: &str)
                 && transition.at_tick == anchor.entered_at_tick && transition.from_context_id == anchor.context_id)))
 }
 
+pub fn choice_return(world: &WorldState, actor: &str, action_schema: &str, observed_item: Option<&str>) -> bool {
+    let Some(config) = world.scene.layered_world.as_ref() else { return false; };
+    let Some(state) = world.layered_world.get(actor) else { return false; };
+    let Some(character) = world.characters.get(actor) else { return false; };
+    state.stack.is_empty() && state.context_id == config.contexts[0].id
+        && state.transitions.iter().any(|transition| {
+            transition.kind == "returned" && transition.to_context_id == config.contexts[0].id
+                && actual_choice(character, transition, Some(action_schema))
+                && observed_item.is_none_or(|item| state.observations.get(&config.contexts[0].id).is_some_and(|observation|
+                    observation.item_id == item && observation.depth == 0 && !observation.is_virtual
+                        && observation.sequence > transition.sequence
+                        && observation.observed_at_tick >= transition.at_tick))
+        })
+}
+
+fn actual_choice(character: &crate::models::world_state::WorldCharacter, transition: &LayerTransition, schema: Option<&str>) -> bool {
+    let Some(action_id) = transition.source_action_id.as_ref() else { return false; };
+    !transition.authored_initial && character.mind_graph.action_episodes.iter().any(|episode|
+        episode.action_id == *action_id && schema.is_none_or(|schema| episode.action_schema_id == schema)
+            && episode.executed_at == transition.at_tick
+            && matches!(episode.physical_outcome, Some(crate::models::mind_graph::ActionPhysicalOutcome::Choice))
+            && episode.stimulus.as_ref().is_some_and(|cue|
+                cue.presentation_count > 0 && cue.presented_at <= transition.at_tick))
+}
+
 pub fn erase_board_piece(world: &mut WorldState, actor: &str, target: &str, action_schema: &str) -> Result<(), &'static str> {
     if actor == target || depth(world, actor) != 0 || !narrative_immersion(world, target, action_schema) {
         return Err("board_piece_not_abandoned");
@@ -200,6 +230,14 @@ pub fn initialize(world: &mut WorldState) {
                 world
                     .character_rooms
                     .insert(id.clone(), root.arrival_room.clone());
+            }
+            if config.initially_immersed_actor_id.as_ref() == Some(id) {
+                // Initial immersion is authored, anchored to the real root
+                // arrival rather than a fabricated past action receipt.
+                world.characters.get_mut(id).unwrap().position = root.arrival.clone();
+                world.character_rooms.insert(id.clone(), root.arrival_room.clone());
+                apply_transition(world, id, None, &CommandEffect::EnterLayer, None, true)
+                    .expect("validated authored initial immersion");
             }
         }
     }
@@ -268,19 +306,28 @@ pub fn apply(
     target: Option<&str>,
     effect: &CommandEffect,
 ) -> Result<(), &'static str> {
-    apply_transition(world, actor, target, effect, None)
+    apply_transition(world, actor, target, effect, None, false)
 }
 
 /// A perceived opportunity is an entrance only after its graph-driven action
 /// actually wins. Ordinary EnterLayer still requires a nearby device.
 pub fn enter_from_choice(world: &mut WorldState, actor: &str, action_id: &str) -> Result<(), &'static str> {
+    transition_from_choice(world, actor, action_id, true)
+}
+
+pub fn exit_from_choice(world: &mut WorldState, actor: &str, action_id: &str) -> Result<(), &'static str> {
+    transition_from_choice(world, actor, action_id, false)
+}
+
+fn transition_from_choice(world: &mut WorldState, actor: &str, action_id: &str, entering: bool) -> Result<(), &'static str> {
     let graph = &world.characters.get(actor).ok_or("layered_actor_invalid")?.mind_graph;
     let valid = graph.nodes.get(action_id).is_some_and(|node| {
         node.active && node.attended && node.reality_layer == depth(world, actor)
-            && node.action.as_ref().is_some_and(|action| action.graph_driven && action.enters_layer && action.selected)
+            && node.action.as_ref().is_some_and(|action| action.graph_driven
+                && (if entering { action.enters_layer } else { action.exits_layer }) && action.selected)
     }) && graph.action_stimulus(action_id, world.tick).is_some();
     if !valid { return Err("layer_choice_not_executed"); }
-    apply_transition(world, actor, None, &CommandEffect::EnterLayer, Some(action_id))
+    apply_transition(world, actor, None, if entering { &CommandEffect::EnterLayer } else { &CommandEffect::ExitLayer }, Some(action_id), false)
 }
 
 fn apply_transition(
@@ -289,6 +336,7 @@ fn apply_transition(
     target: Option<&str>,
     effect: &CommandEffect,
     source_action_id: Option<&str>,
+    authored_initial: bool,
 ) -> Result<(), &'static str> {
     let config = world
         .scene
@@ -323,7 +371,7 @@ fn apply_transition(
     match effect {
         CommandEffect::EnterLayer => {
             let next = config.contexts.get(d + 1).ok_or("layer_limit")?;
-            if source_action_id.is_none() {
+            if source_action_id.is_none() && !authored_initial {
                 let terminal = ctx.entry_item_id.as_deref().ok_or("entry_terminal_missing")?;
                 if !near(world, actor, terminal, config.interaction_range) {
                     return Err("entry_terminal_out_of_range");
@@ -347,12 +395,11 @@ fn apply_transition(
             if d == 0 {
                 return Err("cannot_exit_root");
             }
-            let terminal = ctx
-                .return_item_id
-                .as_deref()
-                .ok_or("return_terminal_missing")?;
-            if !near(world, actor, terminal, config.interaction_range) {
-                return Err("return_terminal_out_of_range");
+            if source_action_id.is_none() {
+                let terminal = ctx.return_item_id.as_deref().ok_or("return_terminal_missing")?;
+                if !near(world, actor, terminal, config.interaction_range) {
+                    return Err("return_terminal_out_of_range");
+                }
             }
             let frame = state.stack.pop().unwrap();
             state.context_id = frame.context_id;
@@ -522,6 +569,7 @@ fn apply_transition(
     }
     if matches!(effect, CommandEffect::EnterLayer | CommandEffect::ExitLayer) {
         let transition = LayerTransition {
+            authored_initial,
             source_action_id: source_action_id.map(str::to_owned),
             sequence,
             kind: kind.into(),
@@ -565,6 +613,7 @@ pub fn validate_world(world: &WorldState) -> Result<(), String> {
         !ids.is_empty() && ids.into_iter().all(|id| !id.is_empty() && set.insert(id))
     };
     if !(2..=8).contains(&config.contexts.len())
+        || config.initially_immersed_actor_id.as_ref().is_some_and(|id| !config.actor_ids.contains(id))
         || !unique(config.actor_ids.iter().map(String::as_str).collect())
         || !unique(config.contexts.iter().map(|c| c.id.as_str()).collect())
         || !config.interaction_range.is_finite()
@@ -729,11 +778,16 @@ pub fn validate_world(world: &WorldState) -> Result<(), String> {
                     return Err("invalid layer transition depth".into());
                 }
                 let source = &config.contexts[replay_depth];
-                if let Some(action) = &t.source_action_id {
-                    if !world.characters[actor].mind_graph.action_episodes.iter().any(|episode|
-                        episode.action_id == *action && episode.executed_at == t.at_tick
-                            && matches!(episode.physical_outcome, Some(crate::models::mind_graph::ActionPhysicalOutcome::Choice))
-                            && episode.stimulus.as_ref().is_some_and(|cue| cue.presentation_count > 0 && cue.presented_at <= t.at_tick)) {
+                if t.authored_initial {
+                    if config.initially_immersed_actor_id.as_ref() != Some(actor)
+                        || t.sequence != 1 || replay_depth != 0 || t.source_action_id.is_some()
+                        || t.from_room != config.contexts[0].arrival_room
+                        || t.from_position.x != config.contexts[0].arrival.x
+                        || t.from_position.y != config.contexts[0].arrival.y {
+                        return Err("invalid authored initial immersion".into());
+                    }
+                } else if t.source_action_id.is_some() {
+                    if !actual_choice(&world.characters[actor], t, None) {
                         return Err("layer entry lacks actual choice receipt".into());
                     }
                 } else {
@@ -756,14 +810,18 @@ pub fn validate_world(world: &WorldState) -> Result<(), String> {
                 replay_max = replay_max.max(replay_depth);
             } else if t.kind == "returned" && replay_depth > 0 {
                 let source = &config.contexts[replay_depth];
-                let terminal = world
-                    .entity_position(source.return_item_id.as_ref().unwrap())
-                    .unwrap();
-                if world.entity_room(source.return_item_id.as_ref().unwrap())
-                    != Some(t.from_room.as_str())
-                    || (t.from_position.x - terminal.x).abs() > config.interaction_range
-                {
-                    return Err("invalid layer return terminal".into());
+                if t.authored_initial { return Err("authored initial transition cannot return".into()); }
+                if t.source_action_id.is_some() {
+                    if !actual_choice(&world.characters[actor], t, None) {
+                        return Err("layer return lacks actual choice receipt".into());
+                    }
+                } else {
+                    let terminal_id = source.return_item_id.as_ref().ok_or("layer return lacks device")?;
+                    let terminal = world.entity_position(terminal_id).unwrap();
+                    if world.entity_room(terminal_id) != Some(t.from_room.as_str())
+                        || (t.from_position.x - terminal.x).abs() > config.interaction_range {
+                        return Err("invalid layer return terminal".into());
+                    }
                 }
                 let entered = replay_stack.pop().ok_or("return without entry")?;
                 if t.to_room != entered.from_room
@@ -810,7 +868,7 @@ pub fn validate_world(world: &WorldState) -> Result<(), String> {
             {
                 return Err("layer frame differs from entry history".into());
             }
-            if entered.source_action_id.is_none() {
+            if entered.source_action_id.is_none() && !entered.authored_initial {
                 let terminal_id = ctx.entry_item_id.as_ref().ok_or("return frame lacks entry device")?;
                 let terminal = world.entity_position(terminal_id).unwrap();
                 if world.entity_room(terminal_id) != Some(frame.room_id.as_str())
@@ -939,6 +997,9 @@ pub fn validate_world(world: &WorldState) -> Result<(), String> {
                     && (!complete || physical_need(config).is_some())
             }
             LevelCondition::NarrativeImmersion { character_id, .. } => config.actor_ids.contains(character_id),
+            LevelCondition::ChoiceReturn { character_id, observed_item_id, .. } =>
+                config.actor_ids.contains(character_id)
+                    && observed_item_id.as_ref().is_none_or(|item| config.contexts[0].cue_item_id.as_ref() == Some(item)),
             LevelCondition::All { conditions } | LevelCondition::Any { conditions } => {
                 conditions.iter().all(|c| valid_objective(c, config))
             }
@@ -962,6 +1023,11 @@ pub fn validate_world(world: &WorldState) -> Result<(), String> {
     ) -> bool {
         use crate::models::progress::LevelCondition;
         match c {
+            LevelCondition::ChoiceReturn {
+                character_id,
+                action_schema_id,
+                observed_item_id,
+            } => choice_return(world, character_id, action_schema_id, observed_item_id.as_deref()),
             LevelCondition::LayeredJourney {
                 character_id,
                 complete,

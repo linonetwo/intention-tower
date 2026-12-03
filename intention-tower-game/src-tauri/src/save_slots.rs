@@ -34,6 +34,46 @@ pub fn prepare_restored_world_with_authoring(
     if fresh.level_id != saved.level_id {
         return Err("saved level differs from authored lookup".into());
     }
+    if saved.level_id == "illusion-trap" && saved.scene.layered_world.is_none() {
+        let restart = || "This illusion-trap save cannot be upgraded; please restart the level. The original save was not changed.".to_owned();
+        let source = fresh.characters.get("trapped-person").ok_or_else(restart)?;
+        let target = saved.characters.get_mut("trapped-person").ok_or_else(restart)?;
+        for (id, node) in &source.mind_graph.nodes { target.mind_graph.nodes.entry(id.clone()).or_insert_with(|| node.clone()); }
+        for id in ["tp-stay-in-illusion", "tp-break-free"] {
+            let node = target.mind_graph.nodes.get_mut(id).ok_or_else(restart)?;
+            let authored = source.mind_graph.nodes.get(id).ok_or_else(restart)?;
+            node.strength = authored.strength;
+            node.reality_layer = authored.reality_layer;
+            let action = node.action.as_mut().ok_or_else(restart)?;
+            let configured = authored.action.as_ref().ok_or_else(restart)?;
+            action.graph_driven = configured.graph_driven;
+            action.exits_layer = configured.exits_layer;
+            action.instruction_cue = configured.instruction_cue.clone();
+        }
+        target.mind_graph.nodes.get_mut("tp-real-identity").ok_or_else(restart)?.active = true;
+        for (id, edge) in &source.mind_graph.edges { target.mind_graph.edges.entry(id.clone()).or_insert_with(|| edge.clone()); }
+        saved.scene = fresh.scene.clone();
+        saved.character_rooms = fresh.character_rooms.clone();
+        saved.characters.get_mut("illusionist").ok_or_else(restart)?.position = fresh.characters.get("illusionist").ok_or_else(restart)?.position.clone();
+        // This was an authored scene placeholder, not a carried item.
+        if saved.items.get("illusion-world").is_some_and(|item| item.owner_id.is_none()) {
+            saved.items.remove("illusion-world");
+        }
+        for (id, item) in &fresh.items { saved.items.entry(id.clone()).or_insert_with(|| item.clone()); }
+        saved.item_rooms = fresh.item_rooms.clone();
+        saved.default_actor_id = fresh.default_actor_id.clone();
+        saved.default_target_id = fresh.default_target_id.clone();
+        saved.command_defs = fresh.command_defs.clone();
+        saved.pending_commands.clear();
+        saved.progress.objectives = fresh.progress.objectives.clone();
+        saved.progress.failure_rules = fresh.progress.failure_rules.clone();
+        if saved.progress.status == crate::models::progress::LevelStatus::Won {
+            saved.progress.status = crate::models::progress::LevelStatus::InProgress;
+            saved.progress.completed_at_tick = None;
+            saved.progress.outcome_label = None;
+        }
+        return prepare_restored_world(saved);
+    }
     if saved.level_id == "trigger-addiction" && !saved.progress.objectives.iter().any(|o| o.objective_id == "guard-holds-post") {
         let restart = || "This trigger-addiction save cannot be upgraded; please restart the level. The original save was not changed.".to_owned();
         if saved.characters.get("enemy-target").and_then(|c| c.mind_graph.find_by_schema("it:concept/health")).is_none_or(|n| n.value <= 0.0) {
@@ -409,6 +449,62 @@ pub fn validate_save_slot(slot: &str) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::validate_save_slot;
+
+
+    #[test]
+    fn illusion_previous_win_migrates_without_inventing_escape() {
+        use crate::models::progress::LevelStatus;
+        let old: crate::models::world_state::WorldState = serde_json::from_str(include_str!("../tests/fixtures/illusion-30c1f53-won.json")).unwrap();
+        let old_mind = old.characters["trapped-person"].mind_graph.clone();
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../assets/levels/illusion-trap");
+        let authored = crate::level_loader::load_level_from_path(&path).unwrap();
+        let extreme: crate::models::world_state::WorldState = serde_json::from_str(include_str!("../tests/fixtures/illusion-30c1f53-extreme-won.json")).unwrap();
+        let mut extreme = super::prepare_restored_world_with_authoring(extreme, Some(authored.clone())).unwrap();
+        let name = extreme.command_defs.iter().find(|c| c.command_id == "call-name").unwrap();
+        extreme.pending_commands.push(crate::models::commands::CommandDTO { command_id: "call-name".into(), actor_id: "illusionist".into(), target_id: Some("trapped-person".into()), effects: name.effect_templates.clone() });
+        let extreme_runner = crate::systems::runner::SimulationRunner::new();
+        for _ in 0..4 { extreme_runner.tick(&mut extreme, 0.5); }
+        assert_eq!(extreme.layered_world["trapped-person"].context_id, "dream-room", "extreme legacy prematurely escaped without stay");
+        let mut world = super::prepare_restored_world_with_authoring(old, Some(authored.clone())).unwrap();
+        assert_eq!(world.progress.status, LevelStatus::InProgress);
+        assert!(world.progress.objectives.iter().all(|o| !o.completed));
+        for (id, node) in old_mind.nodes { assert_eq!(world.characters["trapped-person"].mind_graph.nodes[&id].value, node.value); }
+        for (id, edge) in old_mind.edges { assert_eq!(world.characters["trapped-person"].mind_graph.edges[&id].weight, edge.weight); }
+        assert_eq!(world.layered_world["trapped-person"].context_id, "dream-room");
+        let immersed = serde_json::to_string(&world).unwrap();
+        world = super::prepare_restored_world_with_authoring(serde_json::from_str(&immersed).unwrap(), Some(authored.clone())).unwrap();
+        assert_eq!(world.layered_world["trapped-person"].transitions.len(), 1);
+        let runner = crate::systems::runner::SimulationRunner::new();
+        let act = |world: &mut crate::models::world_state::WorldState, id: &str, actor: &str, target: Option<&str>| {
+            let def = world.command_defs.iter().find(|c| c.command_id == id).unwrap();
+            assert!(crate::command_rules::command_available(def, actor, target, world), "{id} unavailable");
+            world.pending_commands.push(crate::models::commands::CommandDTO { command_id: id.into(), actor_id: actor.into(), target_id: target.map(str::to_owned), effects: def.effect_templates.clone() });
+            runner.tick(world, 0.5);
+            for _ in 0..3 { if world.progress.status == LevelStatus::Won { break; } runner.tick(world, 0.5); }
+        };
+        assert!(extreme.progress.objectives[0].completed, "extreme legacy did not actually choose stay");
+        assert!(!extreme.items.contains_key("illusion-world"));
+        act(&mut extreme, "trigger-memory-fragment", "illusionist", Some("trapped-person"));
+        act(&mut extreme, "call-name", "illusionist", Some("trapped-person"));
+        assert_eq!(extreme.layered_world["trapped-person"].context_id, "waking-room");
+        for _ in 0..4 { crate::movement::move_character(&mut extreme, "trapped-person", 40.0, 0.0).unwrap(); }
+        act(&mut extreme, "observe-real-danger", "trapped-person", None);
+        assert_eq!(extreme.progress.status, LevelStatus::Won);
+        act(&mut world, "call-name", "illusionist", Some("trapped-person"));
+        assert!(world.progress.objectives[0].completed, "stay missing: {:?}", world.characters["trapped-person"].mind_graph);
+        act(&mut world, "trigger-memory-fragment", "illusionist", Some("trapped-person"));
+        act(&mut world, "call-name", "illusionist", Some("trapped-person"));
+        assert_eq!(world.layered_world["trapped-person"].context_id, "waking-room");
+        assert_eq!(world.characters["trapped-person"].mind_graph.nodes["tp-illusion-veil"].value, 0.0);
+        let saved = serde_json::to_string(&world).unwrap();
+        world = super::prepare_restored_world_with_authoring(serde_json::from_str(&saved).unwrap(), Some(authored)).unwrap();
+        assert_eq!(world.layered_world["trapped-person"].context_id, "waking-room");
+        assert_eq!(world.characters["trapped-person"].mind_graph.nodes["tp-illusion-veil"].value, 0.0);
+        for _ in 0..4 { crate::movement::move_character(&mut world, "trapped-person", 40.0, 0.0).unwrap(); }
+        act(&mut world, "observe-real-danger", "trapped-person", None);
+        assert_eq!(world.progress.status, LevelStatus::Won);
+    }
+
 
     #[test]
     fn trigger_previous_win_preserves_world_without_inventing_descent() {

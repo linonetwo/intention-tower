@@ -406,38 +406,15 @@ fn play_scenario(level_id: &str, world: &mut WorldState, runner: &SimulationRunn
             );
         }
         "illusion-trap" => {
-            act(
-                world,
-                runner,
-                "illusionist",
-                Some("trapped-person"),
-                "inflict-real-pain",
-                2,
-            );
-            act(
-                world,
-                runner,
-                "illusionist",
-                Some("trapped-person"),
-                "trigger-memory-fragment",
-                3,
-            );
-            act(
-                world,
-                runner,
-                "illusionist",
-                Some("trapped-person"),
-                "call-name",
-                1,
-            );
-            act(
-                world,
-                runner,
-                "illusionist",
-                Some("trapped-person"),
-                "shake-illusion",
-                2,
-            );
+            act(world, runner, "illusionist", Some("trapped-person"), "call-name", 1);
+            runner.tick(world, 0.5);
+            assert!(world.progress.objectives.iter().any(|o| o.objective_id == "stay-in-dream" && o.completed));
+            act(world, runner, "illusionist", Some("trapped-person"), "trigger-memory-fragment", 1);
+            act(world, runner, "illusionist", Some("trapped-person"), "call-name", 1);
+            runner.tick(world, 0.5);
+            assert_eq!(world.layered_world["trapped-person"].context_id, "waking-room");
+            assert_eq!(world.progress.status, LevelStatus::InProgress, "return alone cannot prove danger was perceived");
+            act(world, runner, "trapped-person", None, "observe-real-danger", 1);
         }
         "internet-addict" => { teen_choice_route(world, runner); },
         "meme-magic" => {

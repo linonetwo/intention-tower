@@ -25,6 +25,12 @@ pub enum LevelStatus {
     rename_all_fields = "camelCase"
 )]
 pub enum LevelCondition {
+    ChoiceReturn {
+        character_id: String,
+        action_schema_id: String,
+        #[serde(default)]
+        observed_item_id: Option<String>,
+    },
     NarrativeImmersion { character_id: String, action_schema_id: String, #[serde(default)] body_erased: bool },
     StableActionChoice {
         character_id: String,
@@ -203,6 +209,8 @@ pub struct SocialExclusionFilter {
 impl LevelCondition {
     pub fn evaluate(&self, world: &WorldState) -> bool {
         match self {
+            Self::ChoiceReturn { character_id, action_schema_id, observed_item_id } =>
+                crate::layered_world::choice_return(world, character_id, action_schema_id, observed_item_id.as_deref()),
             Self::NarrativeImmersion { character_id, action_schema_id, body_erased } =>
                 crate::layered_world::narrative_immersion(world, character_id, action_schema_id)
                     && (!body_erased || world.layered_world.get(character_id).is_some_and(|s|

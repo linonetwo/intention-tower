@@ -40,15 +40,20 @@ export const GameScene: React.FC<{ width: number; height: number }> = ({ width, 
   const lastActorPosition = useRef<{ id: string | null; x: number; y: number } | null>(null);
   const actor = actorId ? world?.characters[actorId] : undefined;
   const boardBody = boardBodySnapshot(world);
+  const dreamer = world?.level_id === 'illusion-trap' ? world.scene?.layered_world?.initially_immersed_actor_id : null;
   const observingLower = !!boardBody && boardBody.phase !== 'awake' && watchLower;
-  const viewActorId = boardBody ? (observingLower ? boardBody.actorId : world?.default_actor_id ?? actorId) : actorId;
+  const viewActorId = dreamer ?? (boardBody ? (observingLower ? boardBody.actorId : world?.default_actor_id ?? actorId) : actorId);
   const viewActor = viewActorId ? world?.characters[viewActorId] : undefined;
   const room = activeSceneRoom(world, viewActorId);
   const stripRooms = connectedSceneRooms(world?.scene, room);
   const hasRoomMemory = !!world?.scene?.room_memory;
   const layerState = viewActorId ? world?.layered_world?.[viewActorId] : undefined;
   // The board duel uses the context stack, not the VR investigation's meal/terminal HUD.
-  const hasLayers = !boardBody && !!layerState && !!world?.scene?.layered_world;
+  const hasLayers = !boardBody && !dreamer && !!layerState && !!world?.scene?.layered_world;
+  const awake = !!dreamer && room?.id === 'waking-room' && layerState?.context_id === room.id && layerState.stack.length === 0;
+  const alarm = awake && world?.item_rooms?.['real-danger'] === room?.id ? world.items['real-danger'] : undefined;
+  const canInspectAlarm = availableCommands.some(c => c.command_id === 'observe-real-danger');
+  const awakeControl = useRef<HTMLButtonElement>(null);
   const presentationFor = (id: string | undefined) => {
     const r = world?.scene?.rooms?.find(candidate => candidate.id === id);
     return r ? roomMemoryPresentation(world, r) : undefined;
@@ -100,7 +105,7 @@ export const GameScene: React.FC<{ width: number; height: number }> = ({ width, 
   const scale = hasLayers ? layerArtScale : characterArtScale(worldScale, ground, 150);
   const cameraX = clampCameraX(width, viewActor?.position.x ?? 400, worldScale, worldMin, worldMax);
   const projectY = (y: number) => projectPlatformY(y, ground, worldScale);
-  const items = Object.values(world?.items ?? {}).filter(item => !item.owner_id && inStrip(world?.item_rooms, item.id) && !presentationFor(world?.item_rooms?.[item.id] ?? fallbackRoom)?.hidden);
+  const items = Object.values(world?.items ?? {}).filter(item => item.id !== alarm?.id && !item.owner_id && inStrip(world?.item_rooms, item.id) && !presentationFor(world?.item_rooms?.[item.id] ?? fallbackRoom)?.hidden);
   const itemGroups: typeof items[] = [];
   for (const item of [...items].sort((a, b) => a.position.x - b.position.x)) {
     const last = itemGroups[itemGroups.length - 1];
@@ -108,7 +113,8 @@ export const GameScene: React.FC<{ width: number; height: number }> = ({ width, 
     else itemGroups.push([item]);
   }
   const posture = actorId ? world?.character_postures?.[actorId] ?? 'standing' : 'standing';
-  const enabled = !observingLower && !!actor && world?.progress.status === 'InProgress';
+  const remoteDreamer = awake && actorId !== dreamer;
+  const enabled = !observingLower && !remoteDreamer && !!actor && world?.progress.status === 'InProgress';
   const connectors = (world?.scene?.connectors ?? []).filter(c => platforms.some(p => p.id === c.from_platform) && platforms.some(p => p.id === c.to_platform));
   const nearbyConnector = connectors.find(c => {
     if (!actor) return false;
@@ -241,6 +247,13 @@ export const GameScene: React.FC<{ width: number; height: number }> = ({ width, 
             return <div key={i} style={{ position: 'absolute', left: x * worldScale + cameraX, top: projectY(y), width: Math.max(14, Math.abs(c.to_x - c.from_x) / steps + 3) * worldScale, height: (Math.abs(to.y - from.y) / steps + 2) * worldScale, background: '#ad7b4c', borderTop: '3px solid #e2bd7a', borderRight: '2px solid #765232', pointerEvents: 'none' }} />;
           })}</div>;
         })}
+        {alarm && <button data-testid="scene-illusion-alarm" data-tutorial="illusion-alarm" aria-label={t(remoteDreamer ? 'illusion.selectBeforeInspect' : 'illusion.inspectAlarm')}
+          disabled={world?.progress.status !== 'InProgress' || (!remoteDreamer && !canInspectAlarm)}
+          onClick={() => { if (remoteDreamer) awakeControl.current?.focus(); else if (canInspectAlarm) void gameStore.getState().executeCommand('observe-real-danger'); }}
+          style={{ position: 'absolute', left: alarm.position.x * worldScale + cameraX, top: projectY(alarm.position.y), transform: 'translate(-50%, -100%)',
+            width: Math.max(44, 50 * scale), height: Math.max(44, 66 * scale), padding: 0, border: 0, background: 'transparent', zIndex: 501, pointerEvents: 'auto', cursor: 'pointer' }}>
+          <img src="/mods/gpt-image-2-pack/sideview/props/illusion-alarm.png" alt="" draggable={false} style={{ width: '100%', height: '100%', objectFit: 'contain', objectPosition: 'center bottom' }}/>
+        </button>}
         {boardBodyVisible && <BoardBody actorId={boardBody.actorId} phase={boardBody.phase} asset={resolveCharacterSprite(manifest, boardBody.actorId, selectedOutfits[boardBody.actorId])} revision={revision}
           x={boardBody.position.x * worldScale + cameraX} ground={projectY(boardBody.position.y)} scale={scale} />}
         {characters.map(character => <div key={`${levelId}:${character.id}`} style={{ position: 'absolute', inset: 0, pointerEvents: 'none', filter: presentationFor(world?.character_rooms?.[character.id] ?? fallbackRoom)?.filter, opacity: presentationFor(world?.character_rooms?.[character.id] ?? fallbackRoom)?.opacity }}><WorldCharacterSprite character={character} readOnly={observingLower} asset={resolveCharacterSprite(manifest, character.id, selectedOutfits[character.id])} revision={revision} posture={world?.character_postures?.[character.id] ?? 'standing'}
@@ -267,12 +280,14 @@ export const GameScene: React.FC<{ width: number; height: number }> = ({ width, 
       {/* Focusing a distant character can scroll the clipped world viewport.
           Keep the control dock in screen space, below the reserved floor line. */}
       <div ref={dockRef} data-testid="scene-selected-info" style={{ position: 'absolute', bottom: height - stageHeight + 5, left: 8, right: 8, display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 5 }}>
+        {remoteDreamer && dreamer && <button ref={awakeControl} data-testid="scene-illusion-control" data-tutorial="illusion-control"
+          style={controlStyle} onClick={() => { walkRun.current++; gameStore.getState().selectActor(dreamer); }}>{t('illusion.controlDreamer')}</button>}
         {boardBody && boardBody.phase !== 'awake' && <button data-testid="scene-board-view" style={{ ...controlStyle, fontSize: 13 }} onClick={() => {
           walkRun.current++;
           setWardrobeVisible(false); setItemsVisible(false); setTargetSelection(false);
           setWatchLower(!observingLower);
         }}>{t(observingLower ? 'scene.boardBody.viewPlayer' : 'scene.boardBody.viewGuard')}</button>}
-        {!observingLower && <>
+        {!observingLower && !remoteDreamer && <>
         {hasRoomMemory && <button data-testid="scene-memory-map" aria-label={t('memory.notes')} aria-expanded={notesVisible} onClick={() => { setNotesVisible(!notesVisible); setWardrobeVisible(false); }} style={{ ...controlStyle, fontSize: 13 }}>{t('memory.map')}</button>}
         {hasLayers && <button data-testid="scene-layer-map" aria-label={t('layer.notebook')} aria-expanded={notesVisible} onClick={() => { setNotesVisible(!notesVisible); setWardrobeVisible(false); }} style={{ ...controlStyle, fontSize: 13 }}>{t('layer.map')}</button>}
         {actorAsset?.paperDoll && <div data-testid="scene-wardrobe-anchor" style={{ position: 'relative', zIndex: 600, flexShrink: 0 }}>

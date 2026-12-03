@@ -23,14 +23,14 @@ const commandClips: Record<string, MotionClip> = {};
 function commands(clip: MotionClip, ids: string) {
   for (const id of ids.split(' ')) commandClips[id] = clip;
 }
-commands('observe', 'remember-this-place investigate-area read-necronomicon investigate-victim examine-reality compare-layers observe-binding reflect-on-meaning observe-conflict show-real-world');
+commands('observe', 'remember-this-place investigate-area read-necronomicon investigate-victim examine-reality compare-layers observe-binding reflect-on-meaning observe-conflict show-real-world observe-real-danger');
 commands('interact', 'ring-bell ring-slow-metronome place-billboard set-price craft-ad-meme close-book enter-vr exit-vr earn-virtual-reward hack-bci request-orbital-fire show-decoy cut-game-connection restrict-gaming show-button demonstrate-press demonstrate-catnip-press introduce-uniform');
 commands('work', 'craft-product set-up-shop build-factory defend-station craft-normal-meme craft-magic-meme help-with-work');
 commands('offer', 'feed feed-after-press offer-catnip reward-catnip-press offer-water offer-dry-food');
 commands('drink', 'take-memory-drug');
 commands('eat', 'satisfy-real-need');
 commands('speak', 'ask-bystander announce-situation inspire-hope plant-prophecy rally-troops deliver-bad-news deliver-good-news encourage-intrinsic add-pressure cast-magic-ad enhance-brand persuade-luddite humiliate offer-respect threaten-life praise-loyalty make-sound inject-distrust preach reinforce-faith challenge-belief show-evidence trigger-memory-fragment shake-illusion call-name build-real-meaning inject-meme spread-via-carrier deconstruct-narrative accept-new-narrative request-sit request-stand teach-gesture enforce-discipline give-weak-approval give-approval voice-dissent inject-game-meme boost-virtual-reward attempt-rational-persuasion');
-commands('interact', 'pheromone-attack inflict-real-pain attack-body');
+commands('interact', 'pheromone-attack attack-body');
 commands('offer', 'present-story-token');
 commands('interact', 'cast-game-meme erase-board-piece');
 commands('observe', 'resist-madness');

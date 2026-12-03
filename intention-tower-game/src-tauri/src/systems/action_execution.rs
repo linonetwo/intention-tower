@@ -72,6 +72,7 @@ impl System for ActionExecutionSystem {
             let effect = action.action.as_ref().unwrap().physical_effect.clone();
             let graph_driven = action.action.as_ref().unwrap().graph_driven;
             let enters_layer = action.action.as_ref().unwrap().enters_layer;
+            let exits_layer = action.action.as_ref().unwrap().exits_layer;
             if let Some(ActionPhysicalEffect::Regurgitate { need_schema_id, .. }) = effect.as_ref() {
                 let Some(source) = graph.regurgitation_source(&request.action_id).filter(|e| e.executed_at < state.tick).cloned() else { continue; };
                 let Some(ActionPhysicalOutcome::OfferedItem { item_id, need_before: before_drink, need_after: after_drink, .. }) = source.physical_outcome else { continue; };
@@ -97,6 +98,9 @@ impl System for ActionExecutionSystem {
                 .as_ref()
                 .and_then(|e| crate::models::social::exclusion_learning(graph, e));
             if enters_layer && crate::layered_world::enter_from_choice(state, &char_id, &request.action_id).is_err() {
+                continue;
+            }
+            if exits_layer && crate::layered_world::exit_from_choice(state, &char_id, &request.action_id).is_err() {
                 continue;
             }
             // Every validated attempt, even an already-satisfied posture, consumes this presentation.

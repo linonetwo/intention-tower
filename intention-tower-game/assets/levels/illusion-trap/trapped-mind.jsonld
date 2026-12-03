@@ -5,6 +5,16 @@
   "belongsToCharacter": "it:entity/trapped-person",
   "nodes": [
     {
+      "instanceId": "tp-illusion-veil", "schemaId": "it:concept/illusion-veil", "nodeType": "Motivation",
+      "value": 1.0, "valueVelocity": 0.0, "strength": 1.0, "active": true, "realityLayer": 1,
+      "it:motivation": { "goal": "stay-in-illusion", "lookbackWindowSec": 10.0 }
+    },
+    {
+      "instanceId": "tp-memory-access", "schemaId": "it:concept/memory-access", "nodeType": "Motivation",
+      "value": 0.0, "valueVelocity": 0.0, "strength": 1.0, "active": true, "realityLayer": 1,
+      "it:motivation": { "goal": "break-free", "lookbackWindowSec": 10.0 }
+    },
+    {
       "instanceId": "tp-illusion-happiness",
       "schemaId": "it:concept/illusion-happiness",
       "nodeType": "PriorInstinct",
@@ -42,7 +52,7 @@
       "nodeType": "Meme",
       "value": 0.1,
       "strength": 0.2,
-      "active": false,
+      "active": true,
       "it:meme": {
         "isIdentity": true,
         "isBelief": false,
@@ -69,11 +79,14 @@
       "instanceId": "tp-stay-in-illusion",
       "schemaId": "it:concept/stay-in-illusion",
       "nodeType": "Action",
-      "value": 0.3,
-      "strength": 0.7,
-      "active": true,
+      "value": 0.0,
+      "strength": 0.8,
+      "active": false,
+      "realityLayer": 1,
       "it:action": {
         "innate": false,
+        "graphDriven": true,
+        "instructionCue": { "observationSchemaIds": ["it:concept/hear-real-name"], "emitterId": "illusionist", "maxAgeTicks": 12, "minValue": 0.3 },
         "goap": false,
         "proficiencyLevel": 0.8
       }
@@ -83,10 +96,14 @@
       "schemaId": "it:concept/break-free",
       "nodeType": "Action",
       "value": 0.0,
-      "strength": 0.2,
+      "strength": 1.0,
       "active": false,
+      "realityLayer": 1,
       "it:action": {
         "innate": false,
+        "graphDriven": true,
+        "exitsLayer": true,
+        "instructionCue": { "observationSchemaIds": ["it:concept/hear-real-name"], "emitterId": "illusionist", "maxAgeTicks": 12, "minValue": 0.3 },
         "goap": false,
         "proficiencyLevel": 0.2
       }
@@ -161,6 +178,9 @@
     }
   ],
   "edges": [
+    { "edgeId": "memory-access-to-break", "sourceInstanceId": "tp-memory-access", "targetInstanceId": "tp-break-free", "polarity": "Excitatory", "weight": 1.0, "learnable": false, "decayRatePerTick": 0.0, "learnType": "Classical", "evidence": { "coOccurrenceCount": 0, "lastCoOccurredAt": 0, "windowSec": 10.0 } },
+    { "edgeId": "veil-to-stay", "sourceInstanceId": "tp-illusion-veil", "targetInstanceId": "tp-stay-in-illusion", "polarity": "Excitatory", "weight": 1.0, "learnable": false, "decayRatePerTick": 0.0, "learnType": "Classical", "evidence": { "coOccurrenceCount": 0, "lastCoOccurredAt": 0, "windowSec": 10.0 } },
+    { "edgeId": "veil-to-break", "sourceInstanceId": "tp-illusion-veil", "targetInstanceId": "tp-break-free", "polarity": "Inhibitory", "weight": 1.0, "learnable": false, "decayRatePerTick": 0.0, "learnType": "Classical", "evidence": { "coOccurrenceCount": 0, "lastCoOccurredAt": 0, "windowSec": 10.0 } },
     {
       "edgeId": "illusion-happiness-to-stay",
       "sourceInstanceId": "tp-illusion-happiness",
@@ -199,8 +219,8 @@
       "sourceInstanceId": "tp-real-identity",
       "targetInstanceId": "tp-break-free",
       "polarity": "Excitatory",
-      "weight": 0.6,
-      "learnable": true,
+      "weight": 1.0,
+      "learnable": false,
       "decayRatePerTick": 0.0,
       "learnType": "Classical",
       "evidence": { "coOccurrenceCount": 0, "lastCoOccurredAt": 0, "windowSec": 10.0 }

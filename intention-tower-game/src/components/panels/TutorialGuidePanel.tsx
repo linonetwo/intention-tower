@@ -19,7 +19,7 @@ interface GuideStep {
   highlightTarget?: string;
 }
 
-const TUTORIAL_LEVELS = new Set(['pavlov', 'smart-cat', 'gosling', 'internet-addict', 'trigger-addiction']);
+const TUTORIAL_LEVELS = new Set(['pavlov', 'smart-cat', 'gosling', 'internet-addict', 'trigger-addiction', 'illusion-trap']);
 export const SHORT_LANDSCAPE_QUERY = '(min-width: 600px) and (max-width: 1100px) and (max-height: 500px)';
 const shortId = (id: string | null) => id?.split('/').pop() ?? '';
 
@@ -95,6 +95,13 @@ export const TutorialGuidePanel: React.FC<{ embedded?: boolean }> = ({ embedded 
   const guardHeld = objectiveDone('guard-holds-post');
   const guardEntered = objectiveDone('guard-enters-story');
   const boardErased = objectiveDone('board-piece-erased');
+  const stayed = objectiveDone('stay-in-dream');
+  const dreamer = worldState?.scene?.layered_world?.initially_immersed_actor_id;
+  const dreamState = dreamer ? worldState?.layered_world?.[dreamer] : null;
+  const woke = !!dreamer && dreamState?.context_id === 'waking-room' && dreamState.stack.length === 0 &&
+    dreamState.transitions.some(tr => tr.kind === 'returned' && tr.to_room === 'waking-room' && !!tr.source_action_id);
+  const recalled = woke || (!!dreamer && stayed && (worldState?.characters[dreamer]?.mind_graph.nodes['tp-memory-access']?.value ?? 0) > 0);
+  const verifiedDanger = objectiveDone('escape-and-observe');
   const catGraph = worldState?.characters['cat-billi']?.mind_graph;
   const paidPresses = (schema: string) => catGraph?.action_episodes?.filter(e => e.action_schema_id === schema && (e.reinforcement_dopamine_spent ?? 0) > 0).length ?? 0;
   const paidFood = paidPresses('it:concept/press-button');
@@ -179,6 +186,15 @@ export const TutorialGuidePanel: React.FC<{ embedded?: boolean }> = ({ embedded 
       ];
     }
 
+    if (currentLevelId === 'illusion-trap') {
+      const callerReady = selectedActorId === 'illusionist' && selectedTargetId === dreamer;
+      return [
+        { id: 'dream-stay', done: stayed, text: t(callerReady || stayed ? 'illusion.guide.call' : 'illusion.guide.caller'), highlightTarget: callerReady ? 'command-call-name' : 'actor-selector' },
+        { id: 'dream-memory', done: recalled, text: t('illusion.guide.memory'), highlightTarget: 'command-trigger-memory-fragment' },
+        { id: 'dream-wake', done: woke, text: t('illusion.guide.again'), highlightTarget: 'command-call-name' },
+        { id: 'dream-observe', done: verifiedDanger, text: t(selectedActorId === dreamer ? 'illusion.guide.inspect' : 'illusion.guide.control'), highlightTarget: selectedActorId === dreamer ? 'illusion-alarm' : 'illusion-control' },
+      ];
+    }
     if (currentLevelId === 'trigger-addiction') {
       return [
         { id: 'guard-select', done: shortId(selectedActorId) === 'player-agent' && shortId(selectedTargetId) === 'enemy-target', text: t('tutorial.trigger-addiction.select'), highlightTarget: 'actor-selector' },
@@ -222,6 +238,7 @@ export const TutorialGuidePanel: React.FC<{ embedded?: boolean }> = ({ embedded 
     guardHeld,
     guardEntered,
     boardErased,
+    dreamer, stayed, recalled, woke, verifiedDanger,
     paidFood,
     paidCatnip,
     catnipPairs,
