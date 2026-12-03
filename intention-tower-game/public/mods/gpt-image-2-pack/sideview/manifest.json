@@ -299,6 +299,16 @@
       "camera": "orthographic-side-elevation",
       "generatedFloorRatioRequested": 0.85
     },
+    "rooms/illusion-waking.webp": {
+      "file": "rooms/illusion-waking.webp",
+      "size": [1536, 1024],
+      "groundY": 829,
+      "groundRatio": 0.8095703125,
+      "levels": ["illusion_waking"],
+      "camera": "orthographic-side-elevation",
+      "generatedFloorRatioRequested": 0.76,
+      "promptFile": "docs/art/illusion-waking-room.md"
+    },
     "rooms/narrative-game.webp": {
       "file": "rooms/narrative-game.webp",
       "size": [1536, 1024],

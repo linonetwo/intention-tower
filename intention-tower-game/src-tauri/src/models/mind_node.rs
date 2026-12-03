@@ -244,6 +244,8 @@ pub struct ActionData {
     pub graph_driven: bool,
     #[serde(default, alias = "entersLayer")]
     pub enters_layer: bool,
+    #[serde(default, alias = "exitsLayer")]
+    pub exits_layer: bool,
     /// Use autonomous_need_schema_ids for reward attribution and competing
     /// need-directed choices as well as historical autonomy evidence.
     #[serde(default, alias = "needDirected")]

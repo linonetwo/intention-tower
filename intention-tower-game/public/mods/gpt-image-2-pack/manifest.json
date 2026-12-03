@@ -136,6 +136,7 @@
     "hive-self": "/mods/gpt-image-2-pack/sideview/rooms/hive-self.png",
     "ideology": "/mods/gpt-image-2-pack/sideview/rooms/ideology.png",
     "illusion-trap": "/mods/gpt-image-2-pack/sideview/rooms/illusion-trap.png",
+    "illusion_waking": "/mods/gpt-image-2-pack/sideview/rooms/illusion-waking.webp",
     "internet-addict": "/mods/gpt-image-2-pack/sideview/rooms/internet-addict.png",
     "meme-magic": "/mods/gpt-image-2-pack/sideview/rooms/meme-magic.png",
     "pavlov": "/mods/gpt-image-2-pack/sideview/research-room.png",
@@ -1086,6 +1087,11 @@
       "width": 1536,
       "height": 1024,
       "floorY": 785
+    },
+    "illusion_waking": {
+      "width": 1536,
+      "height": 1024,
+      "floorY": 829
     },
     "water-is-poison": {
       "width": 1536,

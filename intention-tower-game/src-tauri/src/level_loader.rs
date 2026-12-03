@@ -238,6 +238,8 @@ struct PriorInstinctJson {
 
 #[derive(Deserialize, Debug)]
 struct ActionJson {
+    #[serde(rename = "exitsLayer", default)]
+    exits_layer: bool,
     #[serde(rename = "entersLayer", default)]
     enters_layer: bool,
     #[serde(rename = "graphDriven", default)]
@@ -875,9 +877,10 @@ fn parse_mind_graph(char_id: &str, mg: &MindGraphJson) -> Result<MindGraph, Load
     let mut graph = MindGraph::new(char_id.to_string());
 
     for node_json in &mg.nodes {
-        if node_json.action.as_ref().is_some_and(|a| a.enters_layer && !a.graph_driven) {
+        if node_json.action.as_ref().is_some_and(|a| ((a.enters_layer || a.exits_layer) && !a.graph_driven)
+            || (a.enters_layer && a.exits_layer)) {
             return Err(LoadError::InvalidAction(format!(
-                "character '{}', node '{}': entersLayer requires graphDriven choice",
+                "character '{}', node '{}': a layer choice requires graphDriven and exactly one transition direction",
                 char_id, node_json.instance_id)));
         }
         if node_json.action.as_ref().is_some_and(|a| a.graph_driven
@@ -978,6 +981,7 @@ fn parse_mind_graph(char_id: &str, mg: &MindGraphJson) -> Result<MindGraph, Load
             });
 
         let action = node_json.action.as_ref().map(|a| ActionData {
+            exits_layer: a.exits_layer,
             enters_layer: a.enters_layer,
             graph_driven: a.graph_driven,
             need_directed: a.need_directed,

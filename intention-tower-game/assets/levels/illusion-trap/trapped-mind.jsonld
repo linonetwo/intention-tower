@@ -42,7 +42,7 @@
       "nodeType": "Meme",
       "value": 0.1,
       "strength": 0.2,
-      "active": false,
+      "active": true,
       "it:meme": {
         "isIdentity": true,
         "isBelief": false,
@@ -69,11 +69,14 @@
       "instanceId": "tp-stay-in-illusion",
       "schemaId": "it:concept/stay-in-illusion",
       "nodeType": "Action",
-      "value": 0.3,
-      "strength": 0.7,
-      "active": true,
+      "value": 0.0,
+      "strength": 0.5,
+      "active": false,
+      "realityLayer": 1,
       "it:action": {
         "innate": false,
+        "graphDriven": true,
+        "instructionCue": { "observationSchemaIds": ["it:concept/hear-real-name"], "emitterId": "illusionist", "maxAgeTicks": 12, "minValue": 0.3 },
         "goap": false,
         "proficiencyLevel": 0.8
       }
@@ -83,10 +86,14 @@
       "schemaId": "it:concept/break-free",
       "nodeType": "Action",
       "value": 0.0,
-      "strength": 0.2,
+      "strength": 0.5,
       "active": false,
+      "realityLayer": 1,
       "it:action": {
         "innate": false,
+        "graphDriven": true,
+        "exitsLayer": true,
+        "instructionCue": { "observationSchemaIds": ["it:concept/hear-real-name"], "emitterId": "illusionist", "maxAgeTicks": 12, "minValue": 0.3 },
         "goap": false,
         "proficiencyLevel": 0.2
       }
@@ -199,8 +206,8 @@
       "sourceInstanceId": "tp-real-identity",
       "targetInstanceId": "tp-break-free",
       "polarity": "Excitatory",
-      "weight": 0.6,
-      "learnable": true,
+      "weight": 1.0,
+      "learnable": false,
       "decayRatePerTick": 0.0,
       "learnType": "Classical",
       "evidence": { "coOccurrenceCount": 0, "lastCoOccurredAt": 0, "windowSec": 10.0 }

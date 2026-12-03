@@ -34,9 +34,9 @@ export interface RoomMemoryEntry {
 }
 export interface ObserverRoomMemory { drug_until_tick: number | null; drug_used_at_tick: number | null; rooms: Record<string, RoomMemoryEntry> }
 export interface LayerContext { id: string; room_ids: string[]; arrival: Position; arrival_room: string; entry_item_id: string | null; return_item_id: string | null; cue_item_id: string | null; cue_fact: string | null }
-export interface LayeredConfig { actor_ids: string[]; contexts: LayerContext[]; interaction_range: number; need_schema_id: string | null; meal_item_id: string | null; need_relief: number | null; need_max: number | null }
+export interface LayeredConfig { actor_ids: string[]; initially_immersed_actor_id?: string | null; contexts: LayerContext[]; interaction_range: number; need_schema_id: string | null; meal_item_id: string | null; need_relief: number | null; need_max: number | null }
 export interface LayerObservation { sequence: number; id: string; context_id: string; room_id: string; item_id: string; position: Position; fact: string; depth: number; is_virtual: boolean; observed_at_tick: number }
-export interface LayerTransition { sequence: number; kind: 'entered' | 'returned'; source_action_id?: string | null; from_context_id: string; to_context_id: string; from_room: string; to_room: string; from_position: Position; to_position: Position; at_tick: number }
+export interface LayerTransition { sequence: number; kind: 'entered' | 'returned'; source_action_id?: string | null; authored_initial?: boolean; from_context_id: string; to_context_id: string; from_room: string; to_room: string; from_position: Position; to_position: Position; at_tick: number }
 export interface LayerComparison { sequence: number; observation_ids: string[]; compared_at_tick: number }
 export interface LayerNeedReceipt { sequence: number; item_id: string; room_id: string; position: Position; before: number; after: number; satisfied_at_tick: number }
 export interface LayerMigrationReceipt { level_id: string; migrated_at_tick: number; legacy_in_virtual_context: boolean; legacy_virtual_context_stack: string[]; legacy_progress: LevelProgress; message_key: string }
@@ -137,6 +137,7 @@ export interface FailureRule {
 
 export type LevelCondition =
   | { type: 'narrativeImmersion'; characterId: string; actionSchemaId: string; bodyErased?: boolean }
+  | { type: 'choiceReturn'; characterId: string; actionSchemaId: string; observedItemId?: string | null }
   | { type: 'stableActionChoice'; characterId: string; stimulusSchemaId: string; initialActionSchemaId: string; chosenActionSchemaId: string; minCount: number }
   | { type: 'offeredItemDecision'; characterId: string; itemId: string; decision: OfferedItemDecision; needSchemaId: string; afterDecision?: OfferedItemDecision | null; afterItemId?: string | null }
   | { type: 'regurgitated' | 'regurgitationReady'; characterId: string; actionSchemaId: string }
@@ -434,6 +435,7 @@ export interface ImprintingEvidence {
 
 export interface ActionData {
   enters_layer?: boolean;
+  exits_layer?: boolean;
   graph_driven?: boolean;
   need_directed?: boolean;
   instruction_cue?: InstructionCue | null;

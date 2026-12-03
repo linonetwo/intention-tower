@@ -21,6 +21,67 @@ fn world() -> WorldState {
     )
     .unwrap()
 }
+
+#[test]
+fn authored_immersion_requires_a_real_choice_return_and_later_root_observation() {
+    use intention_tower_game_lib::systems::runner::SimulationRunner;
+    let mut w = load_level_from_path(&std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("../assets/levels/illusion-trap")).unwrap();
+    let runner = SimulationRunner::new();
+    let act = |w: &mut WorldState, actor: &str, target: Option<&str>, id: &str| {
+        let effects = w.command_defs.iter().find(|c| c.command_id == id).unwrap().effect_templates.clone();
+        w.pending_commands.push(CommandDTO { command_id: id.into(), actor_id: actor.into(),
+            target_id: target.map(str::to_owned), effects });
+        runner.tick(w, 0.5)
+    };
+    let state = &w.layered_world["trapped-person"];
+    assert_eq!(state.context_id, "dream-room");
+    assert_eq!(state.stack[0].position.x, 300.0);
+    assert!(state.transitions[0].authored_initial);
+    assert!(state.transitions[0].source_action_id.is_none());
+    assert!(w.characters["trapped-person"].mind_graph.action_episodes.is_empty());
+    assert!(!layers::choice_return(&w, "trapped-person", "it:concept/break-free", None));
+    layers::validate_world(&w).unwrap();
+    w = prepare_restored_world(serde_json::from_value(serde_json::to_value(&w).unwrap()).unwrap()).unwrap();
+    assert_eq!(w.layered_world["trapped-person"].transitions.len(), 1, "restore must not repeat authored immersion");
+    assert!(layers::apply(&mut w, "trapped-person", None, &CommandEffect::ExitLayer).is_err(),
+        "normal device exit must not bypass the absent return terminal");
+    let events = act(&mut w, "trapped-person", None, "observe-real-danger");
+    assert!(events.iter().any(|event| matches!(event, WorldEvent::CommandRejected { .. })));
+    act(&mut w, "illusionist", Some("trapped-person"), "call-name");
+    for _ in 0..3 { runner.tick(&mut w, 0.5); }
+    assert_eq!(w.characters["trapped-person"].mind_graph.action_episodes.last().unwrap().action_schema_id,
+        "it:concept/stay-in-illusion");
+    assert_eq!(layers::depth(&w, "trapped-person"), 1);
+    act(&mut w, "illusionist", Some("trapped-person"), "trigger-memory-fragment");
+    assert_eq!(layers::depth(&w, "trapped-person"), 1, "a cognitive edit is not a physical exit");
+    act(&mut w, "illusionist", Some("trapped-person"), "call-name");
+    for _ in 0..4 { runner.tick(&mut w, 0.5); }
+    assert_eq!(layers::depth(&w, "trapped-person"), 0,
+        "the next identical opportunity must let actual graph competition choose awakening");
+    assert_eq!(w.characters["trapped-person"].position.x, 300.0);
+    assert_eq!(w.character_rooms["illusionist"], "dream-room");
+    assert!(layers::choice_return(&w, "trapped-person", "it:concept/break-free", None));
+    assert!(!layers::choice_return(&w, "trapped-person", "it:concept/break-free", Some("real-danger")));
+    assert_eq!(w.progress.status, LevelStatus::InProgress);
+    layers::validate_world(&w).unwrap();
+    let events = act(&mut w, "trapped-person", None, "observe-real-danger");
+    assert!(events.iter().any(|event| matches!(event, WorldEvent::CommandExecuted { command_id, .. }
+        if command_id == "observe-real-danger")));
+    assert!(layers::choice_return(&w, "trapped-person", "it:concept/break-free", Some("real-danger")));
+    assert_eq!(w.progress.status, LevelStatus::Won);
+    let saved = serde_json::to_value(&w).unwrap();
+    let restored = prepare_restored_world(serde_json::from_value(saved.clone()).unwrap()).unwrap();
+    assert_eq!(serde_json::to_value(restored).unwrap(), saved);
+    let mut wrong_order = w.clone();
+    wrong_order.layered_world.get_mut("trapped-person").unwrap().observations.get_mut("waking-room").unwrap().sequence = 1;
+    assert!(!layers::choice_return(&wrong_order, "trapped-person", "it:concept/break-free", Some("real-danger")),
+        "a same-tick or earlier observation cannot substitute for the later sequence");
+    assert!(prepare_restored_world(wrong_order).is_err(), "completed return must retain its later observation receipt");
+    let mut forged = w;
+    forged.layered_world.get_mut("trapped-person").unwrap().transitions.last_mut().unwrap().authored_initial = true;
+    assert!(prepare_restored_world(forged).is_err(), "authoring cannot masquerade as a chosen return");
+}
 fn walk(w: &mut WorldState, x: f64) {
     for _ in 0..150 {
         let dx = x - w.characters["player"].position.x;
