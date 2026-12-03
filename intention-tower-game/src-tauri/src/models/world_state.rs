@@ -98,6 +98,9 @@ pub struct WorldState {
     /// Derived cross-character identity groups and collective decisions.
     #[serde(default)]
     pub social_groups: HashMap<String, SocialGroupState>,
+    /// Dismissal ends group cues, not the identity or its learned associations.
+    #[serde(default)]
+    pub dismissed_groups: HashMap<String, u64>,
     /// Serializable accounts, holdings, market assets, and transaction log.
     #[serde(default)]
     pub economy: EconomyState,
@@ -172,6 +175,7 @@ impl WorldState {
             in_virtual_context: false,
             virtual_context_stack: Vec::new(),
             social_groups: HashMap::new(),
+            dismissed_groups: HashMap::new(),
             economy: EconomyState::default(),
             progress: LevelProgress::default(),
         }

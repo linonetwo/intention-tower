@@ -34,6 +34,41 @@ pub fn prepare_restored_world_with_authoring(
     if fresh.level_id != saved.level_id {
         return Err("saved level differs from authored lookup".into());
     }
+    const WAVE_GESTURE_OBJECTIVE: &str = "observe-gesture-after-dismissal";
+    if saved.level_id == "the-wave"
+        && !saved.progress.objectives.iter().any(|o| o.objective_id == WAVE_GESTURE_OBJECTIVE)
+    {
+        use crate::models::progress::LevelStatus;
+        let restart = || "This Wave save cannot be upgraded; please restart the level. The original save was not changed.".to_owned();
+        if !fresh.progress.objectives.iter().any(|o| o.objective_id == WAVE_GESTURE_OBJECTIVE) {
+            return Err(restart());
+        }
+        for member in ["tim", "student-a", "student-b"] {
+            let id = format!("{member}-keep-group-gesture");
+            let node = fresh.characters.get(member).and_then(|c| c.mind_graph.nodes.get(&id)).ok_or_else(restart)?;
+            saved.characters.get_mut(member).ok_or_else(restart)?.mind_graph.nodes.insert(id, node.clone());
+        }
+        // A formerly terminal snapshot is not a dismissal. Keep the paid learning
+        // history and actual motor receipts; upgrade the rules, not the evidence.
+        for new in &mut fresh.progress.objectives {
+            if let Some(old) = saved.progress.objectives.iter().find(|o| o.objective_id == new.objective_id) {
+                if old.completed && (new.objective_id == "seed-group-identity" || new.condition.evaluate(&saved)) {
+                    new.completed = true;
+                    new.completed_at_tick = old.completed_at_tick;
+                }
+            }
+        }
+        saved.progress.objectives = fresh.progress.objectives;
+        saved.progress.failure_rules = fresh.progress.failure_rules;
+        saved.command_defs = fresh.command_defs;
+        saved.pending_commands.clear();
+        if saved.progress.status == LevelStatus::Won {
+            saved.progress.status = LevelStatus::InProgress;
+            saved.progress.completed_at_tick = None;
+            saved.progress.outcome_label = None;
+        }
+        return prepare_restored_world(saved);
+    }
     if saved.level_id == "illusion-trap" && saved.scene.layered_world.is_none() {
         let restart = || "This illusion-trap save cannot be upgraded; please restart the level. The original save was not changed.".to_owned();
         let source = fresh.characters.get("trapped-person").ok_or_else(restart)?;
@@ -450,6 +485,61 @@ pub fn validate_save_slot(slot: &str) -> Result<(), String> {
 mod tests {
     use super::validate_save_slot;
 
+    #[test]
+    fn wave_previous_win_keeps_paid_history_but_requires_actual_dismissal_and_gestures() {
+        use crate::models::{commands::CommandDTO, progress::LevelStatus, world_state::WorldState};
+        // b507a5c's all_levels_playable The Wave route, serialized with event_log cleared.
+        let old: WorldState = serde_json::from_str(include_str!("../tests/fixtures/wave-b507a5c-won.json")).unwrap();
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../assets/levels/the-wave");
+        let authored = crate::level_loader::load_level_from_path(&path).unwrap();
+        let restore = |save| super::prepare_restored_world_with_authoring(save, Some(authored.clone())).unwrap();
+        let mut world = restore(old.clone());
+        assert_eq!(old.progress.status, LevelStatus::Won);
+        assert_eq!(world.progress.status, LevelStatus::InProgress);
+        assert!(world.progress.completed_at_tick.is_none() && world.progress.outcome_label.is_none());
+        assert!(world.dismissed_groups.is_empty());
+        for prior in &old.progress.objectives {
+            let current = world.progress.objectives.iter().find(|o| o.objective_id == prior.objective_id).unwrap();
+            assert!(current.completed && current.condition.evaluate(&world));
+            assert_eq!(current.completed_at_tick, prior.completed_at_tick);
+        }
+        let objective = world.progress.objectives.iter().find(|o| o.objective_id == "observe-gesture-after-dismissal").unwrap();
+        assert!(!objective.completed && !objective.condition.evaluate(&world));
+        let mut retained_characters = world.characters.clone();
+        for member in ["tim", "student-a", "student-b"] {
+            retained_characters.get_mut(member).unwrap().mind_graph.nodes.remove(&format!("{member}-keep-group-gesture")).unwrap();
+        }
+        // Includes every resource, learned edge weight, social credit and physical outcome.
+        assert_eq!(serde_json::to_value(retained_characters).unwrap(), serde_json::to_value(&old.characters).unwrap());
+        assert_eq!(serde_json::to_value(&world.items).unwrap(), serde_json::to_value(&old.items).unwrap());
+
+        let mut missing_evidence = old;
+        missing_evidence.characters.get_mut("tim").unwrap().mind_graph.action_episodes.clear();
+        let unverified = restore(missing_evidence);
+        for id in ["enforce-obedience", "produce-exclusion"] {
+            assert!(!unverified.progress.objectives.iter().find(|o| o.objective_id == id).unwrap().completed);
+        }
+
+        let runner = crate::systems::runner::SimulationRunner::new();
+        runner.tick(&mut world, 0.5);
+        assert_eq!(world.progress.status, LevelStatus::InProgress);
+        let dismiss = world.command_defs.iter().find(|c| c.command_id == "dismiss-wave").unwrap();
+        assert!(crate::command_rules::command_available(dismiss, "teacher-wenger", None, &world));
+        world.pending_commands.push(CommandDTO {
+            command_id: dismiss.command_id.clone(), actor_id: "teacher-wenger".into(),
+            target_id: None, effects: dismiss.effect_templates.clone(),
+        });
+        runner.tick(&mut world, 0.5);
+        assert_eq!(world.dismissed_groups["the-wave"], world.tick);
+        assert_eq!(world.progress.status, LevelStatus::InProgress);
+        world = restore(serde_json::from_value(serde_json::to_value(&world).unwrap()).unwrap());
+        for _ in 0..6 {
+            if world.progress.status == LevelStatus::Won { break; }
+            runner.tick(&mut world, 0.5);
+        }
+        assert_eq!(world.progress.status, LevelStatus::Won);
+        assert!(world.progress.objectives.iter().find(|o| o.objective_id == "observe-gesture-after-dismissal").unwrap().condition.evaluate(&world));
+    }
 
     #[test]
     fn illusion_previous_win_migrates_without_inventing_escape() {

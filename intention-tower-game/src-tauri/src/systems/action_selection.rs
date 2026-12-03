@@ -1,6 +1,7 @@
 use super::System;
 use crate::models::events::WorldEvent;
-use crate::models::mind_node::NodeType;
+use crate::models::mind_node::{ActionPhysicalEffect, NodeType};
+use crate::models::social::{gesture_window, identity_drive};
 use crate::models::world_state::WorldState;
 
 /// System #19: Competitive action selection.
@@ -35,6 +36,16 @@ impl System for ActionSelectionSystem {
                         && node.action.as_ref().is_some_and(|action| !action.innate)
                 })
                 .filter_map(|node| {
+                    let action = node.action.as_ref()?;
+                    if action.instruction_cue.as_ref().and_then(|cue| cue.group_context.as_ref())
+                        .is_some_and(|id| state.dismissed_groups.contains_key(id)) {
+                        return Some((node.instance_id.clone(), 0.0));
+                    }
+                    if let Some(effect @ ActionPhysicalEffect::KeepGroupGesture { group_id, .. }) = &action.physical_effect {
+                        let drive = gesture_window(graph, group_id, &state.dismissed_groups, state.tick)
+                            .map_or(0.0, |_| identity_drive(graph, effect));
+                        return Some((node.instance_id.clone(), drive));
+                    }
                     if node.action.as_ref().is_some_and(|a| a.graph_driven) {
                         if node.reality_layer != depths[&character_id] {
                             return Some((node.instance_id.clone(), 0.0));
@@ -112,7 +123,11 @@ impl System for ActionSelectionSystem {
                 let old_value = node.value;
                 let was_active = node.active;
                 node.value = drive;
-                node.active = drive >= 0.3;
+                node.active = if node.action.as_ref().is_some_and(|a| matches!(
+                    a.physical_effect, Some(ActionPhysicalEffect::KeepGroupGesture { .. }))) {
+                    // This action's authored need and weight thresholds are checked by identity_drive.
+                    drive > 0.0
+                } else { drive >= 0.3 };
                 if (node.value - old_value).abs() > 1e-8 {
                     state.pending_events.push(WorldEvent::NodeValueChanged {
                         character_id: character_id.clone(),
@@ -168,7 +183,11 @@ impl System for ActionSelectionSystem {
                     .as_ref()
                     .and_then(|a| a.physical_effect.as_ref())
                 {
-                    score += crate::models::social::exclusion_drive(graph, effect);
+                    if let ActionPhysicalEffect::KeepGroupGesture { group_id, .. } = effect {
+                        // Attention can warm up on dismissal; no choice or movement in that tick.
+                        if state.dismissed_groups.get(group_id) == Some(&state.tick) { continue; }
+                    }
+                    score += identity_drive(graph, effect);
                 }
                 if !action_node.action.as_ref().is_some_and(|a| a.graph_driven) && !matches!(
                     action_node
@@ -232,7 +251,9 @@ impl System for ActionSelectionSystem {
                     node.action
                         .as_ref()
                         .is_some_and(|action| action.physical_effect.is_some() && !action.selected)
-                }) && (graph.learned_action_drive(action_id) >= 0.3 || (graph.regurgitation_source(action_id).is_some_and(|source| source.executed_at < state.tick) && graph.regurgitation_drive(action_id) >= 0.3))
+                }) && (graph.nodes[action_id].action.as_ref().is_some_and(|a| matches!(
+                    a.physical_effect, Some(ActionPhysicalEffect::KeepGroupGesture { .. })))
+                    || graph.learned_action_drive(action_id) >= 0.3 || (graph.regurgitation_source(action_id).is_some_and(|source| source.executed_at < state.tick) && graph.regurgitation_drive(action_id) >= 0.3))
                 {
                     graph.pending_action_request =
                         Some(crate::models::mind_graph::ActionExecutionRequest {

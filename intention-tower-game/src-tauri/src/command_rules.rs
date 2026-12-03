@@ -19,6 +19,7 @@ pub fn check_precondition(
     world: &WorldState,
 ) -> bool {
     match precondition {
+        Precondition::GroupNotDismissed { group_id } => !world.dismissed_groups.contains_key(group_id),
         Precondition::ActorIs { character_ids } => character_ids.iter().any(|id| id == actor_id),
         Precondition::TargetIs { character_ids } => {
             target_id.is_some_and(|target| character_ids.iter().any(|id| id == target))

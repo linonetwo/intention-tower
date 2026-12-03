@@ -156,6 +156,21 @@
       "strength": 1.0,
       "active": true,
       "it:priorInstinct": { "setPoint": 1.0, "brainRegion": "Brainstem", "isResource": true, "isMood": false, "overridableByMeme": false, "satisfiedByAbout": [] }
+    },
+    {
+      "instanceId": "student-a-keep-group-gesture",
+      "schemaId": "it:concept/keep-group-gesture",
+      "label": "concept.keep-group-gesture.label",
+      "nodeType": "Action",
+      "value": 0.0,
+      "strength": 0.8,
+      "active": false,
+      "it:action": {
+        "innate": false,
+        "goap": false,
+        "proficiencyLevel": 0.3,
+        "physicalEffect": { "type": "KeepGroupGesture", "groupId": "the-wave", "identitySchemaId": "it:concept/group-identity", "minimumSocialWeight": 0.1, "minimumNeedValue": 0.05 }
+      }
     }
   ],
   "edges": [

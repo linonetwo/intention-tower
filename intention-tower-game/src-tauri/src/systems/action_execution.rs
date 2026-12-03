@@ -45,6 +45,21 @@ impl System for ActionExecutionSystem {
             }) else {
                 continue;
             };
+            let effect = action.action.as_ref().unwrap().physical_effect.clone();
+            if let Some(effect @ ActionPhysicalEffect::KeepGroupGesture { group_id, .. }) = &effect {
+                let Some(at) = crate::models::social::gesture_window(graph, group_id,
+                    &state.dismissed_groups, state.tick).filter(|at| *at < state.tick) else { continue; };
+                let Some((identity, edge, spent)) = crate::models::social::identity_learning(graph, effect) else { continue; };
+                if stimulus.is_some() { continue; }
+                state.pending_events.push(WorldEvent::GroupGestureKept {
+                    character_id: char_id.clone(), group_id: group_id.clone(),
+                });
+                motor_results.insert(char_id, (request.action_id, None, ActionPhysicalOutcome::KeptGroupGesture {
+                    group_id: group_id.clone(), dismissed_at: at, learned_identity_instance_id: identity,
+                    social_edge_id: edge, social_dopamine_spent: spent,
+                }));
+                continue;
+            }
             let valid_request = match stimulus.as_ref() {
                 Some(stimulus) => {
                     let live = if matches!(
@@ -69,7 +84,6 @@ impl System for ActionExecutionSystem {
             if !valid_request {
                 continue;
             }
-            let effect = action.action.as_ref().unwrap().physical_effect.clone();
             let graph_driven = action.action.as_ref().unwrap().graph_driven;
             let enters_layer = action.action.as_ref().unwrap().enters_layer;
             let exits_layer = action.action.as_ref().unwrap().exits_layer;
@@ -96,7 +110,7 @@ impl System for ActionExecutionSystem {
             }
             let learned = effect
                 .as_ref()
-                .and_then(|e| crate::models::social::exclusion_learning(graph, e));
+                .and_then(|e| crate::models::social::identity_learning(graph, e));
             if enters_layer && crate::layered_world::enter_from_choice(state, &char_id, &request.action_id).is_err() {
                 continue;
             }
@@ -423,7 +437,8 @@ impl System for ActionExecutionSystem {
                             && edge.evidence.co_occurrence_count > 0
                     })
                 });
-                let autonomous = learned_need && !recent_prompt;
+                let autonomous = (learned_need && !recent_prompt) || matches!(motor_result,
+                    Some((_, None, ActionPhysicalOutcome::KeptGroupGesture { .. })));
                 let need_choice = graph.action_need_choice(&action_id);
                 graph.action_episodes.push(ActionEpisode {
                     need_choice,

@@ -102,6 +102,13 @@ pub struct ActionExecutionRequest {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(tag = "type")]
 pub enum ActionPhysicalOutcome {
+    KeptGroupGesture {
+        group_id: String,
+        dismissed_at: u64,
+        learned_identity_instance_id: String,
+        social_edge_id: String,
+        social_dopamine_spent: f64,
+    },
     Choice,
     Regurgitated { consume_action_id: String, consumed_at: u64, item_id: String, need_schema_id: String, need_before: f64, need_after: f64 },
     OfferedItem {
