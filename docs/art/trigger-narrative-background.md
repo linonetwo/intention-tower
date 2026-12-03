@@ -18,5 +18,5 @@ Both images are 1536×1024. The front platform lip begins at y=785 (the bright h
 
 | File | Bytes | SHA-256 |
 | --- | ---: | --- |
-| Native PNG | 2,291,467 | `baed148edab8689fa450c2db725fe8002b5e07b2b2a4ff1ccd8b9952fc9a9dc4` |
+| [Native PNG (art source only)](source/narrative-game.png) | 2,291,467 | `baed148edab8689fa450c2db725fe8002b5e07b2b2a4ff1ccd8b9952fc9a9dc4` |
 | Production WebP | 251,468 | `74498f81ba82a0f115cdde81b4a2383021a2c6f2c1745ff7e358b29bf2fded89` |

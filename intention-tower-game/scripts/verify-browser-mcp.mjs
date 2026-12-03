@@ -4,12 +4,14 @@ import { resolve } from 'node:path';
 import { waterBreadRoute, hinesSelfExperimentRoute } from './water-bread-route.mjs';
 import { billiChoiceRoute } from './billi-choice-route.mjs';
 import { teenRealityRoute } from './teen-reality-route.mjs';
+import { triggerDuelRoute } from './trigger-duel-route.mjs';
 
 const endpoint = process.env.BROWSER_MCP_URL ?? 'http://127.0.0.1:9233/mcp';
 const output = resolve(process.env.EVIDENCE_DIR ?? 'verification-evidence');
 const pavlovOnly = process.argv.includes('--pavlov-tempo');
 const billiOnly = process.argv.includes('--billi-choice');
 const teenOnly = process.argv.includes('--teen-reality-choice');
+const triggerOnly = process.argv.includes('--trigger-narrative-duel');
 const waterOnly = process.argv.includes('--water-bread') || process.argv.includes('--hines-self-experiment');
 const language = process.env.UI_LANGUAGE ?? 'zh-CN';
 assert.ok(['zh-CN', 'en'].includes(language), 'Supported browser evidence language');
@@ -126,7 +128,7 @@ async function clickWorldX(x, fractionY) {
 async function advance(count) {
   const events = [];
   for (let i = 0; i < count; i++) {
-    if (!pavlovOnly && !waterOnly && !billiOnly && !teenOnly) { events.push(...((await call('step_tick')).events ?? [])); continue; }
+    if (!pavlovOnly && !waterOnly && !billiOnly && !teenOnly && !triggerOnly) { events.push(...((await call('step_tick')).events ?? [])); continue; }
     const before = await call('snapshot');
     if (before.progress.status === 'Won') break;
     await call('click', { selector: '[data-testid="step-tick"]' });
@@ -188,6 +190,85 @@ try {
   await evaluate(`localStorage.setItem('it-language', ${JSON.stringify(language)})`);
   await call('open_main_menu');
   await waitReady();
+  if (triggerOnly) {
+    report.triggerDuel = [];
+    const backgroundEvidence = async lower => {
+      const evidence = await evaluate(`(()=>{const img=document.querySelector('[data-testid="scene-background"]'),ground=document.querySelector('[data-testid="scene-ground"]').getBoundingClientRect(),actor=document.querySelector('[data-testid="scene-character-'+window.__itSceneDebug().viewActorId+'"]');return{src:img?.currentSrc,width:img?.naturalWidth,height:img?.naturalHeight,rect:img?.getBoundingClientRect().toJSON(),ground:ground.top,actorBottom:actor?.getBoundingClientRect().bottom,label:document.querySelector('[data-testid="scene-room-title"]')?.textContent}})()`);
+      assert.equal(evidence.width, 1536); assert.equal(evidence.height, 1024);
+      assert.ok(evidence.src.includes(lower ? '/narrative-game.webp' : '/trigger-addiction.png'));
+      evidence.authoredFloorY = lower ? 785 : 753;
+      evidence.projectedFloor = evidence.rect.top + evidence.authoredFloorY * evidence.rect.height / evidence.height;
+      assert.ok(Math.abs(evidence.projectedFloor - evidence.ground) < 1, 'Decoded authored image floor aligns with scene ground');
+      assert.ok(Math.abs(evidence.actorBottom - evidence.ground) < 1, 'Actual selected actor feet align with room floor');
+      return evidence;
+    };
+    for (const viewport of [{ name: 'desktop', width: 1440, height: 900, language: 'en' }, { name: 'narrow', width: 390, height: 844, language: 'zh-CN' }]) {
+      await call('set_viewport', viewport);
+      await evaluate(`localStorage.removeItem('it-paper-doll-outfits')`);
+      await evaluate(`localStorage.setItem('it-language', ${JSON.stringify(viewport.language)})`);
+      await call('open_main_menu');
+      await call('click', { selector: '[data-testid="level-card-trigger-addiction"]' });
+      await waitScene(); await clickMode('observe');
+      await call('click', { selector: '[data-testid="scene-character-player-agent"]' });
+      await call('click', { selector: '[data-testid="scene-select-target"]' });
+      await call('click', { selector: '[data-testid="scene-character-enemy-target"]' });
+      assert.equal(await evaluate(`window.__itSceneDebug().actorId`), 'player-agent');
+      await call('click', { selector: '[data-testid="experiment-menu-open"]' });
+      if (!await evaluate(`document.querySelector('[data-testid="auto-step-command"]').className.includes('contained')`)) await call('click', { selector: '[data-testid="auto-step-command"]' });
+      await closeNotebook();
+      let commandClicks = 0, stepClicks = 0;
+      const journey = await triggerDuelRoute({
+        snapshot: () => call('snapshot'),
+        step: async () => { stepClicks++; await advance(1); },
+        execute: async commandId => {
+          commandClicks++; const before = (await call('snapshot')).tick;
+          await call('click', { selector: `[data-testid="command-${commandId}"]` });
+          await evaluate(`new Promise((resolve,reject)=>{const start=performance.now();const poll=()=>{if(window.__INTENTION_TEST__.state().tick>${before})resolve(true);else if(performance.now()-start>5000)reject(new Error('Story command did not advance'));else requestAnimationFrame(poll)};poll()})`);
+        },
+        record: async stage => {
+          await settle(stage.label);
+          stage.visibleFeedback = await evaluate(`document.querySelector('[data-testid="dialogue-hud"]')?.textContent.slice(0,320)`);
+          stage.background = await backgroundEvidence(false);
+          stage.board = await evaluate(`(()=>{const marker=document.querySelector('[data-testid="scene-board-body-enemy-target"]'),rig=marker?.querySelector('[data-testid="scene-character-rig-board-body-enemy-target"]');return{phase:marker?.dataset.phase,label:marker?.getAttribute('aria-label'),rect:marker?.getBoundingClientRect().toJSON(),parts:[...(rig?.querySelectorAll('[data-rig-part]')??[])].map(i=>({part:i.dataset.rigPart,width:i.naturalWidth,height:i.naturalHeight})),playerVisible:!!document.querySelector('[data-testid="scene-character-player-agent"]')?.getClientRects().length}})()`);
+          assert.equal(stage.board.phase, stage.label === 'piece-erased' ? 'removed' : stage.label === 'enters-story' ? 'absent' : 'awake');
+          assert.ok(stage.board.playerVisible);
+          if (stage.label === 'enters-story') {
+            stage.identities = await evaluate(`['player-agent','board-body-enemy-target'].map(id=>{const rig=document.querySelector('[data-testid="scene-character-rig-'+id+'"]');return{id,head:rig.dataset.head,outfit:rig.dataset.outfit,headSrc:rig.querySelector('[data-rig-part="head"]').currentSrc,torsoSrc:rig.querySelector('[data-rig-part="torso"]').currentSrc}})`);
+            assert.deepEqual(stage.identities.map(({head,outfit})=>({head,outfit})), [{head:'student-girl',outfit:'student'},{head:'teacher',outfit:'teal'}]);
+            assert.notEqual(stage.identities[0].headSrc, stage.identities[1].headSrc);
+            assert.notEqual(stage.identities[0].torsoSrc, stage.identities[1].torsoSrc);
+            stage.baseTutorial = await evaluate(`document.querySelector('[data-testid="tutorial-guide"]').textContent`);
+            assert.equal(stage.board.parts.length, 10, 'Departed guard leaves complete authored paper-doll body');
+            assert.ok(stage.board.parts.every(part => part.width > 0 && part.height > 0));
+            if (viewport.name === 'desktop') await shot('desktop-base-absent-guard');
+            await call('click', { selector: '[data-testid="scene-board-view"]' });
+            await settle('guard-lower-story');
+            stage.lowerBackground = await backgroundEvidence(true);
+            assert.notEqual(stage.lowerBackground.src, stage.background.src);
+            stage.lowerView = await evaluate(`({actor:window.__itSceneDebug().actorId,target:window.__itSceneDebug().targetId,viewActor:window.__itSceneDebug().viewActorId,boardView:window.__itSceneDebug().boardView,guardVisible:!!document.querySelector('[data-testid="scene-character-enemy-target"]')?.getClientRects().length,playerVisible:!!document.querySelector('[data-testid="scene-character-player-agent"]')?.getClientRects().length,controls:['scene-move-left','scene-posture','scene-wardrobe'].filter(id=>document.querySelector('[data-testid="'+id+'"]')),tutorial:document.querySelector('[data-testid="tutorial-guide"]').textContent})`);
+            assert.equal(stage.lowerView.actor, 'player-agent'); assert.equal(stage.lowerView.target, 'enemy-target');
+            assert.equal(stage.lowerView.viewActor, 'enemy-target'); assert.equal(stage.lowerView.boardView, 'lower');
+            assert.ok(stage.lowerView.guardVisible); assert.deepEqual(stage.lowerView.controls, []);
+            assert.equal(stage.lowerView.tutorial, stage.baseTutorial, 'Pure camera observation must not regress tutorial');
+            if (viewport.name === 'narrow') await shot('narrow-guard-lower-story');
+            await call('click', { selector: '[data-testid="scene-board-view"]' });
+            assert.equal(await evaluate(`window.__itSceneDebug().actorId`), 'player-agent');
+            assert.equal(await evaluate(`window.__itSceneDebug().targetId`), 'enemy-target');
+            assert.equal(await evaluate(`window.__itSceneDebug().boardView`), 'base');
+          }
+          if (stage.label === 'piece-erased') {
+            assert.equal(stage.board.parts.length, 0, 'Erased board keeps marker but no body rig');
+            if (viewport.name === 'desktop') await shot('desktop-board-erased-result');
+          }
+        },
+      });
+      const visibleOutcome = await evaluate(`document.querySelector('[role="dialog"]')?.textContent`);
+      assert.ok(visibleOutcome);
+      assert.match(visibleOutcome, /1\.00\s*→\s*0\.00/);
+      assert.match(visibleOutcome, viewport.language === 'en' ? /base piece was removed/ : /基底棋身已消除/);
+      report.triggerDuel.push({ viewport, commandClicks, stepClicks, ...journey, visibleOutcome });
+    }
+  }
   if (teenOnly) {
     report.teenReality = [];
     for (const viewport of [{ name: 'desktop', width: 1440, height: 900, language: 'en' }, { name: 'narrow', width: 390, height: 844, language: 'zh-CN' }]) {
@@ -377,7 +458,7 @@ try {
     const vomitMotion = report.hinesSelfExperiment.motion.findIndex(sample => sample.clip === 'vomit');
     assert.ok(drinkMotion >= 0 && vomitMotion > drinkMotion, 'Real Hines DOM presents drinking before vomiting');
   }
-  if (!waterOnly && !billiOnly && !teenOnly) {
+  if (!waterOnly && !billiOnly && !teenOnly && !triggerOnly) {
   try {
   // At least one run enters the level through the actual visible menu card.
   await call('click', { selector: '[data-testid="level-card-pavlov"]' });

@@ -1,0 +1,1008 @@
+{
+  "productionEntry": "index-DR9KcGSd.js",
+  "status": "passed",
+  "backend": "authoritative Rust standalone MCP",
+  "screenshotSource": "real Chromium compositor",
+  "started": "2026-12-03T01:38:26.171Z",
+  "finished": "2026-12-03T01:38:34.433Z",
+  "errors": [],
+  "mcp": {
+    "expectedLevels": 21,
+    "results": [
+      {
+        "levelId": "antimeme-division",
+        "tick": 16,
+        "status": "Won"
+      },
+      {
+        "levelId": "chen-sheng-uprising",
+        "tick": 10,
+        "status": "Won"
+      },
+      {
+        "levelId": "collapse",
+        "tick": 5,
+        "status": "Won"
+      },
+      {
+        "levelId": "consumerism-magic",
+        "tick": 9,
+        "status": "Won"
+      },
+      {
+        "levelId": "crowd",
+        "tick": 11,
+        "status": "Won"
+      },
+      {
+        "levelId": "cthulhu",
+        "tick": 3,
+        "status": "Won"
+      },
+      {
+        "levelId": "cyber-dream",
+        "tick": 11,
+        "status": "Won"
+      },
+      {
+        "levelId": "destroy-hive-mind",
+        "tick": 9,
+        "status": "Won"
+      },
+      {
+        "levelId": "face-saving",
+        "tick": 4,
+        "status": "Won"
+      },
+      {
+        "levelId": "gosling",
+        "tick": 14,
+        "status": "Won"
+      },
+      {
+        "levelId": "hive-self",
+        "tick": 7,
+        "status": "Won"
+      },
+      {
+        "levelId": "ideology",
+        "tick": 7,
+        "status": "Won"
+      },
+      {
+        "levelId": "illusion-trap",
+        "tick": 8,
+        "status": "Won"
+      },
+      {
+        "levelId": "internet-addict",
+        "tick": 11,
+        "status": "Won"
+      },
+      {
+        "levelId": "meme-magic",
+        "tick": 6,
+        "status": "Won"
+      },
+      {
+        "levelId": "pavlov",
+        "tick": 117,
+        "status": "Won"
+      },
+      {
+        "levelId": "postmodern-vagrant",
+        "tick": 8,
+        "status": "Won"
+      },
+      {
+        "levelId": "smart-cat",
+        "tick": 293,
+        "status": "Won"
+      },
+      {
+        "levelId": "the-wave",
+        "tick": 47,
+        "status": "Won"
+      },
+      {
+        "levelId": "trigger-addiction",
+        "tick": 6,
+        "status": "Won"
+      },
+      {
+        "levelId": "water-is-poison",
+        "tick": 22,
+        "status": "Won"
+      }
+    ],
+    "failures": []
+  },
+  "browser": [
+    {
+      "viewport": {
+        "name": "desktop",
+        "width": 1440,
+        "height": 900,
+        "language": "en"
+      },
+      "commandClicks": 4,
+      "stepClicks": 2,
+      "tick": 6,
+      "status": "Won",
+      "commands": {
+        "cast-game-meme": 1,
+        "erase-board-piece": 1,
+        "present-story-token": 2
+      },
+      "stages": [
+        {
+          "label": "initial",
+          "tick": 0,
+          "status": "InProgress",
+          "playerRoom": "base-board",
+          "playerPosition": {
+            "x": 280,
+            "y": 300
+          },
+          "guardRoom": "base-board",
+          "guardPosition": {
+            "x": 405,
+            "y": 300
+          },
+          "health": 1,
+          "stack": [],
+          "erasedAt": null,
+          "visibleFeedback": "No events yet — execute commands or wait for simulationPlayer→Guard1.Present Story Token1Need target• Spawn: Story invitation (sight)Choose an actor and target in the scene, then choose an action card.",
+          "background": {
+            "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/sideview/rooms/trigger-addiction.png?rev=1",
+            "width": 1536,
+            "height": 1024,
+            "rect": {
+              "x": 0,
+              "y": -44.828125,
+              "width": 1440,
+              "height": 960,
+              "top": -44.828125,
+              "right": 1440,
+              "bottom": 915.171875,
+              "left": 0
+            },
+            "ground": 661.109375,
+            "actorBottom": 661.109375,
+            "label": "Base Board",
+            "authoredFloorY": 753,
+            "projectedFloor": 661.109375
+          },
+          "board": {
+            "phase": "awake",
+            "label": "On guard",
+            "rect": {
+              "x": 574.71875,
+              "y": 391.109375,
+              "width": 308.5625,
+              "height": 270,
+              "top": 391.109375,
+              "right": 883.28125,
+              "bottom": 661.109375,
+              "left": 574.71875
+            },
+            "parts": [],
+            "playerVisible": true
+          }
+        },
+        {
+          "label": "holds-post",
+          "tick": 2,
+          "status": "InProgress",
+          "playerRoom": "base-board",
+          "playerPosition": {
+            "x": 280,
+            "y": 300
+          },
+          "guardRoom": "base-board",
+          "guardPosition": {
+            "x": 405,
+            "y": 300
+          },
+          "health": 1,
+          "stack": [],
+          "erasedAt": null,
+          "episode": {
+            "action": "it:concept/guard-post",
+            "executedAt": 2,
+            "stimulus": {
+              "emitter_id": "player-agent",
+              "group_context": null,
+              "observation_instance_id": "obs_it_concept_story-invitation__base-board",
+              "observation_schema_id": "it:concept/story-invitation",
+              "presentation_count": 1,
+              "presented_at": 1
+            },
+            "outcome": {
+              "type": "Choice"
+            }
+          },
+          "visibleFeedback": "♟ Faced with the story token, Guard chose Stay on duty✅ Present the story token and observe the guard choose to stay on duty📌 ↑ Player: Dopamine 0.82📌 ↑ Guard: Dopamine 0.82📌 Attention allocation changedPlayer→Guard1.Present Story Token1Need target• Spawn: Story invitation (sight)2.Change the Game's Meaning2Need tar",
+          "background": {
+            "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/sideview/rooms/trigger-addiction.png?rev=1",
+            "width": 1536,
+            "height": 1024,
+            "rect": {
+              "x": 0,
+              "y": -84.9375,
+              "width": 1440,
+              "height": 960,
+              "top": -84.9375,
+              "right": 1440,
+              "bottom": 875.0625,
+              "left": 0
+            },
+            "ground": 621,
+            "actorBottom": 621,
+            "label": "Base Board",
+            "authoredFloorY": 753,
+            "projectedFloor": 621
+          },
+          "board": {
+            "phase": "awake",
+            "label": "On guard",
+            "rect": {
+              "x": 574.71875,
+              "y": 351,
+              "width": 308.5625,
+              "height": 270,
+              "top": 351,
+              "right": 883.28125,
+              "bottom": 621,
+              "left": 574.71875
+            },
+            "parts": [],
+            "playerVisible": true
+          }
+        },
+        {
+          "label": "meme-cast",
+          "tick": 3,
+          "status": "InProgress",
+          "playerRoom": "base-board",
+          "playerPosition": {
+            "x": 280,
+            "y": 300
+          },
+          "guardRoom": "base-board",
+          "guardPosition": {
+            "x": 405,
+            "y": 300
+          },
+          "health": 1,
+          "stack": [],
+          "erasedAt": null,
+          "visibleFeedback": "♟ Faced with the story token, Guard chose Stay on duty✅ Present the story token and observe the guard choose to stay on duty📌 ↑ Player: Dopamine 0.83📌 ↑ Guard: Dopamine 0.83📌 ↑ Guard: Gaming Achievement 0.30Player→Guard1.Present Story Token1Need target• Spawn: Story invitation (sight)2.Change the Game's Meaning2Need",
+          "background": {
+            "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/sideview/rooms/trigger-addiction.png?rev=1",
+            "width": 1536,
+            "height": 1024,
+            "rect": {
+              "x": 0,
+              "y": -84.9375,
+              "width": 1440,
+              "height": 960,
+              "top": -84.9375,
+              "right": 1440,
+              "bottom": 875.0625,
+              "left": 0
+            },
+            "ground": 621,
+            "actorBottom": 621,
+            "label": "Base Board",
+            "authoredFloorY": 753,
+            "projectedFloor": 621
+          },
+          "board": {
+            "phase": "awake",
+            "label": "On guard",
+            "rect": {
+              "x": 574.71875,
+              "y": 351,
+              "width": 308.5625,
+              "height": 270,
+              "top": 351,
+              "right": 883.28125,
+              "bottom": 621,
+              "left": 574.71875
+            },
+            "parts": [],
+            "playerVisible": true
+          }
+        },
+        {
+          "label": "enters-story",
+          "tick": 5,
+          "status": "InProgress",
+          "playerRoom": "base-board",
+          "playerPosition": {
+            "x": 280,
+            "y": 300
+          },
+          "guardRoom": "game-story",
+          "guardPosition": {
+            "x": 1200,
+            "y": 300
+          },
+          "health": 1,
+          "stack": [
+            {
+              "context_id": "base-board",
+              "entered_at_tick": 5,
+              "position": {
+                "x": 405,
+                "y": 300
+              },
+              "room_id": "base-board"
+            }
+          ],
+          "erasedAt": null,
+          "episode": {
+            "action": "it:concept/play-game",
+            "executedAt": 5,
+            "stimulus": {
+              "emitter_id": "player-agent",
+              "group_context": null,
+              "observation_instance_id": "obs_it_concept_story-invitation__base-board",
+              "observation_schema_id": "it:concept/story-invitation",
+              "presentation_count": 2,
+              "presented_at": 4
+            },
+            "outcome": {
+              "type": "Choice"
+            }
+          },
+          "visibleFeedback": "◈ Guard enters this context (depth 1).♟ Faced with the story token, Guard chose Play Games✅ Change the game's meaning, present the same token, and observe the guard enter the lower narrative♟ Faced with the story token, Guard chose Stay on duty✅ Present the story token and observe the guard choose to stay on dutyPlayer",
+          "background": {
+            "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/sideview/rooms/trigger-addiction.png?rev=1",
+            "width": 1536,
+            "height": 1024,
+            "rect": {
+              "x": 0,
+              "y": -84.9375,
+              "width": 1440,
+              "height": 960,
+              "top": -84.9375,
+              "right": 1440,
+              "bottom": 875.0625,
+              "left": 0
+            },
+            "ground": 621,
+            "actorBottom": 621,
+            "label": "Base Board",
+            "authoredFloorY": 753,
+            "projectedFloor": 621
+          },
+          "board": {
+            "phase": "absent",
+            "label": "Mind in the lower narrative",
+            "rect": {
+              "x": 574.71875,
+              "y": 351,
+              "width": 308.5625,
+              "height": 270,
+              "top": 351,
+              "right": 883.28125,
+              "bottom": 621,
+              "left": 574.71875
+            },
+            "parts": [
+              {
+                "part": "left-leg-upper",
+                "width": 66,
+                "height": 138
+              },
+              {
+                "part": "left-leg-lower",
+                "width": 66,
+                "height": 150
+              },
+              {
+                "part": "right-leg-upper",
+                "width": 66,
+                "height": 138
+              },
+              {
+                "part": "right-leg-lower",
+                "width": 66,
+                "height": 150
+              },
+              {
+                "part": "right-arm-upper",
+                "width": 54,
+                "height": 117
+              },
+              {
+                "part": "right-arm-lower",
+                "width": 54,
+                "height": 117
+              },
+              {
+                "part": "torso",
+                "width": 180,
+                "height": 216
+              },
+              {
+                "part": "head",
+                "width": 168,
+                "height": 168
+              },
+              {
+                "part": "left-arm-upper",
+                "width": 54,
+                "height": 117
+              },
+              {
+                "part": "left-arm-lower",
+                "width": 54,
+                "height": 117
+              }
+            ],
+            "playerVisible": true
+          },
+          "identities": [
+            {
+              "id": "player-agent",
+              "head": "student-girl",
+              "outfit": "student",
+              "headSrc": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/student-girl.png?rev=1",
+              "torsoSrc": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/student-torso.png?rev=1"
+            },
+            {
+              "id": "board-body-enemy-target",
+              "head": "teacher",
+              "outfit": "teal",
+              "headSrc": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/teacher.png?rev=1",
+              "torsoSrc": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/teal-torso.png?rev=1"
+            }
+          ],
+          "baseTutorial": "Tutorial Guide3/4After the guard's mind leaves, remain on the base board and remove the base piece.",
+          "lowerBackground": {
+            "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/sideview/rooms/narrative-game.webp?rev=1",
+            "width": 1536,
+            "height": 1024,
+            "rect": {
+              "x": 0,
+              "y": -114.9375,
+              "width": 1440,
+              "height": 960,
+              "top": -114.9375,
+              "right": 1440,
+              "bottom": 845.0625,
+              "left": 0
+            },
+            "ground": 621,
+            "actorBottom": 621,
+            "label": "Lower Game Narrative",
+            "authoredFloorY": 785,
+            "projectedFloor": 621
+          },
+          "lowerView": {
+            "actor": "player-agent",
+            "target": "enemy-target",
+            "viewActor": "enemy-target",
+            "boardView": "lower",
+            "guardVisible": true,
+            "playerVisible": false,
+            "controls": [],
+            "tutorial": "Tutorial Guide3/4After the guard's mind leaves, remain on the base board and remove the base piece."
+          }
+        },
+        {
+          "label": "piece-erased",
+          "tick": 6,
+          "status": "Won",
+          "playerRoom": "base-board",
+          "playerPosition": {
+            "x": 280,
+            "y": 300
+          },
+          "guardRoom": "game-story",
+          "guardPosition": {
+            "x": 1200,
+            "y": 300
+          },
+          "health": 0,
+          "stack": [
+            {
+              "context_id": "base-board",
+              "entered_at_tick": 5,
+              "position": {
+                "x": 405,
+                "y": 300
+              },
+              "room_id": "base-board"
+            }
+          ],
+          "erasedAt": 6,
+          "visibleFeedback": "♧ Guard's base piece was removed · piece state 1.00 → 0.00✅ After the guard leaves, remove the piece from the base board◈ Guard enters this context (depth 1).♟ Faced with the story token, Guard chose Play Games✅ Change the game's meaning, present the same token, and observe the guard enter the lower narrativePlayer→Gua",
+          "background": {
+            "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/sideview/rooms/trigger-addiction.png?rev=1",
+            "width": 1536,
+            "height": 1024,
+            "rect": {
+              "x": 0,
+              "y": -84.9375,
+              "width": 1440,
+              "height": 960,
+              "top": -84.9375,
+              "right": 1440,
+              "bottom": 875.0625,
+              "left": 0
+            },
+            "ground": 621,
+            "actorBottom": 621,
+            "label": "Base Board",
+            "authoredFloorY": 753,
+            "projectedFloor": 621
+          },
+          "board": {
+            "phase": "removed",
+            "label": "Board piece removed",
+            "rect": {
+              "x": 574.71875,
+              "y": 351,
+              "width": 308.5625,
+              "height": 270,
+              "top": 351,
+              "right": 883.28125,
+              "bottom": 621,
+              "left": 574.71875
+            },
+            "parts": [],
+            "playerVisible": true
+          }
+        }
+      ],
+      "visibleOutcome": "Intention Loop CompleteTrigger Addiction · T6Guard's base piece was removed · piece state 1.00 → 0.00Every required objective is complete. This causal chain has been recorded; the next floor awaits.Level SelectRetryNext Level"
+    },
+    {
+      "viewport": {
+        "name": "narrow",
+        "width": 390,
+        "height": 844,
+        "language": "zh-CN"
+      },
+      "commandClicks": 4,
+      "stepClicks": 2,
+      "tick": 6,
+      "status": "Won",
+      "commands": {
+        "cast-game-meme": 1,
+        "erase-board-piece": 1,
+        "present-story-token": 2
+      },
+      "stages": [
+        {
+          "label": "initial",
+          "tick": 0,
+          "status": "InProgress",
+          "playerRoom": "base-board",
+          "playerPosition": {
+            "x": 280,
+            "y": 300
+          },
+          "guardRoom": "base-board",
+          "guardPosition": {
+            "x": 405,
+            "y": 300
+          },
+          "health": 1,
+          "stack": [],
+          "erasedAt": null,
+          "visibleFeedback": "暂无事件 — 尝试执行命令或等待仿真推进玩家棋手→守卫1.展示故事信物1需目标• 产生观察: 故事邀请 (视觉)先在场景中选执行者和目标，再选择行动卡。",
+          "background": {
+            "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/sideview/rooms/trigger-addiction.png?rev=1",
+            "width": 1536,
+            "height": 1024,
+            "rect": {
+              "x": -225.328125,
+              "y": 60,
+              "width": 1003.8125,
+              "height": 669.203125,
+              "top": 60,
+              "right": 778.484375,
+              "bottom": 729.203125,
+              "left": -225.328125
+            },
+            "ground": 552.109375,
+            "actorBottom": 552.09375,
+            "label": "基底棋盘",
+            "authoredFloorY": 753,
+            "projectedFloor": 552.0995635986328
+          },
+          "board": {
+            "phase": "awake",
+            "label": "守岗",
+            "rect": {
+              "x": 175.296875,
+              "y": 363.890625,
+              "width": 215.09375,
+              "height": 188.203125,
+              "top": 363.890625,
+              "right": 390.390625,
+              "bottom": 552.09375,
+              "left": 175.296875
+            },
+            "parts": [],
+            "playerVisible": true
+          }
+        },
+        {
+          "label": "holds-post",
+          "tick": 2,
+          "status": "InProgress",
+          "playerRoom": "base-board",
+          "playerPosition": {
+            "x": 280,
+            "y": 300
+          },
+          "guardRoom": "base-board",
+          "guardPosition": {
+            "x": 405,
+            "y": 300
+          },
+          "health": 1,
+          "stack": [],
+          "erasedAt": null,
+          "episode": {
+            "action": "it:concept/guard-post",
+            "executedAt": 2,
+            "stimulus": {
+              "emitter_id": "player-agent",
+              "group_context": null,
+              "observation_instance_id": "obs_it_concept_story-invitation__base-board",
+              "observation_schema_id": "it:concept/story-invitation",
+              "presentation_count": 1,
+              "presented_at": 1
+            },
+            "outcome": {
+              "type": "Choice"
+            }
+          },
+          "visibleFeedback": "♟ 守卫面对故事信物，选择了继续守岗✅ 展示故事信物，观察守卫选择继续守岗📌 ↑ 玩家棋手: 多巴胺 0.82📌 ↑ 守卫: 多巴胺 0.82📌 注意力分配变化玩家棋手→守卫1.展示故事信物1需目标• 产生观察: 故事邀请 (视觉)2.改变游戏意义2需目标• 注入模因 游戏成就• 修改 游戏成就 +0.65先在场景中选执行者和目标，再选择行动卡。",
+          "background": {
+            "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/sideview/rooms/trigger-addiction.png?rev=1",
+            "width": 1536,
+            "height": 1024,
+            "rect": {
+              "x": -179.421875,
+              "y": 60,
+              "width": 872.65625,
+              "height": 581.765625,
+              "top": 60,
+              "right": 693.234375,
+              "bottom": 641.765625,
+              "left": -179.421875
+            },
+            "ground": 487.8125,
+            "actorBottom": 487.796875,
+            "label": "基底棋盘",
+            "authoredFloorY": 753,
+            "projectedFloor": 487.80226135253906
+          },
+          "board": {
+            "phase": "awake",
+            "label": "守岗",
+            "rect": {
+              "x": 168.84375,
+              "y": 324.171875,
+              "width": 187,
+              "height": 163.625,
+              "top": 324.171875,
+              "right": 355.84375,
+              "bottom": 487.796875,
+              "left": 168.84375
+            },
+            "parts": [],
+            "playerVisible": true
+          }
+        },
+        {
+          "label": "meme-cast",
+          "tick": 3,
+          "status": "InProgress",
+          "playerRoom": "base-board",
+          "playerPosition": {
+            "x": 280,
+            "y": 300
+          },
+          "guardRoom": "base-board",
+          "guardPosition": {
+            "x": 405,
+            "y": 300
+          },
+          "health": 1,
+          "stack": [],
+          "erasedAt": null,
+          "visibleFeedback": "♟ 守卫面对故事信物，选择了继续守岗✅ 展示故事信物，观察守卫选择继续守岗📌 ↑ 玩家棋手: 多巴胺 0.83📌 ↑ 守卫: 多巴胺 0.83📌 ↑ 守卫: 游戏成就 0.30玩家棋手→守卫1.展示故事信物1需目标• 产生观察: 故事邀请 (视觉)2.改变游戏意义2需目标• 注入模因 游戏成就• 修改 游戏成就 +0.65先在场景中选执行者和目标，再选择行动卡。",
+          "background": {
+            "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/sideview/rooms/trigger-addiction.png?rev=1",
+            "width": 1536,
+            "height": 1024,
+            "rect": {
+              "x": -179.421875,
+              "y": 60,
+              "width": 872.65625,
+              "height": 581.765625,
+              "top": 60,
+              "right": 693.234375,
+              "bottom": 641.765625,
+              "left": -179.421875
+            },
+            "ground": 487.8125,
+            "actorBottom": 487.796875,
+            "label": "基底棋盘",
+            "authoredFloorY": 753,
+            "projectedFloor": 487.80226135253906
+          },
+          "board": {
+            "phase": "awake",
+            "label": "守岗",
+            "rect": {
+              "x": 168.84375,
+              "y": 324.171875,
+              "width": 187,
+              "height": 163.625,
+              "top": 324.171875,
+              "right": 355.84375,
+              "bottom": 487.796875,
+              "left": 168.84375
+            },
+            "parts": [],
+            "playerVisible": true
+          }
+        },
+        {
+          "label": "enters-story",
+          "tick": 5,
+          "status": "InProgress",
+          "playerRoom": "base-board",
+          "playerPosition": {
+            "x": 280,
+            "y": 300
+          },
+          "guardRoom": "game-story",
+          "guardPosition": {
+            "x": 1200,
+            "y": 300
+          },
+          "health": 1,
+          "stack": [
+            {
+              "context_id": "base-board",
+              "entered_at_tick": 5,
+              "position": {
+                "x": 405,
+                "y": 300
+              },
+              "room_id": "base-board"
+            }
+          ],
+          "erasedAt": null,
+          "episode": {
+            "action": "it:concept/play-game",
+            "executedAt": 5,
+            "stimulus": {
+              "emitter_id": "player-agent",
+              "group_context": null,
+              "observation_instance_id": "obs_it_concept_story-invitation__base-board",
+              "observation_schema_id": "it:concept/story-invitation",
+              "presentation_count": 2,
+              "presented_at": 4
+            },
+            "outcome": {
+              "type": "Choice"
+            }
+          },
+          "visibleFeedback": "◈ 守卫进入此情境（深度 1）。♟ 守卫面对故事信物，选择了玩游戏✅ 改变游戏意义后再次展示同一信物，观察守卫进入下层叙事♟ 守卫面对故事信物，选择了继续守岗✅ 展示故事信物，观察守卫选择继续守岗玩家棋手→守卫1.消除基底棋身3需目标• 状态已更新先在场景中选执行者和目标，再选择行动卡。",
+          "background": {
+            "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/sideview/rooms/trigger-addiction.png?rev=1",
+            "width": 1536,
+            "height": 1024,
+            "rect": {
+              "x": -179.421875,
+              "y": 60,
+              "width": 872.65625,
+              "height": 581.765625,
+              "top": 60,
+              "right": 693.234375,
+              "bottom": 641.765625,
+              "left": -179.421875
+            },
+            "ground": 487.8125,
+            "actorBottom": 487.796875,
+            "label": "基底棋盘",
+            "authoredFloorY": 753,
+            "projectedFloor": 487.80226135253906
+          },
+          "board": {
+            "phase": "absent",
+            "label": "意识在下层",
+            "rect": {
+              "x": 168.84375,
+              "y": 324.171875,
+              "width": 187,
+              "height": 163.625,
+              "top": 324.171875,
+              "right": 355.84375,
+              "bottom": 487.796875,
+              "left": 168.84375
+            },
+            "parts": [
+              {
+                "part": "left-leg-upper",
+                "width": 66,
+                "height": 138
+              },
+              {
+                "part": "left-leg-lower",
+                "width": 66,
+                "height": 150
+              },
+              {
+                "part": "right-leg-upper",
+                "width": 66,
+                "height": 138
+              },
+              {
+                "part": "right-leg-lower",
+                "width": 66,
+                "height": 150
+              },
+              {
+                "part": "right-arm-upper",
+                "width": 54,
+                "height": 117
+              },
+              {
+                "part": "right-arm-lower",
+                "width": 54,
+                "height": 117
+              },
+              {
+                "part": "torso",
+                "width": 180,
+                "height": 216
+              },
+              {
+                "part": "head",
+                "width": 168,
+                "height": 168
+              },
+              {
+                "part": "left-arm-upper",
+                "width": 54,
+                "height": 117
+              },
+              {
+                "part": "left-arm-lower",
+                "width": 54,
+                "height": 117
+              }
+            ],
+            "playerVisible": true
+          },
+          "identities": [
+            {
+              "id": "player-agent",
+              "head": "student-girl",
+              "outfit": "student",
+              "headSrc": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/student-girl.png?rev=1",
+              "torsoSrc": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/student-torso.png?rev=1"
+            },
+            {
+              "id": "board-body-enemy-target",
+              "head": "teacher",
+              "outfit": "teal",
+              "headSrc": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/teacher.png?rev=1",
+              "torsoSrc": "http://127.0.0.1:4173/mods/gpt-image-2-pack/paper-doll/teal-torso.png?rev=1"
+            }
+          ],
+          "baseTutorial": "教程引导3/4守卫意识离开后，玩家留在基底棋盘，选择消除基底棋身。",
+          "lowerBackground": {
+            "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/sideview/rooms/narrative-game.webp?rev=1",
+            "width": 1536,
+            "height": 1024,
+            "rect": {
+              "x": -292.546875,
+              "y": 60,
+              "width": 837.09375,
+              "height": 558.0625,
+              "top": 60,
+              "right": 544.546875,
+              "bottom": 618.0625,
+              "left": -292.546875
+            },
+            "ground": 487.8125,
+            "actorBottom": 487.796875,
+            "label": "下层游戏叙事",
+            "authoredFloorY": 785,
+            "projectedFloor": 487.81158447265625
+          },
+          "lowerView": {
+            "actor": "player-agent",
+            "target": "enemy-target",
+            "viewActor": "enemy-target",
+            "boardView": "lower",
+            "guardVisible": true,
+            "playerVisible": false,
+            "controls": [],
+            "tutorial": "教程引导3/4守卫意识离开后，玩家留在基底棋盘，选择消除基底棋身。"
+          }
+        },
+        {
+          "label": "piece-erased",
+          "tick": 6,
+          "status": "Won",
+          "playerRoom": "base-board",
+          "playerPosition": {
+            "x": 280,
+            "y": 300
+          },
+          "guardRoom": "game-story",
+          "guardPosition": {
+            "x": 1200,
+            "y": 300
+          },
+          "health": 0,
+          "stack": [
+            {
+              "context_id": "base-board",
+              "entered_at_tick": 5,
+              "position": {
+                "x": 405,
+                "y": 300
+              },
+              "room_id": "base-board"
+            }
+          ],
+          "erasedAt": 6,
+          "visibleFeedback": "♧ 守卫的基底棋身已消除 · 棋身状态 1.00 → 0.00✅ 守卫离开后，在基底棋盘消除其棋身◈ 守卫进入此情境（深度 1）。♟ 守卫面对故事信物，选择了玩游戏✅ 改变游戏意义后再次展示同一信物，观察守卫进入下层叙事玩家棋手→守卫当前无可用命令先在场景中选执行者和目标，再选择行动卡。",
+          "background": {
+            "src": "http://127.0.0.1:4173/mods/gpt-image-2-pack/sideview/rooms/trigger-addiction.png?rev=1",
+            "width": 1536,
+            "height": 1024,
+            "rect": {
+              "x": -192.125,
+              "y": 60,
+              "width": 908.96875,
+              "height": 605.96875,
+              "top": 60,
+              "right": 716.84375,
+              "bottom": 665.96875,
+              "left": -192.125
+            },
+            "ground": 505.609375,
+            "actorBottom": 505.59375,
+            "label": "基底棋盘",
+            "authoredFloorY": 753,
+            "projectedFloor": 505.6000671386719
+          },
+          "board": {
+            "phase": "removed",
+            "label": "棋身已消除",
+            "rect": {
+              "x": 170.6328125,
+              "y": 335.171875,
+              "width": 194.765625,
+              "height": 170.421875,
+              "top": 335.171875,
+              "right": 365.3984375,
+              "bottom": 505.59375,
+              "left": 170.6328125
+            },
+            "parts": [],
+            "playerVisible": true
+          }
+        }
+      ],
+      "visibleOutcome": "意念回路已闭合触发网瘾 · T6守卫的基底棋身已消除 · 棋身状态 1.00 → 0.00所有必要目标已经完成。这段因果链将被记录，你可以继续攀登意义之塔。返回选关重新开始下一关"
+    }
+  ]
+}
