@@ -8,6 +8,8 @@ import { triggerDuelRoute } from './trigger-duel-route.mjs';
 import { illusionAwakeningRoute } from './illusion-awakening-route.mjs';
 import { waveDismissalRoute, waveObservationEndRoute } from './wave-dismissal-route.mjs';
 import { crowdRoute } from './crowd-route.mjs';
+import { campChoiceRoute } from './camp-choice-route.mjs';
+import { campIdentities } from './lib/camp-identities.mjs';
 
 const endpoint = process.env.BROWSER_MCP_URL ?? 'http://127.0.0.1:9233/mcp';
 const output = resolve(process.env.EVIDENCE_DIR ?? 'verification-evidence');
@@ -18,6 +20,7 @@ const triggerOnly = process.argv.includes('--trigger-narrative-duel');
 const illusionOnly = process.argv.includes('--illusion-awakening');
 const waveOnly = process.argv.includes('--wave-dismissal');
 const crowdOnly = process.argv.includes('--crowd-market');
+const campOnly = process.argv.includes('--camp-choice');
 const waterOnly = process.argv.includes('--water-bread') || process.argv.includes('--hines-self-experiment');
 const language = process.env.UI_LANGUAGE ?? 'zh-CN';
 assert.ok(['zh-CN', 'en'].includes(language), 'Supported browser evidence language');
@@ -134,7 +137,7 @@ async function clickWorldX(x, fractionY) {
 async function advance(count) {
   const events = [];
   for (let i = 0; i < count; i++) {
-    if (!pavlovOnly && !waterOnly && !billiOnly && !teenOnly && !triggerOnly && !illusionOnly && !waveOnly && !crowdOnly) { events.push(...((await call('step_tick')).events ?? [])); continue; }
+    if (!pavlovOnly && !waterOnly && !billiOnly && !teenOnly && !triggerOnly && !illusionOnly && !waveOnly && !crowdOnly && !campOnly) { events.push(...((await call('step_tick')).events ?? [])); continue; }
     const before = await call('snapshot');
     if (before.progress.status === 'Won') break;
     await call('click', { selector: '[data-testid="step-tick"]' });
@@ -196,6 +199,106 @@ try {
   await evaluate(`localStorage.setItem('it-language', ${JSON.stringify(language)})`);
   await call('open_main_menu');
   await waitReady();
+  if (campOnly) {
+    const clicks = [], views = [], motion = [], cn = language === 'zh-CN';
+    report.campChoice = { clicks, views, motion, bundle: await evaluate(`new URL(document.querySelector('script[type="module"]').src).pathname`) };
+    const click = testId => call('click', { selector: `[data-testid="${testId}"]` });
+    const reachable = async testId => {
+      // Actor/target selection refreshes the real command list asynchronously.
+      await evaluate(`new Promise((resolve,reject)=>{const start=performance.now();function poll(){if(document.querySelector('[data-testid="${testId}"]'))resolve(true);else if(performance.now()-start>5000)reject(new Error('Missing visible ${testId}'));else requestAnimationFrame(poll)}poll()})`);
+      const target = await evaluate(`(()=>{const el=document.querySelector('[data-testid="${testId}"]');el.scrollIntoView({block:'nearest'});const r=el.getBoundingClientRect();
+        return {id:el.dataset.testid,width:innerWidth,rect:r.toJSON(),hit:!el.disabled&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))}})()`);
+      assert.ok(target.hit, `${testId}: real, enabled, unobscured pointer target`);
+      if (target.width === 390) assert.ok(target.rect.width >= 44 && target.rect.height >= 44 && target.rect.left >= -1 && target.rect.right <= 391);
+      clicks.push(target);
+    };
+    await click('level-card-chen-sheng-uprising'); await waitScene();
+    await click('experiment-menu-open');
+    if (await evaluate(`document.querySelector('[data-testid="auto-step-command"]').className.includes('contained')`)) await click('auto-step-command');
+    await closeNotebook();
+    // Capture the actual rendered movement at its source, including a terminal
+    // step where the outcome dialog can mount before a remote screenshot arrives.
+    await evaluate(`(()=>{window.campMotion={};const sample=()=>{for(const id of ['soldier-1','soldier-2','soldier-3']){
+      const actor=document.querySelector('[data-testid="scene-character-'+id+'"]'),clip=actor.dataset.motionClip;
+      if(!['hand-to-heart','camp-decline'].includes(clip))continue;
+      const key=id+':'+clip,frames=window.campMotion[key]??=[];if(frames.length>=24)continue;
+      const arm=actor.querySelector('[data-rig-joint="left-arm-lower"]').style.transform,r=actor.getBoundingClientRect();
+      if(!frames.some(f=>f.arm===arm))frames.push({arm,head:actor.querySelector('[data-rig-joint="head"]').style.transform,
+        floor:document.querySelector('[data-testid="scene-ground"]').getBoundingClientRect().top,feet:r.bottom,inView:r.left<innerWidth&&r.right>0});
+      }if(!window.campMotionDone)requestAnimationFrame(sample)};requestAnimationFrame(sample)})()`);
+    const journey = await campChoiceRoute({
+      snapshot: () => call('snapshot'),
+      step: async () => { await reachable('step-tick'); await advance(1); },
+      execute: async (command, actor, target) => {
+        const narrow = await evaluate('innerWidth===390');
+        if (narrow) {
+          assert.equal(target, 'soldier-1');
+          const control = `camp-speaker-${actor}`;
+          await reachable(control); await click(control);
+        } else {
+          if (await evaluate('window.__itSceneDebug().actorId') !== actor) {
+            await click(`scene-character-${actor}`);
+          }
+          if (await evaluate('window.__itSceneDebug().targetId') !== target) {
+            await click('scene-select-target'); await click(`scene-character-${target}`);
+          }
+        }
+        assert.deepEqual(await evaluate('(()=>{const d=window.__itSceneDebug();return[d.actorId,d.targetId]})()'), [actor, target]);
+        await reachable(`command-${command}`); await clickCommand(command);
+        clicks.at(-1).actor = actor; clicks.at(-1).target = target;
+      },
+      record: async (stage, world) => {
+        await settle(stage);
+        const terminal = stage === 'changed-choice';
+        const view = await evaluate(`(()=>{const root=document.querySelector('[data-testid="${terminal ? 'camp-outcome' : 'camp-roll'}"]'),bg=document.querySelector('[data-testid="scene-background"]'),floor=document.querySelector('[data-testid="scene-ground"]').getBoundingClientRect().top;
+          return {stage:${JSON.stringify(stage)},tick:window.__INTENTION_TEST__.state().tick,width:innerWidth,height:innerHeight,text:root.innerText,receipts:[...root.querySelectorAll('[data-testid="camp-choice-receipt"]')].map(e=>({text:e.innerText,rect:e.getBoundingClientRect().toJSON()})),
+            outcome:document.querySelector('[role="dialog"]')?.innerText,overflow:document.documentElement.scrollWidth>innerWidth+1,background:{path:new URL(bg.currentSrc).pathname,width:bg.naturalWidth,height:bg.naturalHeight},floor,
+            actors:[...document.querySelectorAll('button[data-world-x]')].map(e=>({id:e.dataset.testid.slice(16),outfit:e.querySelector('[data-rig]')?.dataset.outfit,feet:e.getBoundingClientRect().bottom,parts:[...e.querySelectorAll('[data-rig-part]')].filter(p=>p.naturalWidth>0&&p.naturalHeight>0).length}))}})()`);
+        assert.equal(view.tick, world.tick); assert.equal(view.overflow, false); assert.equal(view.actors.length, 5);
+        assert.match(view.background.path, /chen-sheng-uprising\.png$/); assert.ok(view.background.width > 0 && view.background.height > 0);
+        for (const actor of view.actors) {
+          assert.equal(actor.outfit, campIdentities[actor.id]); assert.match(actor.outfit, /^camp-/);
+          assert.equal(actor.parts, 10); assert.ok(Math.abs(actor.feet-view.floor)<1);
+        }
+        views.push(view);
+        if (!terminal) assert.equal(view.outcome, undefined);
+        assert.equal(view.receipts.length, terminal ? 2 : stage === 'opening' ? 0 : 1);
+        if (stage !== 'opening') assert.match(view.receipts[0].text, cn ? /戍卒甲自己决定到营门报到/ : /Conscript A chose to report at the gate/i);
+        if (stage === 'initial-report') await shot('desktop-initial-report');
+        if (stage === 'other-soldier-declines') {
+          await shot('desktop-other-soldier');
+          // Bring Chen into conversation distance on foot, so the narrow
+          // camera can show both the questioner and A's eventual gesture.
+          await clickWorldX(350, .3); await waitPosition('chen-sheng', 350, 300, 1);
+          await call('set_viewport', { width: 390, height: 844 }); await settle('narrow-camp');
+        }
+        if (stage === 'compared-not-decided') {
+          assert.match(view.text, cn ? /陈胜 · 误期告示/ : /Chen Sheng · The delay notice/i);
+          assert.match(view.text, cn ? /吴广 · 另一种出路及其风险/ : /Wu Guang · The uncertain alternative/i);
+          await shot('narrow-compared-not-decided');
+        }
+        if (terminal) {
+          assert.equal(await evaluate(`document.querySelector('#level-outcome-title p').textContent`), cn ? '同一个问题，不同的回答' : 'The same question, a different answer');
+          assert.match(view.receipts[1].text, cn ? /戍卒甲自己决定拒绝报到/ : /Conscript A chose to decline to report/i);
+          for (const r of view.receipts) assert.ok(r.rect.top > 0 && r.rect.bottom <= view.height && r.rect.left >= 0 && r.rect.right <= view.width);
+          for (const input of world.characters['soldier-1'].mind_graph.action_episodes.find(e => e.action_schema_id === 'it:concept/rebel').choice_inputs) {
+            assert.ok(view.receipts[1].text.includes(cn ? `第 ${input.presented_at} 刻` : `T${input.presented_at}`));
+          }
+          assert.doesNotMatch(view.outcome, /推翻秦|秦朝覆灭|起义胜利|defeated Qin|overthrew Qin|overthrown Qin/i);
+          await shot('narrow-decision-receipts');
+          await call('set_viewport', { width: 1440, height: 900 }); await shot('desktop-decision-receipts');
+        }
+      },
+    });
+    const samples = await evaluate(`(()=>{window.campMotionDone=true;return window.campMotion})()`);
+    for (const d of journey.decisions) {
+      const key = `${d.actor}:${d.action.endsWith('/rebel') ? 'camp-decline' : 'hand-to-heart'}`, frames = samples[key];
+      assert.ok(frames?.length >= 2 && frames.some(f => f.inView), `${key}: joint moved in the actual viewport`);
+      assert.ok(frames.every(f => Math.abs(f.floor-f.feet)<1)); motion.push({ key, frames });
+    }
+    assert.ok(!Object.keys(samples).some(key => key.startsWith('soldier-3:')));
+    Object.assign(report.campChoice, journey);
+  }
   if (crowdOnly) {
     const clicks = [], views = [];
     report.crowdMarket = { clicks, views, bundle: await evaluate(`new URL(document.querySelector('script[type="module"]').src).pathname`) };
@@ -719,7 +822,7 @@ try {
     const vomitMotion = report.hinesSelfExperiment.motion.findIndex(sample => sample.clip === 'vomit');
     assert.ok(drinkMotion >= 0 && vomitMotion > drinkMotion, 'Real Hines DOM presents drinking before vomiting');
   }
-  if (!waterOnly && !billiOnly && !teenOnly && !triggerOnly && !illusionOnly && !waveOnly && !crowdOnly) {
+  if (!waterOnly && !billiOnly && !teenOnly && !triggerOnly && !illusionOnly && !waveOnly && !crowdOnly && !campOnly) {
   try {
   // At least one run enters the level through the actual visible menu card.
   await call('click', { selector: '[data-testid="level-card-pavlov"]' });
