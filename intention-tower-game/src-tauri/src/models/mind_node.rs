@@ -114,6 +114,7 @@ pub struct ThresholdModifier {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ResourceCost {
+    #[serde(alias = "resourceSchemaId")]
     pub resource_schema_id: String,
     pub amount: f64,
 }

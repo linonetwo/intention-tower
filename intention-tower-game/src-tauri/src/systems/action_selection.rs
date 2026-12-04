@@ -54,7 +54,8 @@ impl System for ActionSelectionSystem {
                         return Some((node.instance_id.clone(), drive));
                     }
                     if node.action.as_ref().is_some_and(|a| a.graph_driven) {
-                        if node.reality_layer != depths[&character_id] {
+                        if node.reality_layer != depths[&character_id] || node.costs.iter()
+                            .any(|cost| graph.resource_value(&cost.resource_schema_id) < cost.amount) {
                             return Some((node.instance_id.clone(), 0.0));
                         }
                         let drive = if graph.action_stimulus(&node.instance_id, state.tick).is_some() {

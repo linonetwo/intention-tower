@@ -623,6 +623,59 @@ fn spaced_public_presentations_survive_stimulus_expiry_and_save_restore() {
 }
 
 #[test]
+fn a_costly_court_choice_rechecks_its_own_prompt_and_remaining_stamina_at_execution() {
+    use intention_tower_game_lib::systems::{action_execution::ActionExecutionSystem, runner::SimulationRunner};
+    let runner = SimulationRunner::new();
+    let mut world = load_level_from_path(&level_dir("face-saving")).unwrap();
+    let ask = "ask-court-recess";
+    let stamina = "it:concept/stamina";
+    world.pending_commands.push(command(&world, ask));
+    for _ in 0..3 { runner.tick(&mut world, 0.5); }
+    world.pending_commands.push(command(&world, "offer-place-of-honour"));
+    runner.tick(&mut world, 0.5);
+    let minister = |w: &intention_tower_game_lib::models::world_state::WorldState| w.characters["minister"].mind_graph.resource_value(stamina);
+    assert_eq!(minister(&world), 1.0, "hearing the offer is not payment");
+    let mut wrong = command(&world, ask);
+    wrong.actor_id = "minister".into();
+    world.pending_commands.push(wrong);
+    for _ in 0..8 { runner.tick(&mut world, 0.5); }
+    assert_eq!(world.characters["minister"].mind_graph.action_episodes.len(), 1);
+
+    world.tick += 1;
+    world.pending_commands.push(command(&world, ask));
+    CommandSystem.run(&mut world, 0.5);
+    // Warm the existing attention/selection pipeline, but pause before the motor.
+    for _ in 0..2 {
+        AttentionAllocationSystem.run(&mut world, 0.5);
+        ActionSelectionSystem.run(&mut world, 0.5);
+    }
+    let graph = &world.characters["minister"].mind_graph;
+    let request = graph.pending_action_request.as_ref().unwrap();
+    assert_eq!(graph.nodes[&request.action_id].schema_id, "it:concept/keep-ceremony");
+    let mut changed_terms = world.clone();
+    changed_terms.tick += 1;
+    changed_terms.pending_commands.push(command(&changed_terms, "offer-place-of-honour"));
+    CommandSystem.run(&mut changed_terms, 0.5);
+    ActionExecutionSystem.run(&mut changed_terms, 0.5);
+    assert_eq!(minister(&changed_terms), 1.0, "a later offer cannot debit an earlier, still-live question");
+    let mut expired = world.clone();
+    expired.tick += 40;
+    ActionExecutionSystem.run(&mut expired, 0.5);
+    assert_eq!(minister(&expired), 1.0);
+    assert_eq!(expired.characters["minister"].mind_graph.action_episodes.len(), 1);
+
+    world.characters.get_mut("minister").unwrap().mind_graph.find_by_schema_mut(stamina).unwrap().value = 0.1;
+    ActionExecutionSystem.run(&mut world, 0.5);
+    assert_eq!(minister(&world), 0.1);
+    assert_eq!(world.characters["minister"].mind_graph.action_episodes.len(), 1, "an unpaid attempt is not a physical result");
+    runner.tick(&mut world, 0.5);
+    let e = world.characters["minister"].mind_graph.action_episodes.last().unwrap();
+    assert_eq!(e.action_schema_id, "it:concept/rest-in-shade", "the affordable alternative can use the still-open question");
+    assert!(e.choice_cost.is_none());
+    assert_eq!(minister(&world), 0.1);
+}
+
+#[test]
 fn informed_choice_needs_both_personal_perspectives_before_a_fresh_roll_call() {
     use intention_tower_game_lib::models::{mind_graph::ActionPhysicalOutcome, world_state::WorldState};
     use intention_tower_game_lib::systems::runner::SimulationRunner;

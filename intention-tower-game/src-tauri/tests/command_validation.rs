@@ -534,16 +534,11 @@ fn authored_social_metadata_and_need_bindings_reach_command_templates() {
     );
 
     let court = load_level_from_path(&levels().join("face-saving")).unwrap();
-    for id in ["humiliate", "offer-respect"] {
-        let command = court
-            .command_defs
-            .iter()
-            .find(|command| command.command_id == id)
-            .unwrap();
-        assert!(matches!(&command.effect_templates[0],
-            CommandEffect::SpawnObservation { signal_type: Some(SignalType::Status), group_context: Some(group), .. }
-                if group == "court"));
-    }
+    let honour = court.command_defs.iter().find(|c| c.command_id == "offer-place-of-honour").unwrap();
+    assert!(matches!(honour.effect_templates.as_slice(),
+        [CommandEffect::SpawnObservation { schema_id, signal_type: None, action_credit: None, .. }]
+            if schema_id == "it:concept/public-honour"),
+        "the offer supplies context for a later choice, not an immediate reward or resource debit");
     let pavlov = load_level_from_path(&levels().join("pavlov")).unwrap();
     let bell = pavlov
         .command_defs

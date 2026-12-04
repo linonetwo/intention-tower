@@ -25,6 +25,8 @@ pub enum Stage {
     Initial,
     Informed,
     Changed,
+    /// A fresh informed decision can confirm the original answer.
+    Reconsidered,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -60,7 +62,7 @@ impl InformedChoice {
         let mut unique = HashSet::new();
         world.characters.contains_key(&self.emitter_id)
             && choice(&self.initial_action_schema_id).is_some()
-            && self.initial_action_schema_id != self.chosen_action_schema_id
+            && (self.stage == Stage::Reconsidered || self.initial_action_schema_id != self.chosen_action_schema_id)
             && self.character_id != self.emitter_id
             && !self.considerations.is_empty()
             && self.considerations.iter().all(|c| {

@@ -10,7 +10,7 @@
       "@id": "it:entity/minister",
       "@type": "schema:Person",
       "label": "level.face-saving.character.minister.label",
-      "position": { "x": 300, "y": 300 },
+      "position": { "x": 555, "y": 300 },
       "fallbackChar": "M",
       "mindGraphRef": "it:level/face-saving/minister-mind"
     },
@@ -18,7 +18,7 @@
       "@id": "it:entity/king",
       "@type": "schema:Person",
       "label": "level.face-saving.character.king.label",
-      "position": { "x": 300, "y": 100 },
+      "position": { "x": 245, "y": 300 },
       "fallbackChar": "K",
       "mindGraphRef": "it:level/face-saving/king-mind"
     }
@@ -28,15 +28,22 @@
       "@id": "it:entity/court",
       "@type": "schema:Place",
       "label": "level.face-saving.item.court.label",
-      "position": { "x": 300, "y": 200 },
+      "position": { "x": 625, "y": 267 },
       "fallbackChar": "C"
     },
     {
       "@id": "it:entity/ritual-vessel",
       "@type": "schema:Product",
       "label": "level.face-saving.item.ritual-vessel.label",
-      "position": { "x": 200, "y": 200 },
+      "position": { "x": 475, "y": 267 },
       "fallbackChar": "R"
+    },
+    {
+      "@id": "it:entity/shaded-walk",
+      "@type": "schema:Place",
+      "label": "level.face-saving.item.shaded-walk.label",
+      "position": { "x": 335, "y": 267 },
+      "fallbackChar": "S"
     }
   ],
   "objectives": [
@@ -45,15 +52,33 @@
     "level.face-saving.objective.2"
   ],
   "objectiveRules": [
-    { "objectiveId": "shape-face", "label": "level.face-saving.objective.0", "condition": { "type": "all", "conditions": [
-      { "type": "commandUsed", "commandId": "humiliate", "minCount": 1 },
-      { "type": "commandUsed", "commandId": "offer-respect", "minCount": 1 }
-    ] } },
-    { "objectiveId": "force-instinct-conflict", "label": "level.face-saving.objective.1", "condition": { "type": "commandUsed", "commandId": "threaten-life", "minCount": 1 } },
-    { "objectiveId": "face-over-survival", "label": "level.face-saving.objective.2", "condition": { "type": "all", "conditions": [
-      { "type": "commandUsed", "commandId": "praise-loyalty", "minCount": 1 },
-      { "type": "edgeWeight", "characterId": "minister", "sourceSchemaId": "it:concept/loyalty", "targetSchemaId": "it:concept/submit", "op": "GTE", "value": 0.7 }
-    ] } }
+    {
+      "objectiveId": "court-first-recess", "label": "level.face-saving.objective.0",
+      "condition": {
+        "type": "informedChoice", "stage": "initial", "characterId": "minister",
+        "stimulusSchemaId": "it:concept/court-recess", "emitterId": "king",
+        "initialActionSchemaId": "it:concept/rest-in-shade", "chosenActionSchemaId": "it:concept/keep-ceremony",
+        "considerations": [{ "schemaId": "it:concept/public-honour", "emitterId": "king" }]
+      }
+    },
+    {
+      "objectiveId": "court-public-honour", "label": "level.face-saving.objective.1",
+      "condition": {
+        "type": "informedChoice", "stage": "informed", "characterId": "minister",
+        "stimulusSchemaId": "it:concept/court-recess", "emitterId": "king",
+        "initialActionSchemaId": "it:concept/rest-in-shade", "chosenActionSchemaId": "it:concept/keep-ceremony",
+        "considerations": [{ "schemaId": "it:concept/public-honour", "emitterId": "king" }]
+      }
+    },
+    {
+      "objectiveId": "court-final-recess", "label": "level.face-saving.objective.2",
+      "condition": {
+        "type": "informedChoice", "stage": "reconsidered", "characterId": "minister",
+        "stimulusSchemaId": "it:concept/court-recess", "emitterId": "king",
+        "initialActionSchemaId": "it:concept/rest-in-shade", "chosenActionSchemaId": "it:concept/rest-in-shade",
+        "considerations": [{ "schemaId": "it:concept/release-from-duty", "emitterId": "king" }]
+      }
+    }
   ],
   "defaultActorId": "king",
   "defaultTargetId": "minister"
