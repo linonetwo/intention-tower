@@ -11,6 +11,7 @@ import { translateLabel } from '../../i18n';
 import { useResponsiveLayout } from '../../hooks/useResponsiveLayout';
 import { waveObservationEnded } from './eventPresentation';
 import { BakeryBook } from './BakeryBook';
+import { CampRoll } from './CampRoll';
 
 /** Compact, backend-driven checklist shared by every level. */
 export const ObjectiveHud: React.FC = () => {
@@ -18,6 +19,7 @@ export const ObjectiveHud: React.FC = () => {
   const layout = useResponsiveLayout();
   const progress = useGameState((state) => state.worldState?.progress);
   const bakery = useGameState(({ worldState }) => worldState?.level_id === 'crowd' ? worldState : null);
+  const camp = useGameState(({ worldState }) => worldState?.level_id === 'chen-sheng-uprising' ? worldState : null);
   const ended = useGameState(({ worldState }) => worldState?.progress.status === 'Lost' && waveObservationEnded(worldState.level_id, worldState.progress.outcome_label));
   const remaining = useGameState(({ worldState: world }) => {
     if (world?.level_id !== 'the-wave' || world.progress.status !== 'InProgress') return null;
@@ -109,6 +111,7 @@ export const ObjectiveHud: React.FC = () => {
         </Box>
       </Collapse>
       {bakery && <BakeryBook world={bakery} compact />}
+      {camp && camp.progress.status === 'InProgress' && <CampRoll world={camp} />}
       {remaining != null && <Typography data-testid="wave-observation-remaining" sx={{ px: 1.25, py: .65, fontSize: 12, color: '#594628' }}>
         {t('wave.observationRemaining', { remaining })}
       </Typography>}

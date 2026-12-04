@@ -1,6 +1,7 @@
 import type { CharacterPosture, WorldEvent, WorldState } from '../types/backend';
+import { campAnswer } from './campChoice';
 
-export type MotionClip = 'idle' | 'walk' | 'sit-down' | 'stand-up' | 'stairs' | 'climb' | 'observe' | 'interact' | 'read' | 'game' | 'speak' | 'offer' | 'eat' | 'drink' | 'vomit' | 'work' | 'celebrate' | 'recoil' | 'hand-to-heart';
+export type MotionClip = 'idle' | 'walk' | 'sit-down' | 'stand-up' | 'stairs' | 'climb' | 'observe' | 'interact' | 'read' | 'game' | 'speak' | 'offer' | 'eat' | 'drink' | 'vomit' | 'work' | 'celebrate' | 'recoil' | 'hand-to-heart' | 'camp-decline';
 export interface MotionPoint { x: number; y: number }
 export interface SceneMotion {
   sequence: number;
@@ -34,6 +35,8 @@ commands('interact', 'pheromone-attack attack-body');
 commands('offer', 'present-story-token');
 commands('interact', 'cast-game-meme erase-board-piece');
 commands('observe', 'resist-madness');
+commands('speak', 'ask-camp-choice discuss-uncertain-future');
+commands('read', 'read-delay-notice');
 commands('observe', 'reduce-resources restore-resources reinforce-protocol activate-mind-stamp seize-bonds approach-gosling go-to-wilderness');
 // move-away animates only its authoritative movement, never a second inferred action.
 const actionClips: Record<string, MotionClip> = {};
@@ -53,7 +56,7 @@ actions('recoil', 'give-up break-free suicide-attempt vomit refuse-water');
 actions('eat', 'eat eat-dry-food');
 actions('drink', 'drink');
 
-const durations: Partial<Record<MotionClip, number>> = { 'sit-down': 350, 'stand-up': 350, observe: 700, interact: 650, read: 1150, game: 950, speak: 800, offer: 800, eat: 900, drink: 900, vomit: 1400, work: 1000, celebrate: 650, recoil: 500, 'hand-to-heart': 1350 };
+const durations: Partial<Record<MotionClip, number>> = { 'sit-down': 350, 'stand-up': 350, observe: 700, interact: 650, read: 1150, game: 950, speak: 800, offer: 800, eat: 900, drink: 900, vomit: 1400, work: 1000, celebrate: 650, recoil: 500, 'hand-to-heart': 1350, 'camp-decline': 1200 };
 
 /** Pure presentation reduction: snapshots remain authoritative; only this response's events execute. */
 export function deriveSceneMotions(before: WorldState | null, after: WorldState, events: WorldEvent[], previous: Record<string, SceneMotion>, now: number, options: AcceptWorldOptions = {}): Record<string, SceneMotion> {
@@ -96,7 +99,13 @@ export function deriveSceneMotions(before: WorldState | null, after: WorldState,
     } else if ('ActionExecuted' in event) {
       const { character_id, instance_id } = event.ActionExecuted;
       const node = after.characters[character_id]?.mind_graph.nodes[instance_id] ?? before.characters[character_id]?.mind_graph.nodes[instance_id];
-      const outcome = after.characters[character_id]?.mind_graph.action_episodes?.find(episode => episode.action_id === instance_id && episode.executed_at === event.ActionExecuted.executed_at)?.physical_outcome;
+      const episode = after.characters[character_id]?.mind_graph.action_episodes?.find(candidate => candidate.action_id === instance_id && candidate.executed_at === event.ActionExecuted.executed_at);
+      const outcome = episode?.physical_outcome;
+      if (after.level_id === 'chen-sheng-uprising' && (node?.schema_id === 'it:concept/surrender' || node?.schema_id === 'it:concept/rebel')) {
+        if (campAnswer(episode))
+          emit(character_id, node.schema_id === 'it:concept/surrender' ? 'hand-to-heart' : 'camp-decline', 'chen-sheng', 4);
+        continue;
+      }
       if (outcome?.type === 'Regurgitated') {
         emit(character_id, 'vomit', null, 4);
         continue;

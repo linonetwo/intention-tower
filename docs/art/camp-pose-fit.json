@@ -1,0 +1,635 @@
+{
+  "waistChecks": [
+    {
+      "character": "chen-sheng",
+      "pose": "idle",
+      "holes": 0
+    },
+    {
+      "character": "wu-guang",
+      "pose": "idle",
+      "holes": 0
+    },
+    {
+      "character": "soldier-1",
+      "pose": "idle",
+      "holes": 0
+    },
+    {
+      "character": "soldier-2",
+      "pose": "idle",
+      "holes": 0
+    },
+    {
+      "character": "soldier-3",
+      "pose": "idle",
+      "holes": 0
+    },
+    {
+      "character": "chen-sheng",
+      "pose": "walk",
+      "holes": 0
+    },
+    {
+      "character": "wu-guang",
+      "pose": "walk",
+      "holes": 0
+    },
+    {
+      "character": "soldier-1",
+      "pose": "walk",
+      "holes": 0
+    },
+    {
+      "character": "soldier-2",
+      "pose": "walk",
+      "holes": 0
+    },
+    {
+      "character": "soldier-3",
+      "pose": "walk",
+      "holes": 0
+    },
+    {
+      "character": "chen-sheng",
+      "pose": "sitting",
+      "holes": 0
+    },
+    {
+      "character": "wu-guang",
+      "pose": "sitting",
+      "holes": 0
+    },
+    {
+      "character": "soldier-1",
+      "pose": "sitting",
+      "holes": 0
+    },
+    {
+      "character": "soldier-2",
+      "pose": "sitting",
+      "holes": 0
+    },
+    {
+      "character": "soldier-3",
+      "pose": "sitting",
+      "holes": 0
+    },
+    {
+      "character": "chen-sheng",
+      "pose": "speak",
+      "holes": 0
+    },
+    {
+      "character": "wu-guang",
+      "pose": "speak",
+      "holes": 0
+    },
+    {
+      "character": "soldier-1",
+      "pose": "speak",
+      "holes": 0
+    },
+    {
+      "character": "soldier-2",
+      "pose": "speak",
+      "holes": 0
+    },
+    {
+      "character": "soldier-3",
+      "pose": "speak",
+      "holes": 0
+    },
+    {
+      "character": "chen-sheng",
+      "pose": "observe",
+      "holes": 0
+    },
+    {
+      "character": "wu-guang",
+      "pose": "observe",
+      "holes": 0
+    },
+    {
+      "character": "soldier-1",
+      "pose": "observe",
+      "holes": 0
+    },
+    {
+      "character": "soldier-2",
+      "pose": "observe",
+      "holes": 0
+    },
+    {
+      "character": "soldier-3",
+      "pose": "observe",
+      "holes": 0
+    },
+    {
+      "character": "chen-sheng",
+      "pose": "camp-decline",
+      "holes": 0
+    },
+    {
+      "character": "wu-guang",
+      "pose": "camp-decline",
+      "holes": 0
+    },
+    {
+      "character": "soldier-1",
+      "pose": "camp-decline",
+      "holes": 0
+    },
+    {
+      "character": "soldier-2",
+      "pose": "camp-decline",
+      "holes": 0
+    },
+    {
+      "character": "soldier-3",
+      "pose": "camp-decline",
+      "holes": 0
+    },
+    {
+      "character": "chen-sheng",
+      "pose": "hand-to-heart",
+      "holes": 0
+    },
+    {
+      "character": "wu-guang",
+      "pose": "hand-to-heart",
+      "holes": 0
+    },
+    {
+      "character": "soldier-1",
+      "pose": "hand-to-heart",
+      "holes": 0
+    },
+    {
+      "character": "soldier-2",
+      "pose": "hand-to-heart",
+      "holes": 0
+    },
+    {
+      "character": "soldier-3",
+      "pose": "hand-to-heart",
+      "holes": 0
+    }
+  ],
+  "hip": {
+    "x": 100,
+    "y": 102.908203125
+  },
+  "alphaSpans": [
+    {
+      "y": 94,
+      "opaqueX": [
+        88,
+        89,
+        90,
+        91,
+        92,
+        93,
+        94,
+        95,
+        96,
+        97,
+        98,
+        99,
+        100,
+        101,
+        102,
+        103,
+        104,
+        105,
+        106,
+        107,
+        108,
+        109,
+        110,
+        111,
+        112
+      ]
+    },
+    {
+      "y": 95,
+      "opaqueX": [
+        88,
+        89,
+        90,
+        91,
+        92,
+        93,
+        94,
+        95,
+        96,
+        97,
+        98,
+        99,
+        100,
+        101,
+        102,
+        103,
+        104,
+        105,
+        106,
+        107,
+        108,
+        109,
+        110,
+        111,
+        112
+      ]
+    },
+    {
+      "y": 96,
+      "opaqueX": [
+        88,
+        89,
+        90,
+        91,
+        92,
+        93,
+        94,
+        95,
+        96,
+        97,
+        98,
+        99,
+        100,
+        101,
+        102,
+        103,
+        104,
+        105,
+        106,
+        107,
+        108,
+        109,
+        110,
+        111,
+        112
+      ]
+    },
+    {
+      "y": 97,
+      "opaqueX": [
+        88,
+        89,
+        90,
+        91,
+        92,
+        93,
+        94,
+        95,
+        96,
+        97,
+        98,
+        99,
+        100,
+        101,
+        102,
+        103,
+        104,
+        105,
+        106,
+        107,
+        108,
+        109,
+        110,
+        111,
+        112
+      ]
+    },
+    {
+      "y": 98,
+      "opaqueX": [
+        88,
+        89,
+        90,
+        91,
+        92,
+        93,
+        94,
+        95,
+        96,
+        97,
+        98,
+        99,
+        100,
+        101,
+        102,
+        103,
+        104,
+        105,
+        106,
+        107,
+        108,
+        109,
+        110,
+        111,
+        112
+      ]
+    },
+    {
+      "y": 99,
+      "opaqueX": [
+        88,
+        89,
+        90,
+        91,
+        92,
+        93,
+        94,
+        95,
+        96,
+        97,
+        98,
+        99,
+        100,
+        101,
+        102,
+        103,
+        104,
+        105,
+        106,
+        107,
+        108,
+        109,
+        110,
+        111,
+        112
+      ]
+    },
+    {
+      "y": 100,
+      "opaqueX": [
+        88,
+        89,
+        90,
+        91,
+        92,
+        93,
+        94,
+        95,
+        96,
+        97,
+        98,
+        99,
+        100,
+        101,
+        102,
+        103,
+        104,
+        105,
+        106,
+        107,
+        108,
+        109,
+        110,
+        111,
+        112
+      ]
+    },
+    {
+      "y": 101,
+      "opaqueX": [
+        88,
+        89,
+        90,
+        91,
+        92,
+        93,
+        94,
+        95,
+        96,
+        97,
+        98,
+        99,
+        100,
+        101,
+        102,
+        103,
+        104,
+        105,
+        106,
+        107,
+        108,
+        109,
+        110,
+        111,
+        112
+      ]
+    },
+    {
+      "y": 102,
+      "opaqueX": [
+        88,
+        89,
+        90,
+        91,
+        92,
+        93,
+        94,
+        95,
+        96,
+        97,
+        98,
+        99,
+        100,
+        101,
+        102,
+        103,
+        104,
+        105,
+        106,
+        107,
+        108,
+        109,
+        110,
+        111,
+        112
+      ]
+    },
+    {
+      "y": 103,
+      "opaqueX": [
+        88,
+        89,
+        90,
+        91,
+        92,
+        93,
+        94,
+        95,
+        96,
+        97,
+        98,
+        99,
+        100,
+        101,
+        102,
+        103,
+        104,
+        105,
+        106,
+        107,
+        108,
+        109,
+        110,
+        111,
+        112
+      ]
+    },
+    {
+      "y": 104,
+      "opaqueX": [
+        88,
+        89,
+        90,
+        91,
+        92,
+        93,
+        94,
+        95,
+        96,
+        97,
+        98,
+        99,
+        100,
+        101,
+        102,
+        103,
+        104,
+        105,
+        106,
+        107,
+        108,
+        109,
+        110,
+        111,
+        112
+      ]
+    },
+    {
+      "y": 105,
+      "opaqueX": [
+        88,
+        89,
+        90,
+        91,
+        92,
+        93,
+        94,
+        95,
+        96,
+        97,
+        98,
+        99,
+        100,
+        101,
+        102,
+        103,
+        104,
+        105,
+        106,
+        107,
+        108,
+        109,
+        110,
+        111,
+        112
+      ]
+    },
+    {
+      "y": 106,
+      "opaqueX": [
+        88,
+        89,
+        90,
+        91,
+        92,
+        93,
+        94,
+        95,
+        96,
+        97,
+        98,
+        99,
+        100,
+        101,
+        102,
+        103,
+        104,
+        105,
+        106,
+        107,
+        108,
+        109,
+        110,
+        111,
+        112
+      ]
+    },
+    {
+      "y": 107,
+      "opaqueX": [
+        88,
+        89,
+        90,
+        91,
+        92,
+        93,
+        94,
+        95,
+        96,
+        97,
+        98,
+        99,
+        100,
+        101,
+        102,
+        103,
+        104,
+        105,
+        106,
+        107,
+        108,
+        109,
+        110,
+        111,
+        112
+      ]
+    },
+    {
+      "y": 108,
+      "opaqueX": [
+        88,
+        89,
+        90,
+        91,
+        92,
+        93,
+        94,
+        95,
+        96,
+        97,
+        98,
+        99,
+        100,
+        101,
+        102,
+        103,
+        104,
+        105,
+        106,
+        107,
+        108,
+        109,
+        110,
+        111,
+        112
+      ]
+    }
+  ]
+}

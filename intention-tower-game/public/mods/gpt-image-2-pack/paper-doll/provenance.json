@@ -528,16 +528,6 @@
       "outfitId": "student",
       "height": 150
     },
-    "it:entity/real-friend": {
-      "headId": "student-girl",
-      "outfitId": "teal",
-      "height": 150
-    },
-    "real-friend": {
-      "headId": "student-girl",
-      "outfitId": "teal",
-      "height": 150
-    },
     "it:entity/addict-teen": {
       "headId": "student-boy",
       "outfitId": "student",
@@ -869,53 +859,53 @@
       "height": 150
     },
     "it:entity/chen-sheng": {
-      "headId": "student-boy",
-      "outfitId": "teacher",
+      "headId": "camp-chen",
+      "outfitId": "camp-chen",
       "height": 150
     },
     "chen-sheng": {
-      "headId": "student-boy",
-      "outfitId": "teacher",
+      "headId": "camp-chen",
+      "outfitId": "camp-chen",
       "height": 150
     },
     "it:entity/wu-guang": {
-      "headId": "student-boy",
-      "outfitId": "teacher",
+      "headId": "camp-wu",
+      "outfitId": "camp-wu",
       "height": 150
     },
     "wu-guang": {
-      "headId": "student-boy",
-      "outfitId": "teacher",
+      "headId": "camp-wu",
+      "outfitId": "camp-wu",
       "height": 150
     },
     "it:entity/soldier-1": {
-      "headId": "student-boy",
-      "outfitId": "teacher",
+      "headId": "camp-ochre",
+      "outfitId": "camp-ochre",
       "height": 150
     },
     "soldier-1": {
-      "headId": "student-boy",
-      "outfitId": "teacher",
+      "headId": "camp-ochre",
+      "outfitId": "camp-ochre",
       "height": 150
     },
     "it:entity/soldier-2": {
-      "headId": "student-boy",
-      "outfitId": "teacher",
+      "headId": "camp-sage",
+      "outfitId": "camp-sage",
       "height": 150
     },
     "soldier-2": {
-      "headId": "student-boy",
-      "outfitId": "teacher",
+      "headId": "camp-sage",
+      "outfitId": "camp-sage",
       "height": 150
     },
     "it:entity/soldier-3": {
-      "headId": "student-boy",
-      "outfitId": "teacher",
+      "headId": "camp-clay",
+      "outfitId": "camp-clay",
       "height": 150
     },
     "soldier-3": {
-      "headId": "student-boy",
-      "outfitId": "teacher",
+      "headId": "camp-clay",
+      "outfitId": "camp-clay",
       "height": 150
     },
     "it:entity/vagrant-leader": {
@@ -1016,6 +1006,16 @@
     "it:entity/riverside-5": {
       "headId": "student-girl",
       "outfitId": "scientist",
+      "height": 150
+    },
+    "it:entity/real-friend": {
+      "headId": "student-girl",
+      "outfitId": "teal",
+      "height": 150
+    },
+    "real-friend": {
+      "headId": "student-girl",
+      "outfitId": "teal",
       "height": 150
     }
   }

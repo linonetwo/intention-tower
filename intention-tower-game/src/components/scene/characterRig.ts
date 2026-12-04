@@ -85,6 +85,13 @@ export function sampleCharacterPose(clip: MotionClip, progress: number, phase: n
     }
     case 'speak':
       pose.head = -7 * pulse; pose.leftArm.upper -= 48 * pulse; pose.leftArm.lower -= (45 + Math.sin(progress * Math.PI * 4) * 16) * pulse; break;
+    case 'camp-decline': {
+      // Lean away from the caller, one forearm lifted in refusal; feet stay planted.
+      const hold = ease(progress / .25) * ease((1 - progress) / .25);
+      pose.torso = -9 * hold; pose.head = (8 + 7 * Math.sin(progress * Math.PI * 4)) * hold;
+      pose.leftArm.upper -= 67 * hold; pose.leftArm.lower -= 36 * hold;
+      break;
+    }
     case 'hand-to-heart': {
       const hold = ease(progress / .24) * ease((1 - progress) / .24);
       // Fold the foreground forearm over the upper torso; the other hand stays down.
