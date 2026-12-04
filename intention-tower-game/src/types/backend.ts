@@ -139,6 +139,7 @@ export interface FailureRule {
 }
 
 export type LevelCondition =
+  | { type: 'informedChoice'; stage: 'initial' | 'informed' | 'changed'; characterId: string; stimulusSchemaId: string; emitterId: string; initialActionSchemaId: string; chosenActionSchemaId: string; considerations: { schemaId: string; emitterId: string }[] }
   | { type: 'marketDemand'; itemId: string; minBuyers: number }
   | { type: 'factoryProduction'; itemId: string; minUnits: number }
   | { type: 'marketProfit'; itemId: string; distinctBuyers: number; minProfit: number }
@@ -228,6 +229,7 @@ export interface MindGraph {
 }
 
 export interface ActionEpisode {
+  choice_inputs?: ActionStimulus[];
   social_reward_expectation?: SocialRewardExpectation | null;
   stimulus?: ActionStimulus | null;
   physical_outcome?: ActionPhysicalOutcome | null;

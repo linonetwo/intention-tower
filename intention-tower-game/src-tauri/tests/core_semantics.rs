@@ -623,6 +623,80 @@ fn spaced_public_presentations_survive_stimulus_expiry_and_save_restore() {
 }
 
 #[test]
+fn informed_choice_needs_both_personal_perspectives_before_a_fresh_roll_call() {
+    use intention_tower_game_lib::models::{mind_graph::ActionPhysicalOutcome, world_state::WorldState};
+    use intention_tower_game_lib::systems::runner::SimulationRunner;
+
+    let runner = SimulationRunner::new();
+    let one = "soldier-1";
+    let chen = "chen-sheng";
+    let wu = "wu-guang";
+    let ask = "ask-camp-choice";
+    let rain = "read-delay-notice";
+    let discuss = "discuss-uncertain-future";
+    let mut start = load_level_from_path(&level_dir("chen-sheng-uprising")).unwrap();
+    let issue = |world: &mut WorldState, id: &str, actor: &str, target: &str| {
+        let mut cmd = command(world, id);
+        cmd.actor_id = actor.into();
+        cmd.target_id = Some(target.into());
+        world.pending_commands.push(cmd);
+        runner.tick(world, 0.5);
+    };
+    let ask_again = |world: &mut WorldState| {
+        let old = world.characters[one].mind_graph.action_episodes.len();
+        issue(world, ask, chen, one);
+        for _ in 0..3 {
+            if world.characters[one].mind_graph.action_episodes.len() > old { break; }
+            runner.tick(world, 0.5);
+        }
+        let episodes = &world.characters[one].mind_graph.action_episodes;
+        assert_eq!(episodes.len(), old + 1, "one motor decision per opportunity");
+        let e = episodes.last().unwrap();
+        assert!(matches!(e.physical_outcome, Some(ActionPhysicalOutcome::Choice)));
+        e.action_schema_id.clone()
+    };
+    let objective = |world: &WorldState, id: &str| world.progress.objectives.iter()
+        .find(|o| o.objective_id == id).unwrap().condition.evaluate(world);
+
+    assert_eq!(ask_again(&mut start), "it:concept/surrender");
+    assert!(objective(&start, "camp-first-report"));
+    for (rain_to, alternative_to) in [("soldier-2", one), (one, "soldier-2")] {
+        let mut partial = start.clone();
+        issue(&mut partial, rain, chen, rain_to);
+        issue(&mut partial, discuss, wu, alternative_to);
+        for _ in 0..15 { runner.tick(&mut partial, 0.5); }
+        assert_eq!(ask_again(&mut partial), "it:concept/surrender", "neither single input may switch the motor winner");
+        assert!(!objective(&partial, "camp-risk-comparison"));
+        assert!(!objective(&partial, "camp-changed-choice"));
+    }
+
+    let mut reversed = start.clone();
+    issue(&mut reversed, discuss, wu, one);
+    issue(&mut reversed, rain, chen, one);
+    assert!(objective(&reversed, "camp-risk-comparison"), "the speakers can be heard in either order");
+    assert!(!objective(&reversed, "camp-changed-choice"), "later information cannot retroactively credit an old choice");
+    assert_eq!(ask_again(&mut reversed), "it:concept/rebel");
+    assert!(objective(&reversed, "camp-changed-choice"));
+    // Frozen evidence survives percept expiry; a selected flag or forced
+    // motor episode without the winner's attributed input does not suffice.
+    let g = &mut reversed.characters.get_mut(one).unwrap().mind_graph;
+    g.remove_node("obs_it_concept_uncertain-future");
+    assert!(objective(&reversed, "camp-changed-choice"));
+    let mut forced = reversed.clone();
+    let final_episode = forced.characters.get_mut(one).unwrap().mind_graph.action_episodes.last_mut().unwrap();
+    final_episode.physical_outcome = None;
+    assert!(!objective(&forced, "camp-changed-choice"), "the selected action/edge state alone is not a motor receipt");
+    let mut late = reversed.clone();
+    let e = late.characters.get_mut(one).unwrap().mind_graph.action_episodes.last_mut().unwrap();
+    e.choice_inputs[0].presented_at = e.stimulus.as_ref().unwrap().presented_at;
+    assert!(!objective(&late, "camp-changed-choice"), "both perspectives must precede the second opportunity");
+    let e = reversed.characters.get_mut(one).unwrap().mind_graph.action_episodes.last_mut().unwrap();
+    let alt = e.choice_inputs.iter_mut().find(|r| r.observation_schema_id == "it:concept/uncertain-future").unwrap();
+    alt.emitter_id = Some(chen.into());
+    assert!(!objective(&reversed, "camp-changed-choice"), "right information from a different speaker is not this conversation");
+}
+
+#[test]
 fn market_requires_real_demand_funded_production_and_an_affordable_motor_purchase() {
     use intention_tower_game_lib::models::progress::LevelCondition;
     use intention_tower_game_lib::systems::action_execution::ActionExecutionSystem;

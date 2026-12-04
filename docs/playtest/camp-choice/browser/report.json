@@ -1,0 +1,1618 @@
+{
+  "backend": "authoritative Rust standalone MCP",
+  "screenshotSource": "real Chromium compositor",
+  "language": "zh-CN",
+  "started": "2026-12-04T13:26:47.297Z",
+  "viewports": [],
+  "learning": [],
+  "errors": [],
+  "campChoice": {
+    "clicks": [
+      {
+        "id": "command-ask-camp-choice",
+        "width": 1440,
+        "rect": {
+          "x": 16,
+          "y": 828,
+          "width": 1408,
+          "height": 44,
+          "top": 828,
+          "right": 1424,
+          "bottom": 872,
+          "left": 16
+        },
+        "hit": true,
+        "actor": "chen-sheng",
+        "target": "soldier-1"
+      },
+      {
+        "id": "step-tick",
+        "width": 1440,
+        "rect": {
+          "x": 1338,
+          "y": 6.5,
+          "width": 44,
+          "height": 44,
+          "top": 6.5,
+          "right": 1382,
+          "bottom": 50.5,
+          "left": 1338
+        },
+        "hit": true
+      },
+      {
+        "id": "step-tick",
+        "width": 1440,
+        "rect": {
+          "x": 1338,
+          "y": 6.5,
+          "width": 44,
+          "height": 44,
+          "top": 6.5,
+          "right": 1382,
+          "bottom": 50.5,
+          "left": 1338
+        },
+        "hit": true
+      },
+      {
+        "id": "command-ask-camp-choice",
+        "width": 1440,
+        "rect": {
+          "x": 16,
+          "y": 855.890625,
+          "width": 1408,
+          "height": 44,
+          "top": 855.890625,
+          "right": 1424,
+          "bottom": 899.890625,
+          "left": 16
+        },
+        "hit": true,
+        "actor": "chen-sheng",
+        "target": "soldier-2"
+      },
+      {
+        "id": "step-tick",
+        "width": 1440,
+        "rect": {
+          "x": 1338,
+          "y": 6.5,
+          "width": 44,
+          "height": 44,
+          "top": 6.5,
+          "right": 1382,
+          "bottom": 50.5,
+          "left": 1338
+        },
+        "hit": true
+      },
+      {
+        "id": "step-tick",
+        "width": 1440,
+        "rect": {
+          "x": 1338,
+          "y": 6.5,
+          "width": 44,
+          "height": 44,
+          "top": 6.5,
+          "right": 1382,
+          "bottom": 50.5,
+          "left": 1338
+        },
+        "hit": true
+      },
+      {
+        "id": "command-discuss-uncertain-future",
+        "width": 1440,
+        "rect": {
+          "x": 16,
+          "y": 855.890625,
+          "width": 1408,
+          "height": 44,
+          "top": 855.890625,
+          "right": 1424,
+          "bottom": 899.890625,
+          "left": 16
+        },
+        "hit": true,
+        "actor": "wu-guang",
+        "target": "soldier-2"
+      },
+      {
+        "id": "step-tick",
+        "width": 1440,
+        "rect": {
+          "x": 1338,
+          "y": 6.5,
+          "width": 44,
+          "height": 44,
+          "top": 6.5,
+          "right": 1382,
+          "bottom": 50.5,
+          "left": 1338
+        },
+        "hit": true
+      },
+      {
+        "id": "command-read-delay-notice",
+        "width": 1440,
+        "rect": {
+          "x": 16,
+          "y": 855.890625,
+          "width": 1408,
+          "height": 44,
+          "top": 855.890625,
+          "right": 1424,
+          "bottom": 899.890625,
+          "left": 16
+        },
+        "hit": true,
+        "actor": "chen-sheng",
+        "target": "soldier-2"
+      },
+      {
+        "id": "step-tick",
+        "width": 1440,
+        "rect": {
+          "x": 1338,
+          "y": 6.5,
+          "width": 44,
+          "height": 44,
+          "top": 6.5,
+          "right": 1382,
+          "bottom": 50.5,
+          "left": 1338
+        },
+        "hit": true
+      },
+      {
+        "id": "command-ask-camp-choice",
+        "width": 1440,
+        "rect": {
+          "x": 16,
+          "y": 855.890625,
+          "width": 1408,
+          "height": 44,
+          "top": 855.890625,
+          "right": 1424,
+          "bottom": 899.890625,
+          "left": 16
+        },
+        "hit": true,
+        "actor": "chen-sheng",
+        "target": "soldier-2"
+      },
+      {
+        "id": "step-tick",
+        "width": 1440,
+        "rect": {
+          "x": 1338,
+          "y": 6.5,
+          "width": 44,
+          "height": 44,
+          "top": 6.5,
+          "right": 1382,
+          "bottom": 50.5,
+          "left": 1338
+        },
+        "hit": true
+      },
+      {
+        "id": "step-tick",
+        "width": 1440,
+        "rect": {
+          "x": 1338,
+          "y": 6.5,
+          "width": 44,
+          "height": 44,
+          "top": 6.5,
+          "right": 1382,
+          "bottom": 50.5,
+          "left": 1338
+        },
+        "hit": true
+      },
+      {
+        "id": "camp-speaker-chen-sheng",
+        "width": 390,
+        "rect": {
+          "x": 153,
+          "y": 162,
+          "width": 107,
+          "height": 44,
+          "top": 162,
+          "right": 260,
+          "bottom": 206,
+          "left": 153
+        },
+        "hit": true
+      },
+      {
+        "id": "command-read-delay-notice",
+        "width": 390,
+        "rect": {
+          "x": 8,
+          "y": 795.8125,
+          "width": 374,
+          "height": 48,
+          "top": 795.8125,
+          "right": 382,
+          "bottom": 843.8125,
+          "left": 8
+        },
+        "hit": true,
+        "actor": "chen-sheng",
+        "target": "soldier-1"
+      },
+      {
+        "id": "step-tick",
+        "width": 390,
+        "rect": {
+          "x": 288,
+          "y": 6.5,
+          "width": 44,
+          "height": 44,
+          "top": 6.5,
+          "right": 332,
+          "bottom": 50.5,
+          "left": 288
+        },
+        "hit": true
+      },
+      {
+        "id": "camp-speaker-wu-guang",
+        "width": 390,
+        "rect": {
+          "x": 264,
+          "y": 180,
+          "width": 107,
+          "height": 44,
+          "top": 180,
+          "right": 371,
+          "bottom": 224,
+          "left": 264
+        },
+        "hit": true
+      },
+      {
+        "id": "command-discuss-uncertain-future",
+        "width": 390,
+        "rect": {
+          "x": 8,
+          "y": 781.703125,
+          "width": 374,
+          "height": 48,
+          "top": 781.703125,
+          "right": 382,
+          "bottom": 829.703125,
+          "left": 8
+        },
+        "hit": true,
+        "actor": "wu-guang",
+        "target": "soldier-1"
+      },
+      {
+        "id": "step-tick",
+        "width": 390,
+        "rect": {
+          "x": 288,
+          "y": 6.5,
+          "width": 44,
+          "height": 44,
+          "top": 6.5,
+          "right": 332,
+          "bottom": 50.5,
+          "left": 288
+        },
+        "hit": true
+      },
+      {
+        "id": "camp-speaker-chen-sheng",
+        "width": 390,
+        "rect": {
+          "x": 153,
+          "y": 162,
+          "width": 107,
+          "height": 44,
+          "top": 162,
+          "right": 260,
+          "bottom": 206,
+          "left": 153
+        },
+        "hit": true
+      },
+      {
+        "id": "command-ask-camp-choice",
+        "width": 390,
+        "rect": {
+          "x": 8,
+          "y": 781.703125,
+          "width": 374,
+          "height": 48,
+          "top": 781.703125,
+          "right": 382,
+          "bottom": 829.703125,
+          "left": 8
+        },
+        "hit": true,
+        "actor": "chen-sheng",
+        "target": "soldier-1"
+      },
+      {
+        "id": "step-tick",
+        "width": 390,
+        "rect": {
+          "x": 288,
+          "y": 6.5,
+          "width": 44,
+          "height": 44,
+          "top": 6.5,
+          "right": 332,
+          "bottom": 50.5,
+          "left": 288
+        },
+        "hit": true
+      },
+      {
+        "id": "step-tick",
+        "width": 390,
+        "rect": {
+          "x": 288,
+          "y": 6.5,
+          "width": 44,
+          "height": 44,
+          "top": 6.5,
+          "right": 332,
+          "bottom": 50.5,
+          "left": 288
+        },
+        "hit": true
+      }
+    ],
+    "views": [
+      {
+        "stage": "opening",
+        "tick": 0,
+        "width": 1440,
+        "height": 900,
+        "text": "营地点名册 · 戍卒甲\n\n请陈胜先点名，再走一拍，等戍卒自己回答。\n\n陈胜\n吴广",
+        "receipts": [],
+        "overflow": false,
+        "background": {
+          "path": "/mods/gpt-image-2-pack/sideview/rooms/chen-sheng-uprising.png",
+          "width": 1536,
+          "height": 1024
+        },
+        "floor": 661.109375,
+        "actors": [
+          {
+            "id": "chen-sheng",
+            "outfit": "camp-chen",
+            "feet": 661.109375,
+            "parts": 10
+          },
+          {
+            "id": "soldier-1",
+            "outfit": "camp-ochre",
+            "feet": 661.109375,
+            "parts": 10
+          },
+          {
+            "id": "soldier-2",
+            "outfit": "camp-sage",
+            "feet": 661.109375,
+            "parts": 10
+          },
+          {
+            "id": "soldier-3",
+            "outfit": "camp-clay",
+            "feet": 661.109375,
+            "parts": 10
+          },
+          {
+            "id": "wu-guang",
+            "outfit": "camp-wu",
+            "feet": 661.109375,
+            "parts": 10
+          }
+        ]
+      },
+      {
+        "stage": "initial-report",
+        "tick": 2,
+        "width": 1440,
+        "height": 900,
+        "text": "营地点名册 · 戍卒甲\n\n请陈胜给戍卒甲读误期告示。\n\n陈胜\n吴广\n\n第 2 刻 · 陈胜点名，戍卒甲自己决定到营门报到。",
+        "receipts": [
+          {
+            "text": "第 2 刻 · 陈胜点名，戍卒甲自己决定到营门报到。",
+            "rect": {
+              "x": 1163,
+              "y": 209.1875,
+              "width": 258,
+              "height": 37,
+              "top": 209.1875,
+              "right": 1421,
+              "bottom": 246.1875,
+              "left": 1163
+            }
+          }
+        ],
+        "overflow": false,
+        "background": {
+          "path": "/mods/gpt-image-2-pack/sideview/rooms/chen-sheng-uprising.png",
+          "width": 1536,
+          "height": 1024
+        },
+        "floor": 621,
+        "actors": [
+          {
+            "id": "chen-sheng",
+            "outfit": "camp-chen",
+            "feet": 621,
+            "parts": 10
+          },
+          {
+            "id": "soldier-1",
+            "outfit": "camp-ochre",
+            "feet": 621,
+            "parts": 10
+          },
+          {
+            "id": "soldier-2",
+            "outfit": "camp-sage",
+            "feet": 621,
+            "parts": 10
+          },
+          {
+            "id": "soldier-3",
+            "outfit": "camp-clay",
+            "feet": 621,
+            "parts": 10
+          },
+          {
+            "id": "wu-guang",
+            "outfit": "camp-wu",
+            "feet": 621,
+            "parts": 10
+          }
+        ]
+      },
+      {
+        "stage": "other-soldier-declines",
+        "tick": 8,
+        "width": 1440,
+        "height": 900,
+        "text": "营地点名册 · 戍卒甲\n\n请陈胜给戍卒甲读误期告示。\n\n陈胜\n吴广\n\n第 2 刻 · 陈胜点名，戍卒甲自己决定到营门报到。",
+        "receipts": [
+          {
+            "text": "第 2 刻 · 陈胜点名，戍卒甲自己决定到营门报到。",
+            "rect": {
+              "x": 1163,
+              "y": 209.1875,
+              "width": 258,
+              "height": 37,
+              "top": 209.1875,
+              "right": 1421,
+              "bottom": 246.1875,
+              "left": 1163
+            }
+          }
+        ],
+        "overflow": false,
+        "background": {
+          "path": "/mods/gpt-image-2-pack/sideview/rooms/chen-sheng-uprising.png",
+          "width": 1536,
+          "height": 1024
+        },
+        "floor": 621,
+        "actors": [
+          {
+            "id": "chen-sheng",
+            "outfit": "camp-chen",
+            "feet": 621,
+            "parts": 10
+          },
+          {
+            "id": "soldier-1",
+            "outfit": "camp-ochre",
+            "feet": 621,
+            "parts": 10
+          },
+          {
+            "id": "soldier-2",
+            "outfit": "camp-sage",
+            "feet": 621,
+            "parts": 10
+          },
+          {
+            "id": "soldier-3",
+            "outfit": "camp-clay",
+            "feet": 621,
+            "parts": 10
+          },
+          {
+            "id": "wu-guang",
+            "outfit": "camp-wu",
+            "feet": 621,
+            "parts": 10
+          }
+        ]
+      },
+      {
+        "stage": "heard-notice",
+        "tick": 9,
+        "width": 390,
+        "height": 844,
+        "text": "营地点名册 · 戍卒甲\n\n选下方的吴广，请他跟甲谈谈另一种出路。\n\n陈胜\n吴广\n\n陈胜 · 误期告示\n\n第 2 刻 · 陈胜点名，戍卒甲自己决定到营门报到。",
+        "receipts": [
+          {
+            "text": "第 2 刻 · 陈胜点名，戍卒甲自己决定到营门报到。",
+            "rect": {
+              "x": 153,
+              "y": 245.1875,
+              "width": 218,
+              "height": 37,
+              "top": 245.1875,
+              "right": 371,
+              "bottom": 282.1875,
+              "left": 153
+            }
+          }
+        ],
+        "overflow": false,
+        "background": {
+          "path": "/mods/gpt-image-2-pack/sideview/rooms/chen-sheng-uprising.png",
+          "width": 1536,
+          "height": 1024
+        },
+        "floor": 487.8125,
+        "actors": [
+          {
+            "id": "chen-sheng",
+            "outfit": "camp-chen",
+            "feet": 487.8125,
+            "parts": 10
+          },
+          {
+            "id": "soldier-1",
+            "outfit": "camp-ochre",
+            "feet": 487.8125,
+            "parts": 10
+          },
+          {
+            "id": "soldier-2",
+            "outfit": "camp-sage",
+            "feet": 487.8125,
+            "parts": 10
+          },
+          {
+            "id": "soldier-3",
+            "outfit": "camp-clay",
+            "feet": 487.8125,
+            "parts": 10
+          },
+          {
+            "id": "wu-guang",
+            "outfit": "camp-wu",
+            "feet": 487.8125,
+            "parts": 10
+          }
+        ]
+      },
+      {
+        "stage": "compared-not-decided",
+        "tick": 10,
+        "width": 390,
+        "height": 844,
+        "text": "营地点名册 · 戍卒甲\n\n换陈胜再点一次名，走一拍听甲的回答。\n\n陈胜\n吴广\n\n陈胜 · 误期告示\n\n吴广 · 另一种出路及其风险\n\n第 2 刻 · 陈胜点名，戍卒甲自己决定到营门报到。",
+        "receipts": [
+          {
+            "text": "第 2 刻 · 陈胜点名，戍卒甲自己决定到营门报到。",
+            "rect": {
+              "x": 153,
+              "y": 245.1875,
+              "width": 218,
+              "height": 37,
+              "top": 245.1875,
+              "right": 371,
+              "bottom": 282.1875,
+              "left": 153
+            }
+          }
+        ],
+        "overflow": false,
+        "background": {
+          "path": "/mods/gpt-image-2-pack/sideview/rooms/chen-sheng-uprising.png",
+          "width": 1536,
+          "height": 1024
+        },
+        "floor": 487.8125,
+        "actors": [
+          {
+            "id": "chen-sheng",
+            "outfit": "camp-chen",
+            "feet": 487.8125,
+            "parts": 10
+          },
+          {
+            "id": "soldier-1",
+            "outfit": "camp-ochre",
+            "feet": 487.8125,
+            "parts": 10
+          },
+          {
+            "id": "soldier-2",
+            "outfit": "camp-sage",
+            "feet": 487.8125,
+            "parts": 10
+          },
+          {
+            "id": "soldier-3",
+            "outfit": "camp-clay",
+            "feet": 487.8125,
+            "parts": 10
+          },
+          {
+            "id": "wu-guang",
+            "outfit": "camp-wu",
+            "feet": 487.8125,
+            "parts": 10
+          }
+        ]
+      },
+      {
+        "stage": "changed-choice",
+        "tick": 12,
+        "width": 390,
+        "height": 844,
+        "text": "营地点名册 · 戍卒甲\n\n第 2 刻 · 陈胜点名，戍卒甲自己决定到营门报到。\n\n第 12 刻 · 陈胜点名，戍卒甲自己决定拒绝报到。\n\n权衡依据：陈胜在第 9 刻带来的「误期告示」\n\n权衡依据：吴广在第 10 刻带来的「另一种出路及其风险」",
+        "receipts": [
+          {
+            "text": "第 2 刻 · 陈胜点名，戍卒甲自己决定到营门报到。",
+            "rect": {
+              "x": 67,
+              "y": 296.15625,
+              "width": 256,
+              "height": 43,
+              "top": 296.15625,
+              "right": 323,
+              "bottom": 339.15625,
+              "left": 67
+            }
+          },
+          {
+            "text": "第 12 刻 · 陈胜点名，戍卒甲自己决定拒绝报到。\n\n权衡依据：陈胜在第 9 刻带来的「误期告示」\n\n权衡依据：吴广在第 10 刻带来的「另一种出路及其风险」",
+            "rect": {
+              "x": 67,
+              "y": 342.34375,
+              "width": 256,
+              "height": 127,
+              "top": 342.34375,
+              "right": 323,
+              "bottom": 469.34375,
+              "left": 67
+            }
+          }
+        ],
+        "outcome": "同一个问题，不同的回答\n\n等死死国可乎 · T12\n\n营地点名册 · 戍卒甲\n\n第 2 刻 · 陈胜点名，戍卒甲自己决定到营门报到。\n\n第 12 刻 · 陈胜点名，戍卒甲自己决定拒绝报到。\n\n权衡依据：陈胜在第 9 刻带来的「误期告示」\n\n权衡依据：吴广在第 10 刻带来的「另一种出路及其风险」\n\n这次，戍卒甲拒绝报到。营门外会发生什么，他还不知道。\n\n返回选关\n重新开始\n下一关",
+        "overflow": false,
+        "background": {
+          "path": "/mods/gpt-image-2-pack/sideview/rooms/chen-sheng-uprising.png",
+          "width": 1536,
+          "height": 1024
+        },
+        "floor": 505.609375,
+        "actors": [
+          {
+            "id": "chen-sheng",
+            "outfit": "camp-chen",
+            "feet": 505.59375,
+            "parts": 10
+          },
+          {
+            "id": "soldier-1",
+            "outfit": "camp-ochre",
+            "feet": 505.59375,
+            "parts": 10
+          },
+          {
+            "id": "soldier-2",
+            "outfit": "camp-sage",
+            "feet": 505.59375,
+            "parts": 10
+          },
+          {
+            "id": "soldier-3",
+            "outfit": "camp-clay",
+            "feet": 505.59375,
+            "parts": 10
+          },
+          {
+            "id": "wu-guang",
+            "outfit": "camp-wu",
+            "feet": 505.59375,
+            "parts": 10
+          }
+        ]
+      }
+    ],
+    "motion": [
+      {
+        "key": "soldier-1:hand-to-heart",
+        "frames": [
+          {
+            "arm": "rotate(-8deg)",
+            "head": "rotate(0deg)",
+            "floor": 621,
+            "feet": 621,
+            "inView": true
+          },
+          {
+            "arm": "rotate(-8.01852deg)",
+            "head": "rotate(0.0009462deg)",
+            "floor": 621,
+            "feet": 621,
+            "inView": true
+          },
+          {
+            "arm": "rotate(-11.0358deg)",
+            "head": "rotate(0.155113deg)",
+            "floor": 621,
+            "feet": 621,
+            "inView": true
+          },
+          {
+            "arm": "rotate(-16.659deg)",
+            "head": "rotate(0.44243deg)",
+            "floor": 621,
+            "feet": 621,
+            "inView": true
+          },
+          {
+            "arm": "rotate(-25.6419deg)",
+            "head": "rotate(0.901409deg)",
+            "floor": 621,
+            "feet": 621,
+            "inView": true
+          },
+          {
+            "arm": "rotate(-45.5647deg)",
+            "head": "rotate(1.91936deg)",
+            "floor": 621,
+            "feet": 621,
+            "inView": true
+          },
+          {
+            "arm": "rotate(-65.6317deg)",
+            "head": "rotate(2.94469deg)",
+            "floor": 621,
+            "feet": 621,
+            "inView": true
+          },
+          {
+            "arm": "rotate(-86.678deg)",
+            "head": "rotate(4.02004deg)",
+            "floor": 621,
+            "feet": 621,
+            "inView": true
+          },
+          {
+            "arm": "rotate(-97.0194deg)",
+            "head": "rotate(4.54844deg)",
+            "floor": 621,
+            "feet": 621,
+            "inView": true
+          },
+          {
+            "arm": "rotate(-116.151deg)",
+            "head": "rotate(5.52595deg)",
+            "floor": 621,
+            "feet": 621,
+            "inView": true
+          },
+          {
+            "arm": "rotate(-124.444deg)",
+            "head": "rotate(5.94967deg)",
+            "floor": 621,
+            "feet": 621,
+            "inView": true
+          },
+          {
+            "arm": "rotate(-131.673deg)",
+            "head": "rotate(6.31906deg)",
+            "floor": 621,
+            "feet": 621,
+            "inView": true
+          },
+          {
+            "arm": "rotate(-137.561deg)",
+            "head": "rotate(6.61992deg)",
+            "floor": 621,
+            "feet": 621,
+            "inView": true
+          },
+          {
+            "arm": "rotate(-141.862deg)",
+            "head": "rotate(6.83968deg)",
+            "floor": 621,
+            "feet": 621,
+            "inView": true
+          },
+          {
+            "arm": "rotate(-144.404deg)",
+            "head": "rotate(6.96955deg)",
+            "floor": 621,
+            "feet": 621,
+            "inView": true
+          },
+          {
+            "arm": "rotate(-145deg)",
+            "head": "rotate(7deg)",
+            "floor": 621,
+            "feet": 621,
+            "inView": true
+          },
+          {
+            "arm": "rotate(-144.981deg)",
+            "head": "rotate(6.99904deg)",
+            "floor": 621,
+            "feet": 621,
+            "inView": true
+          },
+          {
+            "arm": "rotate(-143.67deg)",
+            "head": "rotate(6.93203deg)",
+            "floor": 621,
+            "feet": 621,
+            "inView": true
+          },
+          {
+            "arm": "rotate(-140.426deg)",
+            "head": "rotate(6.76631deg)",
+            "floor": 621,
+            "feet": 621,
+            "inView": true
+          },
+          {
+            "arm": "rotate(-135.512deg)",
+            "head": "rotate(6.5152deg)",
+            "floor": 621,
+            "feet": 621,
+            "inView": true
+          },
+          {
+            "arm": "rotate(-129.091deg)",
+            "head": "rotate(6.18714deg)",
+            "floor": 621,
+            "feet": 621,
+            "inView": true
+          },
+          {
+            "arm": "rotate(-121.414deg)",
+            "head": "rotate(5.79489deg)",
+            "floor": 621,
+            "feet": 621,
+            "inView": true
+          },
+          {
+            "arm": "rotate(-112.706deg)",
+            "head": "rotate(5.34994deg)",
+            "floor": 621,
+            "feet": 621,
+            "inView": true
+          },
+          {
+            "arm": "rotate(-93.158deg)",
+            "head": "rotate(4.35114deg)",
+            "floor": 621,
+            "feet": 621,
+            "inView": true
+          }
+        ]
+      },
+      {
+        "key": "soldier-2:hand-to-heart",
+        "frames": [
+          {
+            "arm": "rotate(-8deg)",
+            "head": "rotate(0deg)",
+            "floor": 621,
+            "feet": 621,
+            "inView": true
+          },
+          {
+            "arm": "rotate(-8.37924deg)",
+            "head": "rotate(0.0193771deg)",
+            "floor": 621,
+            "feet": 621,
+            "inView": true
+          },
+          {
+            "arm": "rotate(-10.4041deg)",
+            "head": "rotate(0.122836deg)",
+            "floor": 621,
+            "feet": 621,
+            "inView": true
+          },
+          {
+            "arm": "rotate(-23.951deg)",
+            "head": "rotate(0.815016deg)",
+            "floor": 621,
+            "feet": 621,
+            "inView": true
+          },
+          {
+            "arm": "rotate(-53.6209deg)",
+            "head": "rotate(2.33099deg)",
+            "floor": 621,
+            "feet": 621,
+            "inView": true
+          },
+          {
+            "arm": "rotate(-74.4072deg)",
+            "head": "rotate(3.39307deg)",
+            "floor": 621,
+            "feet": 621,
+            "inView": true
+          },
+          {
+            "arm": "rotate(-84.9167deg)",
+            "head": "rotate(3.93005deg)",
+            "floor": 621,
+            "feet": 621,
+            "inView": true
+          },
+          {
+            "arm": "rotate(-105.241deg)",
+            "head": "rotate(4.96853deg)",
+            "floor": 621,
+            "feet": 621,
+            "inView": true
+          },
+          {
+            "arm": "rotate(-123.116deg)",
+            "head": "rotate(5.88184deg)",
+            "floor": 621,
+            "feet": 621,
+            "inView": true
+          },
+          {
+            "arm": "rotate(-136.645deg)",
+            "head": "rotate(6.5731deg)",
+            "floor": 621,
+            "feet": 621,
+            "inView": true
+          },
+          {
+            "arm": "rotate(-141.255deg)",
+            "head": "rotate(6.80864deg)",
+            "floor": 621,
+            "feet": 621,
+            "inView": true
+          },
+          {
+            "arm": "rotate(-144.112deg)",
+            "head": "rotate(6.95465deg)",
+            "floor": 621,
+            "feet": 621,
+            "inView": true
+          },
+          {
+            "arm": "rotate(-145deg)",
+            "head": "rotate(7deg)",
+            "floor": 621,
+            "feet": 621,
+            "inView": true
+          },
+          {
+            "arm": "rotate(-144.031deg)",
+            "head": "rotate(6.95047deg)",
+            "floor": 621,
+            "feet": 621,
+            "inView": true
+          },
+          {
+            "arm": "rotate(-136.449deg)",
+            "head": "rotate(6.56311deg)",
+            "floor": 621,
+            "feet": 621,
+            "inView": true
+          },
+          {
+            "arm": "rotate(-122.828deg)",
+            "head": "rotate(5.86711deg)",
+            "floor": 621,
+            "feet": 621,
+            "inView": true
+          },
+          {
+            "arm": "rotate(-104.892deg)",
+            "head": "rotate(4.95068deg)",
+            "floor": 621,
+            "feet": 621,
+            "inView": true
+          },
+          {
+            "arm": "rotate(-84.5386deg)",
+            "head": "rotate(3.91073deg)",
+            "floor": 621,
+            "feet": 621,
+            "inView": true
+          },
+          {
+            "arm": "rotate(-74.0269deg)",
+            "head": "rotate(3.37364deg)",
+            "floor": 621,
+            "feet": 621,
+            "inView": true
+          },
+          {
+            "arm": "rotate(-63.5047deg)",
+            "head": "rotate(2.83601deg)",
+            "floor": 621,
+            "feet": 621,
+            "inView": true
+          },
+          {
+            "arm": "rotate(-53.2602deg)",
+            "head": "rotate(2.31256deg)",
+            "floor": 621,
+            "feet": 621,
+            "inView": true
+          },
+          {
+            "arm": "rotate(-43.5749deg)",
+            "head": "rotate(1.8177deg)",
+            "floor": 621,
+            "feet": 621,
+            "inView": true
+          },
+          {
+            "arm": "rotate(-34.5561deg)",
+            "head": "rotate(1.35688deg)",
+            "floor": 621,
+            "feet": 621,
+            "inView": true
+          },
+          {
+            "arm": "rotate(-26.4891deg)",
+            "head": "rotate(0.944698deg)",
+            "floor": 621,
+            "feet": 621,
+            "inView": true
+          }
+        ]
+      },
+      {
+        "key": "soldier-2:camp-decline",
+        "frames": [
+          {
+            "arm": "rotate(-8deg)",
+            "head": "rotate(0deg)",
+            "floor": 621,
+            "feet": 621,
+            "inView": true
+          },
+          {
+            "arm": "rotate(-8.1074deg)",
+            "head": "rotate(0.0292293deg)",
+            "floor": 621,
+            "feet": 621,
+            "inView": true
+          },
+          {
+            "arm": "rotate(-8.70711deg)",
+            "head": "rotate(0.215156deg)",
+            "floor": 621,
+            "feet": 621,
+            "inView": true
+          },
+          {
+            "arm": "rotate(-12.7107deg)",
+            "head": "rotate(1.69315deg)",
+            "floor": 621,
+            "feet": 621,
+            "inView": true
+          },
+          {
+            "arm": "rotate(-15.8589deg)",
+            "head": "rotate(2.99757deg)",
+            "floor": 621,
+            "feet": 621,
+            "inView": true
+          },
+          {
+            "arm": "rotate(-21.5067deg)",
+            "head": "rotate(5.53686deg)",
+            "floor": 621,
+            "feet": 621,
+            "inView": true
+          },
+          {
+            "arm": "rotate(-30.4408deg)",
+            "head": "rotate(9.20284deg)",
+            "floor": 621,
+            "feet": 621,
+            "inView": true
+          },
+          {
+            "arm": "rotate(-35.9503deg)",
+            "head": "rotate(10.6674deg)",
+            "floor": 621,
+            "feet": 621,
+            "inView": true
+          },
+          {
+            "arm": "rotate(-38.3615deg)",
+            "head": "rotate(10.9259deg)",
+            "floor": 621,
+            "feet": 621,
+            "inView": true
+          },
+          {
+            "arm": "rotate(-40.4272deg)",
+            "head": "rotate(10.8316deg)",
+            "floor": 621,
+            "feet": 621,
+            "inView": true
+          },
+          {
+            "arm": "rotate(-42.0981deg)",
+            "head": "rotate(10.3878deg)",
+            "floor": 621,
+            "feet": 621,
+            "inView": true
+          },
+          {
+            "arm": "rotate(-43.2862deg)",
+            "head": "rotate(9.62412deg)",
+            "floor": 621,
+            "feet": 621,
+            "inView": true
+          },
+          {
+            "arm": "rotate(-43.9149deg)",
+            "head": "rotate(8.60189deg)",
+            "floor": 621,
+            "feet": 621,
+            "inView": true
+          },
+          {
+            "arm": "rotate(-44deg)",
+            "head": "rotate(7.39965deg)",
+            "floor": 621,
+            "feet": 621,
+            "inView": true
+          },
+          {
+            "arm": "rotate(-43.9208deg)",
+            "head": "rotate(7.38336deg)",
+            "floor": 621,
+            "feet": 621,
+            "inView": true
+          },
+          {
+            "arm": "rotate(-43.3026deg)",
+            "head": "rotate(6.08228deg)",
+            "floor": 621,
+            "feet": 621,
+            "inView": true
+          },
+          {
+            "arm": "rotate(-42.1239deg)",
+            "head": "rotate(4.78943deg)",
+            "floor": 621,
+            "feet": 621,
+            "inView": true
+          },
+          {
+            "arm": "rotate(-40.4723deg)",
+            "head": "rotate(3.60712deg)",
+            "floor": 621,
+            "feet": 621,
+            "inView": true
+          },
+          {
+            "arm": "rotate(-38.402deg)",
+            "head": "rotate(2.5847deg)",
+            "floor": 621,
+            "feet": 621,
+            "inView": true
+          },
+          {
+            "arm": "rotate(-35.9961deg)",
+            "head": "rotate(1.76761deg)",
+            "floor": 621,
+            "feet": 621,
+            "inView": true
+          },
+          {
+            "arm": "rotate(-33.3458deg)",
+            "head": "rotate(1.1709deg)",
+            "floor": 621,
+            "feet": 621,
+            "inView": true
+          },
+          {
+            "arm": "rotate(-30.4933deg)",
+            "head": "rotate(0.776225deg)",
+            "floor": 621,
+            "feet": 621,
+            "inView": true
+          },
+          {
+            "arm": "rotate(-24.5434deg)",
+            "head": "rotate(0.471105deg)",
+            "floor": 621,
+            "feet": 621,
+            "inView": true
+          },
+          {
+            "arm": "rotate(-21.5767deg)",
+            "head": "rotate(0.465657deg)",
+            "floor": 621,
+            "feet": 621,
+            "inView": true
+          }
+        ]
+      },
+      {
+        "key": "soldier-1:camp-decline",
+        "frames": [
+          {
+            "arm": "rotate(-8deg)",
+            "head": "rotate(0deg)",
+            "floor": 487.8125,
+            "feet": 487.8125,
+            "inView": true
+          },
+          {
+            "arm": "rotate(-8.36642deg)",
+            "head": "rotate(0.10668deg)",
+            "floor": 505.609375,
+            "feet": 505.59375,
+            "inView": true
+          },
+          {
+            "arm": "rotate(-9.45356deg)",
+            "head": "rotate(0.467649deg)",
+            "floor": 505.609375,
+            "feet": 505.59375,
+            "inView": true
+          },
+          {
+            "arm": "rotate(-11.5563deg)",
+            "head": "rotate(1.24158deg)",
+            "floor": 505.609375,
+            "feet": 505.59375,
+            "inView": true
+          },
+          {
+            "arm": "rotate(-14.5287deg)",
+            "head": "rotate(2.43403deg)",
+            "floor": 505.609375,
+            "feet": 505.59375,
+            "inView": true
+          },
+          {
+            "arm": "rotate(-17.542deg)",
+            "head": "rotate(3.73974deg)",
+            "floor": 505.609375,
+            "feet": 505.59375,
+            "inView": true
+          },
+          {
+            "arm": "rotate(-20.3274deg)",
+            "head": "rotate(5.00308deg)",
+            "floor": 505.609375,
+            "feet": 505.59375,
+            "inView": true
+          },
+          {
+            "arm": "rotate(-23.2377deg)",
+            "head": "rotate(6.31061deg)",
+            "floor": 505.609375,
+            "feet": 505.59375,
+            "inView": true
+          },
+          {
+            "arm": "rotate(-26.216deg)",
+            "head": "rotate(7.58972deg)",
+            "floor": 505.609375,
+            "feet": 505.59375,
+            "inView": true
+          },
+          {
+            "arm": "rotate(-29.2067deg)",
+            "head": "rotate(8.7639deg)",
+            "floor": 505.609375,
+            "feet": 505.59375,
+            "inView": true
+          },
+          {
+            "arm": "rotate(-32.1175deg)",
+            "head": "rotate(9.7445deg)",
+            "floor": 505.609375,
+            "feet": 505.59375,
+            "inView": true
+          },
+          {
+            "arm": "rotate(-34.874deg)",
+            "head": "rotate(10.4614deg)",
+            "floor": 505.609375,
+            "feet": 505.59375,
+            "inView": true
+          },
+          {
+            "arm": "rotate(-37.3872deg)",
+            "head": "rotate(10.86deg)",
+            "floor": 505.609375,
+            "feet": 505.59375,
+            "inView": true
+          },
+          {
+            "arm": "rotate(-39.6133deg)",
+            "head": "rotate(10.9136deg)",
+            "floor": 505.609375,
+            "feet": 505.59375,
+            "inView": true
+          },
+          {
+            "arm": "rotate(-41.462deg)",
+            "head": "rotate(10.6122deg)",
+            "floor": 505.609375,
+            "feet": 505.59375,
+            "inView": true
+          },
+          {
+            "arm": "rotate(-42.8517deg)",
+            "head": "rotate(9.98016deg)",
+            "floor": 505.609375,
+            "feet": 505.59375,
+            "inView": true
+          },
+          {
+            "arm": "rotate(-43.7251deg)",
+            "head": "rotate(9.05433deg)",
+            "floor": 505.609375,
+            "feet": 505.59375,
+            "inView": true
+          },
+          {
+            "arm": "rotate(-44deg)",
+            "head": "rotate(7.90471deg)",
+            "floor": 505.609375,
+            "feet": 505.59375,
+            "inView": true
+          },
+          {
+            "arm": "rotate(-43.998deg)",
+            "head": "rotate(7.90426deg)",
+            "floor": 621,
+            "feet": 621,
+            "inView": true
+          },
+          {
+            "arm": "rotate(-43.6308deg)",
+            "head": "rotate(6.62687deg)",
+            "floor": 621,
+            "feet": 621,
+            "inView": true
+          },
+          {
+            "arm": "rotate(-42.6739deg)",
+            "head": "rotate(5.31552deg)",
+            "floor": 621,
+            "feet": 621,
+            "inView": true
+          },
+          {
+            "arm": "rotate(-41.2122deg)",
+            "head": "rotate(4.0815deg)",
+            "floor": 621,
+            "feet": 621,
+            "inView": true
+          },
+          {
+            "arm": "rotate(-39.3023deg)",
+            "head": "rotate(2.98381deg)",
+            "floor": 621,
+            "feet": 621,
+            "inView": true
+          },
+          {
+            "arm": "rotate(-37.0406deg)",
+            "head": "rotate(2.08376deg)",
+            "floor": 621,
+            "feet": 621,
+            "inView": true
+          }
+        ]
+      }
+    ],
+    "bundle": "/assets/index-DjDr1Oyd.js",
+    "status": "Won",
+    "tick": 12,
+    "stages": [
+      {
+        "stage": "opening",
+        "tick": 0,
+        "goals": []
+      },
+      {
+        "stage": "initial-report",
+        "tick": 2,
+        "goals": [
+          "camp-first-report"
+        ]
+      },
+      {
+        "stage": "other-soldier-declines",
+        "tick": 8,
+        "goals": [
+          "camp-first-report"
+        ]
+      },
+      {
+        "stage": "heard-notice",
+        "tick": 9,
+        "goals": [
+          "camp-first-report"
+        ]
+      },
+      {
+        "stage": "compared-not-decided",
+        "tick": 10,
+        "goals": [
+          "camp-first-report",
+          "camp-risk-comparison"
+        ]
+      },
+      {
+        "stage": "changed-choice",
+        "tick": 12,
+        "goals": [
+          "camp-first-report",
+          "camp-risk-comparison",
+          "camp-changed-choice"
+        ]
+      }
+    ],
+    "decisions": [
+      {
+        "actor": "soldier-1",
+        "tick": 2,
+        "action": "it:concept/surrender",
+        "autonomous": false,
+        "stimulus": {
+          "emitter_id": "chen-sheng",
+          "group_context": null,
+          "observation_instance_id": "obs_it_concept_camp-choice",
+          "observation_schema_id": "it:concept/camp-choice",
+          "presentation_count": 1,
+          "presented_at": 1
+        },
+        "choiceInputs": [],
+        "physicalOutcome": {
+          "type": "Choice"
+        }
+      },
+      {
+        "actor": "soldier-2",
+        "tick": 4,
+        "action": "it:concept/surrender",
+        "autonomous": false,
+        "stimulus": {
+          "emitter_id": "chen-sheng",
+          "group_context": null,
+          "observation_instance_id": "obs_it_concept_camp-choice",
+          "observation_schema_id": "it:concept/camp-choice",
+          "presentation_count": 1,
+          "presented_at": 3
+        },
+        "choiceInputs": [],
+        "physicalOutcome": {
+          "type": "Choice"
+        }
+      },
+      {
+        "actor": "soldier-2",
+        "tick": 8,
+        "action": "it:concept/rebel",
+        "autonomous": false,
+        "stimulus": {
+          "emitter_id": "chen-sheng",
+          "group_context": null,
+          "observation_instance_id": "obs_it_concept_camp-choice",
+          "observation_schema_id": "it:concept/camp-choice",
+          "presentation_count": 2,
+          "presented_at": 7
+        },
+        "choiceInputs": [
+          {
+            "emitter_id": "chen-sheng",
+            "group_context": null,
+            "observation_instance_id": "obs_it_concept_certain-death-if-late",
+            "observation_schema_id": "it:concept/certain-death-if-late",
+            "presentation_count": 1,
+            "presented_at": 6
+          },
+          {
+            "emitter_id": "wu-guang",
+            "group_context": null,
+            "observation_instance_id": "obs_it_concept_uncertain-future",
+            "observation_schema_id": "it:concept/uncertain-future",
+            "presentation_count": 1,
+            "presented_at": 5
+          }
+        ],
+        "physicalOutcome": {
+          "type": "Choice"
+        }
+      },
+      {
+        "actor": "soldier-1",
+        "tick": 12,
+        "action": "it:concept/rebel",
+        "autonomous": false,
+        "stimulus": {
+          "emitter_id": "chen-sheng",
+          "group_context": null,
+          "observation_instance_id": "obs_it_concept_camp-choice",
+          "observation_schema_id": "it:concept/camp-choice",
+          "presentation_count": 2,
+          "presented_at": 11
+        },
+        "choiceInputs": [
+          {
+            "emitter_id": "chen-sheng",
+            "group_context": null,
+            "observation_instance_id": "obs_it_concept_certain-death-if-late",
+            "observation_schema_id": "it:concept/certain-death-if-late",
+            "presentation_count": 1,
+            "presented_at": 9
+          },
+          {
+            "emitter_id": "wu-guang",
+            "group_context": null,
+            "observation_instance_id": "obs_it_concept_uncertain-future",
+            "observation_schema_id": "it:concept/uncertain-future",
+            "presentation_count": 1,
+            "presented_at": 10
+          }
+        ],
+        "physicalOutcome": {
+          "type": "Choice"
+        }
+      }
+    ],
+    "commandCounts": {
+      "ask-camp-choice": 4,
+      "discuss-uncertain-future": 2,
+      "read-delay-notice": 2
+    }
+  },
+  "fonts": {
+    "family": "Intention CJK",
+    "checks": 12,
+    "failures": [],
+    "passed": true,
+    "lastCheck": {
+      "family": "Intention CJK",
+      "font": "12px \"Intention CJK\"",
+      "text": "中文图谱学习奖励巴甫洛夫聪明猫",
+      "loadedFaces": [
+        {
+          "family": "Intention CJK",
+          "status": "loaded"
+        }
+      ],
+      "checked": true,
+      "passed": true
+    }
+  },
+  "status": "passed",
+  "finished": "2026-12-04T13:26:57.539Z"
+}

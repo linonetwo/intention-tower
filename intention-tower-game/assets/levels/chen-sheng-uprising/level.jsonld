@@ -10,7 +10,7 @@
       "@id": "it:entity/chen-sheng",
       "@type": "schema:Person",
       "label": "level.chen-sheng-uprising.character.chen-sheng.label",
-      "position": { "x": 200, "y": 300 },
+      "position": { "x": 100, "y": 300 },
       "fallbackChar": "C",
       "mindGraphRef": "it:level/chen-sheng-uprising/chen-sheng-mind"
     },
@@ -18,7 +18,7 @@
       "@id": "it:entity/wu-guang",
       "@type": "schema:Person",
       "label": "level.chen-sheng-uprising.character.wu-guang.label",
-      "position": { "x": 300, "y": 300 },
+      "position": { "x": 250, "y": 300 },
       "fallbackChar": "W",
       "mindGraphRef": "it:level/chen-sheng-uprising/wu-guang-mind"
     },
@@ -26,24 +26,24 @@
       "@id": "it:entity/soldier-1",
       "@type": "schema:Person",
       "label": "level.chen-sheng-uprising.character.soldier-1.label",
-      "position": { "x": 400, "y": 200 },
-      "fallbackChar": "s",
+      "position": { "x": 400, "y": 300 },
+      "fallbackChar": "A",
       "mindGraphRef": "it:level/chen-sheng-uprising/soldier-mind"
     },
     {
       "@id": "it:entity/soldier-2",
       "@type": "schema:Person",
       "label": "level.chen-sheng-uprising.character.soldier-2.label",
-      "position": { "x": 400, "y": 300 },
-      "fallbackChar": "s",
+      "position": { "x": 550, "y": 300 },
+      "fallbackChar": "B",
       "mindGraphRef": "it:level/chen-sheng-uprising/soldier-mind"
     },
     {
       "@id": "it:entity/soldier-3",
       "@type": "schema:Person",
       "label": "level.chen-sheng-uprising.character.soldier-3.label",
-      "position": { "x": 400, "y": 400 },
-      "fallbackChar": "s",
+      "position": { "x": 700, "y": 300 },
+      "fallbackChar": "C",
       "mindGraphRef": "it:level/chen-sheng-uprising/soldier-mind"
     }
   ],
@@ -52,22 +52,16 @@
       "@id": "it:entity/camp",
       "@type": "schema:Place",
       "label": "level.chen-sheng-uprising.item.camp.label",
-      "position": { "x": 300, "y": 200 },
+      "position": { "x": 325, "y": 267 },
       "fallbackChar": "▲"
     },
     {
       "@id": "it:entity/rain-delay",
       "@type": "schema:Product",
+      "it:abstractType": "it:entity-type/delayed-roll",
       "label": "level.chen-sheng-uprising.item.rain-delay.label",
-      "position": { "x": 100, "y": 100 },
+      "position": { "x": 170, "y": 267 },
       "fallbackChar": "~"
-    },
-    {
-      "@id": "it:entity/fish-prophecy",
-      "@type": "schema:Product",
-      "label": "level.chen-sheng-uprising.item.fish-prophecy.label",
-      "position": { "x": 200, "y": 200 },
-      "fallbackChar": "F"
     }
   ],
   "objectives": [
@@ -76,12 +70,42 @@
     "level.chen-sheng-uprising.objective.2"
   ],
   "objectiveRules": [
-    { "objectiveId": "reveal-doom", "label": "level.chen-sheng-uprising.objective.0", "condition": { "type": "commandUsed", "commandId": "announce-situation", "minCount": 3, "distinctTargets": 3 } },
-    { "objectiveId": "plant-prophecy", "label": "level.chen-sheng-uprising.objective.1", "condition": { "type": "commandUsed", "commandId": "plant-prophecy", "minCount": 1 } },
-    { "objectiveId": "rally-soldiers", "label": "level.chen-sheng-uprising.objective.2", "condition": { "type": "all", "conditions": [
-      { "type": "commandUsed", "commandId": "inspire-hope", "minCount": 3, "distinctTargets": 3 },
-      { "type": "commandUsed", "commandId": "rally-troops", "minCount": 3, "distinctTargets": 3 }
-    ] } }
+    {
+      "objectiveId": "camp-first-report", "label": "level.chen-sheng-uprising.objective.0",
+      "condition": {
+        "type": "informedChoice", "stage": "initial", "characterId": "soldier-1",
+        "stimulusSchemaId": "it:concept/camp-choice", "emitterId": "chen-sheng",
+        "initialActionSchemaId": "it:concept/surrender", "chosenActionSchemaId": "it:concept/rebel",
+        "considerations": [
+          { "schemaId": "it:concept/certain-death-if-late", "emitterId": "chen-sheng" },
+          { "schemaId": "it:concept/uncertain-future", "emitterId": "wu-guang" }
+        ]
+      }
+    },
+    {
+      "objectiveId": "camp-risk-comparison", "label": "level.chen-sheng-uprising.objective.1",
+      "condition": {
+        "type": "informedChoice", "stage": "informed", "characterId": "soldier-1",
+        "stimulusSchemaId": "it:concept/camp-choice", "emitterId": "chen-sheng",
+        "initialActionSchemaId": "it:concept/surrender", "chosenActionSchemaId": "it:concept/rebel",
+        "considerations": [
+          { "schemaId": "it:concept/certain-death-if-late", "emitterId": "chen-sheng" },
+          { "schemaId": "it:concept/uncertain-future", "emitterId": "wu-guang" }
+        ]
+      }
+    },
+    {
+      "objectiveId": "camp-changed-choice", "label": "level.chen-sheng-uprising.objective.2",
+      "condition": {
+        "type": "informedChoice", "stage": "changed", "characterId": "soldier-1",
+        "stimulusSchemaId": "it:concept/camp-choice", "emitterId": "chen-sheng",
+        "initialActionSchemaId": "it:concept/surrender", "chosenActionSchemaId": "it:concept/rebel",
+        "considerations": [
+          { "schemaId": "it:concept/certain-death-if-late", "emitterId": "chen-sheng" },
+          { "schemaId": "it:concept/uncertain-future", "emitterId": "wu-guang" }
+        ]
+      }
+    }
   ],
   "defaultActorId": "chen-sheng",
   "defaultTargetId": "soldier-1"

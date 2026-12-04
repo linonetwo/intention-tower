@@ -8,6 +8,108 @@ pub struct LayeredMigrationReceipt {
     pub message_key: String,
 }
 
+/// The old officer-directed rally and its motor associations are historical
+/// facts, not the soldier's present testimony in an independent interview.
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct LegacyCamp {
+    pub migrated_at_tick: u64,
+    pub progress: crate::models::progress::LevelProgress,
+    pub soldiers: std::collections::BTreeMap<String, RetiredCampInputs>,
+}
+
+#[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
+pub struct RetiredCampInputs {
+    pub observations: Vec<crate::models::mind_node::MindNode>,
+    pub action_edges: Vec<crate::models::mind_node::AssociationEdge>,
+}
+
+const FIRST_CAMP_REPORT: &str = "camp-first-report";
+fn camp_restart() -> String {
+    "This camp save needs the new personal-choice rules; please restart the level. The original save was not changed.".into()
+}
+
+fn migrate_camp(
+    mut saved: crate::models::world_state::WorldState,
+    fresh: crate::models::world_state::WorldState,
+) -> Result<crate::models::world_state::WorldState, String> {
+    if saved.legacy_camp.is_some()
+        || !saved.progress.objectives.iter().any(|o| o.objective_id == "rally-soldiers")
+        || !fresh.progress.objectives.iter().any(|o| o.objective_id == FIRST_CAMP_REPORT)
+    {
+        return Err(camp_restart());
+    }
+    let mut history = LegacyCamp {
+        migrated_at_tick: saved.tick,
+        progress: std::mem::replace(&mut saved.progress, fresh.progress),
+        soldiers: Default::default(),
+    };
+    // 2bc82a6 grounded/spaced the three authored x=400 soldiers at 400/360/440.
+    // Upgrade untouched spawns to the new layout; retain actual player movement.
+    for (id, old_x) in [("chen-sheng", 200.0), ("wu-guang", 300.0), ("soldier-1", 400.0),
+        ("soldier-2", 360.0), ("soldier-3", 440.0)] {
+        let old = saved.characters.get_mut(id).ok_or_else(camp_restart)?;
+        let new = fresh.characters.get(id).ok_or_else(camp_restart)?;
+        if old.position.x == old_x || (old.position.x == 400.0 && old.position.y != 300.0) {
+            old.position = new.position.clone();
+        }
+        if !id.starts_with("soldier-") { continue; }
+        let graph = &mut old.mind_graph;
+        let mut retired = RetiredCampInputs::default();
+        for (node_id, authored) in &new.mind_graph.nodes {
+            if authored.observation.is_some() {
+                // Old announcements shared the rain observation's persistent ID.
+                // Close that presentation with the old rules, not as today's news.
+                if let Some(previous) = graph.nodes.insert(node_id.clone(), authored.clone()) {
+                    retired.observations.push(previous);
+                }
+            } else if matches!(node_id.as_str(), "sol-rebel" | "sol-surrender") {
+                let node = graph.nodes.get_mut(node_id).ok_or_else(camp_restart)?;
+                node.strength = authored.strength;
+                node.label = authored.label.clone();
+                let action = node.action.as_mut().ok_or_else(camp_restart)?;
+                let configured = authored.action.as_ref().ok_or_else(camp_restart)?;
+                action.graph_driven = configured.graph_driven;
+                action.instruction_cue = configured.instruction_cue.clone();
+            } else {
+                graph.nodes.entry(node_id.clone()).or_insert_with(|| authored.clone());
+            }
+        }
+        graph.edges.retain(|key, edge| {
+            // Only these four old authored action inputs are superseded. Preserve
+            // personal associations elsewhere, including the fish-belief binding.
+            if matches!(key.as_str(), "hope-to-rebel" | "despair-to-surrender" | "fear-to-surrender" | "obey-law-to-surrender")
+                && matches!(edge.target_instance_id.as_str(), "sol-rebel" | "sol-surrender") {
+                retired.action_edges.push(edge.clone());
+                false
+            } else { true }
+        });
+        for (key, association) in &new.mind_graph.edges {
+            if graph.edges.insert(key.clone(), association.clone()).is_some() { return Err(camp_restart()); }
+        }
+        history.soldiers.insert(id.into(), retired);
+    }
+    saved.legacy_camp = Some(history);
+    saved.scene = fresh.scene;
+    saved.character_rooms.extend(fresh.character_rooms);
+    saved.item_rooms.extend(fresh.item_rooms);
+    for (id, item) in fresh.items {
+        if let Some(old) = saved.items.get_mut(&id) {
+            old.position = item.position;
+            old.abstract_type = item.abstract_type;
+        } else { saved.items.insert(id, item); }
+    }
+    if saved.items.get("fish-prophecy").is_some_and(|i| i.owner_id.is_none() && i.quantity == 0.0) {
+        saved.items.remove("fish-prophecy");
+    }
+    saved.command_defs = fresh.command_defs;
+    saved.pending_commands.clear();
+    saved.default_actor_id = fresh.default_actor_id;
+    saved.default_target_id = fresh.default_target_id;
+    let mut saved = prepare_restored_world(saved)?;
+    crate::models::scene::resolve_spawn_overlaps(&mut saved);
+    Ok(saved)
+}
+
 /// bf92a40's map quantity stayed at 100 even when the asset's supply fell.
 /// Keep both historical facts; neither is proof the new factory produced stock.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
@@ -134,6 +236,9 @@ pub fn prepare_restored_world_with_authoring(
     validate_level_id(&saved.level_id)?;
     if fresh.level_id != saved.level_id {
         return Err("saved level differs from authored lookup".into());
+    }
+    if saved.level_id == "chen-sheng-uprising" && !saved.progress.objectives.iter().any(|o| o.objective_id == FIRST_CAMP_REPORT) {
+        return migrate_camp(saved, fresh);
     }
     if saved.level_id == "crowd" && !saved.economy.markets.contains_key("product") {
         return migrate_crowd_book(saved, fresh);
@@ -542,6 +647,9 @@ pub fn prepare_restored_world_with_authoring(
 pub fn prepare_restored_world(
     mut world: crate::models::world_state::WorldState,
 ) -> Result<crate::models::world_state::WorldState, String> {
+    if world.level_id == "chen-sheng-uprising" && !world.progress.objectives.iter().any(|o| o.objective_id == FIRST_CAMP_REPORT) {
+        return Err(camp_restart());
+    }
     if world.level_id == "crowd" && !world.economy.markets.contains_key("product") {
         return Err(crowd_restart());
     }
@@ -591,6 +699,76 @@ pub fn validate_save_slot(slot: &str) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::validate_save_slot;
+
+    #[test]
+    fn chen_old_rally_needs_a_new_personal_choice_after_real_news() {
+        use crate::models::{commands::CommandDTO, mind_graph::ActionPhysicalOutcome, progress::LevelStatus, world_state::WorldState};
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../assets/levels/chen-sheng-uprising");
+        let authored = crate::level_loader::load_level_from_path(&path).unwrap();
+        // 2bc82a6's actual 10-tick all_levels_playable victory. Only event_log was cleared.
+        let mut old: WorldState = serde_json::from_str(include_str!("../tests/fixtures/chen-2bc82a6-won.json")).unwrap();
+        assert_eq!(old.progress.status, LevelStatus::Won);
+        assert_eq!(old.progress.command_counts["rally-troops"], 3);
+        old.characters.get_mut("chen-sheng").unwrap().position.x = 77.0; // Actual movement is not an obsolete spawn.
+        let restore = |w| super::prepare_restored_world_with_authoring(w, Some(authored.clone())).unwrap();
+        let mut world = restore(old.clone());
+        assert_eq!(world.characters["chen-sheng"].position.x, 77.0);
+        let archive = world.legacy_camp.as_ref().unwrap();
+        assert_eq!((archive.migrated_at_tick, archive.progress.status), (old.tick, LevelStatus::Won));
+        for id in ["soldier-1", "soldier-2", "soldier-3"] {
+            let graph = &world.characters[id].mind_graph;
+            let prior = &old.characters[id].mind_graph;
+            for node in ["sol-dopamine", "sol-attention", "sol-health", "sol-courage", "sol-hope-of-change"] {
+                assert_eq!(serde_json::to_value(&graph.nodes[node]).unwrap(), serde_json::to_value(&prior.nodes[node]).unwrap());
+            }
+            assert_eq!(world.characters[id].position.x, authored.characters[id].position.x);
+            assert_eq!(world.characters[id].position.y, 300.0);
+            assert!(!graph.nodes["obs_it_concept_certain-death-if-late"].active);
+            assert!(archive.soldiers[id].observations.iter().any(|n| n.schema_id == "it:concept/certain-death-if-late" && n.active));
+            assert!(archive.soldiers[id].action_edges.iter().any(|e| e.edge_id == "hope-to-rebel" && e.weight == 0.8));
+            assert!(!graph.edges.contains_key("hope-to-rebel"));
+            assert_eq!(graph.action_episodes.len(), prior.action_episodes.len());
+        }
+        assert!(world.progress.objectives.iter().all(|o| !o.completed && !o.condition.evaluate(&world)));
+        assert_eq!(world.progress.status, LevelStatus::InProgress);
+        let runner = crate::systems::runner::SimulationRunner::new();
+        let command = |w: &mut WorldState, id: &str, actor: &str| {
+            let def = w.command_defs.iter().find(|c| c.command_id == id).unwrap();
+            assert!(crate::command_rules::command_available(def, actor, Some("soldier-1"), w), "{id} unavailable");
+            w.pending_commands.push(CommandDTO { command_id: id.into(), actor_id: actor.into(), target_id: Some("soldier-1".into()), effects: def.effect_templates.clone() });
+            runner.tick(w, 0.5);
+        };
+        command(&mut world, "ask-camp-choice", "chen-sheng");
+        for _ in 0..5 {
+            if world.progress.objectives[0].completed { break; }
+            runner.tick(&mut world, 0.5);
+        }
+        assert!(world.progress.objectives[0].completed);
+        command(&mut world, "read-delay-notice", "chen-sheng");
+        world = restore(serde_json::from_slice(&serde_json::to_vec(&world).unwrap()).unwrap());
+        assert!(!world.progress.objectives[1].completed);
+        // The older, weaker obedience belief can yield an earlier refusal. It
+        // still isn't a response informed by both speakers, and cannot win later by itself.
+        command(&mut world, "ask-camp-choice", "chen-sheng");
+        for _ in 0..3 { runner.tick(&mut world, 0.5); }
+        assert_eq!(world.progress.status, LevelStatus::InProgress);
+        assert!(!world.progress.objectives[2].completed);
+        command(&mut world, "discuss-uncertain-future", "wu-guang");
+        assert!(world.progress.objectives[1].completed);
+        assert_eq!(world.progress.status, LevelStatus::InProgress);
+        command(&mut world, "ask-camp-choice", "chen-sheng");
+        for _ in 0..5 {
+            if world.progress.status == LevelStatus::Won { break; }
+            runner.tick(&mut world, 0.5);
+        }
+        assert_eq!(world.progress.status, LevelStatus::Won);
+        let actual: Vec<_> = world.characters["soldier-1"].mind_graph.action_episodes.iter()
+            .filter(|e| matches!(e.physical_outcome, Some(ActionPhysicalOutcome::Choice)))
+            .map(|e| (e.executed_at, e.action_schema_id.as_str())).collect();
+        assert_eq!(actual.first().unwrap().1, "it:concept/surrender");
+        assert_eq!(actual.last().unwrap().1, "it:concept/rebel");
+        assert!(actual.iter().all(|(tick, _)| *tick > old.tick));
+    }
 
     #[test]
     fn crowd_old_forced_sales_close_the_old_book_and_resume_a_real_factory() {

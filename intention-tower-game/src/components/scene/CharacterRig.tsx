@@ -43,7 +43,8 @@ export function CharacterRig({ doll, characterId, revision, pose, clip, facing, 
         {limb('right-leg', pose.rightLeg, parts.thigh, parts.shin, 46, 50, 22)}
         <span data-rig-joint="torso" style={{ position: 'absolute', transform: `rotate(${pose.torso}deg)`, transformOrigin: '0 0' }}>
           {limb('right-arm', pose.rightArm, parts.upperArm, parts.forearm, 39, 39, 18)}
-          {image(parts.torso, 'torso', 60, 72 + overlap, -30, -72 - overlap)}
+          {/* Carry the shaped hem below the hip pivot so alpha padding cannot expose a waist seam. */}
+          {image(parts.torso, 'torso', 60, 72 + overlap * 2, -30, -72 - overlap)}
           <span data-rig-joint="head" style={{ position: 'absolute', left: 0, top: -72, transform: `rotate(${pose.head}deg)`, transformOrigin: '0 0' }}>
             {image(doll.headSrc, 'head', HUMANOID_RIG.headSize, HUMANOID_RIG.headSize, -28, -56)}
           </span>

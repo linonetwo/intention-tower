@@ -13,6 +13,7 @@ vi.mock('../../store/useGameState', () => ({ useGameState: (selector: (state: ty
 vi.mock('../../hooks/useResponsiveLayout', () => ({ useResponsiveLayout: () => ({ isMobile: true }) }));
 import { ObjectiveHud } from './ObjectiveHud';
 import { BakeryBook } from './BakeryBook';
+import { CampRoll } from './CampRoll';
 
 function luminance(channels: number[]) {
   return channels.map(value => value / 255).map(value => value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4)
@@ -22,6 +23,19 @@ function luminance(channels: number[]) {
 afterEach(async () => { cleanup(); await i18n.changeLanguage('zh-CN'); });
 
 describe('Light objective card', () => {
+  it('attributes a prompted (not self-initiated) answer to its neutral question and recorded sources', async () => {
+    await i18n.changeLanguage('en');
+    const receipt = { autonomous: false, action_schema_id: 'it:concept/rebel', executed_at: 12, physical_outcome: { type: 'Choice' },
+      stimulus: { observation_schema_id: 'it:concept/camp-choice', emitter_id: 'chen-sheng', presented_at: 11, presentation_count: 2 },
+      choice_inputs: [{ observation_schema_id: 'it:concept/uncertain-future', emitter_id: 'wu-guang', presented_at: 9 }] };
+    const world = { progress: { objectives: [] }, characters: { 'chen-sheng': { label: 'Chen' }, 'wu-guang': { label: 'Wu' },
+      'soldier-1': { id: 'soldier-1', label: 'Conscript A', mind_graph: { nodes: {}, action_episodes: [receipt, { ...receipt, physical_outcome: null }, { ...receipt, stimulus: null }] } } } } as unknown as WorldState;
+    render(<CampRoll world={world} closing />);
+    const row = screen.getByTestId('camp-choice-receipt');
+    expect(row.textContent).toContain('Asked by Chen, Conscript A chose to decline to report.');
+    expect(row.textContent).toContain('from Wu at T9');
+    expect(row.textContent).not.toContain('delay notice');
+  });
   it('keeps demand separate from sales and counts only this bakery’s paid receipts', async () => {
     await i18n.changeLanguage('en');
     const world = { level_id: 'crowd', characters: {}, economy: {

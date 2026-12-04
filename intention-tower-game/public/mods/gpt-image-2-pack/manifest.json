@@ -15,16 +15,16 @@
     "antimeme-agent": "/mods/gpt-image-2-pack/portraits/it-entity-antimeme-agent.png",
     "it:entity/bystander": "/mods/gpt-image-2-pack/portraits/it-entity-bystander.png",
     "bystander": "/mods/gpt-image-2-pack/portraits/it-entity-bystander.png",
-    "it:entity/chen-sheng": "/mods/gpt-image-2-pack/portraits/it-entity-chen-sheng.png",
-    "chen-sheng": "/mods/gpt-image-2-pack/portraits/it-entity-chen-sheng.png",
-    "it:entity/wu-guang": "/mods/gpt-image-2-pack/portraits/it-entity-wu-guang.png",
-    "wu-guang": "/mods/gpt-image-2-pack/portraits/it-entity-wu-guang.png",
-    "it:entity/soldier-1": "/mods/gpt-image-2-pack/portraits/it-entity-soldier-1.png",
-    "soldier-1": "/mods/gpt-image-2-pack/portraits/it-entity-soldier-1.png",
-    "it:entity/soldier-2": "/mods/gpt-image-2-pack/portraits/it-entity-soldier-2.png",
-    "soldier-2": "/mods/gpt-image-2-pack/portraits/it-entity-soldier-2.png",
-    "it:entity/soldier-3": "/mods/gpt-image-2-pack/portraits/it-entity-soldier-3.png",
-    "soldier-3": "/mods/gpt-image-2-pack/portraits/it-entity-soldier-3.png",
+    "it:entity/chen-sheng": "/mods/gpt-image-2-pack/paper-doll/camp-chen-head.png",
+    "chen-sheng": "/mods/gpt-image-2-pack/paper-doll/camp-chen-head.png",
+    "it:entity/wu-guang": "/mods/gpt-image-2-pack/paper-doll/camp-wu-head.png",
+    "wu-guang": "/mods/gpt-image-2-pack/paper-doll/camp-wu-head.png",
+    "it:entity/soldier-1": "/mods/gpt-image-2-pack/paper-doll/camp-ochre-head.png",
+    "soldier-1": "/mods/gpt-image-2-pack/paper-doll/camp-ochre-head.png",
+    "it:entity/soldier-2": "/mods/gpt-image-2-pack/paper-doll/camp-sage-head.png",
+    "soldier-2": "/mods/gpt-image-2-pack/paper-doll/camp-sage-head.png",
+    "it:entity/soldier-3": "/mods/gpt-image-2-pack/paper-doll/camp-clay-head.png",
+    "soldier-3": "/mods/gpt-image-2-pack/paper-doll/camp-clay-head.png",
     "it:entity/student-worker": "/mods/gpt-image-2-pack/portraits/it-entity-student-worker.png",
     "student-worker": "/mods/gpt-image-2-pack/portraits/it-entity-student-worker.png",
     "it:entity/magic-merchant": "/mods/gpt-image-2-pack/portraits/it-entity-magic-merchant.png",
@@ -2308,7 +2308,12 @@
       "student-boy": "/mods/gpt-image-2-pack/paper-doll/student-boy.png",
       "student-girl": "/mods/gpt-image-2-pack/paper-doll/student-girl.png",
       "teacher": "/mods/gpt-image-2-pack/paper-doll/teacher.png",
-      "scientist": "/mods/gpt-image-2-pack/paper-doll/scientist.png"
+      "scientist": "/mods/gpt-image-2-pack/paper-doll/scientist.png",
+      "camp-chen": "/mods/gpt-image-2-pack/paper-doll/camp-chen-head.png",
+      "camp-wu": "/mods/gpt-image-2-pack/paper-doll/camp-wu-head.png",
+      "camp-ochre": "/mods/gpt-image-2-pack/paper-doll/camp-ochre-head.png",
+      "camp-sage": "/mods/gpt-image-2-pack/paper-doll/camp-sage-head.png",
+      "camp-clay": "/mods/gpt-image-2-pack/paper-doll/camp-clay-head.png"
     },
     "outfits": {
       "student": {
@@ -2338,6 +2343,41 @@
         "forearm": "/mods/gpt-image-2-pack/paper-doll/teal-forearm.png",
         "thigh": "/mods/gpt-image-2-pack/paper-doll/navy-thigh.png",
         "shin": "/mods/gpt-image-2-pack/paper-doll/navy-shin.png"
+      },
+      "camp-chen": {
+        "torso": "/mods/gpt-image-2-pack/paper-doll/camp-chen-torso.png",
+        "upperArm": "/mods/gpt-image-2-pack/paper-doll/camp-chen-upperArm.png",
+        "forearm": "/mods/gpt-image-2-pack/paper-doll/camp-chen-forearm.png",
+        "thigh": "/mods/gpt-image-2-pack/paper-doll/camp-chen-thigh.png",
+        "shin": "/mods/gpt-image-2-pack/paper-doll/camp-chen-shin.png"
+      },
+      "camp-wu": {
+        "torso": "/mods/gpt-image-2-pack/paper-doll/camp-wu-torso.png",
+        "upperArm": "/mods/gpt-image-2-pack/paper-doll/camp-wu-upperArm.png",
+        "forearm": "/mods/gpt-image-2-pack/paper-doll/camp-wu-forearm.png",
+        "thigh": "/mods/gpt-image-2-pack/paper-doll/camp-wu-thigh.png",
+        "shin": "/mods/gpt-image-2-pack/paper-doll/camp-wu-shin.png"
+      },
+      "camp-ochre": {
+        "torso": "/mods/gpt-image-2-pack/paper-doll/camp-ochre-torso.png",
+        "upperArm": "/mods/gpt-image-2-pack/paper-doll/camp-ochre-upperArm.png",
+        "forearm": "/mods/gpt-image-2-pack/paper-doll/camp-ochre-forearm.png",
+        "thigh": "/mods/gpt-image-2-pack/paper-doll/camp-ochre-thigh.png",
+        "shin": "/mods/gpt-image-2-pack/paper-doll/camp-ochre-shin.png"
+      },
+      "camp-sage": {
+        "torso": "/mods/gpt-image-2-pack/paper-doll/camp-sage-torso.png",
+        "upperArm": "/mods/gpt-image-2-pack/paper-doll/camp-sage-upperArm.png",
+        "forearm": "/mods/gpt-image-2-pack/paper-doll/camp-sage-forearm.png",
+        "thigh": "/mods/gpt-image-2-pack/paper-doll/camp-sage-thigh.png",
+        "shin": "/mods/gpt-image-2-pack/paper-doll/camp-sage-shin.png"
+      },
+      "camp-clay": {
+        "torso": "/mods/gpt-image-2-pack/paper-doll/camp-clay-torso.png",
+        "upperArm": "/mods/gpt-image-2-pack/paper-doll/camp-clay-upperArm.png",
+        "forearm": "/mods/gpt-image-2-pack/paper-doll/camp-clay-forearm.png",
+        "thigh": "/mods/gpt-image-2-pack/paper-doll/camp-clay-thigh.png",
+        "shin": "/mods/gpt-image-2-pack/paper-doll/camp-clay-shin.png"
       }
     },
     "characters": {
@@ -2424,16 +2464,6 @@
       "student-a": {
         "headId": "student-boy",
         "outfitId": "student",
-        "height": 150
-      },
-      "it:entity/real-friend": {
-        "headId": "student-girl",
-        "outfitId": "teal",
-        "height": 150
-      },
-      "real-friend": {
-        "headId": "student-girl",
-        "outfitId": "teal",
         "height": 150
       },
       "it:entity/addict-teen": {
@@ -2767,53 +2797,53 @@
         "height": 150
       },
       "it:entity/chen-sheng": {
-        "headId": "student-boy",
-        "outfitId": "teacher",
+        "headId": "camp-chen",
+        "outfitId": "camp-chen",
         "height": 150
       },
       "chen-sheng": {
-        "headId": "student-boy",
-        "outfitId": "teacher",
+        "headId": "camp-chen",
+        "outfitId": "camp-chen",
         "height": 150
       },
       "it:entity/wu-guang": {
-        "headId": "student-boy",
-        "outfitId": "teacher",
+        "headId": "camp-wu",
+        "outfitId": "camp-wu",
         "height": 150
       },
       "wu-guang": {
-        "headId": "student-boy",
-        "outfitId": "teacher",
+        "headId": "camp-wu",
+        "outfitId": "camp-wu",
         "height": 150
       },
       "it:entity/soldier-1": {
-        "headId": "student-boy",
-        "outfitId": "teacher",
+        "headId": "camp-ochre",
+        "outfitId": "camp-ochre",
         "height": 150
       },
       "soldier-1": {
-        "headId": "student-boy",
-        "outfitId": "teacher",
+        "headId": "camp-ochre",
+        "outfitId": "camp-ochre",
         "height": 150
       },
       "it:entity/soldier-2": {
-        "headId": "student-boy",
-        "outfitId": "teacher",
+        "headId": "camp-sage",
+        "outfitId": "camp-sage",
         "height": 150
       },
       "soldier-2": {
-        "headId": "student-boy",
-        "outfitId": "teacher",
+        "headId": "camp-sage",
+        "outfitId": "camp-sage",
         "height": 150
       },
       "it:entity/soldier-3": {
-        "headId": "student-boy",
-        "outfitId": "teacher",
+        "headId": "camp-clay",
+        "outfitId": "camp-clay",
         "height": 150
       },
       "soldier-3": {
-        "headId": "student-boy",
-        "outfitId": "teacher",
+        "headId": "camp-clay",
+        "outfitId": "camp-clay",
         "height": 150
       },
       "it:entity/vagrant-leader": {
@@ -2914,6 +2944,16 @@
       "it:entity/riverside-5": {
         "headId": "student-girl",
         "outfitId": "scientist",
+        "height": 150
+      },
+      "it:entity/real-friend": {
+        "headId": "student-girl",
+        "outfitId": "teal",
+        "height": 150
+      },
+      "real-friend": {
+        "headId": "student-girl",
+        "outfitId": "teal",
         "height": 150
       }
     }

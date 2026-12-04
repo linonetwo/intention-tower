@@ -1,0 +1,681 @@
+{
+  "version": 1,
+  "generator": "proxy-imagegen",
+  "model": "gpt-image-2",
+  "promptFile": "docs/art/camp-paper-doll-prompt.md",
+  "source": {
+    "file": "docs/art/source/gpt-image-2-pack/paper-doll/camp-v1.png",
+    "size": [
+      1254,
+      1254
+    ],
+    "sha256": "c2caf58c8f48c2f2ca77e429f1846d23fb935e6b88389b59ea16b6b4ae636bfa"
+  },
+  "pixelRatio": 3,
+  "runtimeSizes": {
+    "head": [
+      56,
+      56
+    ],
+    "torso": [
+      60,
+      72
+    ],
+    "upperArm": [
+      18,
+      39
+    ],
+    "forearm": [
+      18,
+      39
+    ],
+    "thigh": [
+      22,
+      46
+    ],
+    "shin": [
+      22,
+      50
+    ]
+  },
+  "processing": "Reviewed five-column, six-row cells; largest alpha component; antialiased premultiplied resize with 3px padding; heads retain aspect. Existing humanoid-v1 joints unchanged.",
+  "characters": {
+    "chen-sheng": "camp-chen",
+    "wu-guang": "camp-wu",
+    "soldier-1": "camp-ochre",
+    "soldier-2": "camp-sage",
+    "soldier-3": "camp-clay"
+  },
+  "parts": [
+    {
+      "id": "camp-chen-head",
+      "type": "head",
+      "size": [
+        168,
+        168
+      ],
+      "sourceCell": [
+        0,
+        0,
+        251,
+        237
+      ],
+      "alphaBounds": {
+        "left": 49,
+        "top": 8,
+        "right": 238,
+        "bottom": 225
+      },
+      "sha256": "14e39d70dce22f941c85257b8bdb88dc060a4f97184e2bf0e5f4921b475e5790"
+    },
+    {
+      "id": "camp-chen-torso",
+      "type": "torso",
+      "size": [
+        180,
+        216
+      ],
+      "sourceCell": [
+        0,
+        237,
+        251,
+        253
+      ],
+      "alphaBounds": {
+        "left": 57,
+        "top": 15,
+        "right": 226,
+        "bottom": 252
+      },
+      "sha256": "8e6b546f43092cf547f07b42cd81ac5b2fb58ce0182898c62378f87a344e28a7"
+    },
+    {
+      "id": "camp-chen-upperArm",
+      "type": "upperArm",
+      "size": [
+        54,
+        117
+      ],
+      "sourceCell": [
+        0,
+        490,
+        251,
+        188
+      ],
+      "alphaBounds": {
+        "left": 88,
+        "top": 26,
+        "right": 177,
+        "bottom": 180
+      },
+      "sha256": "838b6fa2e301505e8507ac7ea9a6ea9271fbd9805e819da656e29818ed0b1be1"
+    },
+    {
+      "id": "camp-chen-forearm",
+      "type": "forearm",
+      "size": [
+        54,
+        117
+      ],
+      "sourceCell": [
+        0,
+        678,
+        251,
+        194
+      ],
+      "alphaBounds": {
+        "left": 94,
+        "top": 31,
+        "right": 175,
+        "bottom": 193
+      },
+      "sha256": "4f8945d32c3f4d71cc2b0029043a58ef089c1e78a7d5a469906b99503455a22c"
+    },
+    {
+      "id": "camp-chen-thigh",
+      "type": "thigh",
+      "size": [
+        66,
+        138
+      ],
+      "sourceCell": [
+        0,
+        872,
+        251,
+        171
+      ],
+      "alphaBounds": {
+        "left": 87,
+        "top": 30,
+        "right": 183,
+        "bottom": 170
+      },
+      "sha256": "82e3f01dd28536552c90400ce31647d8586ec3e8c796e01c41b1e70655063524"
+    },
+    {
+      "id": "camp-chen-shin",
+      "type": "shin",
+      "size": [
+        66,
+        150
+      ],
+      "sourceCell": [
+        0,
+        1043,
+        251,
+        211
+      ],
+      "alphaBounds": {
+        "left": 91,
+        "top": 43,
+        "right": 205,
+        "bottom": 198
+      },
+      "sha256": "ee10e440dd1a709e49e85d243fd70ac98381a45d4e39b17829cce9954c313b4c"
+    },
+    {
+      "id": "camp-wu-head",
+      "type": "head",
+      "size": [
+        168,
+        168
+      ],
+      "sourceCell": [
+        251,
+        0,
+        251,
+        237
+      ],
+      "alphaBounds": {
+        "left": 44,
+        "top": 34,
+        "right": 233,
+        "bottom": 226
+      },
+      "sha256": "bbca3a63f656507e5ddae734151d64200f2dbe53cf0b57420cc5cb68cc773984"
+    },
+    {
+      "id": "camp-wu-torso",
+      "type": "torso",
+      "size": [
+        180,
+        216
+      ],
+      "sourceCell": [
+        251,
+        237,
+        251,
+        253
+      ],
+      "alphaBounds": {
+        "left": 56,
+        "top": 15,
+        "right": 232,
+        "bottom": 252
+      },
+      "sha256": "194c8ad54471f286444847c3d0dfdbbc9b980d87eae193c7e6c72e7bca877bd1"
+    },
+    {
+      "id": "camp-wu-upperArm",
+      "type": "upperArm",
+      "size": [
+        54,
+        117
+      ],
+      "sourceCell": [
+        251,
+        490,
+        251,
+        188
+      ],
+      "alphaBounds": {
+        "left": 97,
+        "top": 27,
+        "right": 183,
+        "bottom": 183
+      },
+      "sha256": "1c3e059e964741b8390f8efa4d58654cb739a646a7074c5ca685f271fec2618c"
+    },
+    {
+      "id": "camp-wu-forearm",
+      "type": "forearm",
+      "size": [
+        54,
+        117
+      ],
+      "sourceCell": [
+        251,
+        678,
+        251,
+        194
+      ],
+      "alphaBounds": {
+        "left": 99,
+        "top": 29,
+        "right": 183,
+        "bottom": 193
+      },
+      "sha256": "5f81c343741c32959121b7d2c9736cc6fe9f956c36c7cf2265fae56a1f07afa0"
+    },
+    {
+      "id": "camp-wu-thigh",
+      "type": "thigh",
+      "size": [
+        66,
+        138
+      ],
+      "sourceCell": [
+        251,
+        872,
+        251,
+        171
+      ],
+      "alphaBounds": {
+        "left": 91,
+        "top": 30,
+        "right": 187,
+        "bottom": 170
+      },
+      "sha256": "e16b573342873aca88c53f26d61d7d9a01023755d967df6742522357826f9904"
+    },
+    {
+      "id": "camp-wu-shin",
+      "type": "shin",
+      "size": [
+        66,
+        150
+      ],
+      "sourceCell": [
+        251,
+        1043,
+        251,
+        211
+      ],
+      "alphaBounds": {
+        "left": 93,
+        "top": 45,
+        "right": 204,
+        "bottom": 198
+      },
+      "sha256": "e9cf9ec1da2ed2193b119537b73cf268ffafa863ca6f103042ec6f05efdaacb4"
+    },
+    {
+      "id": "camp-ochre-head",
+      "type": "head",
+      "size": [
+        168,
+        168
+      ],
+      "sourceCell": [
+        502,
+        0,
+        250,
+        237
+      ],
+      "alphaBounds": {
+        "left": 45,
+        "top": 21,
+        "right": 229,
+        "bottom": 225
+      },
+      "sha256": "3a826465b454205926b598db67016190680313a3249dd159ea990ff089e6e93f"
+    },
+    {
+      "id": "camp-ochre-torso",
+      "type": "torso",
+      "size": [
+        180,
+        216
+      ],
+      "sourceCell": [
+        502,
+        237,
+        250,
+        253
+      ],
+      "alphaBounds": {
+        "left": 58,
+        "top": 19,
+        "right": 213,
+        "bottom": 250
+      },
+      "sha256": "3bdab4cf9e6682d9bd076054a055fd22052a630c9a520fb8865eda47b32e4c9e"
+    },
+    {
+      "id": "camp-ochre-upperArm",
+      "type": "upperArm",
+      "size": [
+        54,
+        117
+      ],
+      "sourceCell": [
+        502,
+        490,
+        250,
+        188
+      ],
+      "alphaBounds": {
+        "left": 90,
+        "top": 29,
+        "right": 171,
+        "bottom": 183
+      },
+      "sha256": "bd8dffa213eaf060d2c9aad4ee44d725787e14da94a17d2951f5740f4e211c58"
+    },
+    {
+      "id": "camp-ochre-forearm",
+      "type": "forearm",
+      "size": [
+        54,
+        117
+      ],
+      "sourceCell": [
+        502,
+        678,
+        250,
+        194
+      ],
+      "alphaBounds": {
+        "left": 94,
+        "top": 32,
+        "right": 164,
+        "bottom": 193
+      },
+      "sha256": "4ef61e7e86e8d5ac904ba70ebe334dc5f8b195f0296e7122a3ffa78638bbeb81"
+    },
+    {
+      "id": "camp-ochre-thigh",
+      "type": "thigh",
+      "size": [
+        66,
+        138
+      ],
+      "sourceCell": [
+        502,
+        872,
+        250,
+        171
+      ],
+      "alphaBounds": {
+        "left": 83,
+        "top": 32,
+        "right": 173,
+        "bottom": 170
+      },
+      "sha256": "5c2bee744ab086395a6993909942f52b45d37c2484c9e619ce05c67daf087ac3"
+    },
+    {
+      "id": "camp-ochre-shin",
+      "type": "shin",
+      "size": [
+        66,
+        150
+      ],
+      "sourceCell": [
+        502,
+        1043,
+        250,
+        211
+      ],
+      "alphaBounds": {
+        "left": 83,
+        "top": 46,
+        "right": 185,
+        "bottom": 197
+      },
+      "sha256": "eecc8914e73befdc272276174e201f66e72239952876d1db55ee78d463d37185"
+    },
+    {
+      "id": "camp-sage-head",
+      "type": "head",
+      "size": [
+        168,
+        168
+      ],
+      "sourceCell": [
+        752,
+        0,
+        251,
+        237
+      ],
+      "alphaBounds": {
+        "left": 30,
+        "top": 39,
+        "right": 216,
+        "bottom": 226
+      },
+      "sha256": "c5a1e34ebb8f8da59645a46e87b87bff116135d365700671d20f824d3e02f495"
+    },
+    {
+      "id": "camp-sage-torso",
+      "type": "torso",
+      "size": [
+        180,
+        216
+      ],
+      "sourceCell": [
+        752,
+        237,
+        251,
+        253
+      ],
+      "alphaBounds": {
+        "left": 53,
+        "top": 18,
+        "right": 214,
+        "bottom": 252
+      },
+      "sha256": "cc5429bd6736aa5aaa55e4de3681ba4d45e1b6c492eb5e16904d7fc3e7220706"
+    },
+    {
+      "id": "camp-sage-upperArm",
+      "type": "upperArm",
+      "size": [
+        54,
+        117
+      ],
+      "sourceCell": [
+        752,
+        490,
+        251,
+        188
+      ],
+      "alphaBounds": {
+        "left": 85,
+        "top": 29,
+        "right": 165,
+        "bottom": 184
+      },
+      "sha256": "ab45aa5b0282e43caa4fc66489f6d706ad5d52d5c0b7a304e3f7504bd2e32e23"
+    },
+    {
+      "id": "camp-sage-forearm",
+      "type": "forearm",
+      "size": [
+        54,
+        117
+      ],
+      "sourceCell": [
+        752,
+        678,
+        251,
+        194
+      ],
+      "alphaBounds": {
+        "left": 88,
+        "top": 32,
+        "right": 160,
+        "bottom": 193
+      },
+      "sha256": "5d756437bfccaafeba16cc800ef942399e0791ca61abcd56c62630fd565ba0b4"
+    },
+    {
+      "id": "camp-sage-thigh",
+      "type": "thigh",
+      "size": [
+        66,
+        138
+      ],
+      "sourceCell": [
+        752,
+        872,
+        251,
+        171
+      ],
+      "alphaBounds": {
+        "left": 75,
+        "top": 33,
+        "right": 168,
+        "bottom": 170
+      },
+      "sha256": "d967945f5c63bc516a841e50ef182e55f97ed2aaaa3235acfff707c2585d81d6"
+    },
+    {
+      "id": "camp-sage-shin",
+      "type": "shin",
+      "size": [
+        66,
+        150
+      ],
+      "sourceCell": [
+        752,
+        1043,
+        251,
+        211
+      ],
+      "alphaBounds": {
+        "left": 75,
+        "top": 44,
+        "right": 182,
+        "bottom": 197
+      },
+      "sha256": "4bc75424482cd497a3294d38b8e15fe6db87e40451c4d7fa1d7e8d542bbd27d8"
+    },
+    {
+      "id": "camp-clay-head",
+      "type": "head",
+      "size": [
+        168,
+        168
+      ],
+      "sourceCell": [
+        1003,
+        0,
+        251,
+        237
+      ],
+      "alphaBounds": {
+        "left": 47,
+        "top": 14,
+        "right": 200,
+        "bottom": 231
+      },
+      "sha256": "babbe3bcb2fc7f43bdd091986da20a9700069412cfc530b7bef435d1265f43c4"
+    },
+    {
+      "id": "camp-clay-torso",
+      "type": "torso",
+      "size": [
+        180,
+        216
+      ],
+      "sourceCell": [
+        1003,
+        237,
+        251,
+        253
+      ],
+      "alphaBounds": {
+        "left": 43,
+        "top": 14,
+        "right": 208,
+        "bottom": 252
+      },
+      "sha256": "cc74678abfdc027b83623944a3c94952dded002140ea198a514fb385e787d921"
+    },
+    {
+      "id": "camp-clay-upperArm",
+      "type": "upperArm",
+      "size": [
+        54,
+        117
+      ],
+      "sourceCell": [
+        1003,
+        490,
+        251,
+        188
+      ],
+      "alphaBounds": {
+        "left": 78,
+        "top": 29,
+        "right": 161,
+        "bottom": 182
+      },
+      "sha256": "a5d3efe8e2ce53297bbde597cf261cf507e164ea233c4ba3bf166dab82850040"
+    },
+    {
+      "id": "camp-clay-forearm",
+      "type": "forearm",
+      "size": [
+        54,
+        117
+      ],
+      "sourceCell": [
+        1003,
+        678,
+        251,
+        194
+      ],
+      "alphaBounds": {
+        "left": 83,
+        "top": 30,
+        "right": 164,
+        "bottom": 193
+      },
+      "sha256": "442e4ac97bd39c31b37ed2d8125a2a0af25dcb5e94cb116e2c6ed4b612e22006"
+    },
+    {
+      "id": "camp-clay-thigh",
+      "type": "thigh",
+      "size": [
+        66,
+        138
+      ],
+      "sourceCell": [
+        1003,
+        872,
+        251,
+        171
+      ],
+      "alphaBounds": {
+        "left": 71,
+        "top": 32,
+        "right": 167,
+        "bottom": 170
+      },
+      "sha256": "081d53c9030bc4fe8a9f4b3d1dec9862b21b1a1b8849f9d7aa7100192eeaff08"
+    },
+    {
+      "id": "camp-clay-shin",
+      "type": "shin",
+      "size": [
+        66,
+        150
+      ],
+      "sourceCell": [
+        1003,
+        1043,
+        251,
+        211
+      ],
+      "alphaBounds": {
+        "left": 71,
+        "top": 44,
+        "right": 179,
+        "bottom": 198
+      },
+      "sha256": "741de8031dc0ea00af3e0e272aeb52d7c9bf1cc28e59a1d69336e9d9a4db9d99"
+    }
+  ]
+}
