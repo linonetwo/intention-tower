@@ -1,0 +1,1024 @@
+{
+  "backend": "authoritative Rust standalone MCP",
+  "screenshotSource": "real Chromium compositor",
+  "language": "zh-CN",
+  "started": "2026-12-04T06:39:57.670Z",
+  "viewports": [],
+  "learning": [],
+  "errors": [],
+  "crowdMarket": {
+    "clicks": [
+      {
+        "testId": "command-place-billboard",
+        "viewport": 1440,
+        "rect": {
+          "x": 16,
+          "y": 828,
+          "width": 1408,
+          "height": 44,
+          "top": 828,
+          "right": 1424,
+          "bottom": 872,
+          "left": 16
+        },
+        "enabled": true,
+        "visible": true,
+        "hit": true
+      },
+      {
+        "testId": "step-tick",
+        "viewport": 1440,
+        "rect": {
+          "x": 1338,
+          "y": 6.5,
+          "width": 44,
+          "height": 44,
+          "top": 6.5,
+          "right": 1382,
+          "bottom": 50.5,
+          "left": 1338
+        },
+        "enabled": true,
+        "visible": true,
+        "hit": true
+      },
+      {
+        "testId": "step-tick",
+        "viewport": 1440,
+        "rect": {
+          "x": 1338,
+          "y": 6.5,
+          "width": 44,
+          "height": 44,
+          "top": 6.5,
+          "right": 1382,
+          "bottom": 50.5,
+          "left": 1338
+        },
+        "enabled": true,
+        "visible": true,
+        "hit": true
+      },
+      {
+        "testId": "scene-portal-river-crossing",
+        "viewport": 1440,
+        "rect": {
+          "x": 1396,
+          "y": 565,
+          "width": 44,
+          "height": 44,
+          "top": 565,
+          "right": 1440,
+          "bottom": 609,
+          "left": 1396
+        },
+        "enabled": true,
+        "visible": true,
+        "hit": true
+      },
+      {
+        "testId": "scene-portal-river-crossing",
+        "viewport": 1440,
+        "rect": {
+          "x": 647.59375,
+          "y": 565,
+          "width": 44,
+          "height": 44,
+          "top": 565,
+          "right": 691.59375,
+          "bottom": 609,
+          "left": 647.59375
+        },
+        "enabled": true,
+        "visible": true,
+        "hit": true
+      },
+      {
+        "testId": "command-build-factory",
+        "viewport": 390,
+        "rect": {
+          "x": 8,
+          "y": 796.140625,
+          "width": 374,
+          "height": 48,
+          "top": 796.140625,
+          "right": 382,
+          "bottom": 844.140625,
+          "left": 8
+        },
+        "enabled": true,
+        "visible": true,
+        "hit": true
+      },
+      {
+        "testId": "step-tick",
+        "viewport": 390,
+        "rect": {
+          "x": 288,
+          "y": 6.5,
+          "width": 44,
+          "height": 44,
+          "top": 6.5,
+          "right": 332,
+          "bottom": 50.5,
+          "left": 288
+        },
+        "enabled": true,
+        "visible": true,
+        "hit": true
+      },
+      {
+        "testId": "command-produce-batch",
+        "viewport": 390,
+        "rect": {
+          "x": 8,
+          "y": 781.703125,
+          "width": 374,
+          "height": 48,
+          "top": 781.703125,
+          "right": 382,
+          "bottom": 829.703125,
+          "left": 8
+        },
+        "enabled": true,
+        "visible": true,
+        "hit": true
+      },
+      {
+        "testId": "step-tick",
+        "viewport": 390,
+        "rect": {
+          "x": 288,
+          "y": 6.5,
+          "width": 44,
+          "height": 44,
+          "top": 6.5,
+          "right": 332,
+          "bottom": 50.5,
+          "left": 288
+        },
+        "enabled": true,
+        "visible": true,
+        "hit": true
+      },
+      {
+        "testId": "step-tick",
+        "viewport": 390,
+        "rect": {
+          "x": 288,
+          "y": 6.5,
+          "width": 44,
+          "height": 44,
+          "top": 6.5,
+          "right": 332,
+          "bottom": 50.5,
+          "left": 288
+        },
+        "enabled": true,
+        "visible": true,
+        "hit": true
+      }
+    ],
+    "views": [
+      {
+        "name": "opening",
+        "text": "面包房账本 · 未开张\n\n想买 0 人 · 库存 0 个 · 已售 0 个\n\n收入 0 − 支出 0 = 净利 0",
+        "roll": {
+          "path": "/mods/gpt-image-2-pack/sideview/props/honey-bun.png",
+          "width": 192,
+          "height": 138
+        },
+        "rows": [],
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "name": "advertised",
+        "text": "面包房账本 · 未开张\n\n想买 5 人 · 库存 0 个 · 已售 0 个\n\n收入 0 − 支出 0 = 净利 0",
+        "roll": {
+          "path": "/mods/gpt-image-2-pack/sideview/props/honey-bun.png",
+          "width": 192,
+          "height": 138
+        },
+        "rows": [],
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "name": "posted-bread",
+        "poster": {
+          "asset": "/mods/gpt-image-2-pack/sideview/props/honey-bun.png",
+          "w": 192,
+          "h": 138,
+          "rect": {
+            "x": 219,
+            "y": 303,
+            "width": 48,
+            "height": 48,
+            "top": 303,
+            "right": 267,
+            "bottom": 351,
+            "left": 219
+          },
+          "visible": true
+        }
+      },
+      {
+        "name": "advertised",
+        "width": 1440,
+        "height": 900,
+        "room": "market-street",
+        "floor": 621,
+        "rooms": [
+          {
+            "id": "market-street",
+            "asset": "/mods/gpt-image-2-pack/sideview/rooms/crowd.png",
+            "expected": "/mods/gpt-image-2-pack/sideview/rooms/crowd.png",
+            "width": 1536,
+            "height": 1024,
+            "paintedFloor": 621
+          },
+          {
+            "id": "riverside",
+            "asset": "/mods/gpt-image-2-pack/sideview/rooms/postmodern-vagrant.png",
+            "expected": "/mods/gpt-image-2-pack/sideview/rooms/postmodern-vagrant.png",
+            "width": 1536,
+            "height": 1024,
+            "paintedFloor": 621
+          }
+        ],
+        "actors": [
+          {
+            "id": "citizen-1",
+            "feet": 621,
+            "worldY": 300,
+            "head": "/mods/gpt-image-2-pack/paper-doll/student-boy.png",
+            "outfit": "student",
+            "decodedParts": 10
+          },
+          {
+            "id": "citizen-2",
+            "feet": 621,
+            "worldY": 300,
+            "head": "/mods/gpt-image-2-pack/paper-doll/student-girl.png",
+            "outfit": "teal",
+            "decodedParts": 10
+          },
+          {
+            "id": "citizen-3",
+            "feet": 621,
+            "worldY": 300,
+            "head": "/mods/gpt-image-2-pack/paper-doll/teacher.png",
+            "outfit": "teacher",
+            "decodedParts": 10
+          },
+          {
+            "id": "citizen-4",
+            "feet": 621,
+            "worldY": 300,
+            "head": "/mods/gpt-image-2-pack/paper-doll/scientist.png",
+            "outfit": "scientist",
+            "decodedParts": 10
+          },
+          {
+            "id": "citizen-5",
+            "feet": 621,
+            "worldY": 300,
+            "head": "/mods/gpt-image-2-pack/paper-doll/student-boy.png",
+            "outfit": "teal",
+            "decodedParts": 10
+          },
+          {
+            "id": "player-capitalist",
+            "feet": 621,
+            "worldY": 300,
+            "head": "/mods/gpt-image-2-pack/paper-doll/student-boy.png",
+            "outfit": "teal",
+            "decodedParts": 10
+          },
+          {
+            "id": "riverside-1",
+            "feet": 621,
+            "worldY": 300,
+            "head": "/mods/gpt-image-2-pack/paper-doll/student-girl.png",
+            "outfit": "student",
+            "decodedParts": 10
+          },
+          {
+            "id": "riverside-2",
+            "feet": 621,
+            "worldY": 300,
+            "head": "/mods/gpt-image-2-pack/paper-doll/teacher.png",
+            "outfit": "teal",
+            "decodedParts": 10
+          },
+          {
+            "id": "riverside-3",
+            "feet": 621,
+            "worldY": 300,
+            "head": "/mods/gpt-image-2-pack/paper-doll/scientist.png",
+            "outfit": "teacher",
+            "decodedParts": 10
+          },
+          {
+            "id": "riverside-4",
+            "feet": 621,
+            "worldY": 300,
+            "head": "/mods/gpt-image-2-pack/paper-doll/student-boy.png",
+            "outfit": "teacher",
+            "decodedParts": 10
+          },
+          {
+            "id": "riverside-5",
+            "feet": 621,
+            "worldY": 300,
+            "head": "/mods/gpt-image-2-pack/paper-doll/student-girl.png",
+            "outfit": "scientist",
+            "decodedParts": 10
+          }
+        ],
+        "overflow": false
+      },
+      {
+        "name": "riverside",
+        "width": 1440,
+        "height": 900,
+        "room": "riverside",
+        "floor": 621,
+        "rooms": [
+          {
+            "id": "market-street",
+            "asset": "/mods/gpt-image-2-pack/sideview/rooms/crowd.png",
+            "expected": "/mods/gpt-image-2-pack/sideview/rooms/crowd.png",
+            "width": 1536,
+            "height": 1024,
+            "paintedFloor": 621
+          },
+          {
+            "id": "riverside",
+            "asset": "/mods/gpt-image-2-pack/sideview/rooms/postmodern-vagrant.png",
+            "expected": "/mods/gpt-image-2-pack/sideview/rooms/postmodern-vagrant.png",
+            "width": 1536,
+            "height": 1024,
+            "paintedFloor": 621
+          }
+        ],
+        "actors": [
+          {
+            "id": "citizen-1",
+            "feet": 621,
+            "worldY": 300,
+            "head": "/mods/gpt-image-2-pack/paper-doll/student-boy.png",
+            "outfit": "student",
+            "decodedParts": 10
+          },
+          {
+            "id": "citizen-2",
+            "feet": 621,
+            "worldY": 300,
+            "head": "/mods/gpt-image-2-pack/paper-doll/student-girl.png",
+            "outfit": "teal",
+            "decodedParts": 10
+          },
+          {
+            "id": "citizen-3",
+            "feet": 621,
+            "worldY": 300,
+            "head": "/mods/gpt-image-2-pack/paper-doll/teacher.png",
+            "outfit": "teacher",
+            "decodedParts": 10
+          },
+          {
+            "id": "citizen-4",
+            "feet": 621,
+            "worldY": 300,
+            "head": "/mods/gpt-image-2-pack/paper-doll/scientist.png",
+            "outfit": "scientist",
+            "decodedParts": 10
+          },
+          {
+            "id": "citizen-5",
+            "feet": 621,
+            "worldY": 300,
+            "head": "/mods/gpt-image-2-pack/paper-doll/student-boy.png",
+            "outfit": "teal",
+            "decodedParts": 10
+          },
+          {
+            "id": "player-capitalist",
+            "feet": 621,
+            "worldY": 300,
+            "head": "/mods/gpt-image-2-pack/paper-doll/student-boy.png",
+            "outfit": "teal",
+            "decodedParts": 10
+          },
+          {
+            "id": "riverside-1",
+            "feet": 621,
+            "worldY": 300,
+            "head": "/mods/gpt-image-2-pack/paper-doll/student-girl.png",
+            "outfit": "student",
+            "decodedParts": 10
+          },
+          {
+            "id": "riverside-2",
+            "feet": 621,
+            "worldY": 300,
+            "head": "/mods/gpt-image-2-pack/paper-doll/teacher.png",
+            "outfit": "teal",
+            "decodedParts": 10
+          },
+          {
+            "id": "riverside-3",
+            "feet": 621,
+            "worldY": 300,
+            "head": "/mods/gpt-image-2-pack/paper-doll/scientist.png",
+            "outfit": "teacher",
+            "decodedParts": 10
+          },
+          {
+            "id": "riverside-4",
+            "feet": 621,
+            "worldY": 300,
+            "head": "/mods/gpt-image-2-pack/paper-doll/student-boy.png",
+            "outfit": "teacher",
+            "decodedParts": 10
+          },
+          {
+            "id": "riverside-5",
+            "feet": 621,
+            "worldY": 300,
+            "head": "/mods/gpt-image-2-pack/paper-doll/student-girl.png",
+            "outfit": "scientist",
+            "decodedParts": 10
+          }
+        ],
+        "overflow": false
+      },
+      {
+        "name": "factory-open",
+        "text": "面包房账本 · 已开张\n\n想买 5 人 · 库存 0 个 · 已售 0 个\n\n收入 0 − 支出 8 = 净利 -8",
+        "roll": {
+          "path": "/mods/gpt-image-2-pack/sideview/props/honey-bun.png",
+          "width": 192,
+          "height": 138
+        },
+        "rows": [],
+        "width": 390,
+        "height": 844
+      },
+      {
+        "name": "batch",
+        "text": "面包房账本 · 已开张\n\n想买 5 人 · 库存 5 个 · 已售 0 个\n\n收入 0 − 支出 18 = 净利 -18",
+        "roll": {
+          "path": "/mods/gpt-image-2-pack/sideview/props/honey-bun.png",
+          "width": 192,
+          "height": 138
+        },
+        "rows": [],
+        "width": 390,
+        "height": 844
+      },
+      {
+        "name": "batch",
+        "width": 390,
+        "height": 844,
+        "room": "market-street",
+        "floor": 505.609375,
+        "rooms": [
+          {
+            "id": "market-street",
+            "asset": "/mods/gpt-image-2-pack/sideview/rooms/crowd.png",
+            "expected": "/mods/gpt-image-2-pack/sideview/rooms/crowd.png",
+            "width": 1536,
+            "height": 1024,
+            "paintedFloor": 505.5920715332031
+          },
+          {
+            "id": "riverside",
+            "asset": "/mods/gpt-image-2-pack/sideview/rooms/postmodern-vagrant.png",
+            "expected": "/mods/gpt-image-2-pack/sideview/rooms/postmodern-vagrant.png",
+            "width": 1536,
+            "height": 1024,
+            "paintedFloor": 505.607421875
+          }
+        ],
+        "actors": [
+          {
+            "id": "citizen-1",
+            "feet": 505.59375,
+            "worldY": 300,
+            "head": "/mods/gpt-image-2-pack/paper-doll/student-boy.png",
+            "outfit": "student",
+            "decodedParts": 10
+          },
+          {
+            "id": "citizen-2",
+            "feet": 505.59375,
+            "worldY": 300,
+            "head": "/mods/gpt-image-2-pack/paper-doll/student-girl.png",
+            "outfit": "teal",
+            "decodedParts": 10
+          },
+          {
+            "id": "citizen-3",
+            "feet": 505.59375,
+            "worldY": 300,
+            "head": "/mods/gpt-image-2-pack/paper-doll/teacher.png",
+            "outfit": "teacher",
+            "decodedParts": 10
+          },
+          {
+            "id": "citizen-4",
+            "feet": 505.59375,
+            "worldY": 300,
+            "head": "/mods/gpt-image-2-pack/paper-doll/scientist.png",
+            "outfit": "scientist",
+            "decodedParts": 10
+          },
+          {
+            "id": "citizen-5",
+            "feet": 505.59375,
+            "worldY": 300,
+            "head": "/mods/gpt-image-2-pack/paper-doll/student-boy.png",
+            "outfit": "teal",
+            "decodedParts": 10
+          },
+          {
+            "id": "player-capitalist",
+            "feet": 505.59375,
+            "worldY": 300,
+            "head": "/mods/gpt-image-2-pack/paper-doll/student-boy.png",
+            "outfit": "teal",
+            "decodedParts": 10
+          },
+          {
+            "id": "riverside-1",
+            "feet": 505.59375,
+            "worldY": 300,
+            "head": "/mods/gpt-image-2-pack/paper-doll/student-girl.png",
+            "outfit": "student",
+            "decodedParts": 10
+          },
+          {
+            "id": "riverside-2",
+            "feet": 505.59375,
+            "worldY": 300,
+            "head": "/mods/gpt-image-2-pack/paper-doll/teacher.png",
+            "outfit": "teal",
+            "decodedParts": 10
+          },
+          {
+            "id": "riverside-3",
+            "feet": 505.59375,
+            "worldY": 300,
+            "head": "/mods/gpt-image-2-pack/paper-doll/scientist.png",
+            "outfit": "teacher",
+            "decodedParts": 10
+          },
+          {
+            "id": "riverside-4",
+            "feet": 505.59375,
+            "worldY": 300,
+            "head": "/mods/gpt-image-2-pack/paper-doll/student-boy.png",
+            "outfit": "teacher",
+            "decodedParts": 10
+          },
+          {
+            "id": "riverside-5",
+            "feet": 505.59375,
+            "worldY": 300,
+            "head": "/mods/gpt-image-2-pack/paper-doll/student-girl.png",
+            "outfit": "scientist",
+            "decodedParts": 10
+          }
+        ],
+        "overflow": false
+      },
+      {
+        "name": "sold-out",
+        "text": "面包房账本 · 已开张\n\n想买 0 人 · 库存 0 个 · 已售 5 个\n\n收入 40 − 支出 18 = 净利 22\n\n钱匣 40 币 · 已烤 5 个 · 单价 8 币\n\n开店实付 8 币 · 烘焙实付 10 币\n\n顾客收据\n\n第 5 刻 · 邮差小林 自己决定买 1 个，付了 8 币。\n\n第 5 刻 · 书商老许 自己决定买 1 个，付了 8 币。\n\n第 5 刻 · 裁缝阿乔 自己决定买 1 个，付了 8 币。\n\n第 5 刻 · 修车匠老周 自己决定买 1 个，付了 8 币。\n\n第 5 刻 · 叶老师 自己决定买 1 个，付了 8 币。",
+        "roll": {
+          "path": "/mods/gpt-image-2-pack/sideview/props/honey-bun.png",
+          "width": 192,
+          "height": 138
+        },
+        "rows": [
+          {
+            "text": "第 5 刻 · 邮差小林 自己决定买 1 个，付了 8 币。",
+            "rect": {
+              "x": 67,
+              "y": 325.671875,
+              "width": 256,
+              "height": 48.59375,
+              "top": 325.671875,
+              "right": 323,
+              "bottom": 374.265625,
+              "left": 67
+            }
+          },
+          {
+            "text": "第 5 刻 · 书商老许 自己决定买 1 个，付了 8 币。",
+            "rect": {
+              "x": 67,
+              "y": 374.265625,
+              "width": 256,
+              "height": 48.59375,
+              "top": 374.265625,
+              "right": 323,
+              "bottom": 422.859375,
+              "left": 67
+            }
+          },
+          {
+            "text": "第 5 刻 · 裁缝阿乔 自己决定买 1 个，付了 8 币。",
+            "rect": {
+              "x": 67,
+              "y": 422.859375,
+              "width": 256,
+              "height": 48.59375,
+              "top": 422.859375,
+              "right": 323,
+              "bottom": 471.453125,
+              "left": 67
+            }
+          },
+          {
+            "text": "第 5 刻 · 修车匠老周 自己决定买 1 个，付了 8 币。",
+            "rect": {
+              "x": 67,
+              "y": 471.453125,
+              "width": 256,
+              "height": 48.59375,
+              "top": 471.453125,
+              "right": 323,
+              "bottom": 520.046875,
+              "left": 67
+            }
+          },
+          {
+            "text": "第 5 刻 · 叶老师 自己决定买 1 个，付了 8 币。",
+            "rect": {
+              "x": 67,
+              "y": 520.046875,
+              "width": 256,
+              "height": 48.59375,
+              "top": 520.046875,
+              "right": 323,
+              "bottom": 568.640625,
+              "left": 67
+            }
+          }
+        ],
+        "width": 390,
+        "height": 844
+      },
+      {
+        "name": "desktop-sold-out",
+        "text": "面包房账本 · 已开张\n\n想买 0 人 · 库存 0 个 · 已售 5 个\n\n收入 40 − 支出 18 = 净利 22\n\n钱匣 40 币 · 已烤 5 个 · 单价 8 币\n\n开店实付 8 币 · 烘焙实付 10 币\n\n顾客收据\n\n第 5 刻 · 邮差小林 自己决定买 1 个，付了 8 币。\n\n第 5 刻 · 书商老许 自己决定买 1 个，付了 8 币。\n\n第 5 刻 · 裁缝阿乔 自己决定买 1 个，付了 8 币。\n\n第 5 刻 · 修车匠老周 自己决定买 1 个，付了 8 币。\n\n第 5 刻 · 叶老师 自己决定买 1 个，付了 8 币。",
+        "roll": {
+          "path": "/mods/gpt-image-2-pack/sideview/props/honey-bun.png",
+          "width": 192,
+          "height": 138
+        },
+        "rows": [
+          {
+            "text": "第 5 刻 · 邮差小林 自己决定买 1 个，付了 8 币。",
+            "rect": {
+              "x": 515,
+              "y": 442.21875,
+              "width": 410,
+              "height": 27.59375,
+              "top": 442.21875,
+              "right": 925,
+              "bottom": 469.8125,
+              "left": 515
+            }
+          },
+          {
+            "text": "第 5 刻 · 书商老许 自己决定买 1 个，付了 8 币。",
+            "rect": {
+              "x": 515,
+              "y": 469.8125,
+              "width": 410,
+              "height": 27.59375,
+              "top": 469.8125,
+              "right": 925,
+              "bottom": 497.40625,
+              "left": 515
+            }
+          },
+          {
+            "text": "第 5 刻 · 裁缝阿乔 自己决定买 1 个，付了 8 币。",
+            "rect": {
+              "x": 515,
+              "y": 497.40625,
+              "width": 410,
+              "height": 27.59375,
+              "top": 497.40625,
+              "right": 925,
+              "bottom": 525,
+              "left": 515
+            }
+          },
+          {
+            "text": "第 5 刻 · 修车匠老周 自己决定买 1 个，付了 8 币。",
+            "rect": {
+              "x": 515,
+              "y": 525,
+              "width": 410,
+              "height": 27.59375,
+              "top": 525,
+              "right": 925,
+              "bottom": 552.59375,
+              "left": 515
+            }
+          },
+          {
+            "text": "第 5 刻 · 叶老师 自己决定买 1 个，付了 8 币。",
+            "rect": {
+              "x": 515,
+              "y": 552.59375,
+              "width": 410,
+              "height": 27.59375,
+              "top": 552.59375,
+              "right": 925,
+              "bottom": 580.1875,
+              "left": 515
+            }
+          }
+        ],
+        "width": 1440,
+        "height": 900
+      }
+    ],
+    "bundle": "/assets/index-CaacPRFO.js",
+    "tick": 5,
+    "status": "Won",
+    "stages": [
+      {
+        "name": "opening",
+        "tick": 0,
+        "status": "InProgress",
+        "demand": 0,
+        "opened": false,
+        "produced": 0,
+        "stock": 0,
+        "spent": 0,
+        "sellerCash": 18,
+        "sales": 0,
+        "localWants": []
+      },
+      {
+        "name": "advertised",
+        "tick": 2,
+        "status": "InProgress",
+        "demand": 5,
+        "opened": false,
+        "produced": 0,
+        "stock": 0,
+        "spent": 0,
+        "sellerCash": 18,
+        "sales": 0,
+        "localWants": [
+          "citizen-1",
+          "citizen-2",
+          "citizen-3",
+          "citizen-4",
+          "citizen-5"
+        ]
+      },
+      {
+        "name": "factory-open",
+        "tick": 3,
+        "status": "InProgress",
+        "demand": 5,
+        "opened": true,
+        "produced": 0,
+        "stock": 0,
+        "spent": 8,
+        "sellerCash": 10,
+        "sales": 0,
+        "localWants": [
+          "citizen-1",
+          "citizen-2",
+          "citizen-3",
+          "citizen-4",
+          "citizen-5"
+        ]
+      },
+      {
+        "name": "batch",
+        "tick": 4,
+        "status": "InProgress",
+        "demand": 5,
+        "opened": true,
+        "produced": 5,
+        "stock": 5,
+        "spent": 18,
+        "sellerCash": 0,
+        "sales": 0,
+        "localWants": [
+          "citizen-1",
+          "citizen-2",
+          "citizen-3",
+          "citizen-4",
+          "citizen-5"
+        ]
+      },
+      {
+        "name": "sold-out",
+        "tick": 5,
+        "status": "Won",
+        "demand": 0,
+        "opened": true,
+        "produced": 5,
+        "stock": 0,
+        "spent": 18,
+        "sellerCash": 40,
+        "sales": 5,
+        "localWants": [
+          "citizen-1",
+          "citizen-2",
+          "citizen-3",
+          "citizen-4",
+          "citizen-5"
+        ]
+      }
+    ],
+    "receipts": [
+      {
+        "actor": "citizen-1",
+        "beforeCash": 8,
+        "afterCash": 0,
+        "owned": 1,
+        "transaction": {
+          "buyer_id": "citizen-1",
+          "item_id": "product",
+          "quantity": 1,
+          "seller_id": "player-capitalist",
+          "tick": 5,
+          "total_price": 8
+        },
+        "executedAt": 5,
+        "action": "it:concept/buy",
+        "autonomous": true,
+        "stimulus": null,
+        "physicalOutcome": {
+          "desire_schema_id": "it:concept/desire-for-product",
+          "item_id": "product",
+          "seller_id": "player-capitalist",
+          "total_price": 8,
+          "type": "PurchaseProduct"
+        }
+      },
+      {
+        "actor": "citizen-2",
+        "beforeCash": 9,
+        "afterCash": 1,
+        "owned": 1,
+        "transaction": {
+          "buyer_id": "citizen-2",
+          "item_id": "product",
+          "quantity": 1,
+          "seller_id": "player-capitalist",
+          "tick": 5,
+          "total_price": 8
+        },
+        "executedAt": 5,
+        "action": "it:concept/buy",
+        "autonomous": true,
+        "stimulus": null,
+        "physicalOutcome": {
+          "desire_schema_id": "it:concept/desire-for-product",
+          "item_id": "product",
+          "seller_id": "player-capitalist",
+          "total_price": 8,
+          "type": "PurchaseProduct"
+        }
+      },
+      {
+        "actor": "citizen-3",
+        "beforeCash": 10,
+        "afterCash": 2,
+        "owned": 1,
+        "transaction": {
+          "buyer_id": "citizen-3",
+          "item_id": "product",
+          "quantity": 1,
+          "seller_id": "player-capitalist",
+          "tick": 5,
+          "total_price": 8
+        },
+        "executedAt": 5,
+        "action": "it:concept/buy",
+        "autonomous": true,
+        "stimulus": null,
+        "physicalOutcome": {
+          "desire_schema_id": "it:concept/desire-for-product",
+          "item_id": "product",
+          "seller_id": "player-capitalist",
+          "total_price": 8,
+          "type": "PurchaseProduct"
+        }
+      },
+      {
+        "actor": "citizen-4",
+        "beforeCash": 12,
+        "afterCash": 4,
+        "owned": 1,
+        "transaction": {
+          "buyer_id": "citizen-4",
+          "item_id": "product",
+          "quantity": 1,
+          "seller_id": "player-capitalist",
+          "tick": 5,
+          "total_price": 8
+        },
+        "executedAt": 5,
+        "action": "it:concept/buy",
+        "autonomous": true,
+        "stimulus": null,
+        "physicalOutcome": {
+          "desire_schema_id": "it:concept/desire-for-product",
+          "item_id": "product",
+          "seller_id": "player-capitalist",
+          "total_price": 8,
+          "type": "PurchaseProduct"
+        }
+      },
+      {
+        "actor": "citizen-5",
+        "beforeCash": 14,
+        "afterCash": 6,
+        "owned": 1,
+        "transaction": {
+          "buyer_id": "citizen-5",
+          "item_id": "product",
+          "quantity": 1,
+          "seller_id": "player-capitalist",
+          "tick": 5,
+          "total_price": 8
+        },
+        "executedAt": 5,
+        "action": "it:concept/buy",
+        "autonomous": true,
+        "stimulus": null,
+        "physicalOutcome": {
+          "desire_schema_id": "it:concept/desire-for-product",
+          "item_id": "product",
+          "seller_id": "player-capitalist",
+          "total_price": 8,
+          "type": "PurchaseProduct"
+        }
+      }
+    ],
+    "revenue": 40,
+    "openingCost": 8,
+    "batchCost": 10,
+    "net": 22,
+    "unaffectedNeighbors": [
+      {
+        "actor": "riverside-1",
+        "cash": 10
+      },
+      {
+        "actor": "riverside-2",
+        "cash": 11
+      },
+      {
+        "actor": "riverside-3",
+        "cash": 12
+      },
+      {
+        "actor": "riverside-4",
+        "cash": 13
+      },
+      {
+        "actor": "riverside-5",
+        "cash": 15
+      }
+    ]
+  },
+  "fonts": {
+    "family": "Intention CJK",
+    "checks": 10,
+    "failures": [],
+    "passed": true,
+    "lastCheck": {
+      "family": "Intention CJK",
+      "font": "12px \"Intention CJK\"",
+      "text": "中文图谱学习奖励巴甫洛夫聪明猫",
+      "loadedFaces": [
+        {
+          "family": "Intention CJK",
+          "status": "loaded"
+        }
+      ],
+      "checked": true,
+      "passed": true
+    }
+  },
+  "status": "passed",
+  "finished": "2026-12-04T06:40:11.788Z"
+}
