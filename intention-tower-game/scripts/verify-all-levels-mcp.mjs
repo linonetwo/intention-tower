@@ -5,6 +5,7 @@ import { illusionAwakeningRoute } from './illusion-awakening-route.mjs';
 import { waveDismissalRoute, waveObservationEndRoute } from './wave-dismissal-route.mjs';
 import { crowdRoute } from './crowd-route.mjs';
 import { campChoiceRoute } from './camp-choice-route.mjs';
+import { courtRecessRoute } from './court-recess-route.mjs';
 import assert from 'node:assert/strict';
 import { readdir, mkdir, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
@@ -101,6 +102,15 @@ async function findTarget(world, commandId, actorId, distinctTargets) {
 async function playLevel(levelId) {
   await call('load_level', { level_id: levelId });
   await call('set_time_speed', { speed: 0 });
+  if (levelId === 'face-saving') {
+    const branches = [];
+    for (const branch of ['stay-then-release', 'early-release']) {
+      if (branches.length) { await call('load_level', { level_id: levelId }); await call('set_time_speed', { speed: 0 }); }
+      branches.push(await courtRecessRoute({ branch, snapshot: () => call('snapshot'), step: () => call('step_tick'),
+        execute: command_id => call('execute_command', { command_id, actor_id: 'king', target_id: 'minister' }) }));
+    }
+    results.push({ levelId, status: 'Won', tick: branches[0].tick, branches }); return;
+  }
   if (levelId === 'chen-sheng-uprising') {
     const journey = await campChoiceRoute({ snapshot: () => call('snapshot'), step: () => call('step_tick'),
       execute: (command_id, actor_id, target_id) => call('execute_command', { command_id, actor_id, target_id }) });
@@ -341,7 +351,7 @@ const levelIds = (await readdir(levelsRoot, { withFileTypes: true }))
   .map((entry) => entry.name)
   .sort();
 if (levelIds.length !== 21) throw new Error(`expected 21 levels, found ${levelIds.length}`);
-const selectedLevels = process.argv.includes('--camp-choice') ? ['chen-sheng-uprising'] : process.argv.includes('--crowd-market') ? ['crowd'] : process.argv.includes('--wave-dismissal') ? ['the-wave'] : process.argv.includes('--illusion-awakening') ? ['illusion-trap'] : process.argv.includes('--trigger-narrative-duel') ? ['trigger-addiction'] : process.argv.includes('--teen-reality-choice') ? ['internet-addict'] : process.argv.includes('--billi-choice') ? ['smart-cat'] : process.argv.includes('--water-bread') || process.argv.includes('--hines-self-experiment') ? ['water-is-poison'] : levelIds;
+const selectedLevels = process.argv.includes('--court-recess') ? ['face-saving'] : process.argv.includes('--camp-choice') ? ['chen-sheng-uprising'] : process.argv.includes('--crowd-market') ? ['crowd'] : process.argv.includes('--wave-dismissal') ? ['the-wave'] : process.argv.includes('--illusion-awakening') ? ['illusion-trap'] : process.argv.includes('--trigger-narrative-duel') ? ['trigger-addiction'] : process.argv.includes('--teen-reality-choice') ? ['internet-addict'] : process.argv.includes('--billi-choice') ? ['smart-cat'] : process.argv.includes('--water-bread') || process.argv.includes('--hines-self-experiment') ? ['water-is-poison'] : levelIds;
 await mkdir(output, { recursive: true });
 try {
   for (const levelId of selectedLevels) {

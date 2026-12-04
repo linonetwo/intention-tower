@@ -1,0 +1,1616 @@
+{
+  "backend": "authoritative Rust standalone MCP",
+  "screenshotSource": "real Chromium compositor",
+  "language": "zh-CN",
+  "started": "2026-12-04T23:23:07.182Z",
+  "viewports": [],
+  "learning": [],
+  "errors": [],
+  "fonts": {
+    "family": "Intention CJK",
+    "checks": 18,
+    "failures": [],
+    "passed": true,
+    "lastCheck": {
+      "family": "Intention CJK",
+      "font": "12px \"Intention CJK\"",
+      "text": "中文图谱学习奖励巴甫洛夫聪明猫",
+      "loadedFaces": [
+        {
+          "family": "Intention CJK",
+          "status": "loaded"
+        }
+      ],
+      "checked": true,
+      "passed": true
+    }
+  },
+  "courtRecess": {
+    "bundle": "/assets/index-Cna6UIYF.js",
+    "branches": [
+      {
+        "branch": "stay-then-release",
+        "status": "Won",
+        "controls": [
+          {
+            "id": "command-ask-court-recess",
+            "width": 1408,
+            "height": 44,
+            "hit": true,
+            "visible": true
+          },
+          {
+            "id": "step-tick",
+            "width": 44,
+            "height": 44,
+            "hit": true,
+            "visible": true
+          },
+          {
+            "id": "step-tick",
+            "width": 44,
+            "height": 44,
+            "hit": true,
+            "visible": true
+          },
+          {
+            "id": "step-tick",
+            "width": 44,
+            "height": 44,
+            "hit": true,
+            "visible": true
+          },
+          {
+            "id": "step-tick",
+            "width": 44,
+            "height": 44,
+            "hit": true,
+            "visible": true
+          },
+          {
+            "id": "step-tick",
+            "width": 44,
+            "height": 44,
+            "hit": true,
+            "visible": true
+          },
+          {
+            "id": "step-tick",
+            "width": 44,
+            "height": 44,
+            "hit": true,
+            "visible": true
+          },
+          {
+            "id": "step-tick",
+            "width": 44,
+            "height": 44,
+            "hit": true,
+            "visible": true
+          },
+          {
+            "id": "command-offer-place-of-honour",
+            "width": 1408,
+            "height": 44,
+            "hit": true,
+            "visible": true
+          },
+          {
+            "id": "step-tick",
+            "width": 44,
+            "height": 44,
+            "hit": true,
+            "visible": true
+          },
+          {
+            "id": "command-ask-court-recess",
+            "width": 1408,
+            "height": 44,
+            "hit": true,
+            "visible": true
+          },
+          {
+            "id": "step-tick",
+            "width": 44,
+            "height": 44,
+            "hit": true,
+            "visible": true
+          },
+          {
+            "id": "step-tick",
+            "width": 44,
+            "height": 44,
+            "hit": true,
+            "visible": true
+          },
+          {
+            "id": "step-tick",
+            "width": 44,
+            "height": 44,
+            "hit": true,
+            "visible": true
+          },
+          {
+            "id": "step-tick",
+            "width": 44,
+            "height": 44,
+            "hit": true,
+            "visible": true
+          },
+          {
+            "id": "step-tick",
+            "width": 44,
+            "height": 44,
+            "hit": true,
+            "visible": true
+          },
+          {
+            "id": "step-tick",
+            "width": 44,
+            "height": 44,
+            "hit": true,
+            "visible": true
+          },
+          {
+            "id": "step-tick",
+            "width": 44,
+            "height": 44,
+            "hit": true,
+            "visible": true
+          },
+          {
+            "id": "step-tick",
+            "width": 44,
+            "height": 44,
+            "hit": true,
+            "visible": true
+          },
+          {
+            "id": "step-tick",
+            "width": 44,
+            "height": 44,
+            "hit": true,
+            "visible": true
+          },
+          {
+            "id": "command-release-from-duty",
+            "width": 1408,
+            "height": 44,
+            "hit": true,
+            "visible": true
+          },
+          {
+            "id": "step-tick",
+            "width": 44,
+            "height": 44,
+            "hit": true,
+            "visible": true
+          },
+          {
+            "id": "command-ask-court-recess",
+            "width": 1408,
+            "height": 44,
+            "hit": true,
+            "visible": true
+          },
+          {
+            "id": "step-tick",
+            "width": 44,
+            "height": 44,
+            "hit": true,
+            "visible": true
+          },
+          {
+            "id": "step-tick",
+            "width": 44,
+            "height": 44,
+            "hit": true,
+            "visible": true
+          },
+          {
+            "id": "step-tick",
+            "width": 44,
+            "height": 44,
+            "hit": true,
+            "visible": true
+          },
+          {
+            "id": "step-tick",
+            "width": 44,
+            "height": 44,
+            "hit": true,
+            "visible": true
+          },
+          {
+            "id": "step-tick",
+            "width": 44,
+            "height": 44,
+            "hit": true,
+            "visible": true
+          },
+          {
+            "id": "step-tick",
+            "width": 44,
+            "height": 44,
+            "hit": true,
+            "visible": true
+          },
+          {
+            "id": "step-tick",
+            "width": 44,
+            "height": 44,
+            "hit": true,
+            "visible": true
+          },
+          {
+            "id": "step-tick",
+            "width": 44,
+            "height": 44,
+            "hit": true,
+            "visible": true
+          },
+          {
+            "id": "step-tick",
+            "width": 44,
+            "height": 44,
+            "hit": true,
+            "visible": true
+          }
+        ],
+        "views": [
+          {
+            "stage": "opening",
+            "width": 1440,
+            "height": 900,
+            "tick": 0,
+            "text": "大臣体力　1.00\n\n请国君问一句：要不要去廊下歇息？走一拍，听大臣回答。",
+            "duplicateRows": 0,
+            "meter": 1,
+            "rows": [],
+            "overflow": false,
+            "floor": 661.109375,
+            "background": {
+              "src": "/mods/gpt-image-2-pack/sideview/rooms/face-saving.png",
+              "width": 1536,
+              "height": 1024
+            },
+            "bench": {
+              "src": "/mods/gpt-image-2-pack/sideview/props/court-rest-bench.png",
+              "w": 288,
+              "h": 132,
+              "x": 335,
+              "left": 543.71875,
+              "right": 662.25,
+              "paintedSeat": 610.4744318181819,
+              "paintedGround": 661.0983664772727
+            },
+            "actors": {
+              "minister": {
+                "head": "court-minister",
+                "outfit": "court-minister",
+                "feet": 661.109375,
+                "worldY": 300,
+                "worldX": 555,
+                "renderX": 555,
+                "posture": "standing",
+                "hipX": 999,
+                "visibleHead": true,
+                "parts": 10
+              },
+              "king": {
+                "head": "court-royal",
+                "outfit": "court-royal",
+                "feet": 661.109375,
+                "worldY": 300,
+                "worldX": 245,
+                "renderX": 245,
+                "posture": "standing",
+                "hipX": 441,
+                "visibleHead": true,
+                "parts": 10
+              }
+            }
+          },
+          {
+            "stage": "first-shade",
+            "width": 1440,
+            "height": 900,
+            "tick": 7,
+            "text": "大臣体力　1.00\n\n把主礼席让给大臣，看看这份礼遇是否让他为难。\n\n第 7 刻 · 大臣到了廊下，坐定歇息。",
+            "duplicateRows": 0,
+            "meter": 1,
+            "rows": [
+              {
+                "text": "第 7 刻 · 大臣到了廊下，坐定歇息。",
+                "rect": {
+                  "x": 1163,
+                  "y": 183.1875,
+                  "width": 258,
+                  "height": 19,
+                  "top": 183.1875,
+                  "right": 1421,
+                  "bottom": 202.1875,
+                  "left": 1163
+                }
+              }
+            ],
+            "overflow": false,
+            "floor": 621,
+            "background": {
+              "src": "/mods/gpt-image-2-pack/sideview/rooms/face-saving.png",
+              "width": 1536,
+              "height": 1024
+            },
+            "bench": {
+              "src": "/mods/gpt-image-2-pack/sideview/props/court-rest-bench.png",
+              "w": 288,
+              "h": 132,
+              "x": 335,
+              "left": 543.71875,
+              "right": 662.25,
+              "paintedSeat": 570.3650568181819,
+              "paintedGround": 620.9889914772727,
+              "contact": {
+                "columns": 30,
+                "withinTwoPixels": 15,
+                "medianGap": -2
+              }
+            },
+            "actors": {
+              "minister": {
+                "head": "court-minister",
+                "outfit": "court-minister",
+                "feet": 621,
+                "worldY": 300,
+                "worldX": 335,
+                "renderX": 335,
+                "posture": "sitting",
+                "hipX": 603,
+                "visibleHead": true,
+                "parts": 10
+              },
+              "king": {
+                "head": "court-royal",
+                "outfit": "court-royal",
+                "feet": 621,
+                "worldY": 300,
+                "worldX": 245,
+                "renderX": 245,
+                "posture": "standing",
+                "hipX": 441,
+                "visibleHead": true,
+                "parts": 10
+              }
+            }
+          },
+          {
+            "stage": "honoured",
+            "width": 1440,
+            "height": 900,
+            "tick": 8,
+            "text": "大臣体力　1.00\n\n可以再问他一次，也可以先准他退席，再问。\n\n第 7 刻 · 大臣到了廊下，坐定歇息。",
+            "duplicateRows": 0,
+            "meter": 1,
+            "rows": [
+              {
+                "text": "第 7 刻 · 大臣到了廊下，坐定歇息。",
+                "rect": {
+                  "x": 1163,
+                  "y": 165.1875,
+                  "width": 258,
+                  "height": 19,
+                  "top": 165.1875,
+                  "right": 1421,
+                  "bottom": 184.1875,
+                  "left": 1163
+                }
+              }
+            ],
+            "overflow": false,
+            "floor": 621,
+            "background": {
+              "src": "/mods/gpt-image-2-pack/sideview/rooms/face-saving.png",
+              "width": 1536,
+              "height": 1024
+            },
+            "bench": {
+              "src": "/mods/gpt-image-2-pack/sideview/props/court-rest-bench.png",
+              "w": 288,
+              "h": 132,
+              "x": 335,
+              "left": 543.71875,
+              "right": 662.25,
+              "paintedSeat": 570.3650568181819,
+              "paintedGround": 620.9889914772727
+            },
+            "actors": {
+              "minister": {
+                "head": "court-minister",
+                "outfit": "court-minister",
+                "feet": 621,
+                "worldY": 300,
+                "worldX": 335,
+                "renderX": 335,
+                "posture": "sitting",
+                "hipX": 603,
+                "visibleHead": true,
+                "parts": 10
+              },
+              "king": {
+                "head": "court-royal",
+                "outfit": "court-royal",
+                "feet": 621,
+                "worldY": 300,
+                "worldX": 245,
+                "renderX": 245,
+                "posture": "standing",
+                "hipX": 441,
+                "visibleHead": true,
+                "parts": 10
+              }
+            }
+          },
+          {
+            "stage": "walking-to-ceremony",
+            "width": 1440,
+            "height": 900,
+            "tick": 10,
+            "text": "大臣体力　1.00\n\n可以再问他一次，也可以先准他退席，再问。\n\n第 7 刻 · 大臣到了廊下，坐定歇息。",
+            "duplicateRows": 0,
+            "meter": 1,
+            "rows": [
+              {
+                "text": "第 7 刻 · 大臣到了廊下，坐定歇息。",
+                "rect": {
+                  "x": 1163,
+                  "y": 165.1875,
+                  "width": 258,
+                  "height": 19,
+                  "top": 165.1875,
+                  "right": 1421,
+                  "bottom": 184.1875,
+                  "left": 1163
+                }
+              }
+            ],
+            "overflow": false,
+            "floor": 621,
+            "background": {
+              "src": "/mods/gpt-image-2-pack/sideview/rooms/face-saving.png",
+              "width": 1536,
+              "height": 1024
+            },
+            "bench": {
+              "src": "/mods/gpt-image-2-pack/sideview/props/court-rest-bench.png",
+              "w": 288,
+              "h": 132,
+              "x": 335,
+              "left": 543.71875,
+              "right": 662.25,
+              "paintedSeat": 570.3650568181819,
+              "paintedGround": 620.9889914772727
+            },
+            "actors": {
+              "minister": {
+                "head": "court-minister",
+                "outfit": "court-minister",
+                "feet": 621,
+                "worldY": 300,
+                "worldX": 375,
+                "renderX": 335,
+                "posture": "standing",
+                "hipX": 603,
+                "visibleHead": true,
+                "parts": 10
+              },
+              "king": {
+                "head": "court-royal",
+                "outfit": "court-royal",
+                "feet": 621,
+                "worldY": 300,
+                "worldX": 245,
+                "renderX": 245,
+                "posture": "standing",
+                "hipX": 441,
+                "visibleHead": true,
+                "parts": 10
+              }
+            }
+          },
+          {
+            "stage": "stayed",
+            "width": 1440,
+            "height": 900,
+            "tick": 17,
+            "text": "大臣体力　0.80\n\n可以再问他一次，也可以先准他退席，再问。\n\n第 17 刻 · 大臣走到礼位，站定续礼。\n\n这一程体力 1.00 → 0.80（−0.20）",
+            "duplicateRows": 0,
+            "meter": 0.8,
+            "rows": [
+              {
+                "text": "第 17 刻 · 大臣走到礼位，站定续礼。\n\n这一程体力 1.00 → 0.80（−0.20）",
+                "cost": "这一程体力 1.00 → 0.80（−0.20）",
+                "rect": {
+                  "x": 1163,
+                  "y": 165.1875,
+                  "width": 258,
+                  "height": 37,
+                  "top": 165.1875,
+                  "right": 1421,
+                  "bottom": 202.1875,
+                  "left": 1163
+                }
+              }
+            ],
+            "overflow": false,
+            "floor": 621,
+            "background": {
+              "src": "/mods/gpt-image-2-pack/sideview/rooms/face-saving.png",
+              "width": 1536,
+              "height": 1024
+            },
+            "bench": {
+              "src": "/mods/gpt-image-2-pack/sideview/props/court-rest-bench.png",
+              "w": 288,
+              "h": 132,
+              "x": 335,
+              "left": 543.71875,
+              "right": 662.25,
+              "paintedSeat": 570.3650568181819,
+              "paintedGround": 620.9889914772727
+            },
+            "actors": {
+              "minister": {
+                "head": "court-minister",
+                "outfit": "court-minister",
+                "feet": 621,
+                "worldY": 300,
+                "worldX": 625,
+                "renderX": 625,
+                "posture": "standing",
+                "hipX": 1125,
+                "visibleHead": true,
+                "parts": 10
+              },
+              "king": {
+                "head": "court-royal",
+                "outfit": "court-royal",
+                "feet": 621,
+                "worldY": 300,
+                "worldX": 245,
+                "renderX": 245,
+                "posture": "standing",
+                "hipX": 441,
+                "visibleHead": true,
+                "parts": 10
+              }
+            }
+          },
+          {
+            "stage": "released",
+            "width": 1440,
+            "height": 900,
+            "tick": 18,
+            "text": "大臣体力　0.80\n\n已准退席。再问一次，听他现在怎么选。\n\n第 17 刻 · 大臣走到礼位，站定续礼。\n\n这一程体力 1.00 → 0.80（−0.20）",
+            "duplicateRows": 0,
+            "meter": 0.8,
+            "rows": [
+              {
+                "text": "第 17 刻 · 大臣走到礼位，站定续礼。\n\n这一程体力 1.00 → 0.80（−0.20）",
+                "cost": "这一程体力 1.00 → 0.80（−0.20）",
+                "rect": {
+                  "x": 1163,
+                  "y": 165.1875,
+                  "width": 258,
+                  "height": 37,
+                  "top": 165.1875,
+                  "right": 1421,
+                  "bottom": 202.1875,
+                  "left": 1163
+                }
+              }
+            ],
+            "overflow": false,
+            "floor": 621,
+            "background": {
+              "src": "/mods/gpt-image-2-pack/sideview/rooms/face-saving.png",
+              "width": 1536,
+              "height": 1024
+            },
+            "bench": {
+              "src": "/mods/gpt-image-2-pack/sideview/props/court-rest-bench.png",
+              "w": 288,
+              "h": 132,
+              "x": 335,
+              "left": 543.71875,
+              "right": 662.25,
+              "paintedSeat": 570.3650568181819,
+              "paintedGround": 620.9889914772727
+            },
+            "actors": {
+              "minister": {
+                "head": "court-minister",
+                "outfit": "court-minister",
+                "feet": 621,
+                "worldY": 300,
+                "worldX": 625,
+                "renderX": 625,
+                "posture": "standing",
+                "hipX": 1125,
+                "visibleHead": true,
+                "parts": 10
+              },
+              "king": {
+                "head": "court-royal",
+                "outfit": "court-royal",
+                "feet": 621,
+                "worldY": 300,
+                "worldX": 245,
+                "renderX": 245,
+                "posture": "standing",
+                "hipX": 441,
+                "visibleHead": true,
+                "parts": 10
+              }
+            }
+          },
+          {
+            "stage": "last-shade",
+            "width": 1440,
+            "height": 900,
+            "tick": 27,
+            "text": "大臣体力　0.80\n\n第 7 刻 · 大臣到了廊下，坐定歇息。\n\n第 17 刻 · 大臣走到礼位，站定续礼。\n\n这一程体力 1.00 → 0.80（−0.20）\n\n第 27 刻 · 大臣到了廊下，坐定歇息。",
+            "heading": "不必再留，可以歇息了",
+            "duplicateRows": 0,
+            "meter": 0.8,
+            "rows": [
+              {
+                "text": "第 7 刻 · 大臣到了廊下，坐定歇息。",
+                "rect": {
+                  "x": 515,
+                  "y": 400.109375,
+                  "width": 410,
+                  "height": 22,
+                  "top": 400.109375,
+                  "right": 925,
+                  "bottom": 422.109375,
+                  "left": 515
+                }
+              },
+              {
+                "text": "第 17 刻 · 大臣走到礼位，站定续礼。\n\n这一程体力 1.00 → 0.80（−0.20）",
+                "cost": "这一程体力 1.00 → 0.80（−0.20）",
+                "rect": {
+                  "x": 515,
+                  "y": 425.296875,
+                  "width": 410,
+                  "height": 43,
+                  "top": 425.296875,
+                  "right": 925,
+                  "bottom": 468.296875,
+                  "left": 515
+                }
+              },
+              {
+                "text": "第 27 刻 · 大臣到了廊下，坐定歇息。",
+                "rect": {
+                  "x": 515,
+                  "y": 471.484375,
+                  "width": 410,
+                  "height": 22,
+                  "top": 471.484375,
+                  "right": 925,
+                  "bottom": 493.484375,
+                  "left": 515
+                }
+              }
+            ],
+            "overflow": false,
+            "floor": 621,
+            "background": {
+              "src": "/mods/gpt-image-2-pack/sideview/rooms/face-saving.png",
+              "width": 1536,
+              "height": 1024
+            },
+            "bench": {
+              "src": "/mods/gpt-image-2-pack/sideview/props/court-rest-bench.png",
+              "w": 288,
+              "h": 132,
+              "x": 335,
+              "left": 543.71875,
+              "right": 662.25,
+              "paintedSeat": 570.3650568181819,
+              "paintedGround": 620.9889914772727,
+              "contact": {
+                "columns": 30,
+                "withinTwoPixels": 30,
+                "medianGap": -2
+              }
+            },
+            "actors": {
+              "minister": {
+                "head": "court-minister",
+                "outfit": "court-minister",
+                "feet": 621,
+                "worldY": 300,
+                "worldX": 335,
+                "renderX": 335,
+                "posture": "sitting",
+                "hipX": 603,
+                "visibleHead": false,
+                "parts": 10
+              },
+              "king": {
+                "head": "court-royal",
+                "outfit": "court-royal",
+                "feet": 621,
+                "worldY": 300,
+                "worldX": 245,
+                "renderX": 245,
+                "posture": "standing",
+                "hipX": 441,
+                "visibleHead": false,
+                "parts": 10
+              }
+            }
+          }
+        ],
+        "gestures": [
+          {
+            "clip": "shade-rest",
+            "tick": 7,
+            "angles": [
+              "rotate(-55.0589deg)",
+              "rotate(-55.7111deg)",
+              "rotate(-57.0754deg)",
+              "rotate(-59.1167deg)",
+              "rotate(-61.8104deg)",
+              "rotate(-65.1594deg)",
+              "rotate(-69.0336deg)",
+              "rotate(-73.4389deg)",
+              "rotate(-78.2865deg)",
+              "rotate(-83.4704deg)"
+            ]
+          },
+          {
+            "clip": "hand-to-heart",
+            "tick": 17,
+            "angles": [
+              "rotate(-9.87018deg)",
+              "rotate(-16.3686deg)",
+              "rotate(-26.6723deg)",
+              "rotate(-39.9822deg)",
+              "rotate(-55.3449deg)",
+              "rotate(-71.8585deg)",
+              "rotate(-88.5218deg)",
+              "rotate(-104.545deg)",
+              "rotate(-119.205deg)",
+              "rotate(-131.257deg)"
+            ]
+          },
+          {
+            "clip": "shade-rest",
+            "tick": 27,
+            "angles": [
+              "rotate(-55.0563deg)",
+              "rotate(-55.7021deg)",
+              "rotate(-57.0601deg)",
+              "rotate(-59.0954deg)",
+              "rotate(-61.8016deg)",
+              "rotate(-65.1054deg)",
+              "rotate(-68.9966deg)",
+              "rotate(-73.3698deg)",
+              "rotate(-78.2113deg)",
+              "rotate(-83.4225deg)"
+            ]
+          }
+        ],
+        "travel": [
+          {
+            "clip": "walk",
+            "tick": 2,
+            "x": [
+              555,
+              551.0444444550408,
+              547.3555555661519,
+              543.6444444550408
+            ]
+          },
+          {
+            "clip": "walk",
+            "tick": 3,
+            "x": [
+              528.8444444550408,
+              520.9797509741405,
+              511.59285878708766,
+              502.2059666000348
+            ]
+          },
+          {
+            "clip": "walk",
+            "tick": 4,
+            "x": [
+              497.498426073795,
+              490.5623496806984,
+              480.77542830964796,
+              475.8966627012565
+            ]
+          },
+          {
+            "clip": "walk",
+            "tick": 5,
+            "x": [
+              470.9885069385975,
+              468.2064882753408,
+              462.54066977822026,
+              456.87485128109984
+            ]
+          },
+          {
+            "clip": "walk",
+            "tick": 6,
+            "x": [
+              434.279431406356,
+              432.92196531570363,
+              427.9144238429762,
+              422.8767164577623
+            ]
+          },
+          {
+            "clip": "walk",
+            "tick": 7,
+            "x": [
+              397.748511356666,
+              396.78141934127297,
+              394.5383031537587,
+              392.29518696624433
+            ]
+          },
+          {
+            "clip": "sit-down",
+            "tick": 7,
+            "x": [
+              335
+            ]
+          },
+          {
+            "clip": "stand-up",
+            "tick": 10,
+            "x": [
+              335
+            ]
+          },
+          {
+            "clip": "walk",
+            "tick": 10,
+            "x": [
+              337.8444444338481,
+              341.533333322737,
+              348.95555554495917,
+              352.6666666560702
+            ]
+          },
+          {
+            "clip": "walk",
+            "tick": 11,
+            "x": [
+              375,
+              377.6666666878595,
+              381.37777779897056,
+              385.06666668785937
+            ]
+          },
+          {
+            "clip": "walk",
+            "tick": 12,
+            "x": [
+              399.88888891008173,
+              402.45148097215497,
+              412.2600229490895,
+              417.1790214780626
+            ]
+          },
+          {
+            "clip": "walk",
+            "tick": 13,
+            "x": [
+              422.06856492602407,
+              423.19957337365037,
+              429.49552059891386,
+              435.791467824177
+            ]
+          },
+          {
+            "clip": "walk",
+            "tick": 14,
+            "x": [
+              454.6416092171807,
+              458.32839550977945,
+              463.77700888025714,
+              469.19299582336686
+            ]
+          },
+          {
+            "clip": "walk",
+            "tick": 15,
+            "x": [
+              490.9548228779096,
+              491.3916403504459,
+              496.60224877284503,
+              501.7816559472054
+            ]
+          },
+          {
+            "clip": "walk",
+            "tick": 16,
+            "x": [
+              522.5928883887626,
+              525.4134012121491,
+              530.1712359748318,
+              534.9290707375142
+            ]
+          },
+          {
+            "clip": "walk",
+            "tick": 17,
+            "x": [
+              549.1740849970424,
+              550.0257960309107,
+              551.295758008097,
+              552.5581154225457
+            ]
+          },
+          {
+            "clip": "walk",
+            "tick": 20,
+            "x": [
+              625,
+              622.2444444232517,
+              614.8444444232518,
+              611.1333333121406
+            ]
+          },
+          {
+            "clip": "walk",
+            "tick": 21,
+            "x": [
+              596.3333333121404,
+              591.6053783550311,
+              587.4277673506438,
+              579.072545341868
+            ]
+          },
+          {
+            "clip": "walk",
+            "tick": 22,
+            "x": [
+              566.5897435982187,
+              561.7394879683958,
+              556.8600139031315,
+              552.0097582454442
+            ]
+          },
+          {
+            "clip": "walk",
+            "tick": 23,
+            "x": [
+              537.4005544572283,
+              535.9273759127067,
+              530.5790972836832,
+              525.2628442751923
+            ]
+          },
+          {
+            "clip": "walk",
+            "tick": 24,
+            "x": [
+              498.55347675060625,
+              493.4013732154265,
+              489.07774861995705,
+              484.7541240244876
+            ]
+          },
+          {
+            "clip": "walk",
+            "tick": 25,
+            "x": [
+              471.835030173355,
+              469.52490360790927,
+              458.986928932316,
+              453.7337643793173
+            ]
+          },
+          {
+            "clip": "walk",
+            "tick": 26,
+            "x": [
+              443.1641441341275,
+              434.51549548907457,
+              428.69160708696194,
+              422.90259226809553
+            ]
+          },
+          {
+            "clip": "walk",
+            "tick": 27,
+            "x": [
+              405.46580064500444,
+              404.61709215791956,
+              402.1669076560745,
+              400.9344353313513
+            ]
+          },
+          {
+            "clip": "sit-down",
+            "tick": 27,
+            "x": [
+              335
+            ]
+          }
+        ]
+      },
+      {
+        "branch": "early-release",
+        "status": "Won",
+        "controls": [
+          {
+            "id": "command-ask-court-recess",
+            "width": 374,
+            "height": 48,
+            "hit": true,
+            "visible": true
+          },
+          {
+            "id": "step-tick",
+            "width": 44,
+            "height": 44,
+            "hit": true,
+            "visible": true
+          },
+          {
+            "id": "step-tick",
+            "width": 44,
+            "height": 44,
+            "hit": true,
+            "visible": true
+          },
+          {
+            "id": "step-tick",
+            "width": 44,
+            "height": 44,
+            "hit": true,
+            "visible": true
+          },
+          {
+            "id": "step-tick",
+            "width": 44,
+            "height": 44,
+            "hit": true,
+            "visible": true
+          },
+          {
+            "id": "step-tick",
+            "width": 44,
+            "height": 44,
+            "hit": true,
+            "visible": true
+          },
+          {
+            "id": "step-tick",
+            "width": 44,
+            "height": 44,
+            "hit": true,
+            "visible": true
+          },
+          {
+            "id": "step-tick",
+            "width": 44,
+            "height": 44,
+            "hit": true,
+            "visible": true
+          },
+          {
+            "id": "command-offer-place-of-honour",
+            "width": 374,
+            "height": 48,
+            "hit": true,
+            "visible": true
+          },
+          {
+            "id": "step-tick",
+            "width": 44,
+            "height": 44,
+            "hit": true,
+            "visible": true
+          },
+          {
+            "id": "command-release-from-duty",
+            "width": 374,
+            "height": 48,
+            "hit": true,
+            "visible": true
+          },
+          {
+            "id": "step-tick",
+            "width": 44,
+            "height": 44,
+            "hit": true,
+            "visible": true
+          },
+          {
+            "id": "command-ask-court-recess",
+            "width": 374,
+            "height": 48,
+            "hit": true,
+            "visible": true
+          },
+          {
+            "id": "step-tick",
+            "width": 44,
+            "height": 44,
+            "hit": true,
+            "visible": true
+          },
+          {
+            "id": "step-tick",
+            "width": 44,
+            "height": 44,
+            "hit": true,
+            "visible": true
+          }
+        ],
+        "views": [
+          {
+            "stage": "opening",
+            "width": 390,
+            "height": 844,
+            "tick": 0,
+            "text": "大臣体力　1.00\n\n请国君问一句：要不要去廊下歇息？走一拍，听大臣回答。",
+            "duplicateRows": 0,
+            "meter": 1,
+            "rows": [],
+            "overflow": false,
+            "floor": 552.109375,
+            "background": {
+              "src": "/mods/gpt-image-2-pack/sideview/rooms/face-saving.png",
+              "width": 1536,
+              "height": 1024
+            },
+            "bench": {
+              "src": "/mods/gpt-image-2-pack/sideview/props/court-rest-bench.png",
+              "w": 288,
+              "h": 132,
+              "x": 335,
+              "left": -31.53125,
+              "right": 56.34375,
+              "paintedSeat": 514.5639204545455,
+              "paintedGround": 552.0841619318181
+            },
+            "actors": {
+              "minister": {
+                "head": "court-minister",
+                "outfit": "court-minister",
+                "feet": 552.09375,
+                "worldY": 300,
+                "worldX": 555,
+                "renderX": 555,
+                "posture": "standing",
+                "hipX": 305.9921875,
+                "visibleHead": true,
+                "parts": 10
+              },
+              "king": {
+                "head": "court-royal",
+                "outfit": "court-royal",
+                "feet": 552.09375,
+                "worldY": 300,
+                "worldX": 245,
+                "renderX": 245,
+                "posture": "standing",
+                "hipX": -107.7109375,
+                "visibleHead": false,
+                "parts": 10
+              }
+            }
+          },
+          {
+            "stage": "first-shade",
+            "width": 390,
+            "height": 844,
+            "tick": 7,
+            "text": "大臣体力　1.00\n\n把主礼席让给大臣，看看这份礼遇是否让他为难。\n\n第 7 刻 · 大臣到了廊下，坐定歇息。",
+            "duplicateRows": 0,
+            "meter": 1,
+            "rows": [
+              {
+                "text": "第 7 刻 · 大臣到了廊下，坐定歇息。",
+                "rect": {
+                  "x": 153,
+                  "y": 183.1875,
+                  "width": 218,
+                  "height": 19,
+                  "top": 183.1875,
+                  "right": 371,
+                  "bottom": 202.1875,
+                  "left": 153
+                }
+              }
+            ],
+            "overflow": false,
+            "floor": 487.8125,
+            "background": {
+              "src": "/mods/gpt-image-2-pack/sideview/rooms/face-saving.png",
+              "width": 1536,
+              "height": 1024
+            },
+            "bench": {
+              "src": "/mods/gpt-image-2-pack/sideview/props/court-rest-bench.png",
+              "w": 288,
+              "h": 132,
+              "x": 335,
+              "left": 209,
+              "right": 285.390625,
+              "paintedSeat": 455.17045454545456,
+              "paintedGround": 487.7986505681818,
+              "contact": {
+                "columns": 20,
+                "withinTwoPixels": 20,
+                "medianGap": -1
+              }
+            },
+            "actors": {
+              "minister": {
+                "head": "court-minister",
+                "outfit": "court-minister",
+                "feet": 487.796875,
+                "worldY": 300,
+                "worldX": 335,
+                "renderX": 335,
+                "posture": "sitting",
+                "hipX": 247.203125,
+                "visibleHead": true,
+                "parts": 10
+              },
+              "king": {
+                "head": "court-royal",
+                "outfit": "court-royal",
+                "feet": 487.796875,
+                "worldY": 300,
+                "worldX": 245,
+                "renderX": 245,
+                "posture": "standing",
+                "hipX": 142.78125,
+                "visibleHead": true,
+                "parts": 10
+              }
+            }
+          },
+          {
+            "stage": "honoured",
+            "width": 390,
+            "height": 844,
+            "tick": 8,
+            "text": "大臣体力　1.00\n\n可以再问他一次，也可以先准他退席，再问。\n\n第 7 刻 · 大臣到了廊下，坐定歇息。",
+            "duplicateRows": 0,
+            "meter": 1,
+            "rows": [
+              {
+                "text": "第 7 刻 · 大臣到了廊下，坐定歇息。",
+                "rect": {
+                  "x": 153,
+                  "y": 183.1875,
+                  "width": 218,
+                  "height": 19,
+                  "top": 183.1875,
+                  "right": 371,
+                  "bottom": 202.1875,
+                  "left": 153
+                }
+              }
+            ],
+            "overflow": false,
+            "floor": 487.8125,
+            "background": {
+              "src": "/mods/gpt-image-2-pack/sideview/rooms/face-saving.png",
+              "width": 1536,
+              "height": 1024
+            },
+            "bench": {
+              "src": "/mods/gpt-image-2-pack/sideview/props/court-rest-bench.png",
+              "w": 288,
+              "h": 132,
+              "x": 335,
+              "left": 209,
+              "right": 285.390625,
+              "paintedSeat": 455.17045454545456,
+              "paintedGround": 487.7986505681818
+            },
+            "actors": {
+              "minister": {
+                "head": "court-minister",
+                "outfit": "court-minister",
+                "feet": 487.796875,
+                "worldY": 300,
+                "worldX": 335,
+                "renderX": 335,
+                "posture": "sitting",
+                "hipX": 247.203125,
+                "visibleHead": true,
+                "parts": 10
+              },
+              "king": {
+                "head": "court-royal",
+                "outfit": "court-royal",
+                "feet": 487.796875,
+                "worldY": 300,
+                "worldX": 245,
+                "renderX": 245,
+                "posture": "standing",
+                "hipX": 142.78125,
+                "visibleHead": true,
+                "parts": 10
+              }
+            }
+          },
+          {
+            "stage": "released",
+            "width": 390,
+            "height": 844,
+            "tick": 9,
+            "text": "大臣体力　1.00\n\n已准退席。再问一次，听他现在怎么选。\n\n第 7 刻 · 大臣到了廊下，坐定歇息。",
+            "duplicateRows": 0,
+            "meter": 1,
+            "rows": [
+              {
+                "text": "第 7 刻 · 大臣到了廊下，坐定歇息。",
+                "rect": {
+                  "x": 153,
+                  "y": 165.1875,
+                  "width": 218,
+                  "height": 19,
+                  "top": 165.1875,
+                  "right": 371,
+                  "bottom": 184.1875,
+                  "left": 153
+                }
+              }
+            ],
+            "overflow": false,
+            "floor": 487.8125,
+            "background": {
+              "src": "/mods/gpt-image-2-pack/sideview/rooms/face-saving.png",
+              "width": 1536,
+              "height": 1024
+            },
+            "bench": {
+              "src": "/mods/gpt-image-2-pack/sideview/props/court-rest-bench.png",
+              "w": 288,
+              "h": 132,
+              "x": 335,
+              "left": 209,
+              "right": 285.390625,
+              "paintedSeat": 455.17045454545456,
+              "paintedGround": 487.7986505681818
+            },
+            "actors": {
+              "minister": {
+                "head": "court-minister",
+                "outfit": "court-minister",
+                "feet": 487.796875,
+                "worldY": 300,
+                "worldX": 335,
+                "renderX": 335,
+                "posture": "sitting",
+                "hipX": 247.203125,
+                "visibleHead": true,
+                "parts": 10
+              },
+              "king": {
+                "head": "court-royal",
+                "outfit": "court-royal",
+                "feet": 487.796875,
+                "worldY": 300,
+                "worldX": 245,
+                "renderX": 245,
+                "posture": "standing",
+                "hipX": 142.78125,
+                "visibleHead": true,
+                "parts": 10
+              }
+            }
+          },
+          {
+            "stage": "last-shade",
+            "width": 390,
+            "height": 844,
+            "tick": 11,
+            "text": "大臣体力　1.00\n\n第 7 刻 · 大臣到了廊下，坐定歇息。\n\n第 11 刻 · 大臣到了廊下，坐定歇息。\n\n这份记录里没有额外留仪，也没有留仪的体力支出。",
+            "heading": "不必再留，可以歇息了",
+            "duplicateRows": 0,
+            "meter": 1,
+            "rows": [
+              {
+                "text": "第 7 刻 · 大臣到了廊下，坐定歇息。",
+                "rect": {
+                  "x": 67,
+                  "y": 346.203125,
+                  "width": 256,
+                  "height": 22,
+                  "top": 346.203125,
+                  "right": 323,
+                  "bottom": 368.203125,
+                  "left": 67
+                }
+              },
+              {
+                "text": "第 11 刻 · 大臣到了廊下，坐定歇息。",
+                "rect": {
+                  "x": 67,
+                  "y": 371.390625,
+                  "width": 256,
+                  "height": 22,
+                  "top": 371.390625,
+                  "right": 323,
+                  "bottom": 393.390625,
+                  "left": 67
+                }
+              }
+            ],
+            "overflow": false,
+            "floor": 505.609375,
+            "background": {
+              "src": "/mods/gpt-image-2-pack/sideview/rooms/face-saving.png",
+              "width": 1536,
+              "height": 1024
+            },
+            "bench": {
+              "src": "/mods/gpt-image-2-pack/sideview/props/court-rest-bench.png",
+              "w": 288,
+              "h": 132,
+              "x": 335,
+              "left": 209.578125,
+              "right": 289.15625,
+              "paintedSeat": 471.6207386363636,
+              "paintedGround": 505.60298295454544,
+              "contact": {
+                "columns": 20,
+                "withinTwoPixels": 20,
+                "medianGap": -1
+              }
+            },
+            "actors": {
+              "minister": {
+                "head": "court-minister",
+                "outfit": "court-minister",
+                "feet": 505.59375,
+                "worldY": 300,
+                "worldX": 335,
+                "renderX": 335,
+                "posture": "sitting",
+                "hipX": 249.375,
+                "visibleHead": false,
+                "parts": 10
+              },
+              "king": {
+                "head": "court-royal",
+                "outfit": "court-royal",
+                "feet": 505.59375,
+                "worldY": 300,
+                "worldX": 245,
+                "renderX": 245,
+                "posture": "standing",
+                "hipX": 140.609375,
+                "visibleHead": false,
+                "parts": 10
+              }
+            }
+          }
+        ],
+        "gestures": [
+          {
+            "clip": "shade-rest",
+            "tick": 7,
+            "angles": [
+              "rotate(-55.0198deg)",
+              "rotate(-55.5501deg)",
+              "rotate(-56.7949deg)",
+              "rotate(-58.7216deg)",
+              "rotate(-61.3068deg)",
+              "rotate(-64.5324deg)",
+              "rotate(-68.336deg)",
+              "rotate(-72.6595deg)",
+              "rotate(-77.4073deg)",
+              "rotate(-82.5643deg)"
+            ]
+          },
+          {
+            "clip": "shade-rest",
+            "tick": 11,
+            "angles": [
+              "rotate(-55deg)",
+              "rotate(-55.01deg)",
+              "rotate(-55.157deg)",
+              "rotate(-55.7052deg)",
+              "rotate(-56.8771deg)",
+              "rotate(-58.6993deg)",
+              "rotate(-60.7709deg)",
+              "rotate(-62.8221deg)",
+              "rotate(-65.1366deg)",
+              "rotate(-67.7272deg)"
+            ]
+          }
+        ],
+        "travel": [
+          {
+            "clip": "walk",
+            "tick": 2,
+            "x": [
+              555,
+              554.5555555555555,
+              550.8666666666667,
+              547.1555555555556
+            ]
+          },
+          {
+            "clip": "walk",
+            "tick": 3,
+            "x": [
+              536.0444444444445,
+              530.3951553629976,
+              524.0634018084952,
+              517.7316482539928
+            ]
+          },
+          {
+            "clip": "walk",
+            "tick": 4,
+            "x": [
+              498.8122169743719,
+              497.84011971231297,
+              491.82751844702574,
+              485.85092078212944
+            ]
+          },
+          {
+            "clip": "walk",
+            "tick": 5,
+            "x": [
+              467.84912058665884,
+              464.09221447913336,
+              457.97803400836574,
+              451.82702112512374
+            ]
+          },
+          {
+            "clip": "walk",
+            "tick": 6,
+            "x": [
+              433.410814887872,
+              431.8762026933192,
+              426.27153212783344,
+              420.7335838309842
+            ]
+          },
+          {
+            "clip": "walk",
+            "tick": 7,
+            "x": [
+              398.48170724063266,
+              397.7668783287897,
+              395.24216349989234,
+              392.7022395455198
+            ]
+          },
+          {
+            "clip": "sit-down",
+            "tick": 7,
+            "x": [
+              335
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "status": "passed",
+  "finished": "2026-12-04T23:23:24.664Z"
+}
