@@ -14,6 +14,7 @@ vi.mock('../../hooks/useResponsiveLayout', () => ({ useResponsiveLayout: () => (
 import { ObjectiveHud } from './ObjectiveHud';
 import { BakeryBook } from './BakeryBook';
 import { CampRoll } from './CampRoll';
+import { CourtNote } from './CourtNote';
 
 function luminance(channels: number[]) {
   return channels.map(value => value / 255).map(value => value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4)
@@ -23,6 +24,20 @@ function luminance(channels: number[]) {
 afterEach(async () => { cleanup(); await i18n.changeLanguage('zh-CN'); });
 
 describe('Light objective card', () => {
+  it('shows minister stamina and only the interval actually paid, not a cost for an early release', async () => {
+    await i18n.changeLanguage('en');
+    const answer = { autonomous: false, action_id: 'rest', action_schema_id: 'it:concept/rest-in-shade', executed_at: 12, physical_outcome: { type: 'Choice' },
+      stimulus: { observation_schema_id: 'it:concept/court-recess', emitter_id: 'king', presented_at: 11, presentation_count: 1 } };
+    const world = (paid: boolean) => ({ progress: { objectives: [] }, characters: { minister: { mind_graph: {
+      nodes: { stamina: { schema_id: 'it:concept/stamina', value: paid ? .8 : 1 } },
+      action_episodes: [answer, ...(paid ? [{ ...answer, action_id: 'stay', executed_at: 13, action_schema_id: 'it:concept/keep-ceremony', choice_cost: { resource_schema_id: 'it:concept/stamina', before: 1, after: .8 } }] : [])],
+    } } } }) as unknown as WorldState;
+    const view = render(<CourtNote world={world(false)} closing />);
+    expect(screen.queryByTestId('court-cost')).toBeNull();
+    expect(screen.getByTestId('court-stamina').textContent).toContain('1.00');
+    view.rerender(<CourtNote world={world(true)} closing />);
+    expect(screen.getByTestId('court-cost').textContent).toContain('1.00 → 0.80 (−0.20)');
+  });
   it('attributes a prompted (not self-initiated) answer to its neutral question and recorded sources', async () => {
     await i18n.changeLanguage('en');
     const receipt = { autonomous: false, action_schema_id: 'it:concept/rebel', executed_at: 12, physical_outcome: { type: 'Choice' },

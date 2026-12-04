@@ -1,0 +1,24 @@
+{
+  "image": "/mods/gpt-image-2-pack/sideview/props/court-rest-bench.png",
+  "width": 288,
+  "height": 132,
+  "seatY": 4,
+  "groundY": 127,
+  "generator": "proxy-imagegen",
+  "model": "gpt-image-2",
+  "promptFile": "docs/art/court-bench-prompt.md",
+  "source": {
+    "file": "docs/art/source/gpt-image-2-pack/court-rest-bench.png",
+    "width": 1858,
+    "height": 846,
+    "sha256": "68903c70f058622b4d74fdb6f7db13051243140cb4b8b9062f961e56242b4dd7"
+  },
+  "processing": "Largest connected alpha silhouette; tight crop; premultiplied bilinear fit to compact single-person proportions; 3px transparent padding. No color keying or painted geometry.",
+  "sourceBounds": {
+    "left": 124,
+    "top": 287,
+    "right": 1731,
+    "bottom": 648
+  },
+  "sha256": "47bfbcaaed621cfba8be42f3ed2c7d712015516cf87a05f5e1cb45b691c71578"
+}

@@ -23,6 +23,27 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.useRealTimers(); });
 
 describe('continuous multi-room scene', () => {
+  it('keeps the court rest bench on the shade marker floor, independent of the minister', () => {
+    const world=makeWorld(); world.level_id='face-saving';
+    world.characters={king:person('king',100),minister:person('minister',335)};
+    world.character_rooms={king:'lab',minister:'lab'};
+    world.items={'shaded-walk':{id:'shaded-walk',schema_type:'schema:Place',label:'shade',position:{x:335,y:267},abstract_type:null,owner_id:null,quantity:0,unit_price:0}};
+    world.item_rooms={'shaded-walk':'lab'};
+    gameStore.setState({worldState:world,currentLevelId:'face-saving',selectedActorId:'king',selectedTargetId:'minister'});
+    render(<GameScene width={1000} height={800}/>);
+    const bench=screen.getByTestId('scene-court-rest-bench');
+    expect(bench.getAttribute('data-world-x')).toBe('335'); expect(bench.getAttribute('data-world-y')).toBe('300');
+    expect(bench.style.pointerEvents).toBe('none');
+    expect(Number(bench.getAttribute('data-seat-y'))).toBeLessThan(Number(bench.getAttribute('data-ground-y')));
+    const moved=structuredClone(world); moved.characters.minister.position.x=555;
+    act(()=>gameStore.setState({worldState:moved}));
+    expect(screen.getByTestId('scene-court-rest-bench').getAttribute('data-world-x')).toBe('335');
+    const elsewhere=structuredClone(moved); elsewhere.character_rooms={king:'pantry',minister:'pantry'};
+    act(()=>gameStore.setState({worldState:elsewhere}));
+    expect(screen.queryByTestId('scene-court-rest-bench')).toBeNull();
+    act(()=>gameStore.setState({worldState:{...world,level_id:'pavlov'},currentLevelId:'pavlov'}));
+    expect(screen.queryByTestId('scene-court-rest-bench')).toBeNull();
+  });
   it('follows the dreamer across the real return, without observing or changing actor on arrival', async () => {
     const world = makeWorld(), dreamer = 'trapped-person', caller = 'illusionist';
     world.level_id = 'illusion-trap';

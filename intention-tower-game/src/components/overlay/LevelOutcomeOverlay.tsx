@@ -15,6 +15,7 @@ import { episodeFeedback, presentEvent, waveObservationEnded } from '../hud/even
 import { WaveGestureOutcome } from './WaveGestureOutcome';
 import { BakeryBook } from '../hud/BakeryBook';
 import { CampRoll } from '../hud/CampRoll';
+import { CourtNote } from '../hud/CourtNote';
 
 /** Terminal level result. It deliberately cannot be dismissed into a frozen game. */
 export const LevelOutcomeOverlay: React.FC = () => {
@@ -26,6 +27,7 @@ export const LevelOutcomeOverlay: React.FC = () => {
   const reset = useGameState((state) => state.reset);
   const status = worldState?.progress.status ?? 'InProgress';
   const observationEnded = status === 'Lost' && waveObservationEnded(currentLevelId, worldState?.progress.outcome_label);
+  const courtEnded = status === 'Won' && currentLevelId === 'face-saving' && worldState?.progress.objectives.some(o => o.objective_id === 'court-final-recess' && o.completed);
   const campChoiceChanged = currentLevelId === 'chen-sheng-uprising' && status === 'Won' &&
     worldState?.progress.objectives.some(o => o.objective_id === 'camp-changed-choice' && o.completed);
   const receipts = !worldState || status === 'InProgress' ? [] : Object.values(worldState.characters).flatMap(character => {
@@ -81,7 +83,7 @@ export const LevelOutcomeOverlay: React.FC = () => {
           : observationEnded ? <VisibilityOutlinedIcon sx={{ color: '#54707d', fontSize: 34 }} /> : <ErrorOutlineIcon sx={{ color: '#ef5350', fontSize: 34 }} />}
         <Box>
           <Typography sx={{ fontSize: 20, fontWeight: 800 }}>
-            {t(campChoiceChanged ? 'camp.conclusion' : observationEnded ? 'wave.observationComplete' : status === 'Won' ? 'outcome.won' : 'outcome.lost')}
+            {t(courtEnded ? 'court.conclusion' : campChoiceChanged ? 'camp.conclusion' : observationEnded ? 'wave.observationComplete' : status === 'Won' ? 'outcome.won' : 'outcome.lost')}
           </Typography>
           <Typography sx={{ fontSize: 11, color: '#8d93aa' }}>
             {translateLabel(worldState?.level_label ?? currentLevelId ?? '')} · T{worldState?.progress.completed_at_tick ?? worldState?.tick ?? 0}
@@ -89,13 +91,14 @@ export const LevelOutcomeOverlay: React.FC = () => {
         </Box>
       </DialogTitle>
       <DialogContent>
+        {courtEnded && worldState && <CourtNote world={worldState} closing />}
         {worldState && currentLevelId === 'chen-sheng-uprising' && <CampRoll world={worldState} closing />}
         {worldState && currentLevelId === 'crowd' && <BakeryBook world={worldState} />}
         {worldState && currentLevelId === 'the-wave' && status !== 'InProgress' && <WaveGestureOutcome world={worldState} />}
         {receipts.map(receipt => <Typography key={receipt.id} data-testid="outcome-body-receipt" sx={{ fontSize: 14, color: '#355b43', fontWeight: 700, mb: 1 }}>{receipt.text}</Typography>)}
         <Typography sx={{ fontSize: 13, color: '#6f7179', lineHeight: 1.7 }}>
           {status === 'Won'
-            ? t(campChoiceChanged ? 'camp.conclusionNote' : 'outcome.wonDescription')
+            ? t(courtEnded ? 'court.conclusionNote' : campChoiceChanged ? 'camp.conclusionNote' : 'outcome.wonDescription')
             : (translateLabel(worldState?.progress.outcome_label ?? '') || t('outcome.lostDescription'))}
         </Typography>
       </DialogContent>

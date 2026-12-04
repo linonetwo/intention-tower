@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { WorldCharacter } from '../../types/backend';
 import type { CharacterSpriteAsset } from '../../store/useModAssets';
@@ -7,15 +7,16 @@ import { CharacterRig, useReducedMotion } from './CharacterRig';
 import type { SceneMotion } from '../../animation/motion';
 import { locomotion, useSceneMotion } from './sceneMotionPlayer';
 
-export function WorldCharacterSprite({ character, asset, revision, x, ground, scale, worldScale = 1, motion, selected, targeted, onSelect, posture = 'standing', readOnly = false }: {
+export function WorldCharacterSprite({ character, asset, revision, x, ground, scale, worldScale = 1, motion, selected, targeted, onSelect, onRenderX, posture = 'standing', readOnly = false }: {
   character: WorldCharacter; asset?: CharacterSpriteAsset; revision: number; x: number; ground: number;
   scale: number; selected: boolean; targeted: boolean; onSelect: (event: React.MouseEvent) => void;
   posture?: 'standing' | 'sitting'; readOnly?: boolean;
-  worldScale?: number; motion?: SceneMotion;
+  worldScale?: number; motion?: SceneMotion; onRenderX?: (x: number) => void;
 }) {
   const { t } = useTranslation();
   const reducedMotion = useReducedMotion();
   const frame = useSceneMotion(motion, character.position, posture === 'sitting', asset?.facing ?? 'right', reducedMotion);
+  useLayoutEffect(() => { onRenderX?.(frame.position.x); }, [onRenderX, frame.position.x]);
   const { facing } = frame;
   const moving = locomotion(frame.clip);
   const [failed, setFailed] = useState(false);

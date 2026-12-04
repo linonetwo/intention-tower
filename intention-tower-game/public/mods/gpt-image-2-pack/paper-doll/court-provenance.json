@@ -1,0 +1,300 @@
+{
+  "version": 1,
+  "generator": "proxy-imagegen",
+  "model": "gpt-image-2",
+  "promptFile": "docs/art/court-paper-doll-prompt.md",
+  "source": {
+    "file": "docs/art/source/gpt-image-2-pack/paper-doll/court-v1.png",
+    "size": [
+      1254,
+      1254
+    ],
+    "sha256": "10aa3708a89e311de2b2516e994eddd292ea5a4ea37486fed57ebe1f54c558d9"
+  },
+  "pixelRatio": 3,
+  "runtimeSizes": {
+    "head": [
+      56,
+      56
+    ],
+    "torso": [
+      60,
+      72
+    ],
+    "upperArm": [
+      18,
+      39
+    ],
+    "forearm": [
+      18,
+      39
+    ],
+    "thigh": [
+      22,
+      46
+    ],
+    "shin": [
+      22,
+      50
+    ]
+  },
+  "processing": "Reviewed configured six-row cells; largest alpha component; antialiased premultiplied resize with 3px padding; heads retain aspect. Existing humanoid-v1 joints unchanged.",
+  "characters": {
+    "king": "court-royal",
+    "minister": "court-minister"
+  },
+  "parts": [
+    {
+      "id": "court-royal-head",
+      "type": "head",
+      "size": [
+        168,
+        168
+      ],
+      "sourceCell": [
+        0,
+        0,
+        627,
+        235
+      ],
+      "alphaBounds": {
+        "left": 241,
+        "top": 4,
+        "right": 417,
+        "bottom": 223
+      },
+      "sha256": "2d5b470fab49c495c6663bae37397766607d95164e64d20aca800d624c5c89f9"
+    },
+    {
+      "id": "court-royal-torso",
+      "type": "torso",
+      "size": [
+        180,
+        216
+      ],
+      "sourceCell": [
+        0,
+        235,
+        627,
+        270
+      ],
+      "alphaBounds": {
+        "left": 239,
+        "top": 9,
+        "right": 413,
+        "bottom": 269
+      },
+      "sha256": "5bcc35caf1096c16c1ed91d7991c2f95c9e7c5537944d4fb7518fc6a1eb003d3"
+    },
+    {
+      "id": "court-royal-upperArm",
+      "type": "upperArm",
+      "size": [
+        54,
+        117
+      ],
+      "sourceCell": [
+        0,
+        505,
+        627,
+        187
+      ],
+      "alphaBounds": {
+        "left": 270,
+        "top": 21,
+        "right": 364,
+        "bottom": 185
+      },
+      "sha256": "34ecb3fb75259af1f23289ca765452354314f92cb505bde1e2d2120607eb3a5a"
+    },
+    {
+      "id": "court-royal-forearm",
+      "type": "forearm",
+      "size": [
+        54,
+        117
+      ],
+      "sourceCell": [
+        0,
+        692,
+        627,
+        201
+      ],
+      "alphaBounds": {
+        "left": 272,
+        "top": 31,
+        "right": 370,
+        "bottom": 200
+      },
+      "sha256": "ef49fcb9ccbe6bf16d04e027ac590d70ccbb2627b688c4420d62abe89af10ad5"
+    },
+    {
+      "id": "court-royal-thigh",
+      "type": "thigh",
+      "size": [
+        66,
+        138
+      ],
+      "sourceCell": [
+        0,
+        893,
+        627,
+        170
+      ],
+      "alphaBounds": {
+        "left": 264,
+        "top": 29,
+        "right": 386,
+        "bottom": 169
+      },
+      "sha256": "a6a03d74ef0a24af6024cbb32c7b1a970e41547f5fcd24e145ea5bdc864eae40"
+    },
+    {
+      "id": "court-royal-shin",
+      "type": "shin",
+      "size": [
+        66,
+        150
+      ],
+      "sourceCell": [
+        0,
+        1063,
+        627,
+        191
+      ],
+      "alphaBounds": {
+        "left": 268,
+        "top": 34,
+        "right": 397,
+        "bottom": 183
+      },
+      "sha256": "40191f06c194c51e725724ece24144f38e293e034150a7ccbd0a74270f1e645d"
+    },
+    {
+      "id": "court-minister-head",
+      "type": "head",
+      "size": [
+        168,
+        168
+      ],
+      "sourceCell": [
+        627,
+        0,
+        627,
+        235
+      ],
+      "alphaBounds": {
+        "left": 232,
+        "top": 0,
+        "right": 386,
+        "bottom": 234
+      },
+      "sha256": "6ae276cb7b1f8f982c417e3b6dd2ca2a1b3c00962a94e71147f31a3891781cb2"
+    },
+    {
+      "id": "court-minister-torso",
+      "type": "torso",
+      "size": [
+        180,
+        216
+      ],
+      "sourceCell": [
+        627,
+        235,
+        627,
+        270
+      ],
+      "alphaBounds": {
+        "left": 215,
+        "top": 7,
+        "right": 384,
+        "bottom": 269
+      },
+      "sha256": "f2b6b5d6897a5589cb4ce3bd4fae9270d3f3133b1661d01bef83ab2f3897de42"
+    },
+    {
+      "id": "court-minister-upperArm",
+      "type": "upperArm",
+      "size": [
+        54,
+        117
+      ],
+      "sourceCell": [
+        627,
+        505,
+        627,
+        187
+      ],
+      "alphaBounds": {
+        "left": 250,
+        "top": 23,
+        "right": 342,
+        "bottom": 186
+      },
+      "sha256": "5a67d88bc5e6d503f35035834d4b5503d773768f3821ca9842a783691fece123"
+    },
+    {
+      "id": "court-minister-forearm",
+      "type": "forearm",
+      "size": [
+        54,
+        117
+      ],
+      "sourceCell": [
+        627,
+        692,
+        627,
+        201
+      ],
+      "alphaBounds": {
+        "left": 252,
+        "top": 30,
+        "right": 346,
+        "bottom": 200
+      },
+      "sha256": "3484649b47d2bbcc08d0b96fd86af268e1d9a4e3c295235734833e7bdea41e8b"
+    },
+    {
+      "id": "court-minister-thigh",
+      "type": "thigh",
+      "size": [
+        66,
+        138
+      ],
+      "sourceCell": [
+        627,
+        893,
+        627,
+        170
+      ],
+      "alphaBounds": {
+        "left": 237,
+        "top": 29,
+        "right": 363,
+        "bottom": 169
+      },
+      "sha256": "cddc9aacca4359d1b3883de78d7fc300d7743544b2164153d659b33dfe532015"
+    },
+    {
+      "id": "court-minister-shin",
+      "type": "shin",
+      "size": [
+        66,
+        150
+      ],
+      "sourceCell": [
+        627,
+        1063,
+        627,
+        191
+      ],
+      "alphaBounds": {
+        "left": 249,
+        "top": 34,
+        "right": 368,
+        "bottom": 184
+      },
+      "sha256": "3b6ad6eaad493d21c057a8a9cb23b9eb4d4ff74c7f683c09055c59664863c7ee"
+    }
+  ]
+}
