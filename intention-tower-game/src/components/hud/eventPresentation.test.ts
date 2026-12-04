@@ -137,5 +137,6 @@ describe('human-readable event presentation', () => {
     await i18n.changeLanguage('en');
     expect(presentEvent({ NodeDeactivated: { character_id: 'dog', instance_id: 'bell' } }, world).text).toContain('Dormant');
     expect(presentEvent({ LevelWon: { level_id: 'pavlov', tick: 72 } }, world).text).toBe('Level complete');
+    expect(presentEvent({ LevelLost: { level_id: 'the-wave', tick: 59, reason: 'level.the-wave.failure.observation-window-ended' } }, world).text).toBe('Observation complete');
   });
 });

@@ -368,6 +368,8 @@ struct CommandDefJson {
 
 #[derive(Deserialize, Debug)]
 struct PreconditionJson {
+    #[serde(rename = "groupId")]
+    group_id: Option<String>,
     #[serde(rename = "objectiveId")]
     objective_id: Option<String>,
     #[serde(rename = "type")]
@@ -387,6 +389,8 @@ struct PreconditionJson {
 
 #[derive(Deserialize, Debug)]
 struct EffectJson {
+    #[serde(rename = "groupId")]
+    group_id: Option<String>,
     #[serde(rename = "fromItemId")]
     from_item_id: Option<String>,
     #[serde(rename = "toItemId")]
@@ -634,6 +638,10 @@ pub fn load_level_from_path(level_dir: &std::path::Path) -> Result<WorldState, L
 fn validate_exclusion_conditions(level: &LevelJson) -> Result<(), LoadError> {
     fn valid(condition: &LevelCondition) -> bool {
         match condition {
+            LevelCondition::TicksAfterGroupDismissal { group_id, min_ticks } =>
+                !group_id.trim().is_empty() && *min_ticks > 0,
+            LevelCondition::KeptGroupGesture { character_id, group_id, action_schema_id } =>
+                [character_id, group_id, action_schema_id].iter().all(|id| !id.trim().is_empty()),
             LevelCondition::StableActionChoice { character_id, stimulus_schema_id, initial_action_schema_id, chosen_action_schema_id, min_count } =>
                 *min_count > 0 && initial_action_schema_id != chosen_action_schema_id
                     && [character_id, stimulus_schema_id, initial_action_schema_id, chosen_action_schema_id]
@@ -888,6 +896,21 @@ fn parse_mind_graph(char_id: &str, mg: &MindGraphJson) -> Result<MindGraph, Load
             return Err(LoadError::InvalidAction(format!(
                 "character '{}', node '{}': graphDriven requires a voluntary cue-gated action without another physical effect",
                 char_id, node_json.instance_id)));
+        }
+        if let Some(action) = &node_json.action {
+            if let Some(ActionPhysicalEffect::KeepGroupGesture {
+                group_id, identity_schema_id, minimum_social_weight, minimum_need_value
+            }) = &action.physical_effect {
+                if action.instruction_cue.is_some() || action.innate == Some(true)
+                    || group_id.trim().is_empty() || identity_schema_id.trim().is_empty()
+                    || [*minimum_social_weight, *minimum_need_value].iter()
+                        .any(|v| !(0.0 < *v && *v <= 1.0))
+                {
+                    return Err(LoadError::InvalidAction(format!(
+                        "character '{char_id}', node '{}': invalid uncued voluntary KeepGroupGesture",
+                        node_json.instance_id)));
+                }
+            }
         }
         if let Some(ActionPhysicalEffect::SocialExclusion {
             group_id,
@@ -1185,6 +1208,9 @@ fn parse_command_defs(cmd_json: &CommandsJson) -> Result<Vec<CommandDef>, LoadEr
 
 fn parse_precondition(p: &PreconditionJson) -> Option<Precondition> {
     match p.type_.as_str() {
+        "GroupNotDismissed" => Some(Precondition::GroupNotDismissed {
+            group_id: p.group_id.clone().filter(|id| !id.trim().is_empty())?,
+        }),
         "ActorIs" | "TargetIs" => {
             let character_ids = p.character_ids.clone()?;
             if character_ids.is_empty() || character_ids.iter().any(|id| id.is_empty()) {
@@ -1261,6 +1287,9 @@ fn parse_effect(e: &EffectJson) -> Option<CommandEffect> {
         }
     }
     match e.type_.as_str() {
+        "DismissGroup" => Some(CommandEffect::DismissGroup {
+            group_id: e.group_id.clone().filter(|id| !id.trim().is_empty())?,
+        }),
         "EraseBoardPiece" => Some(CommandEffect::EraseBoardPiece { action_schema_id: e.schema_id.clone()? }),
         "EnterLayer" => Some(CommandEffect::EnterLayer),
         "ExitLayer" => Some(CommandEffect::ExitLayer),

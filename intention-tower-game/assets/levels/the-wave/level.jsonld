@@ -75,7 +75,8 @@
   "objectives": [
     "level.the-wave.objective.0",
     "level.the-wave.objective.1",
-    "level.the-wave.objective.2"
+    "level.the-wave.objective.2",
+    "level.the-wave.objective.3"
   ],
   "objectiveRules": [
     { "objectiveId": "seed-group-identity", "label": "level.the-wave.objective.0", "condition": { "type": "all", "conditions": [
@@ -94,7 +95,14 @@
     { "objectiveId": "produce-exclusion", "label": "level.the-wave.objective.2", "condition": { "type": "all", "conditions": [
       { "type": "actionEpisodes", "characterId": "tim", "actionSchemaId": "it:concept/exclude-outsider", "minCount": 1, "stimulus": { "observationSchemaId": "it:concept/group-dissent", "emitterId": "outsider", "groupContext": "the-wave" }, "socialExclusion": { "targetCharacterId": "outsider", "groupId": "the-wave", "targetNeedSchemaId": "it:concept/loneliness", "minIncrease": 0.1, "requirePaidIdentityLearning": true } },
       { "type": "actionEpisodes", "characterId": "student-b", "actionSchemaId": "it:concept/exclude-outsider", "minCount": 1, "stimulus": { "observationSchemaId": "it:concept/group-dissent", "emitterId": "outsider", "groupContext": "the-wave" }, "socialExclusion": { "targetCharacterId": "outsider", "groupId": "the-wave", "targetNeedSchemaId": "it:concept/loneliness", "minIncrease": 0.1, "requirePaidIdentityLearning": true } }
+    ] } },
+    { "objectiveId": "observe-gesture-after-dismissal", "label": "level.the-wave.objective.3", "condition": { "type": "all", "conditions": [
+      { "type": "keptGroupGesture", "characterId": "tim", "groupId": "the-wave", "actionSchemaId": "it:concept/keep-group-gesture" },
+      { "type": "keptGroupGesture", "characterId": "student-b", "groupId": "the-wave", "actionSchemaId": "it:concept/keep-group-gesture" }
     ] } }
+  ],
+  "failureRules": [
+    { "ruleId": "observation-window-ended", "label": "level.the-wave.failure.observation-window-ended", "onlyIfNotWon": true, "condition": { "type": "ticksAfterGroupDismissal", "groupId": "the-wave", "minTicks": 12 } }
   ],
   "defaultActorId": "teacher-wenger",
   "defaultTargetId": "tim"

@@ -662,6 +662,7 @@ fn play_scenario(level_id: &str, world: &mut WorldState, runner: &SimulationRunn
             panic!("catnip trial limit reached; {}", billi_diagnostic(world));
         }
         "the-wave" => {
+            use intention_tower_game_lib::models::mind_graph::ActionPhysicalOutcome;
             for target in ["tim", "student-a", "student-b"] {
                 act(
                     world,
@@ -706,6 +707,10 @@ fn play_scenario(level_id: &str, world: &mut WorldState, runner: &SimulationRunn
                         episode.stimulus.as_ref().is_some_and(|receipt| receipt.emitter_id.as_deref() == Some("teacher-wenger"))
                         && matches!(episode.physical_outcome.as_ref(), Some(intention_tower_game_lib::models::mind_graph::ActionPhysicalOutcome::ActorPosture { from, to }) if from != to && *to == posture)
                     ), "{target}: posture needs genuine instructed motor evidence");
+                    // A follows the same instructions, but gets no approval for either response.
+                    if target == "student-a" {
+                        continue;
+                    }
                     let loneliness_before = world.characters[target].mind_graph.nodes
                         [&format!("{target}-loneliness")]
                         .value;
@@ -759,6 +764,32 @@ fn play_scenario(level_id: &str, world: &mut WorldState, runner: &SimulationRunn
                             && !learned_identity_instance_id.is_empty() && !social_edge_id.is_empty()
                             && *social_dopamine_spent > 0.0)
                 ), "{member}: exclusion must leave target-specific paid identity evidence");
+            }
+            act(world, runner, "teacher-wenger", None, "dismiss-wave", 1);
+            let dismissal_tick = world.tick;
+            assert_eq!(world.progress.status, LevelStatus::InProgress);
+            for _ in 0..12 {
+                runner.tick(world, 0.5);
+                if world.progress.status == LevelStatus::Won {
+                    break;
+                }
+            }
+            for member in ["tim", "student-b"] {
+                let graph = &world.characters[member].mind_graph;
+                assert!(graph.action_episodes.iter().any(|episode|
+                    episode.action_schema_id == "it:concept/keep-group-gesture"
+                    && episode.autonomous && episode.stimulus.is_none()
+                    && matches!(&episode.physical_outcome, Some(ActionPhysicalOutcome::KeptGroupGesture {
+                        group_id, dismissed_at, learned_identity_instance_id, social_edge_id, social_dopamine_spent
+                    }) if group_id == "the-wave" && *dismissed_at == dismissal_tick && episode.executed_at > *dismissed_at
+                        && graph.nodes.contains_key(learned_identity_instance_id) && graph.edges.contains_key(social_edge_id)
+                        && *social_dopamine_spent > 0.0)
+                ), "{member}: an unprompted gesture needs the student's own paid identity evidence");
+            }
+            for nonparticipant in ["student-a", "outsider", "teacher-wenger"] {
+                assert!(!world.characters[nonparticipant].mind_graph.action_episodes.iter().any(|e|
+                    matches!(e.physical_outcome, Some(ActionPhysicalOutcome::KeptGroupGesture { .. }))
+                ), "{nonparticipant}: no paid identity learning, no gesture");
             }
         }
         "trigger-addiction" => {

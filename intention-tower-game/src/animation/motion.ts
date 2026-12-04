@@ -1,6 +1,6 @@
 import type { CharacterPosture, WorldEvent, WorldState } from '../types/backend';
 
-export type MotionClip = 'idle' | 'walk' | 'sit-down' | 'stand-up' | 'stairs' | 'climb' | 'observe' | 'interact' | 'read' | 'game' | 'speak' | 'offer' | 'eat' | 'drink' | 'vomit' | 'work' | 'celebrate' | 'recoil';
+export type MotionClip = 'idle' | 'walk' | 'sit-down' | 'stand-up' | 'stairs' | 'climb' | 'observe' | 'interact' | 'read' | 'game' | 'speak' | 'offer' | 'eat' | 'drink' | 'vomit' | 'work' | 'celebrate' | 'recoil' | 'hand-to-heart';
 export interface MotionPoint { x: number; y: number }
 export interface SceneMotion {
   sequence: number;
@@ -53,7 +53,7 @@ actions('recoil', 'give-up break-free suicide-attempt vomit refuse-water');
 actions('eat', 'eat eat-dry-food');
 actions('drink', 'drink');
 
-const durations: Partial<Record<MotionClip, number>> = { 'sit-down': 350, 'stand-up': 350, observe: 700, interact: 650, read: 1150, game: 950, speak: 800, offer: 800, eat: 900, drink: 900, vomit: 1400, work: 1000, celebrate: 650, recoil: 500 };
+const durations: Partial<Record<MotionClip, number>> = { 'sit-down': 350, 'stand-up': 350, observe: 700, interact: 650, read: 1150, game: 950, speak: 800, offer: 800, eat: 900, drink: 900, vomit: 1400, work: 1000, celebrate: 650, recoil: 500, 'hand-to-heart': 1350 };
 
 /** Pure presentation reduction: snapshots remain authoritative; only this response's events execute. */
 export function deriveSceneMotions(before: WorldState | null, after: WorldState, events: WorldEvent[], previous: Record<string, SceneMotion>, now: number, options: AcceptWorldOptions = {}): Record<string, SceneMotion> {
@@ -77,7 +77,11 @@ export function deriveSceneMotions(before: WorldState | null, after: WorldState,
     result[id] = { sequence: (previous[id]?.sequence ?? 0) + 1, clip, startedAt: now, durationMs: durations[clip] ?? Math.max(180, Math.hypot(to.x - from.x, to.y - from.y) * 4), from: { ...from }, to: { ...to }, fromPosture: before.character_postures?.[id] ?? 'standing', toPosture: after.character_postures?.[id] ?? 'standing', facing: delta < 0 ? 'left' : delta > 0 ? 'right' : prior?.facing ?? 'right' };
   };
   for (const event of events) {
-    if ('CommandExecuted' in event) {
+    if ('GroupGestureKept' in event) {
+      emit(event.GroupGestureKept.character_id, 'hand-to-heart', null, 4);
+    } else if ('GroupDismissed' in event) {
+      emit(event.GroupDismissed.actor_id, 'speak');
+    } else if ('CommandExecuted' in event) {
       const { actor_id, command_id, target_id } = event.CommandExecuted;
       const clip = commandClips[command_id];
       if (clip) emit(actor_id, clip, target_id);

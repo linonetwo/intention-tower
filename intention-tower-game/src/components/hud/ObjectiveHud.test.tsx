@@ -21,6 +21,19 @@ function luminance(channels: number[]) {
 afterEach(async () => { cleanup(); await i18n.changeLanguage('zh-CN'); });
 
 describe('Light objective card', () => {
+  it('shows the remaining observation ticks only after a recorded dismissal', () => {
+    const original = fixture.state.worldState;
+    try {
+      const world: WorldState = { ...original, level_id: 'the-wave', tick: 52, progress: { ...original.progress, status: 'InProgress',
+        failure_rules: [{ rule_id: 'observation-window-ended', label: '', condition: { type: 'ticksAfterGroupDismissal', groupId: 'the-wave', minTicks: 12 } }] } };
+      fixture.state.worldState = world;
+      const view = render(<ObjectiveHud />);
+      expect(screen.queryByTestId('wave-observation-remaining')).toBeNull();
+      fixture.state.worldState = { ...world, dismissed_groups: { 'the-wave': 47 } };
+      view.rerender(<ObjectiveHud />);
+      expect(screen.getByTestId('wave-observation-remaining').textContent).toContain('7');
+    } finally { fixture.state.worldState = original; }
+  });
   it.each(['pending', 'done'])('keeps %s text readable over the translucent cream card', (id) => {
     render(<ObjectiveHud />);
     fireEvent.click(screen.getByLabelText(i18n.t('objective.toggle')));

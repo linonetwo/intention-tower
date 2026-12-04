@@ -35,7 +35,7 @@ describe('shared humanoid-v1 authored rig', () => {
     expect(sampleCharacterPose('sit-down', 1, 0).hip).toEqual(sitting.hip);
     expect(sampleCharacterPose('stand-up', 1, 0).hip).toEqual(standing.hip);
     expect(sampleCharacterPose('sit-down', .5, 0).leftLeg.lower).toBeGreaterThan(standing.leftLeg.lower);
-    for (const clip of ['observe', 'interact', 'speak', 'offer', 'eat', 'drink', 'work', 'celebrate', 'recoil'] as const) {
+    for (const clip of ['observe', 'interact', 'speak', 'offer', 'eat', 'drink', 'work', 'celebrate', 'recoil', 'hand-to-heart'] as const) {
       const active = sampleCharacterPose(clip, .4, 0);
       expect(active.leftArm).not.toEqual(standing.leftArm);
       expect(limbEndpoint(active.hip, active.leftLeg, 46, 50).y).toBeCloseTo(240);
@@ -45,6 +45,11 @@ describe('shared humanoid-v1 authored rig', () => {
     expect(sampleCharacterPose('stairs', .5, 1).torso).toBeLessThan(0);
     for (const seat of [0, 1]) {
       const rest = sampleCharacterPose('idle', 0, 0, seat);
+      const kept = sampleCharacterPose('hand-to-heart', .5, 0, seat);
+      const palm = limbEndpoint(kept.hip, kept.leftArm, 39, 39);
+      expect(Math.abs(palm.x - kept.hip.x)).toBeLessThan(8);
+      expect(palm.y - kept.hip.y).toBeLessThan(-48);
+      expect(kept.rightArm).toEqual(rest.rightArm);
       const hand = (clip: 'read' | 'game', p: number, side: 'leftArm' | 'rightArm') => {
         const pose = sampleCharacterPose(clip, p, 0, seat);
         return limbEndpoint(pose.hip, pose[side], 39, 39);

@@ -66,6 +66,8 @@ pub enum WorldEvent {
         to_x: f64,
         to_y: f64,
     },
+    GroupDismissed { actor_id: String, group_id: String, dismissed_at: u64 },
+    GroupGestureKept { character_id: String, group_id: String },
     SocialGroupUpdated {
         group_id: String,
         member_count: u32,

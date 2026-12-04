@@ -208,6 +208,32 @@ pub(crate) fn apply_effect(
     let event_count = state.pending_events.len();
     let mut outcome = EffectOutcome::NoOp;
     match effect {
+        CommandEffect::DismissGroup { group_id } => {
+            if state.dismissed_groups.contains_key(group_id) {
+                return EffectOutcome::Rejected("group_already_dismissed");
+            }
+            state.dismissed_groups.insert(group_id.clone(), state.tick);
+            for character in state.characters.values_mut() {
+                // End the sensory presentation, preserving learned percepts, edges and receipts.
+                for n in character.mind_graph.nodes.values_mut().filter(|n| {
+                    n.observation.as_ref().is_some_and(|o| o.group_context.as_ref() == Some(group_id))
+                }) {
+                    if n.active {
+                        state.pending_events.push(WorldEvent::NodeDeactivated {
+                            character_id: character.id.clone(), instance_id: n.instance_id.clone(),
+                        });
+                    }
+                    n.active = false;
+                    n.attended = false;
+                    n.value = 0.0;
+                    n.ttl = None;
+                }
+            }
+            state.pending_events.push(WorldEvent::GroupDismissed {
+                actor_id: cmd.actor_id.clone(), group_id: group_id.clone(), dismissed_at: state.tick,
+            });
+            outcome = EffectOutcome::Applied;
+        }
         CommandEffect::EraseBoardPiece { action_schema_id } => {
             let Some(target) = cmd.target_id.as_deref() else { return EffectOutcome::Rejected("board_target_required"); };
             return match crate::layered_world::erase_board_piece(state, &cmd.actor_id, target, action_schema_id) {

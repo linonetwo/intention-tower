@@ -313,7 +313,7 @@ fn live_identity_need_and_actual_target_are_required() {
                 .as_ref()
                 .unwrap();
             assert_eq!(
-                intention_tower_game_lib::models::social::exclusion_drive(graph, effect),
+                intention_tower_game_lib::models::social::identity_drive(graph, effect),
                 0.0
             );
         }
@@ -384,12 +384,14 @@ fn outcome_filter_checks_actual_target_increase_and_goal_requires_both_actors() 
 }
 
 #[test]
-fn two_separately_paid_actors_satisfy_authored_exclusion_goal() {
+fn paid_exclusion_does_not_guarantee_gestures_before_the_observation_deadline() {
+    use intention_tower_game_lib::models::{events::WorldEvent, progress::LevelStatus};
     let mut w = paid_world();
+    let runner = SimulationRunner::new();
     train(&mut w, "student-b", 1.0);
     queue(&mut w, "voice-dissent", "outsider", None);
     for _ in 0..3 {
-        SimulationRunner::new().tick(&mut w, 0.0);
+        runner.tick(&mut w, 0.0);
     }
     assert!(w
         .progress
@@ -399,6 +401,48 @@ fn two_separately_paid_actors_satisfy_authored_exclusion_goal() {
         .unwrap()
         .condition
         .evaluate(&w));
+
+    // The route suite verifies all three earlier objectives end-to-end. Here
+    // only their dismissal gate is isolated; both social learning histories are real.
+    for o in &mut w.progress.objectives {
+        if ["seed-group-identity", "enforce-obedience"].contains(&o.objective_id.as_str()) {
+            o.completed = true;
+        }
+    }
+    let timeout = w.progress.failure_rules.iter().find(|r| matches!(
+        &r.condition, LevelCondition::TicksAfterGroupDismissal { group_id, min_ticks: 12 }
+            if group_id == "the-wave")).expect("authored 12-tick observation deadline").clone();
+    assert!(!timeout.condition.evaluate(&w));
+    let mut faded = w.clone();
+    for edge in faded.characters.get_mut("student-b").unwrap().mind_graph.edges.values_mut()
+        .filter(|e| e.learn_type == LearnType::Social && e.evidence.social_dopamine_spent > 0.0) {
+        edge.weight = 0.075; // previously paid, now below the authored 0.1 drive threshold
+    }
+    for branch in [&mut faded, &mut w] {
+        queue(branch, "dismiss-wave", "teacher-wenger", None);
+        runner.tick(branch, 0.0);
+        assert_eq!(branch.dismissed_groups.get("the-wave"), Some(&branch.tick));
+    }
+    for _ in 1..12 { runner.tick(&mut faded, 0.0); }
+    assert!(!timeout.condition.evaluate(&faded));
+    assert_eq!(faded.progress.status, LevelStatus::InProgress);
+    runner.tick(&mut faded, 0.0);
+    assert!(timeout.condition.evaluate(&faded));
+    assert_eq!(faded.progress.status, LevelStatus::Lost);
+    assert_eq!(faded.progress.outcome_label.as_ref(), Some(&timeout.label));
+    for (student, expected) in [("tim", true), ("student-b", false)] {
+        assert_eq!(faded.characters[student].mind_graph.action_episodes.iter().any(|e|
+            matches!(e.physical_outcome, Some(ActionPhysicalOutcome::KeptGroupGesture { .. }))), expected);
+    }
+    // Isolate the inclusive deadline tick: both voluntary actions execute now.
+    w.tick += 11;
+    let final_tick = runner.tick(&mut w, 0.0);
+    assert!(timeout.condition.evaluate(&w));
+    for student in ["tim", "student-b"] {
+        assert!(final_tick.iter().any(|event| matches!(event, WorldEvent::GroupGestureKept {
+            character_id, .. } if character_id == student)));
+    }
+    assert_eq!(w.progress.status, LevelStatus::Won, "a real last-tick result wins");
 }
 
 #[test]
@@ -419,6 +463,75 @@ fn stronger_competing_action_prevents_exclusion() {
         .insert(competitor.instance_id.clone(), competitor);
     motor(&mut w);
     assert_eq!(count(&w), 0);
+}
+
+#[test]
+fn dismissal_retires_live_cues_without_casting_a_vote_or_erasing_learning() {
+    let mut w = paid_world();
+    let group = "the-wave";
+    let gesture = LevelCondition::KeptGroupGesture {
+        character_id: "tim".into(),
+        action_schema_id: "it:concept/keep-group-gesture".into(),
+        group_id: group.into(),
+    };
+    command(&mut w, "dismiss-wave", "teacher-wenger", None);
+    assert!(!w.dismissed_groups.contains_key(group));
+    // Isolate the transition; the full winning route produces these three objectives normally.
+    for o in &mut w.progress.objectives {
+        o.completed = ["seed-group-identity", "enforce-obedience", "produce-exclusion"]
+            .contains(&o.objective_id.as_str());
+    }
+    command(&mut w, "dismiss-wave", "outsider", None);
+    assert!(!w.dismissed_groups.contains_key(group));
+    dissent(&mut w);
+    let outsider_before = need(&w);
+    command(&mut w, "dismiss-wave", "teacher-wenger", None);
+    let at = w.tick;
+    assert_eq!(w.dismissed_groups.get(group), Some(&at));
+    assert!(w.characters["tim"].mind_graph.nodes.values().all(|n|
+        !n.observation.as_ref().is_some_and(|o| o.group_context.as_deref() == Some(group))
+            || (!n.active && !n.attended && n.value == 0.0)));
+    motor(&mut w);
+    assert_eq!(need(&w), outsider_before);
+    assert!(!gesture.evaluate(&w), "dismissal is not an execution");
+    for c in &w.command_defs {
+        let actor = if c.command_id == "voice-dissent" { "outsider" } else { "teacher-wenger" };
+        assert!(!intention_tower_game_lib::command_rules::command_available(c, actor, Some("tim"), &w),
+            "still available after dismissal: {}", c.command_id);
+    }
+    let mut unpaid = w.clone();
+    let mut competing = w.clone();
+    let mut prompted = w.clone();
+    w.tick += 1;
+    motor(&mut w);
+    assert!(gesture.evaluate(&w), "paid learning remains after sensory withdrawal");
+    let receipt_count = w.characters["tim"].mind_graph.action_episodes.len();
+    w = serde_json::from_value(serde_json::to_value(&w).unwrap()).unwrap();
+    w.tick += 1;
+    motor(&mut w);
+    assert!(gesture.evaluate(&w));
+    assert_eq!(w.characters["tim"].mind_graph.action_episodes.len(), receipt_count);
+
+    unpaid.tick += 1;
+    for edge in unpaid.characters.get_mut("tim").unwrap().mind_graph.edges.values_mut() {
+        edge.evidence.social_dopamine_spent = 0.0;
+    }
+    motor(&mut unpaid);
+    assert!(!gesture.evaluate(&unpaid), "preseeded weight is not learned identity");
+    competing.tick += 1;
+    let rival = competing.characters.get_mut("tim").unwrap().mind_graph
+        .find_by_schema_mut("it:concept/rebel").unwrap();
+    rival.active = true;
+    rival.strength = 4.0;
+    motor(&mut competing);
+    assert!(!gesture.evaluate(&competing), "a real competitor may win");
+    prompted.tick += 1;
+    let cue = prompted.characters.get_mut("tim").unwrap().mind_graph
+        .find_by_schema_mut("it:concept/group-dissent").unwrap();
+    cue.created_at = prompted.tick;
+    cue.active = true;
+    motor(&mut prompted);
+    assert!(!gesture.evaluate(&prompted), "a fresh external presentation is not a quiet choice");
 }
 
 #[test]

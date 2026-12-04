@@ -251,6 +251,13 @@ fn authored_roles_are_loaded_and_enforced_by_the_shared_api_rules() {
         outsider.id = "outside-cohort".into();
         world.characters.insert(outsider.id.clone(), outsider);
         for command in &world.command_defs {
+            if level == "the-wave" && command.command_id == "dismiss-wave" {
+                assert!(matches!(command.targeting, TargetingMode::NoTarget));
+                assert!(!command_available(command, actor, None, &world));
+                assert!(command.preconditions.iter().any(|p| matches!(p,
+                    Precondition::ActorIs { character_ids } if character_ids == &vec![actor.to_owned()])));
+                continue;
+            }
             if level == "the-wave" && command.command_id == "voice-dissent" {
                 assert!(matches!(command.targeting, TargetingMode::NoTarget));
                 assert!(command_available(command, "outsider", None, &world));

@@ -25,6 +25,8 @@ pub enum LevelStatus {
     rename_all_fields = "camelCase"
 )]
 pub enum LevelCondition {
+    TicksAfterGroupDismissal { group_id: String, min_ticks: u64 },
+    KeptGroupGesture { character_id: String, action_schema_id: String, group_id: String },
     ChoiceReturn {
         character_id: String,
         action_schema_id: String,
@@ -209,6 +211,21 @@ pub struct SocialExclusionFilter {
 impl LevelCondition {
     pub fn evaluate(&self, world: &WorldState) -> bool {
         match self {
+            Self::TicksAfterGroupDismissal { group_id, min_ticks } => world.dismissed_groups
+                .get(group_id)
+                .and_then(|at| world.tick.checked_sub(*at))
+                .is_some_and(|elapsed| elapsed >= *min_ticks),
+            Self::KeptGroupGesture { character_id, action_schema_id, group_id } => {
+                let Some(at) = world.dismissed_groups.get(group_id) else { return false; };
+                world.characters.get(character_id).is_some_and(|c| c.mind_graph.action_episodes.iter().any(|e| {
+                    e.action_schema_id == *action_schema_id && e.autonomous && e.stimulus.is_none()
+                        && *at < e.executed_at && e.executed_at <= world.tick
+                        && matches!(&e.physical_outcome, Some(ActionPhysicalOutcome::KeptGroupGesture {
+                            group_id: actual, dismissed_at, learned_identity_instance_id, social_edge_id, social_dopamine_spent,
+                        }) if actual == group_id && dismissed_at == at && !learned_identity_instance_id.is_empty()
+                            && !social_edge_id.is_empty() && social_dopamine_spent.is_finite() && *social_dopamine_spent > 0.0)
+                }))
+            }
             Self::ChoiceReturn { character_id, action_schema_id, observed_item_id } =>
                 crate::layered_world::choice_return(world, character_id, action_schema_id, observed_item_id.as_deref()),
             Self::NarrativeImmersion { character_id, action_schema_id, body_erased } =>

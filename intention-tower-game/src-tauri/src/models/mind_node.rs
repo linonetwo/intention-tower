@@ -289,6 +289,16 @@ pub struct InstructionCue {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(tag = "type")]
 pub enum ActionPhysicalEffect {
+    KeepGroupGesture {
+        #[serde(alias = "groupId")]
+        group_id: String,
+        #[serde(alias = "identitySchemaId")]
+        identity_schema_id: String,
+        #[serde(alias = "minimumSocialWeight")]
+        minimum_social_weight: f64,
+        #[serde(alias = "minimumNeedValue")]
+        minimum_need_value: f64,
+    },
     Regurgitate {
         #[serde(alias = "consumeActionSchemaId")]
         consume_action_schema_id: String,

@@ -9,12 +9,21 @@ import { useTranslation } from 'react-i18next';
 import { useGameState } from '../../store/useGameState';
 import { translateLabel } from '../../i18n';
 import { useResponsiveLayout } from '../../hooks/useResponsiveLayout';
+import { waveObservationEnded } from './eventPresentation';
 
 /** Compact, backend-driven checklist shared by every level. */
 export const ObjectiveHud: React.FC = () => {
   const { t } = useTranslation();
   const layout = useResponsiveLayout();
   const progress = useGameState((state) => state.worldState?.progress);
+  const ended = useGameState(({ worldState }) => worldState?.progress.status === 'Lost' && waveObservationEnded(worldState.level_id, worldState.progress.outcome_label));
+  const remaining = useGameState(({ worldState: world }) => {
+    if (world?.level_id !== 'the-wave' || world.progress.status !== 'InProgress') return null;
+    const at = world.dismissed_groups?.['the-wave'];
+    const rule = world.progress.failure_rules?.find(r => r.rule_id === 'observation-window-ended')?.condition;
+    return at != null && rule?.type === 'ticksAfterGroupDismissal' && typeof rule.minTicks === 'number'
+      ? Math.max(0, at + rule.minTicks - world.tick) : null;
+  });
   const notebookOpen = useGameState((state) => state.sceneNotebookOpen);
   const [expanded, setExpanded] = useState(false);
 
@@ -26,7 +35,7 @@ export const ObjectiveHud: React.FC = () => {
     };
   }, [progress]);
 
-  if (notebookOpen || !progress || counts.total === 0) return null;
+  if (notebookOpen || !progress || ended || counts.total === 0) return null;
 
   const ratio = counts.total > 0 ? (counts.completed / counts.total) * 100 : 0;
 
@@ -97,6 +106,9 @@ export const ObjectiveHud: React.FC = () => {
           ))}
         </Box>
       </Collapse>
+      {remaining != null && <Typography data-testid="wave-observation-remaining" sx={{ px: 1.25, py: .65, fontSize: 12, color: '#594628' }}>
+        {t('wave.observationRemaining', { remaining })}
+      </Typography>}
     </Box>
   );
 };

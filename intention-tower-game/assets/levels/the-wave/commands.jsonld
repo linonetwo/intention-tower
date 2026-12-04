@@ -8,6 +8,7 @@
       "hotkey": "6",
       "targeting": "RequiresTarget",
       "preconditions": [
+        { "type": "GroupNotDismissed", "groupId": "the-wave" },
         { "type": "ActorIs", "characterIds": ["teacher-wenger"] },
         { "type": "TargetIs", "characterIds": ["tim", "student-a", "student-b"] },
         { "type": "TargetIsNotActor" },
@@ -21,6 +22,7 @@
       "hotkey": "7",
       "targeting": "RequiresTarget",
       "preconditions": [
+        { "type": "GroupNotDismissed", "groupId": "the-wave" },
         { "type": "ActorIs", "characterIds": ["teacher-wenger"] },
         { "type": "TargetIs", "characterIds": ["tim", "student-a", "student-b"] },
         { "type": "TargetIsNotActor" },
@@ -34,6 +36,7 @@
       "hotkey": "1",
       "targeting": "RequiresTarget",
       "preconditions": [
+        { "type": "GroupNotDismissed", "groupId": "the-wave" },
         { "type": "ActorIs", "characterIds": ["teacher-wenger"] },
         { "type": "TargetIs", "characterIds": ["tim","student-a","student-b"] },
         { "type": "TargetIsNotActor" }
@@ -53,6 +56,7 @@
       "hotkey": "2",
       "targeting": "RequiresTarget",
       "preconditions": [
+        { "type": "GroupNotDismissed", "groupId": "the-wave" },
         { "type": "ActorIs", "characterIds": ["teacher-wenger"] },
         { "type": "TargetIs", "characterIds": ["tim","student-a","student-b"] },
         { "type": "TargetIsNotActor" }
@@ -72,6 +76,7 @@
       "hotkey": "3",
       "targeting": "RequiresTarget",
       "preconditions": [
+        { "type": "GroupNotDismissed", "groupId": "the-wave" },
         { "type": "ActorIs", "characterIds": ["teacher-wenger"] },
         { "type": "TargetIs", "characterIds": ["tim","student-a","student-b"] },
         { "type": "TargetIsNotActor" }
@@ -97,6 +102,7 @@
       "hotkey": "8",
       "targeting": "RequiresTarget",
       "preconditions": [
+        { "type": "GroupNotDismissed", "groupId": "the-wave" },
         { "type": "ActorIs", "characterIds": ["teacher-wenger"] },
         { "type": "TargetIs", "characterIds": ["tim","student-a","student-b"] },
         { "type": "TargetIsNotActor" }
@@ -131,6 +137,7 @@
       "hotkey": "4",
       "targeting": "RequiresTarget",
       "preconditions": [
+        { "type": "GroupNotDismissed", "groupId": "the-wave" },
         { "type": "ActorIs", "characterIds": ["teacher-wenger"] },
         { "type": "TargetIs", "characterIds": ["tim","student-a","student-b"] },
         { "type": "TargetIsNotActor" }
@@ -163,12 +170,29 @@
       "label": "command.voice-dissent.label",
       "hotkey": "5",
       "targeting": "NoTarget",
-      "preconditions": [{ "type": "ActorIs", "characterIds": ["outsider"] }],
+      "preconditions": [
+        { "type": "GroupNotDismissed", "groupId": "the-wave" },
+        { "type": "ActorIs", "characterIds": ["outsider"] }
+      ],
       "effects": [
         { "type": "SpawnObservation", "schemaId": "it:concept/group-dissent", "modality": "Auditory", "about": "it:entity/outsider", "ttl": 10, "strength": 0.9, "groupContext": "the-wave", "targetCharacterId": "tim" },
         { "type": "SpawnObservation", "schemaId": "it:concept/group-dissent", "modality": "Auditory", "about": "it:entity/outsider", "ttl": 10, "strength": 0.9, "groupContext": "the-wave", "targetCharacterId": "student-a" },
         { "type": "SpawnObservation", "schemaId": "it:concept/group-dissent", "modality": "Auditory", "about": "it:entity/outsider", "ttl": 10, "strength": 0.9, "groupContext": "the-wave", "targetCharacterId": "student-b" }
       ]
+    },
+    {
+      "commandId": "dismiss-wave",
+      "label": "command.dismiss-wave.label",
+      "hotkey": "9",
+      "targeting": "NoTarget",
+      "preconditions": [
+        { "type": "GroupNotDismissed", "groupId": "the-wave" },
+        { "type": "ActorIs", "characterIds": ["teacher-wenger"] },
+        { "type": "ObjectiveComplete", "objectiveId": "seed-group-identity" },
+        { "type": "ObjectiveComplete", "objectiveId": "enforce-obedience" },
+        { "type": "ObjectiveComplete", "objectiveId": "produce-exclusion" }
+      ],
+      "effects": [{ "type": "DismissGroup", "groupId": "the-wave" }]
     }
   ]
 }

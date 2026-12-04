@@ -5,12 +5,14 @@ import ReplayIcon from '@mui/icons-material/Replay';
 import SkipNextIcon from '@mui/icons-material/SkipNext';
 import HomeIcon from '@mui/icons-material/Home';
 import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline';
+import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useGameState } from '../../store/useGameState';
 import { allLevels } from '../../data/levels/allLevels';
 import { translateLabel } from '../../i18n';
-import { episodeFeedback, presentEvent } from '../hud/eventPresentation';
+import { episodeFeedback, presentEvent, waveObservationEnded } from '../hud/eventPresentation';
+import { WaveGestureOutcome } from './WaveGestureOutcome';
 
 /** Terminal level result. It deliberately cannot be dismissed into a frozen game. */
 export const LevelOutcomeOverlay: React.FC = () => {
@@ -21,6 +23,7 @@ export const LevelOutcomeOverlay: React.FC = () => {
   const loadLevel = useGameState((state) => state.loadLevel);
   const reset = useGameState((state) => state.reset);
   const status = worldState?.progress.status ?? 'InProgress';
+  const observationEnded = status === 'Lost' && waveObservationEnded(currentLevelId, worldState?.progress.outcome_label);
   const receipts = !worldState || status === 'InProgress' ? [] : Object.values(worldState.characters).flatMap(character => {
     return (character.mind_graph.action_episodes ?? []).flatMap(episode => {
       if (episode.executed_at !== worldState.progress.completed_at_tick) return [];
@@ -64,17 +67,17 @@ export const LevelOutcomeOverlay: React.FC = () => {
           width: 'min(92vw, 480px)',
           bgcolor: 'rgba(255,248,232,0.98)',
           backgroundImage: 'linear-gradient(145deg, rgba(154,113,62,0.14), rgba(255,248,232,0.94))',
-          border: `1px solid ${status === 'Won' ? 'rgba(101,212,138,0.6)' : 'rgba(239,83,80,0.55)'}`,
+          border: `1px solid ${observationEnded ? '#8c9ca4' : status === 'Won' ? 'rgba(101,212,138,0.6)': 'rgba(239,83,80,0.55)'}`,
         },
       }}
     >
       <DialogTitle id="level-outcome-title" sx={{ display: 'flex', alignItems: 'center', gap: 1.25, pb: 1 }}>
         {status === 'Won'
           ? <CheckCircleOutlineIcon sx={{ color: '#65d48a', fontSize: 34 }} />
-          : <ErrorOutlineIcon sx={{ color: '#ef5350', fontSize: 34 }} />}
+          : observationEnded ? <VisibilityOutlinedIcon sx={{ color: '#54707d', fontSize: 34 }} /> : <ErrorOutlineIcon sx={{ color: '#ef5350', fontSize: 34 }} />}
         <Box>
           <Typography sx={{ fontSize: 20, fontWeight: 800 }}>
-            {t(status === 'Won' ? 'outcome.won' : 'outcome.lost')}
+            {t(observationEnded ? 'wave.observationComplete' : status === 'Won' ? 'outcome.won' : 'outcome.lost')}
           </Typography>
           <Typography sx={{ fontSize: 11, color: '#8d93aa' }}>
             {translateLabel(worldState?.level_label ?? currentLevelId ?? '')} · T{worldState?.progress.completed_at_tick ?? worldState?.tick ?? 0}
@@ -82,6 +85,7 @@ export const LevelOutcomeOverlay: React.FC = () => {
         </Box>
       </DialogTitle>
       <DialogContent>
+        {worldState && currentLevelId === 'the-wave' && status !== 'InProgress' && <WaveGestureOutcome world={worldState} />}
         {receipts.map(receipt => <Typography key={receipt.id} data-testid="outcome-body-receipt" sx={{ fontSize: 14, color: '#355b43', fontWeight: 700, mb: 1 }}>{receipt.text}</Typography>)}
         <Typography sx={{ fontSize: 13, color: '#6f7179', lineHeight: 1.7 }}>
           {status === 'Won'
@@ -94,7 +98,7 @@ export const LevelOutcomeOverlay: React.FC = () => {
           {t('outcome.menu')}
         </Button>
         <Button onClick={() => void replay()} startIcon={<ReplayIcon />} color="inherit">
-          {t('outcome.retry')}
+          {t(observationEnded ? 'wave.repeatObservation' : 'outcome.retry')}
         </Button>
         {nextLevel && (
           <Button onClick={() => void continueToNext()} startIcon={<SkipNextIcon />} variant="contained">

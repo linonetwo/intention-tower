@@ -72,6 +72,7 @@ export interface WorldState {
   in_virtual_context: boolean;
   virtual_context_stack: string[];
   social_groups: Record<string, SocialGroupState>;
+  dismissed_groups?: Record<string, number>;
   economy: EconomyState;
   progress: LevelProgress;
 }
@@ -136,6 +137,8 @@ export interface FailureRule {
 }
 
 export type LevelCondition =
+  | { type: 'ticksAfterGroupDismissal'; groupId: string; minTicks: number }
+  | { type: 'keptGroupGesture'; characterId: string; actionSchemaId: string; groupId: string }
   | { type: 'narrativeImmersion'; characterId: string; actionSchemaId: string; bodyErased?: boolean }
   | { type: 'choiceReturn'; characterId: string; actionSchemaId: string; observedItemId?: string | null }
   | { type: 'stableActionChoice'; characterId: string; stimulusSchemaId: string; initialActionSchemaId: string; chosenActionSchemaId: string; minCount: number }
@@ -285,12 +288,14 @@ export interface ActionCreditPin {
 
 export type OfferedItemDecision = 'Consume' | 'Decline';
 export type ActionPhysicalOutcome =
+  | { type: 'KeptGroupGesture'; group_id: string; dismissed_at: number; learned_identity_instance_id: string; social_edge_id: string; social_dopamine_spent: number }
   | { type: 'Choice' }
   | { type: 'OfferedItem'; decision: OfferedItemDecision; item_id: string; need_schema_id: string; quantity_before: number; quantity_after: number; need_before: number; need_after: number }
   | { type: 'Regurgitated'; consume_action_id: string; consumed_at: number; item_id: string; need_schema_id: string; need_before: number; need_after: number }
   | { type: 'ActorPosture'; from: CharacterPosture; to: CharacterPosture }
   | { type: 'SocialExclusion'; target_character_id: string; group_id: string; target_need_schema_id: string; from: number; to: number; learned_identity_instance_id: string; social_edge_id: string; social_dopamine_spent: number };
 export type ActionPhysicalEffect =
+  | { type: 'KeepGroupGesture'; group_id: string; identity_schema_id: string; minimum_social_weight: number; minimum_need_value: number }
   | { type: 'OfferedItem'; item_id: string; decision: OfferedItemDecision; need_schema_id: string; relief: number; allow_self_visual?: boolean }
   | { type: 'Regurgitate'; consume_action_schema_id: string; need_schema_id: string; required_contexts: { schema_id: string; min_value: number }[] }
   | { type: 'ActorPosture'; posture: CharacterPosture }
@@ -503,6 +508,7 @@ export interface CommandDef {
 }
 
 export type Precondition =
+  | { GroupNotDismissed: { group_id: string } }
   | { ObjectiveComplete: { objective_id: string } }
   | { ActorIs: { character_ids: string[] } }
   | { TargetIs: { character_ids: string[] } }
@@ -517,6 +523,7 @@ export type Precondition =
   | { IsVirtualContext: { value: boolean } };
 
 export type CommandEffect =
+  | { DismissGroup: { group_id: string } }
   | { EraseBoardPiece: { action_schema_id: string } }
   | 'EnterLayer' | 'ExitLayer' | 'ObserveLayer' | 'CompareLayers' | 'EarnLayerReward' | 'SatisfyLayerNeed'
   | 'ApplyMemoryDrug' | 'AnchorCurrentRoom' | 'RecallRoomWithWitness' | 'ObserveCurrentRoom'
@@ -538,6 +545,8 @@ export type CommandEffect =
 // Rust tagged enum serialized by serde: {"VariantName": {fields}}
 
 export type WorldEvent =
+  | { GroupDismissed: { actor_id: string; group_id: string; dismissed_at: number } }
+  | { GroupGestureKept: { character_id: string; group_id: string } }
   | { LayeredWorldChanged: { actor_id: string; context_id: string; depth: number; kind: string; fact: LayerMigrationReceipt | LayerObservation | LayerTransition | LayerComparison | LayerNeedReceipt | { actor_id: string; target_id: string; body_position: Position; health_before: number; health_after: number } | { context_id: string; quantity: number; physical_need_relief: number } | null } }
   | { RoomMemoryChanged: { observer_id: string; room_id: string | null; variant_id?: string | null; drug_ticks_remaining?: number | null; kind: string; tick: number } }
   | { NodeSpawned: { character_id: string; instance_id: string; schema_id: string; node_type: string } }

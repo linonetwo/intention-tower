@@ -50,6 +50,7 @@ pub struct CommandDTO {
 /// Declarative command effects — no closures, fully serializable.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub enum CommandEffect {
+    DismissGroup { group_id: String },
     EraseBoardPiece { action_schema_id: String },
     TransformItem { from_item_id: String, to_item_id: String },
     EnterLayer,
@@ -162,6 +163,7 @@ pub enum TargetingMode {
 /// Atomic precondition — all must be satisfied (AND).
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub enum Precondition {
+    GroupNotDismissed { group_id: String },
     ObjectiveComplete {
         #[serde(alias = "objectiveId")]
         objective_id: String,
