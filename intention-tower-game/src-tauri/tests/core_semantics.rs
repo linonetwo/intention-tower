@@ -630,7 +630,10 @@ fn a_costly_court_choice_rechecks_its_own_prompt_and_remaining_stamina_at_execut
     let ask = "ask-court-recess";
     let stamina = "it:concept/stamina";
     world.pending_commands.push(command(&world, ask));
-    for _ in 0..3 { runner.tick(&mut world, 0.5); }
+    for _ in 0..32 {
+        runner.tick(&mut world, 0.5);
+        if !world.characters["minister"].mind_graph.action_episodes.is_empty() { break; }
+    }
     world.pending_commands.push(command(&world, "offer-place-of-honour"));
     runner.tick(&mut world, 0.5);
     let minister = |w: &intention_tower_game_lib::models::world_state::WorldState| w.characters["minister"].mind_graph.resource_value(stamina);
@@ -652,6 +655,24 @@ fn a_costly_court_choice_rechecks_its_own_prompt_and_remaining_stamina_at_execut
     let graph = &world.characters["minister"].mind_graph;
     let request = graph.pending_action_request.as_ref().unwrap();
     assert_eq!(graph.nodes[&request.action_id].schema_id, "it:concept/keep-ceremony");
+    let mut blocked = world.clone();
+    // The next grounded step is 335 -> 375. This thin obstruction is missed
+    // by endpoint-only collision, but lies on the actual walking segment.
+    blocked.items.get_mut("ritual-vessel").unwrap().position.x = 355.0;
+    blocked.items.get_mut("ritual-vessel").unwrap().position.y = 281.0;
+    ActionExecutionSystem.run(&mut blocked, 0.5);
+    assert_eq!(blocked.characters["minister"].position.x, 335.0);
+    assert_eq!(minister(&blocked), 1.0);
+    assert_eq!(blocked.characters["minister"].mind_graph.action_episodes.len(), 1);
+
+    let mut other_floor = world.clone();
+    other_floor.scene.platforms.push(intention_tower_game_lib::models::scene::Platform {
+        id: "balcony".into(), x_min: 590.0, x_max: 690.0, y: 280.0,
+    });
+    ActionExecutionSystem.run(&mut other_floor, 0.5);
+    assert_eq!(other_floor.characters["minister"].position.x, 335.0);
+    assert_eq!(minister(&other_floor), 1.0);
+    assert_eq!(other_floor.characters["minister"].mind_graph.action_episodes.len(), 1);
     let mut changed_terms = world.clone();
     changed_terms.tick += 1;
     changed_terms.pending_commands.push(command(&changed_terms, "offer-place-of-honour"));

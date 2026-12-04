@@ -11,7 +11,7 @@
       ],
       "effects": [{
         "type": "SpawnObservation", "schemaId": "it:concept/court-recess", "modality": "Social",
-        "about": "it:entity/court", "ttl": 8, "strength": 1.0, "targetCharacterId": "__target"
+        "about": "it:entity/court", "ttl": 34, "strength": 1.0, "targetCharacterId": "__target"
       }]
     },
     {

@@ -29,6 +29,9 @@ pub struct MindGraph {
 /// Durable evidence of one motor response, not of persistent selection.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ActionEpisode {
+    /// Real grounded position and pose at the moment the answer completed.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub choice_arrival: Option<ChoiceArrival>,
     /// Actual debit to this actor, committed with the physical choice.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub choice_cost: Option<ChoiceCostReceipt>,
@@ -65,6 +68,14 @@ pub struct ChoiceCostReceipt {
     pub resource_schema_id: String,
     pub before: f64,
     pub after: f64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ChoiceArrival {
+    pub item_id: String,
+    pub x: f64,
+    pub y: f64,
+    pub posture: super::scene::CharacterPosture,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

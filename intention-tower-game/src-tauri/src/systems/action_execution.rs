@@ -124,6 +124,13 @@ impl System for ActionExecutionSystem {
                 .as_ref()
                 .and_then(|e| crate::models::social::identity_learning(graph, e));
             let cost = if graph_driven { action.costs.first().cloned() } else { None };
+            let destination = action.action.as_ref().unwrap().at_item.clone();
+            let arrival = if let Some(destination) = &destination {
+                if stimulus.is_none() || cost.as_ref().is_some_and(|c|
+                    graph.resource_value(&c.resource_schema_id) < c.amount) { continue; }
+                let Some(receipt) = crate::movement::approach_choice_item(state, &char_id, destination) else { continue; };
+                Some(receipt)
+            } else { None };
             if enters_layer && crate::layered_world::enter_from_choice(state, &char_id, &request.action_id).is_err() {
                 continue;
             }
@@ -158,7 +165,7 @@ impl System for ActionExecutionSystem {
             if graph_driven {
                 // Preserve exactly what fed selection, not what remains active
                 // after the other characters' same-tick motor effects.
-                executed_choices.insert(char_id.clone(), (request.choice_inputs, choice_cost));
+                executed_choices.insert(char_id.clone(), (request.choice_inputs, choice_cost, arrival));
                 motor_results.insert(char_id, (request.action_id, stimulus, ActionPhysicalOutcome::Choice));
                 continue;
             }
@@ -468,10 +475,11 @@ impl System for ActionExecutionSystem {
                 let autonomous = (learned_need && !recent_prompt) || matches!(motor_result,
                     Some((_, None, ActionPhysicalOutcome::KeptGroupGesture { .. } | ActionPhysicalOutcome::PurchaseProduct { .. })));
                 let need_choice = graph.action_need_choice(&action_id);
-                let (choice_inputs, choice_cost) = if matches!(motor_result, Some((_, _, ActionPhysicalOutcome::Choice))) {
+                let (choice_inputs, choice_cost, choice_arrival) = if matches!(motor_result, Some((_, _, ActionPhysicalOutcome::Choice))) {
                     executed_choices.remove(&char_id).unwrap()
-                } else { (vec![], None) };
+                } else { (vec![], None, None) };
                 graph.action_episodes.push(ActionEpisode {
+                    choice_arrival,
                     choice_cost,
                     choice_inputs,
                     need_choice,

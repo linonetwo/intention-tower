@@ -817,14 +817,22 @@ fn play_scenario(level_id: &str, world: &mut WorldState, runner: &SimulationRunn
 
 fn court_recess_route(world: &mut WorldState, runner: &SimulationRunner) {
     use intention_tower_game_lib::models::mind_graph::ActionPhysicalOutcome;
+    use intention_tower_game_lib::models::scene::CharacterPosture;
 
     let ask = |world: &mut WorldState, expected: &str| {
         let before = world.characters["minister"].mind_graph.action_episodes.len();
+        let start_stamina = world.characters["minister"].mind_graph.resource_value("it:concept/stamina");
+        let mut previous_x = world.characters["minister"].position.x;
         act(world, runner, "king", Some("minister"), "ask-court-recess", 1);
-        for _ in 0..6 {
+        for _ in 0..32 {
+            let x = world.characters["minister"].position.x;
+            assert!((x - previous_x).abs() <= 40.0, "the minister must walk to his answer");
             if world.characters["minister"].mind_graph.action_episodes.len() > before {
                 break;
             }
+            assert_eq!(world.characters["minister"].mind_graph.resource_value("it:concept/stamina"),
+                start_stamina, "there is no charge while still approaching");
+            previous_x = x;
             runner.tick(world, 0.5);
         }
         let episodes = &world.characters["minister"].mind_graph.action_episodes;
@@ -835,6 +843,20 @@ fn court_recess_route(world: &mut WorldState, runner: &SimulationRunner) {
         let cue = answer.stimulus.as_ref().unwrap();
         assert_eq!(cue.observation_schema_id, "it:concept/court-recess");
         assert_eq!(cue.emitter_id.as_deref(), Some("king"));
+        let (marker, posture) = match expected {
+            "it:concept/rest-in-shade" => ("shaded-walk", CharacterPosture::Sitting),
+            "it:concept/keep-ceremony" => ("court", CharacterPosture::Standing),
+            _ => unreachable!(),
+        };
+        let minister = &world.characters["minister"];
+        let king = &world.characters["king"];
+        assert_eq!((minister.position.x, minister.position.y), (world.items[marker].position.x, 300.0));
+        assert_eq!(world.character_postures["minister"], posture);
+        let arrival = answer.choice_arrival.as_ref().expect("this answer requires a real arrival");
+        assert_eq!(arrival.item_id, marker);
+        assert_eq!((arrival.x, arrival.y, arrival.posture), (minister.position.x, minister.position.y, posture));
+        assert_eq!((king.position.x, king.position.y), (245.0, 300.0));
+        assert_eq!(world.character_postures["king"], CharacterPosture::Standing);
     };
     let stamina = |world: &WorldState, who: &str| {
         world.characters[who].mind_graph.resource_value("it:concept/stamina")

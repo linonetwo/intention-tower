@@ -761,6 +761,7 @@ mod tests {
     #[test]
     fn court_prior_win_keeps_personal_history_but_only_a_new_stay_costs_stamina() {
         use crate::models::{commands::CommandDTO, progress::LevelStatus, world_state::WorldState};
+        use crate::models::scene::CharacterPosture::{Sitting, Standing};
         let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../assets/levels/face-saving");
         let authored = crate::level_loader::load_level_from_path(&path).unwrap();
         let restore = |w| super::prepare_restored_world_with_authoring(w, Some(authored.clone())).unwrap();
@@ -794,16 +795,37 @@ mod tests {
             assert!(crate::command_rules::command_available(def, "king", Some("minister"), w), "{id} unavailable");
             w.pending_commands.push(CommandDTO { command_id: id.into(), actor_id: "king".into(), target_id: Some("minister".into()), effects: def.effect_templates.clone() });
             runner.tick(w, 0.5);
-            for _ in 0..3 { runner.tick(w, 0.5); }
         };
         let stamina = |w: &WorldState| w.characters["minister"].mind_graph.nodes["min-stamina"].value;
+        let arrive = |w: &mut WorldState, item: &str, posture| {
+            for _ in 0..32 {
+                if w.characters["minister"].mind_graph.action_episodes.last()
+                    .and_then(|e| e.choice_arrival.as_ref()).is_some_and(|a| a.item_id == item) { break; }
+                runner.tick(w, 0.5);
+            }
+            let pos = &w.characters["minister"].position;
+            let receipt = w.characters["minister"].mind_graph.action_episodes.last().and_then(|e| e.choice_arrival.as_ref()).unwrap();
+            assert_eq!((receipt.item_id.as_str(), receipt.x, receipt.y, receipt.posture), (item, pos.x, pos.y, posture));
+            assert_eq!((pos.x, pos.y, w.character_postures["minister"]), (w.items[item].position.x, 300.0, posture));
+        };
         act(&mut world, "ask-court-recess");
+        arrive(&mut world, "shaded-walk", Sitting);
         assert!(world.progress.objectives[0].completed);
         act(&mut world, "offer-place-of-honour");
-        world = roundtrip(&world);
+        act(&mut world, "ask-court-recess");
+        let shade = world.items["shaded-walk"].position.x;
+        let court = world.items["court"].position.x;
+        for _ in 0..32 {
+            if world.characters["minister"].position.x > shade { break; }
+            runner.tick(&mut world, 0.5);
+        }
+        let between = world.characters["minister"].position.x;
+        assert!(shade < between && between < court, "save a real location in transit");
         assert_eq!(stamina(&world), 1.0);
         assert!(world.characters["minister"].mind_graph.action_episodes.iter().all(|e| e.choice_cost.is_none()));
-        act(&mut world, "ask-court-recess");
+        world = roundtrip(&world);
+        assert_eq!(world.characters["minister"].position.x, between);
+        arrive(&mut world, "court", Standing);
         assert_eq!(stamina(&world), 0.8);
         world = roundtrip(&world);
         for _ in 0..4 { runner.tick(&mut world, 0.5); }
@@ -811,6 +833,7 @@ mod tests {
         act(&mut world, "release-from-duty");
         assert_eq!(world.progress.status, LevelStatus::InProgress);
         act(&mut world, "ask-court-recess");
+        arrive(&mut world, "shaded-walk", Sitting);
         assert_eq!(world.progress.status, LevelStatus::Won);
         assert_eq!(stamina(&world), 0.8);
         let paid: Vec<_> = world.characters["minister"].mind_graph.action_episodes.iter()

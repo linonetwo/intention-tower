@@ -31,6 +31,12 @@ pub fn load_scene_from_path(
         return Err(LoadError::NotFound("non-blocking character missing".into()));
     }
     scene::normalize_positions(world);
+    for dest in world.characters.values().flat_map(|c| c.mind_graph.nodes.values())
+        .filter_map(|n| n.action.as_ref()?.at_item.as_ref()) {
+        if crate::movement::floor_under_item(world, &dest.item_id).is_none() {
+            return Err(LoadError::InvalidAction(format!("atItem '{}' requires a marker with a floor beneath it", dest.item_id)));
+        }
+    }
     scene::resolve_spawn_overlaps(world);
     crate::room_memory::validate_world(world).map_err(LoadError::NotFound)?;
     crate::room_memory::initialize(world);

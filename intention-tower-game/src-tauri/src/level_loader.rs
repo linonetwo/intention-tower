@@ -258,6 +258,8 @@ struct PriorInstinctJson {
 
 #[derive(Deserialize, Debug)]
 struct ActionJson {
+    #[serde(rename = "atItem")]
+    at_item: Option<ChoiceDestination>,
     #[serde(rename = "exitsLayer", default)]
     exits_layer: bool,
     #[serde(rename = "entersLayer", default)]
@@ -1075,6 +1077,7 @@ fn parse_mind_graph(char_id: &str, mg: &MindGraphJson) -> Result<MindGraph, Load
             });
 
         let action = node_json.action.as_ref().map(|a| ActionData {
+            at_item: a.at_item.clone(),
             exits_layer: a.exits_layer,
             enters_layer: a.enters_layer,
             graph_driven: a.graph_driven,
@@ -1190,6 +1193,10 @@ fn parse_mind_graph(char_id: &str, mg: &MindGraphJson) -> Result<MindGraph, Load
     }
 
     for node in graph.nodes.values() {
+        if node.action.as_ref().is_some_and(|a| a.at_item.is_some()
+            && (node.node_type != NodeType::Action || !a.graph_driven || a.enters_layer || a.exits_layer)) {
+            return Err(LoadError::InvalidAction(format!("character '{char_id}', node '{}': atItem needs a non-transition graph-driven choice", node.instance_id)));
+        }
         if !node.costs.is_empty() && !(node.node_type == NodeType::Action
             && node.action.as_ref().is_some_and(|a| a.graph_driven && !a.enters_layer && !a.exits_layer)
             && matches!(node.costs.as_slice(), [c] if c.amount > 0.0 && c.amount <= 1.0
