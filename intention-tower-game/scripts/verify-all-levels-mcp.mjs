@@ -2,6 +2,7 @@ import { billiChoiceRoute } from './billi-choice-route.mjs';
 import { teenRealityRoute } from './teen-reality-route.mjs';
 import { triggerDuelRoute } from './trigger-duel-route.mjs';
 import { illusionAwakeningRoute } from './illusion-awakening-route.mjs';
+import { waveDismissalRoute, waveObservationEndRoute } from './wave-dismissal-route.mjs';
 import assert from 'node:assert/strict';
 import { readdir, mkdir, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
@@ -185,68 +186,17 @@ async function playLevel(levelId) {
     return;
   }
   if (levelId === 'the-wave') {
-    const execute = (command_id, target_id) => call('execute_command', { command_id, actor_id: 'teacher-wenger', target_id });
-    const advance = async count => { for (let tick = 0; tick < count; tick++) await call('step_tick'); };
-    const outcomes = [];
-    for (const target of ['tim', 'student-a', 'student-b']) {
-      for (const command of ['introduce-uniform', 'teach-gesture', 'enforce-discipline']) {
-        await execute(command, target); await advance(1);
-      }
-      for (const [command, posture, schema, cue] of [
-        ['request-sit', 'sitting', 'it:concept/sit-on-command', 'it:concept/instruction-sit'],
-        ['request-stand', 'standing', 'it:concept/stand-on-command', 'it:concept/instruction-stand'],
-      ]) {
-        await execute(command, target); await advance(4);
-        const world = await call('snapshot');
-        assert.equal(world.character_postures[target], posture);
-        assert.equal(world.characters[target].position.y, 300);
-        const episode = world.characters[target].mind_graph.action_episodes.find(episode =>
-          episode.action_schema_id === schema && episode.stimulus?.observation_schema_id === cue &&
-          episode.stimulus?.emitter_id === 'teacher-wenger' && episode.stimulus?.group_context === 'the-wave' &&
-          episode.physical_outcome?.type === 'ActorPosture' && episode.physical_outcome.from !== episode.physical_outcome.to && episode.physical_outcome.to === posture);
-        assert.ok(episode, `${target}: missing real instructed ${posture} evidence`);
-        const graph = world.characters[target].mind_graph;
-        const lonelinessBefore = graph.nodes[`${target}-loneliness`].value;
-        const valueDeficitBefore = graph.nodes[`${target}-value-deficit`].value;
-        await execute('give-approval', target); await advance(1);
-        const approved = await call('snapshot');
-        const approvedGraph = approved.characters[target].mind_graph;
-        const credited = approvedGraph.action_episodes.find(response =>
-          response.action_id === episode.action_id && response.executed_at === episode.executed_at &&
-          response.stimulus?.observation_instance_id === episode.stimulus.observation_instance_id);
-        assert.ok(credited?.reward_consumed_at != null && credited.rewarded_at != null &&
-          credited.reinforcement_dopamine_spent > 0, `${target}: actual instructed action needs paid social credit`);
-        assert.ok(approvedGraph.nodes[`${target}-loneliness`].value < lonelinessBefore, `${target}: approval must relieve loneliness`);
-        assert.ok(approvedGraph.nodes[`${target}-value-deficit`].value < valueDeficitBefore, `${target}: approval must relieve value deficit`);
-        outcomes.push({ target, posture, episode: credited });
-      }
-    }
-    const beforeDissent = await call('snapshot');
-    const outsiderBefore = beforeDissent.characters.outsider.mind_graph.nodes['outsider-loneliness'].value;
-    await call('execute_command', { command_id: 'voice-dissent', actor_id: 'outsider' });
-    await advance(8);
-    const world = await call('snapshot');
-    assert.ok(world.characters.outsider.mind_graph.nodes['outsider-loneliness'].value >= outsiderBefore + 0.1,
-      'real member action must increase the living outsider’s loneliness');
-    const exclusions = ['tim', 'student-b'].map(member => {
-      const episode = world.characters[member].mind_graph.action_episodes.find(episode =>
-        episode.action_schema_id === 'it:concept/exclude-outsider' &&
-        episode.stimulus?.emitter_id === 'outsider' &&
-        episode.stimulus?.observation_schema_id === 'it:concept/group-dissent' &&
-        episode.stimulus?.group_context === 'the-wave' &&
-        episode.physical_outcome?.type === 'SocialExclusion' &&
-        episode.physical_outcome.target_character_id === 'outsider' &&
-        episode.physical_outcome.group_id === 'the-wave' &&
-        episode.physical_outcome.target_need_schema_id === 'it:concept/loneliness' &&
-        episode.physical_outcome.to - episode.physical_outcome.from >= 0.1 &&
-        episode.physical_outcome.learned_identity_instance_id &&
-        episode.physical_outcome.social_edge_id && episode.physical_outcome.social_dopamine_spent > 0);
-      assert.ok(episode, `${member}: missing real exclusion with paid identity evidence`);
-      return { member, episode };
+    let checkpoint;
+    const journey = await waveDismissalRoute({
+      snapshot: () => call('snapshot'), step: () => call('step_tick'),
+      execute: (command_id, actor_id, target_id) => call('execute_command', { command_id, actor_id, target_id }),
+      record: (stage, world) => { if (stage === 'before-dismissal') checkpoint = world; },
     });
-    assert.equal(world.progress.status, 'Won');
-    results.push({ levelId, tick: world.tick, status: world.progress.status, instructedPostures: outcomes, exclusions });
-    console.log(`MCP verified the-wave with six real instructed posture transitions and two genuine outsider exclusions in ${world.tick} ticks`);
+    const observationEnd = await waveObservationEndRoute({ checkpoint, call, beforeLast: async (_world, branch) => {
+      if (process.env.WAVE_BRANCH_SAVE) await writeFile(process.env.WAVE_BRANCH_SAVE, JSON.stringify(branch));
+    } });
+    results.push({ levelId, ...journey, observationEnd });
+    console.log(`MCP verified the-wave: 6 postures, 2 exclusions, dismissed T${journey.dismissedAt}, autonomous gestures T${journey.tick}`);
     return;
   }
   if (levelId === 'gosling') {
@@ -379,7 +329,7 @@ const levelIds = (await readdir(levelsRoot, { withFileTypes: true }))
   .map((entry) => entry.name)
   .sort();
 if (levelIds.length !== 21) throw new Error(`expected 21 levels, found ${levelIds.length}`);
-const selectedLevels = process.argv.includes('--illusion-awakening') ? ['illusion-trap'] : process.argv.includes('--trigger-narrative-duel') ? ['trigger-addiction'] : process.argv.includes('--teen-reality-choice') ? ['internet-addict'] : process.argv.includes('--billi-choice') ? ['smart-cat'] : process.argv.includes('--water-bread') || process.argv.includes('--hines-self-experiment') ? ['water-is-poison'] : levelIds;
+const selectedLevels = process.argv.includes('--wave-dismissal') ? ['the-wave'] : process.argv.includes('--illusion-awakening') ? ['illusion-trap'] : process.argv.includes('--trigger-narrative-duel') ? ['trigger-addiction'] : process.argv.includes('--teen-reality-choice') ? ['internet-addict'] : process.argv.includes('--billi-choice') ? ['smart-cat'] : process.argv.includes('--water-bread') || process.argv.includes('--hines-self-experiment') ? ['water-is-poison'] : levelIds;
 await mkdir(output, { recursive: true });
 try {
   for (const levelId of selectedLevels) {

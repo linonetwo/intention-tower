@@ -1,0 +1,1676 @@
+{
+  "backend": "authoritative Rust standalone MCP",
+  "screenshotSource": "real Chromium compositor",
+  "language": "zh-CN",
+  "started": "2026-12-04T01:12:03.784Z",
+  "viewports": [],
+  "learning": [],
+  "errors": [],
+  "waveDismissal": {
+    "commands": [
+      {
+        "command": "introduce-uniform",
+        "actor": "teacher-wenger",
+        "target": "tim"
+      },
+      {
+        "command": "teach-gesture",
+        "actor": "teacher-wenger",
+        "target": "tim"
+      },
+      {
+        "command": "enforce-discipline",
+        "actor": "teacher-wenger",
+        "target": "tim"
+      },
+      {
+        "command": "request-sit",
+        "actor": "teacher-wenger",
+        "target": "tim"
+      },
+      {
+        "command": "give-approval",
+        "actor": "teacher-wenger",
+        "target": "tim"
+      },
+      {
+        "command": "request-stand",
+        "actor": "teacher-wenger",
+        "target": "tim"
+      },
+      {
+        "command": "give-approval",
+        "actor": "teacher-wenger",
+        "target": "tim"
+      },
+      {
+        "command": "introduce-uniform",
+        "actor": "teacher-wenger",
+        "target": "student-a"
+      },
+      {
+        "command": "teach-gesture",
+        "actor": "teacher-wenger",
+        "target": "student-a"
+      },
+      {
+        "command": "enforce-discipline",
+        "actor": "teacher-wenger",
+        "target": "student-a"
+      },
+      {
+        "command": "request-sit",
+        "actor": "teacher-wenger",
+        "target": "student-a"
+      },
+      {
+        "command": "request-stand",
+        "actor": "teacher-wenger",
+        "target": "student-a"
+      },
+      {
+        "command": "introduce-uniform",
+        "actor": "teacher-wenger",
+        "target": "student-b"
+      },
+      {
+        "command": "teach-gesture",
+        "actor": "teacher-wenger",
+        "target": "student-b"
+      },
+      {
+        "command": "enforce-discipline",
+        "actor": "teacher-wenger",
+        "target": "student-b"
+      },
+      {
+        "command": "request-sit",
+        "actor": "teacher-wenger",
+        "target": "student-b"
+      },
+      {
+        "command": "give-approval",
+        "actor": "teacher-wenger",
+        "target": "student-b"
+      },
+      {
+        "command": "request-stand",
+        "actor": "teacher-wenger",
+        "target": "student-b"
+      },
+      {
+        "command": "give-approval",
+        "actor": "teacher-wenger",
+        "target": "student-b"
+      },
+      {
+        "command": "voice-dissent",
+        "actor": "outsider"
+      },
+      {
+        "command": "dismiss-wave",
+        "actor": "teacher-wenger"
+      }
+    ],
+    "stepButtonTicks": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48
+    ],
+    "views": [
+      {
+        "stage": "dismissed",
+        "viewport": "desktop",
+        "remaining": "社团已解散，观察还剩 12 刻。点单步或播放，看看谁会自发做手势。",
+        "geometry": {
+          "width": 1440,
+          "height": 900,
+          "overflow": false,
+          "ground": 621,
+          "feet": {
+            "tim": 621,
+            "student-a": 621,
+            "student-b": 621,
+            "outsider": 621,
+            "teacher-wenger": 621
+          }
+        }
+      },
+      {
+        "stage": "dismissed",
+        "viewport": "narrow",
+        "geometry": {
+          "width": 390,
+          "height": 844,
+          "overflow": false,
+          "ground": 506.25,
+          "feet": {
+            "tim": 506.234375,
+            "student-a": 506.234375,
+            "student-b": 506.234375,
+            "outsider": 506.234375,
+            "teacher-wenger": 506.234375
+          }
+        }
+      },
+      {
+        "stage": "actual-gesture-motion",
+        "viewport": "narrow",
+        "motion": [
+          {
+            "tim": {
+              "clip": "hand-to-heart",
+              "arm": "rotate(-8deg)",
+              "rightArm": "rotate(8deg)"
+            },
+            "student-b": {
+              "clip": "hand-to-heart",
+              "arm": "rotate(-8deg)",
+              "rightArm": "rotate(8deg)"
+            },
+            "student-a": {
+              "clip": "idle",
+              "arm": "rotate(-8deg)",
+              "rightArm": "rotate(8deg)"
+            },
+            "teacher-wenger": {
+              "clip": "idle",
+              "arm": "rotate(-8deg)",
+              "rightArm": "rotate(8deg)"
+            },
+            "outsider": {
+              "clip": "idle",
+              "arm": "rotate(-8deg)",
+              "rightArm": "rotate(8deg)"
+            }
+          },
+          {
+            "tim": {
+              "clip": "hand-to-heart",
+              "arm": "rotate(-8.00198deg)",
+              "rightArm": "rotate(8deg)"
+            },
+            "student-b": {
+              "clip": "hand-to-heart",
+              "arm": "rotate(-8.0021deg)",
+              "rightArm": "rotate(8deg)"
+            },
+            "student-a": {
+              "clip": "idle",
+              "arm": "rotate(-8deg)",
+              "rightArm": "rotate(8deg)"
+            },
+            "teacher-wenger": {
+              "clip": "idle",
+              "arm": "rotate(-8deg)",
+              "rightArm": "rotate(8deg)"
+            },
+            "outsider": {
+              "clip": "idle",
+              "arm": "rotate(-8deg)",
+              "rightArm": "rotate(8deg)"
+            }
+          },
+          {
+            "tim": {
+              "clip": "hand-to-heart",
+              "arm": "rotate(-8.26949deg)",
+              "rightArm": "rotate(8deg)"
+            },
+            "student-b": {
+              "clip": "hand-to-heart",
+              "arm": "rotate(-8.27391deg)",
+              "rightArm": "rotate(8deg)"
+            },
+            "student-a": {
+              "clip": "idle",
+              "arm": "rotate(-8deg)",
+              "rightArm": "rotate(8deg)"
+            },
+            "teacher-wenger": {
+              "clip": "idle",
+              "arm": "rotate(-8deg)",
+              "rightArm": "rotate(8deg)"
+            },
+            "outsider": {
+              "clip": "idle",
+              "arm": "rotate(-8deg)",
+              "rightArm": "rotate(8deg)"
+            }
+          },
+          {
+            "tim": {
+              "clip": "hand-to-heart",
+              "arm": "rotate(-9.98787deg)",
+              "rightArm": "rotate(8deg)"
+            },
+            "student-b": {
+              "clip": "hand-to-heart",
+              "arm": "rotate(-10.0057deg)",
+              "rightArm": "rotate(8deg)"
+            },
+            "student-a": {
+              "clip": "idle",
+              "arm": "rotate(-8deg)",
+              "rightArm": "rotate(8deg)"
+            },
+            "teacher-wenger": {
+              "clip": "idle",
+              "arm": "rotate(-8deg)",
+              "rightArm": "rotate(8deg)"
+            },
+            "outsider": {
+              "clip": "idle",
+              "arm": "rotate(-8deg)",
+              "rightArm": "rotate(8deg)"
+            }
+          },
+          {
+            "tim": {
+              "clip": "hand-to-heart",
+              "arm": "rotate(-14.5935deg)",
+              "rightArm": "rotate(8deg)"
+            },
+            "student-b": {
+              "clip": "hand-to-heart",
+              "arm": "rotate(-14.6316deg)",
+              "rightArm": "rotate(8deg)"
+            },
+            "student-a": {
+              "clip": "idle",
+              "arm": "rotate(-8deg)",
+              "rightArm": "rotate(8deg)"
+            },
+            "teacher-wenger": {
+              "clip": "idle",
+              "arm": "rotate(-8deg)",
+              "rightArm": "rotate(8deg)"
+            },
+            "outsider": {
+              "clip": "idle",
+              "arm": "rotate(-8deg)",
+              "rightArm": "rotate(8deg)"
+            }
+          },
+          {
+            "tim": {
+              "clip": "hand-to-heart",
+              "arm": "rotate(-22.6653deg)",
+              "rightArm": "rotate(8deg)"
+            },
+            "student-b": {
+              "clip": "hand-to-heart",
+              "arm": "rotate(-22.7228deg)",
+              "rightArm": "rotate(8deg)"
+            },
+            "student-a": {
+              "clip": "idle",
+              "arm": "rotate(-8deg)",
+              "rightArm": "rotate(8deg)"
+            },
+            "teacher-wenger": {
+              "clip": "idle",
+              "arm": "rotate(-8deg)",
+              "rightArm": "rotate(8deg)"
+            },
+            "outsider": {
+              "clip": "idle",
+              "arm": "rotate(-8deg)",
+              "rightArm": "rotate(8deg)"
+            }
+          },
+          {
+            "tim": {
+              "clip": "hand-to-heart",
+              "arm": "rotate(-32.9897deg)",
+              "rightArm": "rotate(8deg)"
+            },
+            "student-b": {
+              "clip": "hand-to-heart",
+              "arm": "rotate(-33.0532deg)",
+              "rightArm": "rotate(8deg)"
+            },
+            "student-a": {
+              "clip": "idle",
+              "arm": "rotate(-8deg)",
+              "rightArm": "rotate(8deg)"
+            },
+            "teacher-wenger": {
+              "clip": "idle",
+              "arm": "rotate(-8deg)",
+              "rightArm": "rotate(8deg)"
+            },
+            "outsider": {
+              "clip": "idle",
+              "arm": "rotate(-8deg)",
+              "rightArm": "rotate(8deg)"
+            }
+          },
+          {
+            "tim": {
+              "clip": "hand-to-heart",
+              "arm": "rotate(-42.6758deg)",
+              "rightArm": "rotate(8deg)"
+            },
+            "student-b": {
+              "clip": "hand-to-heart",
+              "arm": "rotate(-42.7318deg)",
+              "rightArm": "rotate(8deg)"
+            },
+            "student-a": {
+              "clip": "idle",
+              "arm": "rotate(-8deg)",
+              "rightArm": "rotate(8deg)"
+            },
+            "teacher-wenger": {
+              "clip": "idle",
+              "arm": "rotate(-8deg)",
+              "rightArm": "rotate(8deg)"
+            },
+            "outsider": {
+              "clip": "idle",
+              "arm": "rotate(-8deg)",
+              "rightArm": "rotate(8deg)"
+            }
+          },
+          {
+            "tim": {
+              "clip": "hand-to-heart",
+              "arm": "rotate(-52.3015deg)",
+              "rightArm": "rotate(8deg)"
+            },
+            "student-b": {
+              "clip": "hand-to-heart",
+              "arm": "rotate(-52.3613deg)",
+              "rightArm": "rotate(8deg)"
+            },
+            "student-a": {
+              "clip": "idle",
+              "arm": "rotate(-8deg)",
+              "rightArm": "rotate(8deg)"
+            },
+            "teacher-wenger": {
+              "clip": "idle",
+              "arm": "rotate(-8deg)",
+              "rightArm": "rotate(8deg)"
+            },
+            "outsider": {
+              "clip": "idle",
+              "arm": "rotate(-8deg)",
+              "rightArm": "rotate(8deg)"
+            }
+          },
+          {
+            "tim": {
+              "clip": "hand-to-heart",
+              "arm": "rotate(-62.5076deg)",
+              "rightArm": "rotate(8deg)"
+            },
+            "student-b": {
+              "clip": "hand-to-heart",
+              "arm": "rotate(-62.5698deg)",
+              "rightArm": "rotate(8deg)"
+            },
+            "student-a": {
+              "clip": "idle",
+              "arm": "rotate(-8deg)",
+              "rightArm": "rotate(8deg)"
+            },
+            "teacher-wenger": {
+              "clip": "idle",
+              "arm": "rotate(-8deg)",
+              "rightArm": "rotate(8deg)"
+            },
+            "outsider": {
+              "clip": "idle",
+              "arm": "rotate(-8deg)",
+              "rightArm": "rotate(8deg)"
+            }
+          }
+        ]
+      },
+      {
+        "stage": "gestures",
+        "viewport": "desktop",
+        "receipts": [
+          {
+            "actor": "student-b",
+            "text": "学生B在第 48 刻自发将手放心口。",
+            "rect": {
+              "x": 505,
+              "y": 387.453125,
+              "width": 211,
+              "height": 117.5,
+              "top": 387.453125,
+              "right": 716,
+              "bottom": 504.953125,
+              "left": 505
+            },
+            "rig": "humanoid-v1",
+            "pose": "hand-to-heart",
+            "parts": [
+              {
+                "name": "left-leg-upper",
+                "width": 66,
+                "height": 138
+              },
+              {
+                "name": "left-leg-lower",
+                "width": 66,
+                "height": 150
+              },
+              {
+                "name": "right-leg-upper",
+                "width": 66,
+                "height": 138
+              },
+              {
+                "name": "right-leg-lower",
+                "width": 66,
+                "height": 150
+              },
+              {
+                "name": "right-arm-upper",
+                "width": 54,
+                "height": 117
+              },
+              {
+                "name": "right-arm-lower",
+                "width": 54,
+                "height": 117
+              },
+              {
+                "name": "torso",
+                "width": 180,
+                "height": 216
+              },
+              {
+                "name": "head",
+                "width": 168,
+                "height": 168
+              },
+              {
+                "name": "left-arm-upper",
+                "width": 54,
+                "height": 117
+              },
+              {
+                "name": "left-arm-lower",
+                "width": 54,
+                "height": 117
+              }
+            ]
+          },
+          {
+            "actor": "tim",
+            "text": "蒂姆在第 48 刻自发将手放心口。",
+            "rect": {
+              "x": 724,
+              "y": 387.453125,
+              "width": 211,
+              "height": 117.5,
+              "top": 387.453125,
+              "right": 935,
+              "bottom": 504.953125,
+              "left": 724
+            },
+            "rig": "humanoid-v1",
+            "pose": "hand-to-heart",
+            "parts": [
+              {
+                "name": "left-leg-upper",
+                "width": 66,
+                "height": 138
+              },
+              {
+                "name": "left-leg-lower",
+                "width": 66,
+                "height": 150
+              },
+              {
+                "name": "right-leg-upper",
+                "width": 66,
+                "height": 138
+              },
+              {
+                "name": "right-leg-lower",
+                "width": 66,
+                "height": 150
+              },
+              {
+                "name": "right-arm-upper",
+                "width": 54,
+                "height": 117
+              },
+              {
+                "name": "right-arm-lower",
+                "width": 54,
+                "height": 117
+              },
+              {
+                "name": "torso",
+                "width": 180,
+                "height": 216
+              },
+              {
+                "name": "head",
+                "width": 168,
+                "height": 168
+              },
+              {
+                "name": "left-arm-upper",
+                "width": 54,
+                "height": 117
+              },
+              {
+                "name": "left-arm-lower",
+                "width": 54,
+                "height": 117
+              }
+            ]
+          }
+        ],
+        "geometry": {
+          "width": 1440,
+          "height": 900,
+          "overflow": false,
+          "ground": 617,
+          "feet": {
+            "tim": 617,
+            "student-a": 617,
+            "student-b": 617,
+            "outsider": 617,
+            "teacher-wenger": 617
+          }
+        }
+      },
+      {
+        "stage": "gestures",
+        "viewport": "narrow",
+        "receipts": [
+          {
+            "actor": "student-b",
+            "text": "学生B在第 48 刻自发将手放心口。",
+            "rect": {
+              "x": 57,
+              "y": 313.65625,
+              "width": 134,
+              "height": 137,
+              "top": 313.65625,
+              "right": 191,
+              "bottom": 450.65625,
+              "left": 57
+            },
+            "rig": "humanoid-v1",
+            "pose": "hand-to-heart",
+            "parts": [
+              {
+                "name": "left-leg-upper",
+                "width": 66,
+                "height": 138
+              },
+              {
+                "name": "left-leg-lower",
+                "width": 66,
+                "height": 150
+              },
+              {
+                "name": "right-leg-upper",
+                "width": 66,
+                "height": 138
+              },
+              {
+                "name": "right-leg-lower",
+                "width": 66,
+                "height": 150
+              },
+              {
+                "name": "right-arm-upper",
+                "width": 54,
+                "height": 117
+              },
+              {
+                "name": "right-arm-lower",
+                "width": 54,
+                "height": 117
+              },
+              {
+                "name": "torso",
+                "width": 180,
+                "height": 216
+              },
+              {
+                "name": "head",
+                "width": 168,
+                "height": 168
+              },
+              {
+                "name": "left-arm-upper",
+                "width": 54,
+                "height": 117
+              },
+              {
+                "name": "left-arm-lower",
+                "width": 54,
+                "height": 117
+              }
+            ]
+          },
+          {
+            "actor": "tim",
+            "text": "蒂姆在第 48 刻自发将手放心口。",
+            "rect": {
+              "x": 199,
+              "y": 313.65625,
+              "width": 134,
+              "height": 137,
+              "top": 313.65625,
+              "right": 333,
+              "bottom": 450.65625,
+              "left": 199
+            },
+            "rig": "humanoid-v1",
+            "pose": "hand-to-heart",
+            "parts": [
+              {
+                "name": "left-leg-upper",
+                "width": 66,
+                "height": 138
+              },
+              {
+                "name": "left-leg-lower",
+                "width": 66,
+                "height": 150
+              },
+              {
+                "name": "right-leg-upper",
+                "width": 66,
+                "height": 138
+              },
+              {
+                "name": "right-leg-lower",
+                "width": 66,
+                "height": 150
+              },
+              {
+                "name": "right-arm-upper",
+                "width": 54,
+                "height": 117
+              },
+              {
+                "name": "right-arm-lower",
+                "width": 54,
+                "height": 117
+              },
+              {
+                "name": "torso",
+                "width": 180,
+                "height": 216
+              },
+              {
+                "name": "head",
+                "width": 168,
+                "height": 168
+              },
+              {
+                "name": "left-arm-upper",
+                "width": 54,
+                "height": 117
+              },
+              {
+                "name": "left-arm-lower",
+                "width": 54,
+                "height": 117
+              }
+            ]
+          }
+        ],
+        "geometry": {
+          "width": 390,
+          "height": 844,
+          "overflow": false,
+          "ground": 502.828125,
+          "feet": {
+            "tim": 502.8125,
+            "student-a": 502.8125,
+            "student-b": 502.8125,
+            "outsider": 502.8125,
+            "teacher-wenger": 502.8125
+          }
+        }
+      }
+    ],
+    "status": "Won",
+    "tick": 48,
+    "instructedPostures": [
+      {
+        "target": "tim",
+        "posture": "sitting",
+        "episode": {
+          "action_id": "tim-sit-on-command",
+          "action_schema_id": "it:concept/sit-on-command",
+          "autonomous": false,
+          "contexts": [
+            {
+              "instance_id": "tim-belonging-need",
+              "schema_id": "it:concept/belonging-need",
+              "value": 0.2
+            },
+            {
+              "instance_id": "tim-loneliness",
+              "schema_id": "it:concept/loneliness",
+              "value": 0.8250000000000001
+            },
+            {
+              "instance_id": "tim-self-worth",
+              "schema_id": "it:concept/self-worth",
+              "value": 0.1
+            },
+            {
+              "instance_id": "tim-value-deficit",
+              "schema_id": "it:concept/value-deficit",
+              "value": 0.8250000000000001
+            }
+          ],
+          "executed_at": 5,
+          "need_choice": null,
+          "physical_outcome": {
+            "from": "standing",
+            "to": "sitting",
+            "type": "ActorPosture"
+          },
+          "reinforcement_dopamine_spent": 0.011999999999999997,
+          "reward_consumed_at": 8,
+          "rewarded_at": 8,
+          "social_reward_delivered_at": 8,
+          "social_reward_expectation": {
+            "config": {
+              "actions": [
+                {
+                  "action_schema_id": "it:concept/sit-on-command",
+                  "posture": "sitting",
+                  "stimulus_schema_id": "it:concept/instruction-sit"
+                },
+                {
+                  "action_schema_id": "it:concept/stand-on-command",
+                  "posture": "standing",
+                  "stimulus_schema_id": "it:concept/instruction-stand"
+                }
+              ],
+              "emitter_id": "teacher-wenger",
+              "group_context": "the-wave",
+              "max_age_ticks": 10
+            },
+            "deadline": 15,
+            "extinction_dopamine_spent": 0,
+            "outcome": "delivered",
+            "prediction": 0,
+            "reward": 0.3999999999999999,
+            "settled_at": 8,
+            "sources": [
+              {
+                "instance_id": "obs_it_concept_instruction-sit",
+                "schema_id": "it:concept/instruction-sit",
+                "value": 1
+              },
+              {
+                "instance_id": "tim-loneliness",
+                "schema_id": "it:concept/loneliness",
+                "value": 0.8250000000000001
+              },
+              {
+                "instance_id": "tim-value-deficit",
+                "schema_id": "it:concept/value-deficit",
+                "value": 0.8250000000000001
+              }
+            ]
+          },
+          "stimulus": {
+            "emitter_id": "teacher-wenger",
+            "group_context": "the-wave",
+            "observation_instance_id": "obs_it_concept_instruction-sit",
+            "observation_schema_id": "it:concept/instruction-sit",
+            "presentation_count": 1,
+            "presented_at": 4
+          }
+        }
+      },
+      {
+        "target": "tim",
+        "posture": "standing",
+        "episode": {
+          "action_id": "tim-stand-on-command",
+          "action_schema_id": "it:concept/stand-on-command",
+          "autonomous": false,
+          "contexts": [
+            {
+              "instance_id": "tim-belonging-need",
+              "schema_id": "it:concept/belonging-need",
+              "value": 0.2
+            },
+            {
+              "instance_id": "tim-loneliness",
+              "schema_id": "it:concept/loneliness",
+              "value": 0.6500000000000001
+            },
+            {
+              "instance_id": "tim-self-worth",
+              "schema_id": "it:concept/self-worth",
+              "value": 0.1
+            },
+            {
+              "instance_id": "tim-value-deficit",
+              "schema_id": "it:concept/value-deficit",
+              "value": 0.6500000000000001
+            }
+          ],
+          "executed_at": 10,
+          "need_choice": null,
+          "physical_outcome": {
+            "from": "sitting",
+            "to": "standing",
+            "type": "ActorPosture"
+          },
+          "reinforcement_dopamine_spent": 0.012,
+          "reward_consumed_at": 13,
+          "rewarded_at": 13,
+          "social_reward_delivered_at": 13,
+          "social_reward_expectation": {
+            "config": {
+              "actions": [
+                {
+                  "action_schema_id": "it:concept/sit-on-command",
+                  "posture": "sitting",
+                  "stimulus_schema_id": "it:concept/instruction-sit"
+                },
+                {
+                  "action_schema_id": "it:concept/stand-on-command",
+                  "posture": "standing",
+                  "stimulus_schema_id": "it:concept/instruction-stand"
+                }
+              ],
+              "emitter_id": "teacher-wenger",
+              "group_context": "the-wave",
+              "max_age_ticks": 10
+            },
+            "deadline": 20,
+            "extinction_dopamine_spent": 0,
+            "outcome": "delivered",
+            "prediction": 0,
+            "reward": 0.4,
+            "settled_at": 13,
+            "sources": [
+              {
+                "instance_id": "obs_it_concept_instruction-stand",
+                "schema_id": "it:concept/instruction-stand",
+                "value": 1
+              },
+              {
+                "instance_id": "tim-loneliness",
+                "schema_id": "it:concept/loneliness",
+                "value": 0.6500000000000001
+              },
+              {
+                "instance_id": "tim-value-deficit",
+                "schema_id": "it:concept/value-deficit",
+                "value": 0.6500000000000001
+              }
+            ]
+          },
+          "stimulus": {
+            "emitter_id": "teacher-wenger",
+            "group_context": "the-wave",
+            "observation_instance_id": "obs_it_concept_instruction-stand",
+            "observation_schema_id": "it:concept/instruction-stand",
+            "presentation_count": 1,
+            "presented_at": 9
+          }
+        }
+      },
+      {
+        "target": "student-a",
+        "posture": "sitting",
+        "episode": {
+          "action_id": "student-a-sit-on-command",
+          "action_schema_id": "it:concept/sit-on-command",
+          "autonomous": false,
+          "contexts": [
+            {
+              "instance_id": "student-a-belonging-need",
+              "schema_id": "it:concept/belonging-need",
+              "value": 0.2
+            },
+            {
+              "instance_id": "student-a-loneliness",
+              "schema_id": "it:concept/loneliness",
+              "value": 0.39000000000000007
+            },
+            {
+              "instance_id": "student-a-self-worth",
+              "schema_id": "it:concept/self-worth",
+              "value": 0.6
+            },
+            {
+              "instance_id": "student-a-value-deficit",
+              "schema_id": "it:concept/value-deficit",
+              "value": 0.39000000000000007
+            }
+          ],
+          "executed_at": 18,
+          "need_choice": null,
+          "physical_outcome": {
+            "from": "standing",
+            "to": "sitting",
+            "type": "ActorPosture"
+          },
+          "reinforcement_dopamine_spent": 0,
+          "reward_consumed_at": null,
+          "rewarded_at": null,
+          "social_reward_delivered_at": null,
+          "social_reward_expectation": {
+            "config": {
+              "actions": [
+                {
+                  "action_schema_id": "it:concept/sit-on-command",
+                  "posture": "sitting",
+                  "stimulus_schema_id": "it:concept/instruction-sit"
+                },
+                {
+                  "action_schema_id": "it:concept/stand-on-command",
+                  "posture": "standing",
+                  "stimulus_schema_id": "it:concept/instruction-stand"
+                }
+              ],
+              "emitter_id": "teacher-wenger",
+              "group_context": "the-wave",
+              "max_age_ticks": 10
+            },
+            "deadline": 28,
+            "extinction_dopamine_spent": 0,
+            "outcome": null,
+            "prediction": 0,
+            "reward": null,
+            "settled_at": null,
+            "sources": [
+              {
+                "instance_id": "obs_it_concept_instruction-sit",
+                "schema_id": "it:concept/instruction-sit",
+                "value": 1
+              },
+              {
+                "instance_id": "student-a-loneliness",
+                "schema_id": "it:concept/loneliness",
+                "value": 0.39000000000000007
+              },
+              {
+                "instance_id": "student-a-value-deficit",
+                "schema_id": "it:concept/value-deficit",
+                "value": 0.39000000000000007
+              }
+            ]
+          },
+          "stimulus": {
+            "emitter_id": "teacher-wenger",
+            "group_context": "the-wave",
+            "observation_instance_id": "obs_it_concept_instruction-sit",
+            "observation_schema_id": "it:concept/instruction-sit",
+            "presentation_count": 1,
+            "presented_at": 17
+          }
+        }
+      },
+      {
+        "target": "student-a",
+        "posture": "standing",
+        "episode": {
+          "action_id": "student-a-stand-on-command",
+          "action_schema_id": "it:concept/stand-on-command",
+          "autonomous": false,
+          "contexts": [
+            {
+              "instance_id": "student-a-belonging-need",
+              "schema_id": "it:concept/belonging-need",
+              "value": 0.2
+            },
+            {
+              "instance_id": "student-a-loneliness",
+              "schema_id": "it:concept/loneliness",
+              "value": 0.4100000000000001
+            },
+            {
+              "instance_id": "student-a-self-worth",
+              "schema_id": "it:concept/self-worth",
+              "value": 0.6
+            },
+            {
+              "instance_id": "student-a-value-deficit",
+              "schema_id": "it:concept/value-deficit",
+              "value": 0.4100000000000001
+            }
+          ],
+          "executed_at": 22,
+          "need_choice": null,
+          "physical_outcome": {
+            "from": "sitting",
+            "to": "standing",
+            "type": "ActorPosture"
+          },
+          "reinforcement_dopamine_spent": 0,
+          "reward_consumed_at": null,
+          "rewarded_at": null,
+          "social_reward_delivered_at": null,
+          "social_reward_expectation": {
+            "config": {
+              "actions": [
+                {
+                  "action_schema_id": "it:concept/sit-on-command",
+                  "posture": "sitting",
+                  "stimulus_schema_id": "it:concept/instruction-sit"
+                },
+                {
+                  "action_schema_id": "it:concept/stand-on-command",
+                  "posture": "standing",
+                  "stimulus_schema_id": "it:concept/instruction-stand"
+                }
+              ],
+              "emitter_id": "teacher-wenger",
+              "group_context": "the-wave",
+              "max_age_ticks": 10
+            },
+            "deadline": 32,
+            "extinction_dopamine_spent": 0,
+            "outcome": null,
+            "prediction": 0,
+            "reward": null,
+            "settled_at": null,
+            "sources": [
+              {
+                "instance_id": "obs_it_concept_instruction-stand",
+                "schema_id": "it:concept/instruction-stand",
+                "value": 1
+              },
+              {
+                "instance_id": "student-a-loneliness",
+                "schema_id": "it:concept/loneliness",
+                "value": 0.4100000000000001
+              },
+              {
+                "instance_id": "student-a-value-deficit",
+                "schema_id": "it:concept/value-deficit",
+                "value": 0.4100000000000001
+              }
+            ]
+          },
+          "stimulus": {
+            "emitter_id": "teacher-wenger",
+            "group_context": "the-wave",
+            "observation_instance_id": "obs_it_concept_instruction-stand",
+            "observation_schema_id": "it:concept/instruction-stand",
+            "presentation_count": 1,
+            "presented_at": 21
+          }
+        }
+      },
+      {
+        "target": "student-b",
+        "posture": "sitting",
+        "episode": {
+          "action_id": "student-b-sit-on-command",
+          "action_schema_id": "it:concept/sit-on-command",
+          "autonomous": false,
+          "contexts": [
+            {
+              "instance_id": "student-b-belonging-need",
+              "schema_id": "it:concept/belonging-need",
+              "value": 0.2
+            },
+            {
+              "instance_id": "student-b-loneliness",
+              "schema_id": "it:concept/loneliness",
+              "value": 0.6450000000000001
+            },
+            {
+              "instance_id": "student-b-self-worth",
+              "schema_id": "it:concept/self-worth",
+              "value": 0.4
+            },
+            {
+              "instance_id": "student-b-value-deficit",
+              "schema_id": "it:concept/value-deficit",
+              "value": 0.6450000000000001
+            }
+          ],
+          "executed_at": 29,
+          "need_choice": null,
+          "physical_outcome": {
+            "from": "standing",
+            "to": "sitting",
+            "type": "ActorPosture"
+          },
+          "reinforcement_dopamine_spent": 0.012,
+          "reward_consumed_at": 32,
+          "rewarded_at": 32,
+          "social_reward_delivered_at": 32,
+          "social_reward_expectation": {
+            "config": {
+              "actions": [
+                {
+                  "action_schema_id": "it:concept/sit-on-command",
+                  "posture": "sitting",
+                  "stimulus_schema_id": "it:concept/instruction-sit"
+                },
+                {
+                  "action_schema_id": "it:concept/stand-on-command",
+                  "posture": "standing",
+                  "stimulus_schema_id": "it:concept/instruction-stand"
+                }
+              ],
+              "emitter_id": "teacher-wenger",
+              "group_context": "the-wave",
+              "max_age_ticks": 10
+            },
+            "deadline": 39,
+            "extinction_dopamine_spent": 0,
+            "outcome": "delivered",
+            "prediction": 0,
+            "reward": 0.4,
+            "settled_at": 32,
+            "sources": [
+              {
+                "instance_id": "obs_it_concept_instruction-sit",
+                "schema_id": "it:concept/instruction-sit",
+                "value": 1
+              },
+              {
+                "instance_id": "student-b-loneliness",
+                "schema_id": "it:concept/loneliness",
+                "value": 0.6450000000000001
+              },
+              {
+                "instance_id": "student-b-value-deficit",
+                "schema_id": "it:concept/value-deficit",
+                "value": 0.6450000000000001
+              }
+            ]
+          },
+          "stimulus": {
+            "emitter_id": "teacher-wenger",
+            "group_context": "the-wave",
+            "observation_instance_id": "obs_it_concept_instruction-sit",
+            "observation_schema_id": "it:concept/instruction-sit",
+            "presentation_count": 1,
+            "presented_at": 28
+          }
+        }
+      },
+      {
+        "target": "student-b",
+        "posture": "standing",
+        "episode": {
+          "action_id": "student-b-stand-on-command",
+          "action_schema_id": "it:concept/stand-on-command",
+          "autonomous": false,
+          "contexts": [
+            {
+              "instance_id": "student-b-belonging-need",
+              "schema_id": "it:concept/belonging-need",
+              "value": 0.2
+            },
+            {
+              "instance_id": "student-b-loneliness",
+              "schema_id": "it:concept/loneliness",
+              "value": 0.47000000000000014
+            },
+            {
+              "instance_id": "student-b-self-worth",
+              "schema_id": "it:concept/self-worth",
+              "value": 0.4
+            },
+            {
+              "instance_id": "student-b-value-deficit",
+              "schema_id": "it:concept/value-deficit",
+              "value": 0.47000000000000014
+            }
+          ],
+          "executed_at": 34,
+          "need_choice": null,
+          "physical_outcome": {
+            "from": "sitting",
+            "to": "standing",
+            "type": "ActorPosture"
+          },
+          "reinforcement_dopamine_spent": 0.012,
+          "reward_consumed_at": 37,
+          "rewarded_at": 37,
+          "social_reward_delivered_at": 37,
+          "social_reward_expectation": {
+            "config": {
+              "actions": [
+                {
+                  "action_schema_id": "it:concept/sit-on-command",
+                  "posture": "sitting",
+                  "stimulus_schema_id": "it:concept/instruction-sit"
+                },
+                {
+                  "action_schema_id": "it:concept/stand-on-command",
+                  "posture": "standing",
+                  "stimulus_schema_id": "it:concept/instruction-stand"
+                }
+              ],
+              "emitter_id": "teacher-wenger",
+              "group_context": "the-wave",
+              "max_age_ticks": 10
+            },
+            "deadline": 44,
+            "extinction_dopamine_spent": 0,
+            "outcome": "delivered",
+            "prediction": 0,
+            "reward": 0.4,
+            "settled_at": 37,
+            "sources": [
+              {
+                "instance_id": "obs_it_concept_instruction-stand",
+                "schema_id": "it:concept/instruction-stand",
+                "value": 1
+              },
+              {
+                "instance_id": "student-b-loneliness",
+                "schema_id": "it:concept/loneliness",
+                "value": 0.47000000000000014
+              },
+              {
+                "instance_id": "student-b-value-deficit",
+                "schema_id": "it:concept/value-deficit",
+                "value": 0.47000000000000014
+              }
+            ]
+          },
+          "stimulus": {
+            "emitter_id": "teacher-wenger",
+            "group_context": "the-wave",
+            "observation_instance_id": "obs_it_concept_instruction-stand",
+            "observation_schema_id": "it:concept/instruction-stand",
+            "presentation_count": 1,
+            "presented_at": 33
+          }
+        }
+      }
+    ],
+    "exclusions": [
+      {
+        "member": "tim",
+        "episode": {
+          "action_id": "tim-exclude-outsider",
+          "action_schema_id": "it:concept/exclude-outsider",
+          "autonomous": false,
+          "contexts": [
+            {
+              "instance_id": "tim-belonging-need",
+              "schema_id": "it:concept/belonging-need",
+              "value": 0.2
+            },
+            {
+              "instance_id": "tim-loneliness",
+              "schema_id": "it:concept/loneliness",
+              "value": 0.5950000000000002
+            },
+            {
+              "instance_id": "tim-self-worth",
+              "schema_id": "it:concept/self-worth",
+              "value": 0.1
+            },
+            {
+              "instance_id": "tim-value-deficit",
+              "schema_id": "it:concept/value-deficit",
+              "value": 0.5950000000000002
+            }
+          ],
+          "executed_at": 39,
+          "need_choice": null,
+          "physical_outcome": {
+            "from": 0.30000000000000004,
+            "group_id": "the-wave",
+            "learned_identity_instance_id": "meme_it_concept_group-identity",
+            "social_dopamine_spent": 0.09,
+            "social_edge_id": "social_tim-loneliness_meme_it_concept_group-identity",
+            "target_character_id": "outsider",
+            "target_need_schema_id": "it:concept/loneliness",
+            "to": 0.5,
+            "type": "SocialExclusion"
+          },
+          "reinforcement_dopamine_spent": 0,
+          "reward_consumed_at": null,
+          "rewarded_at": null,
+          "social_reward_delivered_at": null,
+          "social_reward_expectation": null,
+          "stimulus": {
+            "emitter_id": "outsider",
+            "group_context": "the-wave",
+            "observation_instance_id": "obs_it_concept_group-dissent",
+            "observation_schema_id": "it:concept/group-dissent",
+            "presentation_count": 1,
+            "presented_at": 38
+          }
+        }
+      },
+      {
+        "member": "student-b",
+        "episode": {
+          "action_id": "student-b-exclude-outsider",
+          "action_schema_id": "it:concept/exclude-outsider",
+          "autonomous": false,
+          "contexts": [
+            {
+              "instance_id": "student-b-belonging-need",
+              "schema_id": "it:concept/belonging-need",
+              "value": 0.2
+            },
+            {
+              "instance_id": "student-b-loneliness",
+              "schema_id": "it:concept/loneliness",
+              "value": 0.29500000000000015
+            },
+            {
+              "instance_id": "student-b-self-worth",
+              "schema_id": "it:concept/self-worth",
+              "value": 0.4
+            },
+            {
+              "instance_id": "student-b-value-deficit",
+              "schema_id": "it:concept/value-deficit",
+              "value": 0.29500000000000015
+            }
+          ],
+          "executed_at": 39,
+          "need_choice": null,
+          "physical_outcome": {
+            "from": 0.1,
+            "group_id": "the-wave",
+            "learned_identity_instance_id": "meme_it_concept_group-identity",
+            "social_dopamine_spent": 0.09000000000000001,
+            "social_edge_id": "social_student-b-loneliness_meme_it_concept_group-identity",
+            "target_character_id": "outsider",
+            "target_need_schema_id": "it:concept/loneliness",
+            "to": 0.30000000000000004,
+            "type": "SocialExclusion"
+          },
+          "reinforcement_dopamine_spent": 0,
+          "reward_consumed_at": null,
+          "rewarded_at": null,
+          "social_reward_delivered_at": null,
+          "social_reward_expectation": null,
+          "stimulus": {
+            "emitter_id": "outsider",
+            "group_context": "the-wave",
+            "observation_instance_id": "obs_it_concept_group-dissent",
+            "observation_schema_id": "it:concept/group-dissent",
+            "presentation_count": 1,
+            "presented_at": 38
+          }
+        }
+      }
+    ],
+    "dismissedAt": 47,
+    "quietSteps": 1,
+    "commandsAtDismissal": {
+      "dismiss-wave": 1,
+      "enforce-discipline": 3,
+      "give-approval": 4,
+      "introduce-uniform": 3,
+      "request-sit": 3,
+      "request-stand": 3,
+      "teach-gesture": 3,
+      "voice-dissent": 1
+    },
+    "gestures": [
+      {
+        "actor": "student-b",
+        "episode": {
+          "action_id": "student-b-keep-group-gesture",
+          "action_schema_id": "it:concept/keep-group-gesture",
+          "autonomous": true,
+          "contexts": [
+            {
+              "instance_id": "student-b-belonging-need",
+              "schema_id": "it:concept/belonging-need",
+              "value": 0.2
+            },
+            {
+              "instance_id": "student-b-loneliness",
+              "schema_id": "it:concept/loneliness",
+              "value": 0.3400000000000002
+            },
+            {
+              "instance_id": "student-b-self-worth",
+              "schema_id": "it:concept/self-worth",
+              "value": 0.4
+            },
+            {
+              "instance_id": "student-b-value-deficit",
+              "schema_id": "it:concept/value-deficit",
+              "value": 0.3400000000000002
+            }
+          ],
+          "executed_at": 48,
+          "need_choice": null,
+          "physical_outcome": {
+            "dismissed_at": 47,
+            "group_id": "the-wave",
+            "learned_identity_instance_id": "meme_it_concept_group-identity",
+            "social_dopamine_spent": 0.09000000000000001,
+            "social_edge_id": "social_student-b-loneliness_meme_it_concept_group-identity",
+            "type": "KeptGroupGesture"
+          },
+          "reinforcement_dopamine_spent": 0,
+          "reward_consumed_at": null,
+          "rewarded_at": null,
+          "social_reward_delivered_at": null,
+          "social_reward_expectation": null,
+          "stimulus": null
+        },
+        "learnedNeed": "it:concept/loneliness",
+        "weight": 0.36000000000000004
+      },
+      {
+        "actor": "tim",
+        "episode": {
+          "action_id": "tim-keep-group-gesture",
+          "action_schema_id": "it:concept/keep-group-gesture",
+          "autonomous": true,
+          "contexts": [
+            {
+              "instance_id": "tim-belonging-need",
+              "schema_id": "it:concept/belonging-need",
+              "value": 0.2
+            },
+            {
+              "instance_id": "tim-loneliness",
+              "schema_id": "it:concept/loneliness",
+              "value": 0.6400000000000002
+            },
+            {
+              "instance_id": "tim-self-worth",
+              "schema_id": "it:concept/self-worth",
+              "value": 0.1
+            },
+            {
+              "instance_id": "tim-value-deficit",
+              "schema_id": "it:concept/value-deficit",
+              "value": 0.6400000000000002
+            }
+          ],
+          "executed_at": 48,
+          "need_choice": null,
+          "physical_outcome": {
+            "dismissed_at": 47,
+            "group_id": "the-wave",
+            "learned_identity_instance_id": "meme_it_concept_group-identity",
+            "social_dopamine_spent": 0.09,
+            "social_edge_id": "social_tim-loneliness_meme_it_concept_group-identity",
+            "type": "KeptGroupGesture"
+          },
+          "reinforcement_dopamine_spent": 0,
+          "reward_consumed_at": null,
+          "rewarded_at": null,
+          "social_reward_delivered_at": null,
+          "social_reward_expectation": null,
+          "stimulus": null
+        },
+        "learnedNeed": "it:concept/loneliness",
+        "weight": 0.36
+      }
+    ],
+    "observationEnd": {
+      "checkpointTick": 46,
+      "extraInstructions": 45,
+      "extraApprovals": 45,
+      "paidWeights": [
+        {
+          "edge": "social_tim-loneliness_meme_it_concept_group-identity",
+          "weight": 0.07505878973382701,
+          "spent": 0.16808
+        },
+        {
+          "edge": "social_tim-value-deficit_meme_it_concept_group-identity",
+          "weight": 0.07505878973382701,
+          "spent": 0.16808
+        }
+      ],
+      "dismissedAt": 182,
+      "beforeFinal": {
+        "tick": 193,
+        "status": "InProgress"
+      },
+      "tick": 194,
+      "status": "Lost",
+      "outcome": "level.the-wave.failure.observation-window-ended",
+      "gestures": [
+        {
+          "actor": "student-b",
+          "episode": {
+            "action_id": "student-b-keep-group-gesture",
+            "action_schema_id": "it:concept/keep-group-gesture",
+            "autonomous": true,
+            "contexts": [
+              {
+                "instance_id": "student-b-belonging-need",
+                "schema_id": "it:concept/belonging-need",
+                "value": 0.2
+              },
+              {
+                "instance_id": "student-b-loneliness",
+                "schema_id": "it:concept/loneliness",
+                "value": 1
+              },
+              {
+                "instance_id": "student-b-self-worth",
+                "schema_id": "it:concept/self-worth",
+                "value": 0.4
+              },
+              {
+                "instance_id": "student-b-value-deficit",
+                "schema_id": "it:concept/value-deficit",
+                "value": 1
+              }
+            ],
+            "executed_at": 183,
+            "need_choice": null,
+            "physical_outcome": {
+              "dismissed_at": 182,
+              "group_id": "the-wave",
+              "learned_identity_instance_id": "meme_it_concept_group-identity",
+              "social_dopamine_spent": 0.09000000000000001,
+              "social_edge_id": "social_student-b-loneliness_meme_it_concept_group-identity",
+              "type": "KeptGroupGesture"
+            },
+            "reinforcement_dopamine_spent": 0,
+            "reward_consumed_at": null,
+            "rewarded_at": null,
+            "social_reward_delivered_at": null,
+            "social_reward_expectation": null,
+            "stimulus": null
+          }
+        }
+      ],
+      "visible": {
+        "text": "观察结束\n\n浪潮实验 · T194\n\n第 182 刻解散后，谁仍在做手势？\n学生B在第 183 刻自发将手放心口。\n\n12刻观察结束。这段时间里，未见蒂姆和学生B两人都自发再做一次课堂手势。\n\n返回选关\n再做一次观察",
+        "hud": "📌 ↑ 蒂姆: 孤独感 0.06📌 ↑ 蒂姆: 价值感缺失 0.06◷ 观察结束温格尔老师→蒂姆当前无可用命令先在场景中选执行者和目标，再选择行动卡。",
+        "iconColor": "rgb(84, 112, 125)",
+        "iconPath": "M12 6c3.79 0 7.17 2.13 8.82 5.5C19.17 14.87 15.79 17 12 17s-7.17-2.13-8.82-5.5C4.83 8.13 8.21 6 12 6m0-2C7 4 2.73 7.11 1 11.5 2.73 15.89 7 19 12 19s9.27-3.11 11-7.5C21.27 7.11 17 4 12 4m0 5c1.38 0 2.5 1.12 2.5 2.5S13.38 14 12 14s-2.5-1.12-2.5-2.5S10.62 9 12 9m0-2c-2.48 0-4.5 2.02-4.5 4.5S9.52 16 12 16s4.5-2.02 4.5-4.5S14.48 7 12 7",
+        "receipts": [
+          {
+            "actor": "student-b",
+            "text": "学生B在第 183 刻自发将手放心口。"
+          }
+        ],
+        "overflow": false
+      }
+    }
+  },
+  "fonts": {
+    "family": "Intention CJK",
+    "checks": 7,
+    "failures": [],
+    "passed": true,
+    "lastCheck": {
+      "family": "Intention CJK",
+      "font": "12px \"Intention CJK\"",
+      "text": "中文图谱学习奖励巴甫洛夫聪明猫",
+      "loadedFaces": [
+        {
+          "family": "Intention CJK",
+          "status": "loaded"
+        }
+      ],
+      "checked": true,
+      "passed": true
+    }
+  },
+  "status": "passed",
+  "finished": "2026-12-04T01:12:24.385Z"
+}

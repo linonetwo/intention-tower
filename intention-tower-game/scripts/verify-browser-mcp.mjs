@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { waterBreadRoute, hinesSelfExperimentRoute } from './water-bread-route.mjs';
 import { billiChoiceRoute } from './billi-choice-route.mjs';
 import { teenRealityRoute } from './teen-reality-route.mjs';
 import { triggerDuelRoute } from './trigger-duel-route.mjs';
 import { illusionAwakeningRoute } from './illusion-awakening-route.mjs';
+import { waveDismissalRoute, waveObservationEndRoute } from './wave-dismissal-route.mjs';
 
 const endpoint = process.env.BROWSER_MCP_URL ?? 'http://127.0.0.1:9233/mcp';
 const output = resolve(process.env.EVIDENCE_DIR ?? 'verification-evidence');
@@ -14,14 +15,15 @@ const billiOnly = process.argv.includes('--billi-choice');
 const teenOnly = process.argv.includes('--teen-reality-choice');
 const triggerOnly = process.argv.includes('--trigger-narrative-duel');
 const illusionOnly = process.argv.includes('--illusion-awakening');
+const waveOnly = process.argv.includes('--wave-dismissal');
 const waterOnly = process.argv.includes('--water-bread') || process.argv.includes('--hines-self-experiment');
 const language = process.env.UI_LANGUAGE ?? 'zh-CN';
 assert.ok(['zh-CN', 'en'].includes(language), 'Supported browser evidence language');
 await mkdir(output, { recursive: true });
 const report = { backend: 'authoritative Rust standalone MCP', screenshotSource: 'real Chromium compositor', language, started: new Date().toISOString(), viewports: [], learning: [], errors: [] };
 let id = 0;
-async function call(name, args = {}) {
-  const response = await fetch(endpoint, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: ++id, method: 'tools/call', params: { name, arguments: args } }) });
+async function call(name, args = {}, url = endpoint) {
+  const response = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: ++id, method: 'tools/call', params: { name, arguments: args } }) });
   const rpc = await response.json();
   if (rpc.error) throw new Error(`${name}: ${rpc.error.message}`);
   return JSON.parse(rpc.result.content.find(item => item.type === 'text').text);
@@ -130,7 +132,7 @@ async function clickWorldX(x, fractionY) {
 async function advance(count) {
   const events = [];
   for (let i = 0; i < count; i++) {
-    if (!pavlovOnly && !waterOnly && !billiOnly && !teenOnly && !triggerOnly && !illusionOnly) { events.push(...((await call('step_tick')).events ?? [])); continue; }
+    if (!pavlovOnly && !waterOnly && !billiOnly && !teenOnly && !triggerOnly && !illusionOnly && !waveOnly) { events.push(...((await call('step_tick')).events ?? [])); continue; }
     const before = await call('snapshot');
     if (before.progress.status === 'Won') break;
     await call('click', { selector: '[data-testid="step-tick"]' });
@@ -192,6 +194,125 @@ try {
   await evaluate(`localStorage.setItem('it-language', ${JSON.stringify(language)})`);
   await call('open_main_menu');
   await waitReady();
+  if (waveOnly) {
+    const click = testId => call('click', { selector: `[data-testid="${testId}"]` });
+    await click('level-card-the-wave'); await waitScene();
+    await click('experiment-menu-open');
+    if (await evaluate(`document.querySelector('[data-testid="auto-step-command"]').className.includes('contained')`)) await click('auto-step-command');
+    await closeNotebook();
+    const commands = [], steps = [], views = [];
+    let checkpoint;
+    report.waveDismissal = { commands, stepButtonTicks: steps, views };
+    const geometry = async world => {
+      const geometry = await evaluate(`(()=>{const ground=document.querySelector('[data-testid="scene-ground"]').getBoundingClientRect().top;
+        return {width:innerWidth,height:innerHeight,overflow:document.documentElement.scrollWidth>innerWidth+1,ground,feet:Object.fromEntries(${JSON.stringify(['tim','student-a','student-b','outsider','teacher-wenger'])}.map(id=>[id,document.querySelector('[data-testid="scene-character-'+id+'"]').getBoundingClientRect().bottom]))}})()`);
+      assert.equal(geometry.overflow, false);
+      for (const [actor, y] of Object.entries(geometry.feet)) {
+        assert.equal(world.characters[actor].position.y, 300);
+        assert.ok(Math.abs(geometry.ground - y) < 1, `${actor}: projected feet on the classroom floor`);
+      }
+      return geometry;
+    };
+    const journey = await waveDismissalRoute({
+      snapshot: () => call('snapshot'),
+      step: async () => { await advance(1); steps.push((await call('snapshot')).tick); },
+      execute: async (command, actor, target) => {
+        if (await evaluate(`window.__itSceneDebug().actorId`) !== actor) await click(`scene-character-${actor}`);
+        if (target && await evaluate(`window.__itSceneDebug().targetId`) !== target) {
+          await click('scene-select-target'); await click(`scene-character-${target}`);
+        }
+        assert.equal(await evaluate(`window.__itSceneDebug().actorId`), actor);
+        if (target) assert.equal(await evaluate(`window.__itSceneDebug().targetId`), target);
+        await clickCommand(command); commands.push({ command, actor, target });
+      },
+      record: async (stage, world) => {
+        if (stage === 'before-dismissal') { checkpoint = world; return; }
+        if (stage === 'dismissed') {
+          assert.equal(await evaluate(`!!document.querySelector('[role="dialog"]')`), false);
+          const remaining = await evaluate(`document.querySelector('[data-testid="wave-observation-remaining"]')?.textContent`);
+          assert.match(remaining, /12/);
+          views.push({ stage, viewport: 'desktop', remaining, geometry: await geometry(world) });
+          await shot('desktop-dismissed');
+          // Same paused classroom, no reload: play the quiet observation using
+          // the narrow-screen step button and retain the actual actors’ receipts.
+          await call('set_viewport', { width: 390, height: 844 }); await settle('narrow-dismissed');
+          views.push({ stage, viewport: 'narrow', geometry: await geometry(world) });
+          // Observe presentation only. Start before the final real click so the
+          // terminal dialog cannot race the short scene animation on a slow host.
+          await evaluate(`(()=>{window.waveFrames=[];const start=performance.now();const sample=()=>{
+            const frame=Object.fromEntries(['tim','student-b','student-a','teacher-wenger','outsider'].map(id=>{
+              const e=document.querySelector('[data-testid="scene-character-'+id+'"]');
+              return [id,{clip:e.dataset.motionClip,arm:e.querySelector('[data-rig-joint="left-arm-lower"]')?.style.transform,
+                rightArm:e.querySelector('[data-rig-joint="right-arm-lower"]')?.style.transform}]}));
+            if(Object.values(frame).some(a=>a.clip==='hand-to-heart')) window.waveFrames.push(frame);
+            if(performance.now()-start<10000&&window.waveFrames.length<18)requestAnimationFrame(sample);
+          };requestAnimationFrame(sample)})()`);
+          return;
+        }
+        const motion = await evaluate(`new Promise((resolve,reject)=>{const start=performance.now(),poll=()=>{
+          if(window.waveFrames.length>=10)resolve(window.waveFrames.slice(0,10));
+          else if(performance.now()-start>3000)reject(new Error('No live hand-to-heart motion frames after the actual step'));
+          else requestAnimationFrame(poll)};poll()})`);
+        for (const member of ['tim','student-b']) {
+          const active = motion.map(frame => frame[member]).filter(f => f.clip === 'hand-to-heart');
+          assert.ok(new Set(active.map(f => f.arm + f.rightArm)).size > 1, `${member}: the real forearm changes across gesture frames`);
+        }
+        assert.ok(motion.every(frame => ['student-a','teacher-wenger','outsider'].every(id => frame[id].clip !== 'hand-to-heart')));
+        views.push({ stage: 'actual-gesture-motion', viewport: 'narrow', motion });
+        for (const viewport of [{ name: 'desktop', width: 1440, height: 900 }, { name: 'narrow', width: 390, height: 844 }]) {
+          await call('set_viewport', viewport); await settle(viewport.name);
+          const receipts = await evaluate(`(async()=>Promise.all([...document.querySelectorAll('[data-testid^="wave-kept-member-"]')].map(async e=>{
+            const rig=e.querySelector('[data-rig="humanoid-v1"][data-pose="hand-to-heart"]');
+            const parts=[...(rig?.querySelectorAll('[data-rig-part]')??[])];await Promise.all(parts.map(img=>img.decode()));
+            return {actor:e.dataset.testid.slice('wave-kept-member-'.length),text:e.textContent,rect:e.getBoundingClientRect().toJSON(),
+              rig:rig?.dataset.rig,pose:rig?.dataset.pose,parts:parts.map(img=>({name:img.dataset.rigPart,width:img.naturalWidth,height:img.naturalHeight}))};
+          })))()`);
+          assert.deepEqual(receipts.map(r => r.actor).sort(), ['student-b', 'tim']);
+          for (const receipt of receipts) {
+            const name = receipt.actor === 'tim' ? (language === 'en' ? 'Tim' : '蒂姆') : (language === 'en' ? 'Student B' : '学生B');
+            assert.ok(receipt.text.includes(name), `Visible gesture receipt for ${name}`);
+            const tick = world.characters[receipt.actor].mind_graph.action_episodes.find(e => e.physical_outcome?.type === 'KeptGroupGesture').executed_at;
+            assert.ok(receipt.text.includes(String(tick)));
+            assert.equal(receipt.rig, 'humanoid-v1'); assert.equal(receipt.pose, 'hand-to-heart');
+            assert.equal(receipt.parts.length, 10); assert.ok(receipt.parts.every(p => p.width > 0 && p.height > 0));
+            assert.ok(receipt.rect.width > 0 && receipt.rect.left >= 0 && receipt.rect.right <= viewport.width && receipt.rect.bottom <= viewport.height);
+          }
+          views.push({ stage, viewport: viewport.name, receipts, geometry: await geometry(world) });
+          await shot(`${viewport.name}-gesture-receipts`);
+        }
+      },
+    });
+    Object.assign(report.waveDismissal, journey);
+    // The same untouched checkpoint, taken through the real browser journey.
+    // The long branch uses public Rust player commands, keeping the terminal
+    // page intact until its final tick can be played at the narrow viewport.
+    await call('open_main_menu'); await click('level-card-the-wave'); await waitScene();
+    const core = (name, args) => call(name, args, process.env.MCP_URL ?? 'http://127.0.0.1:9222/mcp');
+    const savedBranch = process.env.WAVE_BRANCH_SAVE ? JSON.parse(await readFile(process.env.WAVE_BRANCH_SAVE, 'utf8')) : undefined;
+    const observationEnd = await waveObservationEndRoute({ checkpoint, call: core, savedBranch,
+      beforeLast: async world => {
+        // Synchronize the open, paused player view to the real core's T+11.
+        await call('set_paused', { paused: true });
+        assert.equal(await evaluate(`window.__INTENTION_TEST__.state().tick`), world.tick);
+        assert.equal(await evaluate(`!!document.querySelector('[role="dialog"]')`), false);
+        assert.match(await evaluate(`document.querySelector('[data-testid="wave-observation-remaining"]')?.textContent`), /\b1\b/);
+      },
+      lastStep: () => advance(1),
+    });
+    const ended = await evaluate(`(()=>{const d=document.querySelector('[role="dialog"]'),icon=d.querySelector('#level-outcome-title svg');return {text:d.innerText,hud:document.querySelector('[data-testid="dialogue-hud"]').textContent,
+      iconColor:getComputedStyle(icon).color,iconPath:icon.querySelector('path').getAttribute('d'),receipts:[...d.querySelectorAll('[data-testid^="wave-kept-member-"]')].map(e=>({actor:e.dataset.testid.slice('wave-kept-member-'.length),text:e.innerText})),
+      overflow:document.documentElement.scrollWidth>innerWidth+1}})()`);
+    assert.equal(ended.iconColor, 'rgb(84, 112, 125)'); assert.match(ended.iconPath, /^M12 6c3.79/); // rendered blue-grey eye, not the red error icon
+    assert.equal(ended.overflow, false);
+    assert.match(ended.text, language === 'en' ? /Observation (complete|ended)/i : /观察结束/);
+    assert.doesNotMatch(ended.text, /失败|下次.*避[免开]|avoid.*next time|failure condition/i);
+    assert.doesNotMatch(ended.hud, /挑战失败|challenge failed|level lost/i);
+    assert.match(ended.hud, language === 'en' ? /Observation (complete|ended)/i : /观察结束/);
+    assert.deepEqual(ended.receipts.map(r => r.actor), ['student-b']);
+    assert.ok(ended.receipts[0].text.includes(String(observationEnd.gestures[0].episode.executed_at)));
+    await shot('narrow-observation-ended');
+    Object.assign(report.waveDismissal, { observationEnd: { ...observationEnd, visible: ended } });
+  }
   if (illusionOnly) {
     report.illusionAwakening = [];
     for (const viewport of [{ name: 'desktop', width: 1440, height: 900, language: 'en' }, { name: 'narrow', width: 390, height: 844, language: 'zh-CN' }]) {
@@ -499,7 +620,7 @@ try {
     const vomitMotion = report.hinesSelfExperiment.motion.findIndex(sample => sample.clip === 'vomit');
     assert.ok(drinkMotion >= 0 && vomitMotion > drinkMotion, 'Real Hines DOM presents drinking before vomiting');
   }
-  if (!waterOnly && !billiOnly && !teenOnly && !triggerOnly && !illusionOnly) {
+  if (!waterOnly && !billiOnly && !teenOnly && !triggerOnly && !illusionOnly && !waveOnly) {
   try {
   // At least one run enters the level through the actual visible menu card.
   await call('click', { selector: '[data-testid="level-card-pavlov"]' });
