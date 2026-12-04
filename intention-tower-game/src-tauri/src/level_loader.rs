@@ -1,5 +1,5 @@
 use crate::models::commands::*;
-use crate::models::economy::{EconomyAsset, EconomyState};
+use crate::models::economy::{EconomyAsset, EconomyState, FactoryMarket};
 use crate::models::mind_graph::MindGraph;
 use crate::models::mind_node::*;
 use crate::models::progress::{FailureRule, LevelCondition, LevelProgress, ObjectiveState};
@@ -14,6 +14,7 @@ pub enum LoadError {
     NotFound(String),
     InvalidCommand(String),
     InvalidAction(String),
+    InvalidMarket(String),
 }
 
 impl std::fmt::Display for LoadError {
@@ -24,6 +25,7 @@ impl std::fmt::Display for LoadError {
             LoadError::NotFound(s) => write!(f, "Not found: {}", s),
             LoadError::InvalidCommand(s) => write!(f, "Invalid command: {}", s),
             LoadError::InvalidAction(s) => write!(f, "Invalid action: {}", s),
+            LoadError::InvalidMarket(s) => write!(f, "Invalid market: {}", s),
         }
     }
 }
@@ -32,6 +34,10 @@ impl std::fmt::Display for LoadError {
 
 #[derive(Deserialize, Debug)]
 struct LevelJson {
+    #[serde(rename = "marketProducts", default)]
+    market_products: Vec<MarketProductJson>,
+    #[serde(rename = "openingBalances")]
+    opening_balances: Option<std::collections::HashMap<String, f64>>,
     #[serde(rename = "@id")]
     id: String,
     label: Option<String>,
@@ -49,6 +55,18 @@ struct LevelJson {
     default_actor_id: Option<String>,
     #[serde(rename = "defaultTargetId")]
     default_target_id: Option<String>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct MarketProductJson {
+    item_id: String,
+    factory_id: String,
+    desire_schema_id: String,
+    min_demanders: u32,
+    opening_cost: f64,
+    batch_cost: f64,
+    batch_size: u32,
 }
 
 #[derive(Deserialize, Debug)]
@@ -543,7 +561,7 @@ pub fn load_level_from_assets(
         world.command_defs = parse_command_defs(&cmd_json)?;
     }
 
-    apply_level_metadata(&mut world, &level_json);
+    apply_level_metadata(&mut world, &level_json)?;
     crate::scene_loader::load_scene_from_path(&mut world, &level_dir)?;
 
     Ok(world)
@@ -627,7 +645,7 @@ pub fn load_level_from_path(level_dir: &std::path::Path) -> Result<WorldState, L
         world.command_defs = parse_command_defs(&cmd_json)?;
     }
 
-    apply_level_metadata(&mut world, &level_json);
+    apply_level_metadata(&mut world, &level_json)?;
     crate::scene_loader::load_scene_from_path(&mut world, level_dir)?;
 
     Ok(world)
@@ -638,6 +656,10 @@ pub fn load_level_from_path(level_dir: &std::path::Path) -> Result<WorldState, L
 fn validate_exclusion_conditions(level: &LevelJson) -> Result<(), LoadError> {
     fn valid(condition: &LevelCondition) -> bool {
         match condition {
+            LevelCondition::MarketDemand { item_id, min_buyers } => !item_id.trim().is_empty() && *min_buyers > 0,
+            LevelCondition::FactoryProduction { item_id, min_units } => !item_id.trim().is_empty() && *min_units > 0,
+            LevelCondition::MarketProfit { item_id, distinct_buyers, min_profit } =>
+                !item_id.trim().is_empty() && *distinct_buyers > 0 && min_profit.is_finite() && *min_profit > 0.0,
             LevelCondition::TicksAfterGroupDismissal { group_id, min_ticks } =>
                 !group_id.trim().is_empty() && *min_ticks > 0,
             LevelCondition::KeptGroupGesture { character_id, group_id, action_schema_id } =>
@@ -687,7 +709,7 @@ fn extract_local_id(full_id: &str) -> String {
     full_id.rsplit('/').next().unwrap_or(full_id).to_string()
 }
 
-fn apply_level_metadata(world: &mut WorldState, level: &LevelJson) {
+fn apply_level_metadata(world: &mut WorldState, level: &LevelJson) -> Result<(), LoadError> {
     world.level_id = extract_local_id(&level.id);
     world.level_label = level.label.clone().unwrap_or_default();
     world.level_description = level.comment.clone().unwrap_or_default();
@@ -771,17 +793,65 @@ fn apply_level_metadata(world: &mut WorldState, level: &LevelJson) {
             .collect(),
         ..LevelProgress::default()
     };
-    initialize_economy(world);
+    initialize_economy(world, level)
 }
 
-fn initialize_economy(world: &mut WorldState) {
+fn initialize_economy(world: &mut WorldState, level: &LevelJson) -> Result<(), LoadError> {
     let mut economy = EconomyState::default();
+    economy.accounts = match &level.opening_balances {
+        Some(balances) if balances.len() == world.characters.len()
+            && balances.iter().all(|(id, cash)| world.characters.contains_key(id) && cash.is_finite() && *cash >= 0.0)
+            => balances.clone(),
+        None if level.market_products.is_empty() => world.characters.keys().map(|id| (id.clone(), 100.0)).collect(),
+        _ => return Err(LoadError::InvalidMarket("openingBalances must specify a finite nonnegative balance for every character".into())),
+    };
     for character_id in world.characters.keys() {
-        economy.accounts.insert(character_id.clone(), 100.0);
         economy.holdings.entry(character_id.clone()).or_default();
     }
+    for config in &level.market_products {
+        let authored = level.items.iter().flatten().find(|i| extract_local_id(&i.id) == config.item_id);
+        if !authored.is_some_and(|i| i.quantity == Some(0.0) && i.unit_price.is_some_and(|p| p.is_finite() && p > 0.0))
+            || !world.items.get(&config.item_id).and_then(|i| i.owner_id.as_ref()).is_some_and(|id| world.characters.contains_key(id))
+            || config.factory_id == config.item_id || !world.items.contains_key(&config.factory_id)
+            || config.desire_schema_id.trim().is_empty() || config.min_demanders < 2
+            || config.batch_size == 0 || [config.opening_cost, config.batch_cost].iter().any(|n| !n.is_finite() || *n <= 0.0)
+            || economy.markets.contains_key(&config.item_id)
+        {
+            return Err(LoadError::InvalidMarket(format!("{} needs an owned zero-stock product, posted price, factory, and positive production terms", config.item_id)));
+        }
+        economy.markets.insert(config.item_id.clone(), FactoryMarket {
+            factory_id: config.factory_id.clone(), desire_schema_id: config.desire_schema_id.clone(),
+            min_demanders: config.min_demanders, opening_cost: config.opening_cost,
+            batch_size: config.batch_size, batch_cost: config.batch_cost,
+            opened: false, units_produced: 0, costs_incurred: 0.0,
+        });
+    }
+    for character in world.characters.values() {
+        for node in character.mind_graph.nodes.values() {
+            let Some(action) = &node.action else { continue; };
+            if let Some(ActionPhysicalEffect::PurchaseProduct { item_id }) = &action.physical_effect {
+                if !economy.markets.contains_key(item_id) || node.node_type != NodeType::Action
+                    || action.innate || action.instruction_cue.is_some() {
+                    return Err(LoadError::InvalidAction(format!("{} requires an uncued voluntary action for a configured market product", node.instance_id)));
+                }
+            }
+        }
+    }
+    for command in &world.command_defs {
+        for effect in &command.effect_templates {
+            let valid = match effect {
+                CommandEffect::AdvertiseProduct { item_id, .. } | CommandEffect::OpenFactory { item_id }
+                | CommandEffect::ProduceBatch { item_id } => economy.markets.contains_key(item_id) && command.targeting == TargetingMode::NoTarget,
+                CommandEffect::TradeAsset { item_id, .. } => !economy.markets.contains_key(item_id),
+                _ => true,
+            };
+            if !valid {
+                return Err(LoadError::InvalidCommand(format!("{} has incompatible market effect or targeting", command.command_id)));
+            }
+        }
+    }
     for item in world.items.values() {
-        if item.quantity <= 0.0 {
+        if item.quantity <= 0.0 && !economy.markets.contains_key(&item.id) {
             continue;
         }
         economy.assets.insert(
@@ -804,6 +874,7 @@ fn initialize_economy(world: &mut WorldState) {
         }
     }
     world.economy = economy;
+    Ok(())
 }
 
 fn parse_node_type(s: &str) -> NodeType {
@@ -1363,6 +1434,11 @@ fn parse_effect(e: &EffectJson) -> Option<CommandEffect> {
             target_character_id: e.target_character_id.clone(),
         }),
         "SetVirtualContext" => Some(CommandEffect::SetVirtualContext { value: e.value? }),
+        "AdvertiseProduct" => Some(CommandEffect::AdvertiseProduct {
+            item_id: extract_local_id(e.item_id.as_deref()?), meme: parse_meme_data(e.meme.as_ref()?),
+        }),
+        "OpenFactory" => Some(CommandEffect::OpenFactory { item_id: extract_local_id(e.item_id.as_deref()?) }),
+        "ProduceBatch" => Some(CommandEffect::ProduceBatch { item_id: extract_local_id(e.item_id.as_deref()?) }),
         "SetAssetPrice" => Some(CommandEffect::SetAssetPrice {
             item_id: e.item_id.as_deref().map(extract_local_id)?,
             unit_price: e.unit_price?.max(0.0),
@@ -1412,6 +1488,25 @@ mod tests {
             .unwrap()
             .join("assets")
             .join("levels")
+    }
+
+    #[test]
+    fn a_factory_market_rejects_unfunded_defaults_stock_and_forced_checkout() {
+        let level_dir = assets_dir().join("crowd");
+        let mut world = load_level_from_path(&level_dir).unwrap();
+        let text = std::fs::read_to_string(level_dir.join("level.jsonld")).unwrap();
+        let level = || serde_json::from_str::<LevelJson>(&text).unwrap();
+
+        let mut missing_cash = level();
+        missing_cash.opening_balances = None;
+        assert!(matches!(initialize_economy(&mut world, &missing_cash), Err(LoadError::InvalidMarket(_))));
+        let mut stocked = level();
+        stocked.items.as_mut().unwrap().iter_mut().find(|i| extract_local_id(&i.id) == "product").unwrap().quantity = Some(1.0);
+        assert!(matches!(initialize_economy(&mut world, &stocked), Err(LoadError::InvalidMarket(_))));
+        world.command_defs[0].effect_templates.push(CommandEffect::TradeAsset {
+            item_id: "product".into(), buyer_id: "citizen-1".into(), seller_id: "__actor".into(), quantity: 1.0,
+        });
+        assert!(matches!(initialize_economy(&mut world, &level()), Err(LoadError::InvalidCommand(_))));
     }
 
     #[test]

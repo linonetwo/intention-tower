@@ -102,6 +102,12 @@ pub struct ActionExecutionRequest {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(tag = "type")]
 pub enum ActionPhysicalOutcome {
+    PurchaseProduct {
+        item_id: String,
+        seller_id: String,
+        total_price: f64,
+        desire_schema_id: String,
+    },
     KeptGroupGesture {
         group_id: String,
         dismissed_at: u64,

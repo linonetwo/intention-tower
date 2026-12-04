@@ -46,6 +46,17 @@ impl System for ActionExecutionSystem {
                 continue;
             };
             let effect = action.action.as_ref().unwrap().physical_effect.clone();
+            if let Some(ActionPhysicalEffect::PurchaseProduct { item_id }) = &effect {
+                if stimulus.is_some() || state.progress.status != crate::models::progress::LevelStatus::InProgress
+                    || super::economy::purchase_drive(state, &char_id, item_id) <= 0.0 { continue; }
+                let seller = state.economy.assets[item_id].owner_id.clone().unwrap();
+                let Ok(price) = super::economy::settle(state, item_id, &char_id, &seller, 1.0) else { continue };
+                motor_results.insert(char_id, (request.action_id, None, ActionPhysicalOutcome::PurchaseProduct {
+                    item_id: item_id.clone(), seller_id: seller, total_price: price,
+                    desire_schema_id: state.economy.markets[item_id].desire_schema_id.clone(),
+                }));
+                continue;
+            }
             if let Some(effect @ ActionPhysicalEffect::KeepGroupGesture { group_id, .. }) = &effect {
                 let Some(at) = crate::models::social::gesture_window(graph, group_id,
                     &state.dismissed_groups, state.tick).filter(|at| *at < state.tick) else { continue; };
@@ -438,7 +449,7 @@ impl System for ActionExecutionSystem {
                     })
                 });
                 let autonomous = (learned_need && !recent_prompt) || matches!(motor_result,
-                    Some((_, None, ActionPhysicalOutcome::KeptGroupGesture { .. })));
+                    Some((_, None, ActionPhysicalOutcome::KeptGroupGesture { .. } | ActionPhysicalOutcome::PurchaseProduct { .. })));
                 let need_choice = graph.action_need_choice(&action_id);
                 graph.action_episodes.push(ActionEpisode {
                     need_choice,

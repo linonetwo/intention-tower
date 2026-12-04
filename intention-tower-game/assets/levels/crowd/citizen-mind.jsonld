@@ -31,32 +31,17 @@
       }
     },
     {
-      "instanceId": "cit-desire-for-product",
-      "schemaId": "it:concept/desire-for-product",
-      "nodeType": "Motivation",
-      "value": 0.0,
-      "strength": 0.1,
-      "active": false,
-      "it:motivation": {
-        "lookbackWindowSec": 30.0,
-        "goal": "buy-product",
-        "isChained": false,
-        "chainTarget": null,
-        "targetEntity": null,
-        "criticalPeriodEnd": null
-      }
-    },
-    {
       "instanceId": "cit-buy",
       "schemaId": "it:concept/buy",
       "nodeType": "Action",
       "value": 0.0,
-      "strength": 0.2,
+      "strength": 0.8,
       "active": false,
       "it:action": {
         "innate": false,
         "goap": false,
-        "proficiencyLevel": 0.5
+        "proficiencyLevel": 0.5,
+        "physicalEffect": { "type": "PurchaseProduct", "itemId": "product" }
       }
     },
     {
@@ -119,17 +104,5 @@
       "it:priorInstinct": { "setPoint": 1.0, "brainRegion": "Brainstem", "isResource": true, "isMood": false, "overridableByMeme": false, "satisfiedByAbout": [] }
     }
   ],
-  "edges": [
-    {
-      "edgeId": "desire-to-buy",
-      "sourceInstanceId": "cit-desire-for-product",
-      "targetInstanceId": "cit-buy",
-      "polarity": "Excitatory",
-      "weight": 0.6,
-      "learnable": true,
-      "decayRatePerTick": 0.005,
-      "learnType": "Classical",
-      "evidence": { "coOccurrenceCount": 0, "lastCoOccurredAt": 0, "windowSec": 15.0 }
-    }
-  ]
+  "edges": []
 }

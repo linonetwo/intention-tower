@@ -275,9 +275,8 @@ export const gameStore = createStore<GameStore>()((set, get) => ({
       const event = await api.moveCharacter(selectedActorId, deltaX, deltaY);
       const state = await api.snapshot();
       get().acceptWorld(state, movementFeedback(get().worldState, state, event));
-      // Layer terminals are proximity-gated by the backend. Movement must refresh
-      // authoritative actions even while the simulation is paused.
-      if (state.scene?.layered_world) await get().refreshCommands();
+      // Terminals depend on proximity; other room-local actions change at a seam.
+      if (state.scene?.layered_world || worldState.character_rooms?.[selectedActorId] !== state.character_rooms?.[selectedActorId]) await get().refreshCommands();
     } catch (err) {
       set({ error: t('app.error.moveCharacter', { message: String(err) }) });
     }

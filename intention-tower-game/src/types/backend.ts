@@ -74,6 +74,7 @@ export interface WorldState {
   social_groups: Record<string, SocialGroupState>;
   dismissed_groups?: Record<string, number>;
   economy: EconomyState;
+  legacy_crowd_book?: { migrated_at_tick: number; item: WorldItem; asset: EconomyAsset; accounts: Record<string, number>; holdings: Record<string, number>; transactions: EconomyTransaction[]; progress: LevelProgress };
   progress: LevelProgress;
 }
 
@@ -102,6 +103,7 @@ export interface EconomyTransaction {
 }
 
 export interface EconomyState {
+  markets?: Record<string, { factory_id: string; desire_schema_id: string; min_demanders: number; opening_cost: number; batch_cost: number; batch_size: number; opened: boolean; units_produced: number; costs_incurred: number }>;
   accounts: Record<string, number>;
   holdings: Record<string, Record<string, number>>;
   assets: Record<string, EconomyAsset>;
@@ -137,6 +139,9 @@ export interface FailureRule {
 }
 
 export type LevelCondition =
+  | { type: 'marketDemand'; itemId: string; minBuyers: number }
+  | { type: 'factoryProduction'; itemId: string; minUnits: number }
+  | { type: 'marketProfit'; itemId: string; distinctBuyers: number; minProfit: number }
   | { type: 'ticksAfterGroupDismissal'; groupId: string; minTicks: number }
   | { type: 'keptGroupGesture'; characterId: string; actionSchemaId: string; groupId: string }
   | { type: 'narrativeImmersion'; characterId: string; actionSchemaId: string; bodyErased?: boolean }
@@ -288,6 +293,7 @@ export interface ActionCreditPin {
 
 export type OfferedItemDecision = 'Consume' | 'Decline';
 export type ActionPhysicalOutcome =
+  | { type: 'PurchaseProduct'; item_id: string; seller_id: string; total_price: number; desire_schema_id: string }
   | { type: 'KeptGroupGesture'; group_id: string; dismissed_at: number; learned_identity_instance_id: string; social_edge_id: string; social_dopamine_spent: number }
   | { type: 'Choice' }
   | { type: 'OfferedItem'; decision: OfferedItemDecision; item_id: string; need_schema_id: string; quantity_before: number; quantity_after: number; need_before: number; need_after: number }
@@ -295,6 +301,7 @@ export type ActionPhysicalOutcome =
   | { type: 'ActorPosture'; from: CharacterPosture; to: CharacterPosture }
   | { type: 'SocialExclusion'; target_character_id: string; group_id: string; target_need_schema_id: string; from: number; to: number; learned_identity_instance_id: string; social_edge_id: string; social_dopamine_spent: number };
 export type ActionPhysicalEffect =
+  | { type: 'PurchaseProduct'; item_id: string }
   | { type: 'KeepGroupGesture'; group_id: string; identity_schema_id: string; minimum_social_weight: number; minimum_need_value: number }
   | { type: 'OfferedItem'; item_id: string; decision: OfferedItemDecision; need_schema_id: string; relief: number; allow_self_visual?: boolean }
   | { type: 'Regurgitate'; consume_action_schema_id: string; need_schema_id: string; required_contexts: { schema_id: string; min_value: number }[] }
@@ -523,6 +530,9 @@ export type Precondition =
   | { IsVirtualContext: { value: boolean } };
 
 export type CommandEffect =
+  | { AdvertiseProduct: { item_id: string; meme: MemeData } }
+  | { OpenFactory: { item_id: string } }
+  | { ProduceBatch: { item_id: string } }
   | { DismissGroup: { group_id: string } }
   | { EraseBoardPiece: { action_schema_id: string } }
   | 'EnterLayer' | 'ExitLayer' | 'ObserveLayer' | 'CompareLayers' | 'EarnLayerReward' | 'SatisfyLayerNeed'

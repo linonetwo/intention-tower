@@ -623,34 +623,72 @@ fn spaced_public_presentations_survive_stimulus_expiry_and_save_restore() {
 }
 
 #[test]
-fn consumer_command_creates_a_real_balanced_asset_transaction() {
+fn market_requires_real_demand_funded_production_and_an_affordable_motor_purchase() {
+    use intention_tower_game_lib::models::progress::LevelCondition;
+    use intention_tower_game_lib::systems::action_execution::ActionExecutionSystem;
+    use intention_tower_game_lib::systems::runner::SimulationRunner;
     let mut world = load_level_from_path(&level_dir("crowd")).expect("load crowd");
-    let system = CommandSystem;
-    let mut advertise = command(&world, "place-billboard");
-    advertise.target_id = Some("citizen-1".to_owned());
-    world.pending_commands.push(advertise);
-    system.run(&mut world, 0.0);
+    let apply = |world: &mut intention_tower_game_lib::models::world_state::WorldState, id| {
+        world.pending_commands.push(command(world, id));
+        CommandSystem.run(world, 0.0);
+    };
+    let initial = world.economy.accounts.clone();
+    apply(&mut world, "build-factory");
+    apply(&mut world, "produce-batch");
+    assert!(!world.economy.markets["product"].opened);
+    assert_eq!(world.economy.accounts, initial);
+    apply(&mut world, "place-billboard");
     EconomySystem.run(&mut world, 0.0);
-    assert!(world.economy.assets["product"].demand > 0.0);
+    assert_eq!(world.economy.assets["product"].demand, 5.0);
+    apply(&mut world, "build-factory");
+    apply(&mut world, "build-factory"); // opening cost can only be incurred once
+    assert_eq!(world.economy.accounts["player-capitalist"], 10.0);
+    assert_eq!(world.items["product"].quantity, 0.0);
+    // With smaller real batches, losing the race for the last unit must not
+    // latch "selected" forever when the seller immediately restocks.
+    let mut small = world.clone();
+    let terms = small.economy.markets.get_mut("product").unwrap();
+    terms.batch_size = 1;
+    terms.batch_cost = 2.0;
+    let runner = SimulationRunner::new();
+    for expected in 1..=5 {
+        apply(&mut small, "produce-batch");
+        for _ in 0..3 {
+            runner.tick(&mut small, 0.5);
+            if small.economy.transactions.len() == expected { break; }
+        }
+        assert_eq!(small.economy.transactions.len(), expected);
+        assert_eq!(small.economy.assets["product"].supply, 0.0);
+    }
+    *world.economy.accounts.get_mut("player-capitalist").unwrap() = 9.0;
+    apply(&mut world, "produce-batch");
+    assert_eq!(world.items["product"].quantity, 0.0);
+    assert_eq!(world.economy.markets["product"].costs_incurred, 8.0);
+    *world.economy.accounts.get_mut("player-capitalist").unwrap() = 10.0;
+    apply(&mut world, "produce-batch");
+    // Repeating a production request with excess capital must not oversupply.
+    *world.economy.accounts.get_mut("player-capitalist").unwrap() = 1000.0;
+    apply(&mut world, "produce-batch");
+    assert_eq!(world.economy.markets["product"].costs_incurred, 18.0);
+    assert_eq!(world.items["product"].quantity, 5.0);
+    assert_eq!(world.economy.holdings["player-capitalist"]["product"], 5.0);
+    ActionExecutionSystem.run(&mut world, 0.0);
+    assert!(world.economy.transactions.is_empty(), "no request, no purchase");
 
-    let mut buy = command(&world, "set-price");
-    buy.target_id = Some("citizen-1".to_owned());
-    world.pending_commands.push(buy);
-    system.run(&mut world, 0.0);
-
-    assert_eq!(world.economy.assets["product"].supply, 99.0);
-    assert_eq!(world.economy.accounts["citizen-1"], 92.0);
-    assert_eq!(world.economy.accounts["player-capitalist"], 108.0);
-    assert_eq!(world.economy.holdings["citizen-1"]["product"], 1.0);
-    assert_eq!(world.economy.transactions.len(), 1);
-    assert!(world.pending_events.iter().any(|event| matches!(
-        event,
-        WorldEvent::AssetTraded {
-            buyer_id,
-            total_price,
-            ..
-        } if buyer_id == "citizen-1" && (*total_price - 8.0).abs() < f64::EPSILON
-    )));
+    let poor = "citizen-1";
+    *world.economy.accounts.get_mut(poor).unwrap() = 7.0;
+    for _ in 0..8 { runner.tick(&mut world, 0.5); }
+    assert_eq!(world.economy.transactions.len(), 4);
+    assert_eq!(world.economy.assets["product"].supply, 1.0);
+    assert_eq!(world.economy.accounts[poor], 7.0);
+    let net = |minimum| LevelCondition::MarketProfit {
+        item_id: "product".into(), distinct_buyers: 4, min_profit: minimum
+    };
+    assert!(net(14.0).evaluate(&world));
+    assert!(!net(15.0).evaluate(&world), "32 gross − 8 opening − 10 batch = 14, regardless of other cash");
+    let served = world.economy.transactions[0].buyer_id.clone();
+    world.characters.get_mut(&served).unwrap().mind_graph.action_episodes.clear();
+    assert!(!net(14.0).evaluate(&world), "a ledger row alone is not autonomous motor evidence");
 }
 
 #[test]

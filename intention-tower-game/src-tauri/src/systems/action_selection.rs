@@ -16,6 +16,10 @@ impl System for ActionSelectionSystem {
     }
 
     fn run(&self, state: &mut WorldState, _dt: f64) {
+        let purchase_drives: std::collections::HashMap<_, _> = state.economy.markets.keys()
+            .flat_map(|item| state.characters.keys().map(move |id| (id.clone(), item.clone())))
+            .map(|(id,item)| { let drive = super::economy::purchase_drive(state, &id, &item); ((id,item), drive) })
+            .collect();
         let exclusion_cues: std::collections::BTreeMap<_, _> = state.characters.iter().flat_map(|(id, c)| c.mind_graph.nodes.values().filter(|n| n.action.as_ref().is_some_and(|a| matches!(a.physical_effect, Some(crate::models::mind_node::ActionPhysicalEffect::SocialExclusion { .. })))).map(|n| ((id.clone(), n.instance_id.clone()), crate::models::social::exclusion_stimulus(state, id, &n.instance_id))).collect::<Vec<_>>()).collect();
         let items = &state.items;
         let depths: std::collections::BTreeMap<_, _> = state.characters.keys()
@@ -37,6 +41,9 @@ impl System for ActionSelectionSystem {
                 })
                 .filter_map(|node| {
                     let action = node.action.as_ref()?;
+                    if let Some(ActionPhysicalEffect::PurchaseProduct { item_id }) = &action.physical_effect {
+                        return Some((node.instance_id.clone(), purchase_drives.get(&(character_id.clone(), item_id.clone())).copied().unwrap_or_default()));
+                    }
                     if action.instruction_cue.as_ref().and_then(|cue| cue.group_context.as_ref())
                         .is_some_and(|id| state.dismissed_groups.contains_key(id)) {
                         return Some((node.instance_id.clone(), 0.0));
@@ -124,7 +131,7 @@ impl System for ActionSelectionSystem {
                 let was_active = node.active;
                 node.value = drive;
                 node.active = if node.action.as_ref().is_some_and(|a| matches!(
-                    a.physical_effect, Some(ActionPhysicalEffect::KeepGroupGesture { .. }))) {
+                    a.physical_effect, Some(ActionPhysicalEffect::KeepGroupGesture { .. } | ActionPhysicalEffect::PurchaseProduct { .. }))) {
                     // This action's authored need and weight thresholds are checked by identity_drive.
                     drive > 0.0
                 } else { drive >= 0.3 };
@@ -183,6 +190,9 @@ impl System for ActionSelectionSystem {
                     .as_ref()
                     .and_then(|a| a.physical_effect.as_ref())
                 {
+                    if matches!(effect, ActionPhysicalEffect::PurchaseProduct { .. }) {
+                        score += action_node.value;
+                    }
                     if let ActionPhysicalEffect::KeepGroupGesture { group_id, .. } = effect {
                         // Attention can warm up on dismissal; no choice or movement in that tick.
                         if state.dismissed_groups.get(group_id) == Some(&state.tick) { continue; }
@@ -247,13 +257,16 @@ impl System for ActionSelectionSystem {
                             action_id: action_id.to_owned(),
                             stimulus: Some(stimulus),
                         });
-                } else if graph.nodes.get(action_id).is_some_and(|node| {
-                    node.action
-                        .as_ref()
-                        .is_some_and(|action| action.physical_effect.is_some() && !action.selected)
-                }) && (graph.nodes[action_id].action.as_ref().is_some_and(|a| matches!(
-                    a.physical_effect, Some(ActionPhysicalEffect::KeepGroupGesture { .. })))
-                    || graph.learned_action_drive(action_id) >= 0.3 || (graph.regurgitation_source(action_id).is_some_and(|source| source.executed_at < state.tick) && graph.regurgitation_drive(action_id) >= 0.3))
+                } else if graph.nodes[action_id].action.as_ref().is_some_and(|action| {
+                    // A different resident may have taken the last unit yesterday.
+                    // Retry whenever the shelf refills; successful buyers leave demand.
+                    matches!(action.physical_effect, Some(ActionPhysicalEffect::PurchaseProduct { .. }))
+                        || (!action.selected && action.physical_effect.is_some()
+                            && (matches!(action.physical_effect, Some(ActionPhysicalEffect::KeepGroupGesture { .. }))
+                                || graph.learned_action_drive(action_id) >= 0.3
+                                || (graph.regurgitation_source(action_id).is_some_and(|source| source.executed_at < state.tick)
+                                    && graph.regurgitation_drive(action_id) >= 0.3)))
+                })
                 {
                     graph.pending_action_request =
                         Some(crate::models::mind_graph::ActionExecutionRequest {

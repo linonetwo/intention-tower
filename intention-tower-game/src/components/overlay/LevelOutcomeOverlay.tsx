@@ -13,6 +13,7 @@ import { allLevels } from '../../data/levels/allLevels';
 import { translateLabel } from '../../i18n';
 import { episodeFeedback, presentEvent, waveObservationEnded } from '../hud/eventPresentation';
 import { WaveGestureOutcome } from './WaveGestureOutcome';
+import { BakeryBook } from '../hud/BakeryBook';
 
 /** Terminal level result. It deliberately cannot be dismissed into a frozen game. */
 export const LevelOutcomeOverlay: React.FC = () => {
@@ -85,6 +86,7 @@ export const LevelOutcomeOverlay: React.FC = () => {
         </Box>
       </DialogTitle>
       <DialogContent>
+        {worldState && currentLevelId === 'crowd' && <BakeryBook world={worldState} />}
         {worldState && currentLevelId === 'the-wave' && status !== 'InProgress' && <WaveGestureOutcome world={worldState} />}
         {receipts.map(receipt => <Typography key={receipt.id} data-testid="outcome-body-receipt" sx={{ fontSize: 14, color: '#355b43', fontWeight: 700, mb: 1 }}>{receipt.text}</Typography>)}
         <Typography sx={{ fontSize: 13, color: '#6f7179', lineHeight: 1.7 }}>

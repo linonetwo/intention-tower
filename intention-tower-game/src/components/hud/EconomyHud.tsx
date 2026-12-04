@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useResponsiveLayout } from '../../hooks/useResponsiveLayout';
 import { translateLabel } from '../../i18n';
 import { useGameState } from '../../store/useGameState';
+import { BakeryBook } from './BakeryBook';
 
 export const EconomyHud: React.FC = () => {
   const { t } = useTranslation();
@@ -14,6 +15,7 @@ export const EconomyHud: React.FC = () => {
   const assets = world ? Object.values(world.economy.assets) : [];
 
   if (!world || assets.length === 0) return null;
+  if (world.level_id === 'crowd' && world.economy.markets?.product) return <BakeryBook world={world} />;
   const balance = actorId ? world.economy.accounts[actorId] ?? 0 : 0;
   const lastTrade = world.economy.transactions[world.economy.transactions.length - 1];
 

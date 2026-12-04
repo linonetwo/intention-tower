@@ -12,6 +12,7 @@ const fixture = vi.hoisted(() => ({ state: { worldState: {
 vi.mock('../../store/useGameState', () => ({ useGameState: (selector: (state: typeof fixture.state) => unknown) => selector(fixture.state) }));
 vi.mock('../../hooks/useResponsiveLayout', () => ({ useResponsiveLayout: () => ({ isMobile: true }) }));
 import { ObjectiveHud } from './ObjectiveHud';
+import { BakeryBook } from './BakeryBook';
 
 function luminance(channels: number[]) {
   return channels.map(value => value / 255).map(value => value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4)
@@ -21,6 +22,18 @@ function luminance(channels: number[]) {
 afterEach(async () => { cleanup(); await i18n.changeLanguage('zh-CN'); });
 
 describe('Light objective card', () => {
+  it('keeps demand separate from sales and counts only this bakery’s paid receipts', async () => {
+    await i18n.changeLanguage('en');
+    const world = { level_id: 'crowd', characters: {}, economy: {
+      markets: { product: { opened: true, units_produced: 5, opening_cost: 8, costs_incurred: 18 } },
+      assets: { product: { item_id: 'product', owner_id: 'owner', supply: 4, unit_price: 8, demand: 4 } },
+      accounts: { owner: 8 }, transactions: ['owner', 'other'].map(seller_id =>
+        ({ item_id: 'product', seller_id, buyer_id: 'Customer', quantity: 1, total_price: 8, tick: 4 })),
+    } } as unknown as WorldState;
+    render(<BakeryBook world={world} />);
+    expect(screen.getByTestId('bakery-book').textContent).toContain('Sales ¢8 − costs ¢18 = net ¢-10');
+    expect(screen.getByTestId('bakery-sale').textContent).toContain('Customer bought 1');
+  });
   it('shows the remaining observation ticks only after a recorded dismissal', () => {
     const original = fixture.state.worldState;
     try {

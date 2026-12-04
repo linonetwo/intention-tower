@@ -289,6 +289,10 @@ pub struct InstructionCue {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(tag = "type")]
 pub enum ActionPhysicalEffect {
+    PurchaseProduct {
+        #[serde(alias = "itemId")]
+        item_id: String,
+    },
     KeepGroupGesture {
         #[serde(alias = "groupId")]
         group_id: String,

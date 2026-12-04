@@ -21,8 +21,6 @@ impl SimulationRunner {
             Box::new(command_system::CommandSystem),
             // #6 EnvironmentEventSystem
             Box::new(environment_event::EnvironmentEventSystem),
-            // Market demand and asset ledger projection
-            Box::new(economy::EconomySystem),
             // #7 PerceptionSystem
             Box::new(perception::PerceptionSystem),
             Box::new(follow_target::ImprintingDriveSystem),
@@ -63,6 +61,8 @@ impl SimulationRunner {
             Box::new(mood_cascade::MoodCascadeSystem),
             // #22 CleanupSystem
             Box::new(cleanup::CleanupSystem),
+            // Project demand after this tick's motor purchases have been settled.
+            Box::new(economy::EconomySystem),
             // #23 EventEmissionSystem
             Box::new(event_emission::EventEmissionSystem),
             // Final authoritative level objective/outcome evaluation
