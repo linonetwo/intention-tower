@@ -15,6 +15,13 @@ export const ObjectiveHud: React.FC = () => {
   const { t } = useTranslation();
   const layout = useResponsiveLayout();
   const progress = useGameState((state) => state.worldState?.progress);
+  const remaining = useGameState(({ worldState: world }) => {
+    if (world?.level_id !== 'the-wave' || world.progress.status !== 'InProgress') return null;
+    const at = world.dismissed_groups?.['the-wave'];
+    const rule = world.progress.failure_rules?.find(r => r.rule_id === 'observation-window-ended')?.condition;
+    return at != null && rule?.type === 'ticksAfterGroupDismissal' && typeof rule.minTicks === 'number'
+      ? Math.max(0, at + rule.minTicks - world.tick) : null;
+  });
   const notebookOpen = useGameState((state) => state.sceneNotebookOpen);
   const [expanded, setExpanded] = useState(false);
 
@@ -97,6 +104,9 @@ export const ObjectiveHud: React.FC = () => {
           ))}
         </Box>
       </Collapse>
+      {remaining != null && <Typography data-testid="wave-observation-remaining" sx={{ px: 1.25, py: .65, fontSize: 12, color: '#594628' }}>
+        {t('wave.observationRemaining', { remaining })}
+      </Typography>}
     </Box>
   );
 };

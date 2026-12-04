@@ -79,6 +79,10 @@ export function presentEvent(event: WorldEvent, world: WorldState | null): { ico
   let text = i18n.t(`event.type.${type}`, { defaultValue: i18n.t('event.updated') });
   let color = '#9aaebd';
   switch (type) {
+    case 'GroupDismissed':
+      return { icon: '◇', color: '#665639', text: i18n.t('wave.dismissed', { name, tick: data.dismissed_at }) };
+    case 'GroupGestureKept':
+      return { icon: '♡', color: '#496348', text: i18n.t('wave.kept', { name }) };
     case 'LayeredWorldChanged': {
       // Historical payload only: today's context and notebook may be different.
       const fact = data.fact && typeof data.fact === 'object' ? data.fact as Record<string, unknown> : {};
