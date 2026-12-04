@@ -132,26 +132,35 @@ fn play_scenario(level_id: &str, world: &mut WorldState, runner: &SimulationRunn
             runner.tick(world, 0.5);
         }
         "chen-sheng-uprising" => {
-            for target in ["soldier-1", "soldier-2", "soldier-3"] {
-                act(
-                    world,
-                    runner,
-                    "chen-sheng",
-                    Some(target),
-                    "announce-situation",
-                    1,
-                );
-                act(world, runner, "chen-sheng", Some(target), "inspire-hope", 1);
-                act(world, runner, "chen-sheng", Some(target), "rally-troops", 1);
-            }
-            act(
-                world,
-                runner,
-                "chen-sheng",
-                Some("soldier-1"),
-                "plant-prophecy",
-                1,
-            );
+            let ask = |world: &mut WorldState, id: &str, expected: &str| {
+                let count = world.characters[id].mind_graph.action_episodes.len();
+                act(world, runner, "chen-sheng", Some(id), "ask-camp-choice", 1);
+                for _ in 0..6 {
+                    if world.characters[id].mind_graph.action_episodes.len() > count { break; }
+                    runner.tick(world, 0.5);
+                }
+                let graph = &world.characters[id].mind_graph;
+                assert_eq!(graph.action_episodes.len(), count + 1, "{id} must answer a new roll call");
+                let episode = graph.action_episodes.last().unwrap();
+                assert_eq!(episode.action_schema_id, expected, "incorrect answer from {id} on T{}", world.tick);
+                assert_eq!(episode.stimulus.as_ref().unwrap().emitter_id.as_deref(), Some("chen-sheng"));
+                assert!(matches!(episode.physical_outcome,
+                    Some(intention_tower_game_lib::models::mind_graph::ActionPhysicalOutcome::Choice)));
+            };
+            ask(world, "soldier-1", "it:concept/surrender");
+            act(world, runner, "chen-sheng", Some("soldier-1"), "read-delay-notice", 1);
+            // The deadline alone has changed the calculation, but not its winner.
+            ask(world, "soldier-1", "it:concept/surrender");
+            act(world, runner, "wu-guang", Some("soldier-1"), "discuss-uncertain-future", 1);
+            assert_eq!(world.progress.status, LevelStatus::InProgress, "two statements are not a choice");
+            // A neighbor can reach his own decision without deciding for Conscript A.
+            act(world, runner, "chen-sheng", Some("soldier-2"), "read-delay-notice", 1);
+            act(world, runner, "wu-guang", Some("soldier-2"), "discuss-uncertain-future", 1);
+            ask(world, "soldier-2", "it:concept/rebel");
+            assert_eq!(world.progress.status, LevelStatus::InProgress);
+            assert!(world.characters["soldier-3"].mind_graph.action_episodes.is_empty());
+            ask(world, "soldier-1", "it:concept/rebel");
+            assert_eq!(world.progress.status, LevelStatus::Won);
         }
         "collapse" => {
             act(

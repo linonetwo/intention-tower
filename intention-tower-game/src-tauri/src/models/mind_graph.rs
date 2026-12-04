@@ -29,6 +29,9 @@ pub struct MindGraph {
 /// Durable evidence of one motor response, not of persistent selection.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ActionEpisode {
+    /// Presented observations which actually contributed to a graph-driven choice.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub choice_inputs: Vec<ActionStimulus>,
     #[serde(default)]
     pub social_reward_expectation: Option<SocialRewardExpectation>,
     #[serde(default)]
@@ -76,6 +79,20 @@ pub struct ActionStimulus {
     pub presentation_count: u32,
 }
 
+impl ActionStimulus {
+    fn from_node(node: &MindNode) -> Option<Self> {
+        let observation = node.observation.as_ref()?;
+        Some(Self {
+            observation_instance_id: node.instance_id.clone(),
+            observation_schema_id: node.schema_id.clone(),
+            emitter_id: observation.emitter_id.clone(),
+            group_context: observation.group_context.clone(),
+            presented_at: node.created_at,
+            presentation_count: observation.presentation_count,
+        })
+    }
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ActionCreditPin {
     pub target_character_id: String,
@@ -97,6 +114,7 @@ pub struct ConsumedActionStimulus {
 pub struct ActionExecutionRequest {
     pub action_id: String,
     pub stimulus: Option<ActionStimulus>,
+    pub choice_inputs: Vec<ActionStimulus>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -427,6 +445,23 @@ impl MindGraph {
             .max_by_key(|s| (s.presented_at, s.presentation_count))
     }
 
+    /// Snapshot only external percepts that currently contribute nonzero
+    /// weight to this particular choice, not everything the speaker said.
+    pub fn choice_inputs(&self, action_id: &str, tick: u64) -> Vec<ActionStimulus> {
+        if !self.nodes.get(action_id).and_then(|n| n.action.as_ref()).is_some_and(|a| a.graph_driven) {
+            return vec![];
+        }
+        self.nodes.values().filter(|n| {
+            n.node_type == super::mind_node::NodeType::Observation && n.active && n.attended
+                && n.value.is_finite() && n.value > 0.0 && n.effective_strength() > 0.0
+                && n.created_at <= tick
+                && n.observation.as_ref().is_some_and(|o| o.presentation_count > 0
+                    && o.emitter_id.as_ref().is_some_and(|id| !id.is_empty() && id != &self.character_id))
+                && self.edges.values().any(|e| e.target_instance_id == action_id
+                    && e.source_instance_id == n.instance_id && e.weight.is_finite() && e.weight > 0.0)
+        }).filter_map(ActionStimulus::from_node).collect()
+    }
+
     pub fn action_stimuli(&self, action_id: &str, tick: u64) -> Vec<ActionStimulus> {
         let graph_driven = self.nodes.get(action_id).and_then(|n| n.action.as_ref())
             .is_some_and(|a| a.graph_driven);
@@ -479,14 +514,7 @@ impl MindGraph {
                 {
                     return None;
                 }
-                let stimulus = ActionStimulus {
-                    observation_instance_id: node.instance_id.clone(),
-                    observation_schema_id: node.schema_id.clone(),
-                    emitter_id: observation.emitter_id.clone(),
-                    group_context: observation.group_context.clone(),
-                    presented_at: node.created_at,
-                    presentation_count: observation.presentation_count,
-                };
+                let stimulus = ActionStimulus::from_node(node)?;
                 // Successful decisions remain settled even if their action node
                 // is subsequently deleted or replaced by a cognitive edit.
                 if offered_item.is_some_and(|item| self.action_episodes.iter().any(|episode| {

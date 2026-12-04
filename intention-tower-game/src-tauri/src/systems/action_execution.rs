@@ -20,6 +20,7 @@ impl System for ActionExecutionSystem {
         // Execute against the authoritative world before borrowing individual graphs.
         // A selected flag (including one restored from disk) is never a motor request.
         let mut motor_results = std::collections::BTreeMap::new();
+        let mut executed_choice_inputs = std::collections::BTreeMap::new();
         let mut character_ids: Vec<_> = state.characters.keys().cloned().collect();
         character_ids.sort();
         for char_id in character_ids {
@@ -142,6 +143,9 @@ impl System for ActionExecutionSystem {
                     });
             }
             if graph_driven {
+                // Preserve exactly what fed selection, not what remains active
+                // after the other characters' same-tick motor effects.
+                executed_choice_inputs.insert(char_id.clone(), request.choice_inputs);
                 motor_results.insert(char_id, (request.action_id, stimulus, ActionPhysicalOutcome::Choice));
                 continue;
             }
@@ -451,7 +455,11 @@ impl System for ActionExecutionSystem {
                 let autonomous = (learned_need && !recent_prompt) || matches!(motor_result,
                     Some((_, None, ActionPhysicalOutcome::KeptGroupGesture { .. } | ActionPhysicalOutcome::PurchaseProduct { .. })));
                 let need_choice = graph.action_need_choice(&action_id);
+                let choice_inputs = if matches!(motor_result, Some((_, _, ActionPhysicalOutcome::Choice))) {
+                    executed_choice_inputs.remove(&char_id).unwrap()
+                } else { vec![] };
                 graph.action_episodes.push(ActionEpisode {
+                    choice_inputs,
                     need_choice,
                     social_reward_expectation: None,
                     stimulus: motor_result.and_then(|(_, stimulus, _)| stimulus.clone()),

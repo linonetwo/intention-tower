@@ -482,7 +482,6 @@ pub fn load_level_from_assets(
     let level_text = std::fs::read_to_string(&level_path).map_err(LoadError::Io)?;
 
     let level_json: LevelJson = serde_json::from_str(&level_text).map_err(LoadError::Json)?;
-    validate_exclusion_conditions(&level_json)?;
 
     let mut world = WorldState::new(42);
 
@@ -572,7 +571,6 @@ pub fn load_level_from_path(level_dir: &std::path::Path) -> Result<WorldState, L
     let level_path = level_dir.join("level.jsonld");
     let level_text = std::fs::read_to_string(&level_path).map_err(LoadError::Io)?;
     let level_json: LevelJson = serde_json::from_str(&level_text).map_err(LoadError::Json)?;
-    validate_exclusion_conditions(&level_json)?;
 
     let mut world = WorldState::new(42);
 
@@ -653,9 +651,10 @@ pub fn load_level_from_path(level_dir: &std::path::Path) -> Result<WorldState, L
 
 // ── Parse Helpers ──
 
-fn validate_exclusion_conditions(level: &LevelJson) -> Result<(), LoadError> {
-    fn valid(condition: &LevelCondition) -> bool {
+fn validate_conditions(level: &LevelJson, world: &WorldState) -> Result<(), LoadError> {
+    fn valid(condition: &LevelCondition, world: &WorldState) -> bool {
         match condition {
+            LevelCondition::InformedChoice(rule) => rule.valid_for(world),
             LevelCondition::MarketDemand { item_id, min_buyers } => !item_id.trim().is_empty() && *min_buyers > 0,
             LevelCondition::FactoryProduction { item_id, min_units } => !item_id.trim().is_empty() && *min_units > 0,
             LevelCondition::MarketProfit { item_id, distinct_buyers, min_profit } =>
@@ -668,7 +667,7 @@ fn validate_exclusion_conditions(level: &LevelJson) -> Result<(), LoadError> {
                 *min_count > 0 && initial_action_schema_id != chosen_action_schema_id
                     && [character_id, stimulus_schema_id, initial_action_schema_id, chosen_action_schema_id]
                         .iter().all(|id| !id.trim().is_empty()),
-            LevelCondition::Not { condition } => valid(condition),
+            LevelCondition::Not { condition } => valid(condition, world),
             LevelCondition::ItemQuantity { item_id, value, .. } => !item_id.trim().is_empty() && value.is_finite(),
             LevelCondition::OfferedItemDecision { character_id, item_id, need_schema_id, after_item_id, after_decision, .. } =>
                 [character_id, item_id, need_schema_id].iter().all(|id| !id.trim().is_empty())
@@ -688,18 +687,16 @@ fn validate_exclusion_conditions(level: &LevelJson) -> Result<(), LoadError> {
                     .all(|s| s.as_ref().is_none_or(|v| !v.trim().is_empty()))
             }
             LevelCondition::All { conditions } | LevelCondition::Any { conditions } => {
-                conditions.iter().all(valid)
+                conditions.iter().all(|c| valid(c, world))
             }
             _ => true,
         }
     }
-    if level.objective_rules.iter().any(|r| !valid(&r.condition))
-        || level.failure_rules.iter().any(|r| !valid(&r.condition))
-    {
-        return Err(LoadError::InvalidAction(
-            "objective condition requires valid nonblank identifiers and socialExclusion minIncrease in [0,1]"
-                .into(),
-        ));
+    for (id, condition) in level.objective_rules.iter().map(|r| (&r.objective_id, &r.condition))
+        .chain(level.failure_rules.iter().map(|r| (&r.rule_id, &r.condition))) {
+        if !valid(condition, world) {
+            return Err(LoadError::InvalidAction(format!("objective/failure rule '{id}' has invalid condition: {condition:?}")));
+        }
     }
     Ok(())
 }
@@ -710,6 +707,7 @@ fn extract_local_id(full_id: &str) -> String {
 }
 
 fn apply_level_metadata(world: &mut WorldState, level: &LevelJson) -> Result<(), LoadError> {
+    validate_conditions(level, world)?;
     world.level_id = extract_local_id(&level.id);
     world.level_label = level.label.clone().unwrap_or_default();
     world.level_description = level.comment.clone().unwrap_or_default();
@@ -1488,6 +1486,16 @@ mod tests {
             .unwrap()
             .join("assets")
             .join("levels")
+    }
+
+    #[test]
+    fn informed_choice_requires_an_actual_input_edge_not_merely_a_named_observation() {
+        let dir = assets_dir().join("chen-sheng-uprising");
+        let mut world = load_level_from_path(&dir).unwrap();
+        let level: LevelJson = serde_json::from_str(&std::fs::read_to_string(dir.join("level.jsonld")).unwrap()).unwrap();
+        let graph = &mut world.characters.get_mut("soldier-1").unwrap().mind_graph;
+        graph.edges.remove("delay-to-decline").unwrap();
+        assert!(matches!(validate_conditions(&level, &world), Err(LoadError::InvalidAction(_))));
     }
 
     #[test]

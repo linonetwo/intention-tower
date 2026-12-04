@@ -254,6 +254,7 @@ impl System for ActionSelectionSystem {
                 {
                     graph.pending_action_request =
                         Some(crate::models::mind_graph::ActionExecutionRequest {
+                            choice_inputs: graph.choice_inputs(action_id, state.tick),
                             action_id: action_id.to_owned(),
                             stimulus: Some(stimulus),
                         });
@@ -270,6 +271,7 @@ impl System for ActionSelectionSystem {
                 {
                     graph.pending_action_request =
                         Some(crate::models::mind_graph::ActionExecutionRequest {
+                            choice_inputs: vec![],
                             action_id: action_id.to_owned(),
                             stimulus: None,
                         });
