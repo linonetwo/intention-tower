@@ -59,10 +59,10 @@
     "energy-employee": "/mods/gpt-image-2-pack/portraits/it-entity-energy-employee.png",
     "it:entity/ally-agent": "/mods/gpt-image-2-pack/portraits/it-entity-ally-agent.png",
     "ally-agent": "/mods/gpt-image-2-pack/portraits/it-entity-ally-agent.png",
-    "it:entity/minister": "/mods/gpt-image-2-pack/portraits/it-entity-minister.png",
-    "minister": "/mods/gpt-image-2-pack/portraits/it-entity-minister.png",
-    "it:entity/king": "/mods/gpt-image-2-pack/portraits/it-entity-king.png",
-    "king": "/mods/gpt-image-2-pack/portraits/it-entity-king.png",
+    "it:entity/minister": "/mods/gpt-image-2-pack/paper-doll/court-minister-head.png",
+    "minister": "/mods/gpt-image-2-pack/paper-doll/court-minister-head.png",
+    "it:entity/king": "/mods/gpt-image-2-pack/paper-doll/court-royal-head.png",
+    "king": "/mods/gpt-image-2-pack/paper-doll/court-royal-head.png",
     "it:entity/lorenz": "/mods/gpt-image-2-pack/portraits/it-entity-lorenz.png",
     "lorenz": "/mods/gpt-image-2-pack/portraits/it-entity-lorenz.png",
     "it:entity/gosling": "/mods/gpt-image-2-pack/portraits/it-entity-gosling.png",
@@ -2313,7 +2313,9 @@
       "camp-wu": "/mods/gpt-image-2-pack/paper-doll/camp-wu-head.png",
       "camp-ochre": "/mods/gpt-image-2-pack/paper-doll/camp-ochre-head.png",
       "camp-sage": "/mods/gpt-image-2-pack/paper-doll/camp-sage-head.png",
-      "camp-clay": "/mods/gpt-image-2-pack/paper-doll/camp-clay-head.png"
+      "camp-clay": "/mods/gpt-image-2-pack/paper-doll/camp-clay-head.png",
+      "court-royal": "/mods/gpt-image-2-pack/paper-doll/court-royal-head.png",
+      "court-minister": "/mods/gpt-image-2-pack/paper-doll/court-minister-head.png"
     },
     "outfits": {
       "student": {
@@ -2378,6 +2380,20 @@
         "forearm": "/mods/gpt-image-2-pack/paper-doll/camp-clay-forearm.png",
         "thigh": "/mods/gpt-image-2-pack/paper-doll/camp-clay-thigh.png",
         "shin": "/mods/gpt-image-2-pack/paper-doll/camp-clay-shin.png"
+      },
+      "court-royal": {
+        "torso": "/mods/gpt-image-2-pack/paper-doll/court-royal-torso.png",
+        "upperArm": "/mods/gpt-image-2-pack/paper-doll/court-royal-upperArm.png",
+        "forearm": "/mods/gpt-image-2-pack/paper-doll/court-royal-forearm.png",
+        "thigh": "/mods/gpt-image-2-pack/paper-doll/court-royal-thigh.png",
+        "shin": "/mods/gpt-image-2-pack/paper-doll/court-royal-shin.png"
+      },
+      "court-minister": {
+        "torso": "/mods/gpt-image-2-pack/paper-doll/court-minister-torso.png",
+        "upperArm": "/mods/gpt-image-2-pack/paper-doll/court-minister-upperArm.png",
+        "forearm": "/mods/gpt-image-2-pack/paper-doll/court-minister-forearm.png",
+        "thigh": "/mods/gpt-image-2-pack/paper-doll/court-minister-thigh.png",
+        "shin": "/mods/gpt-image-2-pack/paper-doll/court-minister-shin.png"
       }
     },
     "characters": {
@@ -2877,23 +2893,23 @@
         "height": 150
       },
       "it:entity/king": {
-        "headId": "teacher",
-        "outfitId": "teacher",
+        "headId": "court-royal",
+        "outfitId": "court-royal",
         "height": 150
       },
       "king": {
-        "headId": "teacher",
-        "outfitId": "teacher",
+        "headId": "court-royal",
+        "outfitId": "court-royal",
         "height": 150
       },
       "it:entity/minister": {
-        "headId": "teacher",
-        "outfitId": "teacher",
+        "headId": "court-minister",
+        "outfitId": "court-minister",
         "height": 150
       },
       "minister": {
-        "headId": "teacher",
-        "outfitId": "teacher",
+        "headId": "court-minister",
+        "outfitId": "court-minister",
         "height": 150
       },
       "riverside-1": {

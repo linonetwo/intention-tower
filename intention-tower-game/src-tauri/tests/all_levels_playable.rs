@@ -303,16 +303,7 @@ fn play_scenario(level_id: &str, world: &mut WorldState, runner: &SimulationRunn
                 );
             }
         }
-        "face-saving" => {
-            for command in [
-                "humiliate",
-                "offer-respect",
-                "threaten-life",
-                "praise-loyalty",
-            ] {
-                act(world, runner, "king", Some("minister"), command, 1);
-            }
-        }
+        "face-saving" => court_recess_route(world, runner),
         "gosling" => {
             act(
                 world,
@@ -821,6 +812,77 @@ fn play_scenario(level_id: &str, world: &mut WorldState, runner: &SimulationRunn
             for _ in 0..3 { runner.tick(world, 0.5); }
         }
         unknown => panic!("no play scenario for {unknown}"),
+    }
+}
+
+fn court_recess_route(world: &mut WorldState, runner: &SimulationRunner) {
+    use intention_tower_game_lib::models::mind_graph::ActionPhysicalOutcome;
+    use intention_tower_game_lib::models::scene::CharacterPosture;
+
+    let ask = |world: &mut WorldState, expected: &str| {
+        let before = world.characters["minister"].mind_graph.action_episodes.len();
+        let start_stamina = world.characters["minister"].mind_graph.resource_value("it:concept/stamina");
+        let mut previous_x = world.characters["minister"].position.x;
+        act(world, runner, "king", Some("minister"), "ask-court-recess", 1);
+        for _ in 0..32 {
+            let x = world.characters["minister"].position.x;
+            assert!((x - previous_x).abs() <= 40.0, "the minister must walk to his answer");
+            if world.characters["minister"].mind_graph.action_episodes.len() > before {
+                break;
+            }
+            assert_eq!(world.characters["minister"].mind_graph.resource_value("it:concept/stamina"),
+                start_stamina, "there is no charge while still approaching");
+            previous_x = x;
+            runner.tick(world, 0.5);
+        }
+        let episodes = &world.characters["minister"].mind_graph.action_episodes;
+        assert_eq!(episodes.len(), before + 1, "the minister answers each fresh question once");
+        let answer = episodes.last().unwrap();
+        assert_eq!(answer.action_schema_id, expected);
+        assert!(matches!(answer.physical_outcome, Some(ActionPhysicalOutcome::Choice)));
+        let cue = answer.stimulus.as_ref().unwrap();
+        assert_eq!(cue.observation_schema_id, "it:concept/court-recess");
+        assert_eq!(cue.emitter_id.as_deref(), Some("king"));
+        let (marker, posture) = match expected {
+            "it:concept/rest-in-shade" => ("shaded-walk", CharacterPosture::Sitting),
+            "it:concept/keep-ceremony" => ("court", CharacterPosture::Standing),
+            _ => unreachable!(),
+        };
+        let minister = &world.characters["minister"];
+        let king = &world.characters["king"];
+        assert_eq!((minister.position.x, minister.position.y), (world.items[marker].position.x, 300.0));
+        assert_eq!(world.character_postures["minister"], posture);
+        let arrival = answer.choice_arrival.as_ref().expect("this answer requires a real arrival");
+        assert_eq!(arrival.item_id, marker);
+        assert_eq!((arrival.x, arrival.y, arrival.posture), (minister.position.x, minister.position.y, posture));
+        assert_eq!((king.position.x, king.position.y), (245.0, 300.0));
+        assert_eq!(world.character_postures["king"], CharacterPosture::Standing);
+    };
+    let stamina = |world: &WorldState, who: &str| {
+        world.characters[who].mind_graph.resource_value("it:concept/stamina")
+    };
+    ask(world, "it:concept/rest-in-shade");
+    act(world, runner, "king", Some("minister"), "offer-place-of-honour", 1);
+    assert_eq!(stamina(world, "minister"), 1.0, "a public offer costs no stamina");
+    // The same genuine state can lead to a recess without experiencing the cost.
+    let mut safe = world.clone();
+    ask(world, "it:concept/keep-ceremony");
+    let stay = world.characters["minister"].mind_graph.action_episodes.last().unwrap();
+    let cost = stay.choice_cost.as_ref().unwrap();
+    assert_eq!(cost.resource_schema_id, "it:concept/stamina");
+    assert_eq!((cost.before, cost.after), (1.0, 0.8));
+    assert!(stay.choice_inputs.iter().any(|i| i.observation_schema_id == "it:concept/public-honour"));
+    for (branch, remaining) in [(world, 0.8), (&mut safe, 1.0)] {
+        assert_eq!(stamina(branch, "minister"), remaining);
+        act(branch, runner, "king", Some("minister"), "release-from-duty", 1);
+        assert_eq!(branch.progress.status, LevelStatus::InProgress, "permission is not an answer");
+        ask(branch, "it:concept/rest-in-shade");
+        let rest = branch.characters["minister"].mind_graph.action_episodes.last().unwrap();
+        assert!(rest.choice_cost.is_none());
+        assert!(rest.choice_inputs.iter().any(|i| i.observation_schema_id == "it:concept/release-from-duty"));
+        assert_eq!(branch.progress.status, LevelStatus::Won);
+        assert_eq!(stamina(branch, "minister"), remaining);
+        assert_eq!(stamina(branch, "king"), 1.0);
     }
 }
 

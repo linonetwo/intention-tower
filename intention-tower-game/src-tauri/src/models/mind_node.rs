@@ -114,6 +114,7 @@ pub struct ThresholdModifier {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ResourceCost {
+    #[serde(alias = "resourceSchemaId")]
     pub resource_schema_id: String,
     pub amount: f64,
 }
@@ -238,6 +239,8 @@ pub struct ImprintingEvidence {
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct ActionData {
+    #[serde(default, skip_serializing_if = "Option::is_none", alias = "atItem")]
+    pub at_item: Option<ChoiceDestination>,
     /// A cue opens a choice, but current incoming graph relations determine
     /// its value. Alternative actions share and settle the same presentation.
     #[serde(default, alias = "graphDriven")]
@@ -270,6 +273,14 @@ pub struct ActionData {
     /// MindNode.active, so losing one tick never removes an action forever.
     #[serde(default)]
     pub selected: bool,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ChoiceDestination {
+    #[serde(alias = "itemId")]
+    pub item_id: String,
+    pub posture: super::scene::CharacterPosture,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

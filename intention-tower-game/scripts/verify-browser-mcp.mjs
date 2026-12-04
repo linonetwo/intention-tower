@@ -9,6 +9,7 @@ import { illusionAwakeningRoute } from './illusion-awakening-route.mjs';
 import { waveDismissalRoute, waveObservationEndRoute } from './wave-dismissal-route.mjs';
 import { crowdRoute } from './crowd-route.mjs';
 import { campChoiceRoute } from './camp-choice-route.mjs';
+import { courtBrowser } from './court-browser.mjs';
 import { campIdentities } from './lib/camp-identities.mjs';
 
 const endpoint = process.env.BROWSER_MCP_URL ?? 'http://127.0.0.1:9233/mcp';
@@ -21,6 +22,7 @@ const illusionOnly = process.argv.includes('--illusion-awakening');
 const waveOnly = process.argv.includes('--wave-dismissal');
 const crowdOnly = process.argv.includes('--crowd-market');
 const campOnly = process.argv.includes('--camp-choice');
+const courtOnly = process.argv.includes('--court-recess');
 const waterOnly = process.argv.includes('--water-bread') || process.argv.includes('--hines-self-experiment');
 const language = process.env.UI_LANGUAGE ?? 'zh-CN';
 assert.ok(['zh-CN', 'en'].includes(language), 'Supported browser evidence language');
@@ -137,7 +139,7 @@ async function clickWorldX(x, fractionY) {
 async function advance(count) {
   const events = [];
   for (let i = 0; i < count; i++) {
-    if (!pavlovOnly && !waterOnly && !billiOnly && !teenOnly && !triggerOnly && !illusionOnly && !waveOnly && !crowdOnly && !campOnly) { events.push(...((await call('step_tick')).events ?? [])); continue; }
+    if (!pavlovOnly && !waterOnly && !billiOnly && !teenOnly && !triggerOnly && !illusionOnly && !waveOnly && !crowdOnly && !campOnly && !courtOnly) { events.push(...((await call('step_tick')).events ?? [])); continue; }
     const before = await call('snapshot');
     if (before.progress.status === 'Won') break;
     await call('click', { selector: '[data-testid="step-tick"]' });
@@ -199,6 +201,7 @@ try {
   await evaluate(`localStorage.setItem('it-language', ${JSON.stringify(language)})`);
   await call('open_main_menu');
   await waitReady();
+  if (courtOnly) report.courtRecess = await courtBrowser({ call, evaluate, waitScene, closeNotebook, clickCommand, advance, shot, settle, language });
   if (campOnly) {
     const clicks = [], views = [], motion = [], cn = language === 'zh-CN';
     report.campChoice = { clicks, views, motion, bundle: await evaluate(`new URL(document.querySelector('script[type="module"]').src).pathname`) };
@@ -822,7 +825,7 @@ try {
     const vomitMotion = report.hinesSelfExperiment.motion.findIndex(sample => sample.clip === 'vomit');
     assert.ok(drinkMotion >= 0 && vomitMotion > drinkMotion, 'Real Hines DOM presents drinking before vomiting');
   }
-  if (!waterOnly && !billiOnly && !teenOnly && !triggerOnly && !illusionOnly && !waveOnly && !crowdOnly && !campOnly) {
+  if (!waterOnly && !billiOnly && !teenOnly && !triggerOnly && !illusionOnly && !waveOnly && !crowdOnly && !campOnly && !courtOnly) {
   try {
   // At least one run enters the level through the actual visible menu card.
   await call('click', { selector: '[data-testid="level-card-pavlov"]' });

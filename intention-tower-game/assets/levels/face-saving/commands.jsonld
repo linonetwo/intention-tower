@@ -3,87 +3,42 @@
   "@id": "it:level/face-saving/commands",
   "commands": [
     {
-      "commandId": "humiliate",
-      "label": "command.humiliate.label",
-      "hotkey": "1",
+      "commandId": "ask-court-recess", "label": "command.ask-court-recess.label", "hotkey": "1",
       "targeting": "RequiresTarget",
-      "preconditions": [],
-      "effects": [
-        {
-          "type": "SpawnObservation",
-          "schemaId": "it:concept/status-signal",
-          "signalType": "Status",
-          "groupContext": "court",
-          "modality": "Social",
-          "about": "it:entity/king",
-          "ttl": 200,
-          "strength": 0.8,
-          "targetCharacterId": "__target"
-        },
-        {
-          "type": "ModifyNodeValue",
-          "schemaId": "it:concept/shame",
-          "delta": 0.4,
-          "targetCharacterId": "__target"
-        }
-      ]
+      "preconditions": [
+        { "type": "ActorIs", "characterIds": ["king"] },
+        { "type": "TargetIs", "characterIds": ["minister"] }
+      ],
+      "effects": [{
+        "type": "SpawnObservation", "schemaId": "it:concept/court-recess", "modality": "Social",
+        "about": "it:entity/court", "ttl": 34, "strength": 1.0, "targetCharacterId": "__target"
+      }]
     },
     {
-      "commandId": "offer-respect",
-      "label": "command.offer-respect.label",
-      "hotkey": "2",
+      "commandId": "offer-place-of-honour", "label": "command.offer-place-of-honour.label", "hotkey": "2",
       "targeting": "RequiresTarget",
-      "preconditions": [],
-      "effects": [
-        {
-          "type": "SpawnObservation",
-          "schemaId": "it:concept/status-signal",
-          "signalType": "Status",
-          "groupContext": "court",
-          "modality": "Social",
-          "about": "it:entity/king",
-          "ttl": 200,
-          "strength": 0.7,
-          "targetCharacterId": "__target"
-        },
-        {
-          "type": "ModifyNodeValue",
-          "schemaId": "it:concept/pride",
-          "delta": 0.3,
-          "targetCharacterId": "__target"
-        }
-      ]
+      "preconditions": [
+        { "type": "ActorIs", "characterIds": ["king"] },
+        { "type": "TargetIs", "characterIds": ["minister"] },
+        { "type": "ObjectiveComplete", "objectiveId": "court-first-recess" }
+      ],
+      "effects": [{
+        "type": "SpawnObservation", "schemaId": "it:concept/public-honour", "modality": "Social",
+        "about": "it:entity/ritual-vessel", "ttl": 600, "strength": 1.0, "targetCharacterId": "__target"
+      }]
     },
     {
-      "commandId": "threaten-life",
-      "label": "command.threaten-life.label",
-      "hotkey": "3",
+      "commandId": "release-from-duty", "label": "command.release-from-duty.label", "hotkey": "3",
       "targeting": "RequiresTarget",
-      "preconditions": [],
-      "effects": [
-        {
-          "type": "ModifyNodeValue",
-          "schemaId": "it:concept/survival-instinct",
-          "delta": 0.5,
-          "targetCharacterId": "__target"
-        }
-      ]
-    },
-    {
-      "commandId": "praise-loyalty",
-      "label": "command.praise-loyalty.label",
-      "hotkey": "4",
-      "targeting": "RequiresTarget",
-      "preconditions": [],
-      "effects": [
-        {
-          "type": "ReinforceEdge",
-          "sourceSchemaId": "it:concept/loyalty",
-          "targetSchemaId": "it:concept/submit",
-          "delta": 0.3,
-          "characterId": "__target"
-        }
-      ]
+      "preconditions": [
+        { "type": "ActorIs", "characterIds": ["king"] },
+        { "type": "TargetIs", "characterIds": ["minister"] },
+        { "type": "ObjectiveComplete", "objectiveId": "court-public-honour" }
+      ],
+      "effects": [{
+        "type": "SpawnObservation", "schemaId": "it:concept/release-from-duty", "modality": "Social",
+        "about": "it:entity/shaded-walk", "ttl": 600, "strength": 1.0, "targetCharacterId": "__target"
+      }]
     }
   ]
 }

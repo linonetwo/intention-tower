@@ -5,214 +5,64 @@
   "belongsToCharacter": "it:entity/minister",
   "nodes": [
     {
-      "instanceId": "min-face",
-      "schemaId": "it:concept/face",
-      "nodeType": "Meme",
-      "value": 0.8,
-      "strength": 0.9,
-      "active": true,
-      "it:meme": {
-        "bindingSites": [],
-        "isBelief": false,
-        "isIdentity": true,
-        "isAttentionFlood": false,
-        "isAntiMeme": false,
-        "isMagic": false,
-        "overridesInstinct": []
-      }
+      "instanceId": "min-face", "schemaId": "it:concept/face", "nodeType": "Meme",
+      "value": 0.8, "strength": 0.9, "active": true,
+      "it:meme": { "bindingSites": [], "isBelief": false, "isIdentity": true, "isAttentionFlood": false, "isAntiMeme": false, "isMagic": false, "overridesInstinct": [] }
     },
     {
-      "instanceId": "min-pride",
-      "schemaId": "it:concept/pride",
-      "nodeType": "PriorInstinct",
-      "value": 0.5,
-      "valueVelocity": 0.0,
-      "strength": 0.6,
-      "active": true,
-      "it:priorInstinct": {
-        "setPoint": 0.3,
-        "brainRegion": "Limbic",
-        "satisfiedByAbout": [],
-        "overridableByMeme": false,
-        "isResource": false,
-        "isMood": true
-      }
+      "instanceId": "min-heat-discomfort", "schemaId": "it:concept/heat-discomfort", "nodeType": "PriorInstinct",
+      "value": 0.85, "valueVelocity": 0, "strength": 0.90, "active": true,
+      "it:priorInstinct": { "setPoint": 0.85, "brainRegion": "Hypothalamus", "isResource": false, "isMood": false, "overridableByMeme": false, "satisfiedByAbout": [] }
     },
     {
-      "instanceId": "min-shame",
-      "schemaId": "it:concept/shame",
-      "nodeType": "PriorInstinct",
-      "value": 0.1,
-      "valueVelocity": 0.0,
-      "strength": 0.4,
-      "active": true,
-      "it:priorInstinct": {
-        "setPoint": 0.0,
-        "brainRegion": "Limbic",
-        "satisfiedByAbout": [],
-        "overridableByMeme": false,
-        "isResource": false,
-        "isMood": true
-      }
+      "instanceId": "obs_it_concept_public-honour", "schemaId": "it:concept/public-honour", "nodeType": "Observation",
+      "value": 0, "strength": 0, "active": false, "it:observation": { "modality": "Social", "about": "it:entity/ritual-vessel" }
     },
     {
-      "instanceId": "min-survival-instinct",
-      "schemaId": "it:concept/survival-instinct",
-      "nodeType": "PriorInstinct",
-      "value": 0.5,
-      "valueVelocity": 0.0,
-      "strength": 0.7,
-      "active": true,
-      "it:priorInstinct": {
-        "setPoint": 0.5,
-        "brainRegion": "Brainstem",
-        "satisfiedByAbout": [],
-        "overridableByMeme": true,
-        "isResource": false,
-        "isMood": false
-      }
+      "instanceId": "obs_it_concept_release-from-duty", "schemaId": "it:concept/release-from-duty", "nodeType": "Observation",
+      "value": 0, "strength": 0, "active": false, "it:observation": { "modality": "Social", "about": "it:entity/shaded-walk" }
     },
     {
-      "instanceId": "min-submit",
-      "schemaId": "it:concept/submit",
-      "nodeType": "Action",
-      "value": 0.0,
-      "strength": 0.3,
-      "active": false,
-      "it:action": {
-        "innate": false,
-        "goap": false,
-        "proficiencyLevel": 0.4
-      }
+      "instanceId": "min-rest-in-shade", "schemaId": "it:concept/rest-in-shade", "nodeType": "Action",
+      "value": 0, "strength": 0.88, "active": false,
+      "it:action": { "innate": false, "goap": false, "proficiencyLevel": 0.5, "graphDriven": true,
+        "atItem": { "itemId": "shaded-walk", "posture": "sitting" },
+        "instructionCue": { "observationSchemaIds": ["it:concept/court-recess"], "emitterId": "king", "maxAgeTicks": 32, "minValue": 0.1 } }
     },
     {
-      "instanceId": "min-defy",
-      "schemaId": "it:concept/defy",
-      "nodeType": "Action",
-      "value": 0.0,
-      "strength": 0.4,
-      "active": false,
-      "it:action": {
-        "innate": false,
-        "goap": false,
-        "proficiencyLevel": 0.3
-      }
+      "instanceId": "min-keep-ceremony", "schemaId": "it:concept/keep-ceremony", "nodeType": "Action",
+      "value": 0, "strength": 0.88, "active": false,
+      "costs": [{ "resourceSchemaId": "it:concept/stamina", "amount": 0.2 }],
+      "it:action": { "innate": false, "goap": false, "proficiencyLevel": 0.5, "graphDriven": true,
+        "atItem": { "itemId": "court", "posture": "standing" },
+        "instructionCue": { "observationSchemaIds": ["it:concept/court-recess"], "emitterId": "king", "maxAgeTicks": 32, "minValue": 0.1 } }
     },
     {
-      "instanceId": "min-dominance-need",
-      "schemaId": "it:concept/dominance-need",
-      "nodeType": "Motivation",
-      "value": 0.5,
-      "strength": 0.6,
-      "active": true,
-      "it:motivation": {
-        "goal": "maintain-status",
-        "lookbackWindowSec": 10.0
-      }
+      "instanceId": "min-stamina", "schemaId": "it:concept/stamina", "nodeType": "PriorInstinct",
+      "value": 1, "valueVelocity": 0, "strength": 1, "active": true,
+      "it:priorInstinct": { "setPoint": 1, "brainRegion": "Brainstem", "isResource": true, "isMood": false, "overridableByMeme": false, "satisfiedByAbout": [] }
     },
     {
-      "instanceId": "min-loyalty",
-      "schemaId": "it:concept/loyalty",
-      "nodeType": "Meme",
-      "value": 0.4,
-      "strength": 0.4,
-      "active": true,
-      "it:meme": {
-        "bindingSites": [],
-        "isBelief": true,
-        "isIdentity": false,
-        "isAttentionFlood": false,
-        "isAntiMeme": false,
-        "isMagic": false,
-        "overridesInstinct": []
-      }
+      "instanceId": "min-attention", "schemaId": "it:concept/attention", "nodeType": "PriorInstinct",
+      "value": 1, "valueVelocity": 0.05, "strength": 1, "active": true,
+      "it:priorInstinct": { "setPoint": 1, "brainRegion": "PFC", "isResource": true, "isMood": false, "overridableByMeme": false, "satisfiedByAbout": [] }
     },
     {
-      "instanceId": "min-attention",
-      "schemaId": "it:concept/attention",
-      "nodeType": "PriorInstinct",
-      "value": 1.0,
-      "valueVelocity": 0.05,
-      "strength": 1.0,
-      "active": true,
-      "it:priorInstinct": { "setPoint": 1.0, "brainRegion": "PFC", "isResource": true, "isMood": false, "overridableByMeme": false, "satisfiedByAbout": [] }
+      "instanceId": "min-dopamine", "schemaId": "it:concept/dopamine", "nodeType": "PriorInstinct",
+      "value": 0.8, "valueVelocity": 0.02, "strength": 0.8, "active": true,
+      "it:priorInstinct": { "setPoint": 1, "brainRegion": "Limbic", "isResource": true, "isMood": false, "overridableByMeme": false, "satisfiedByAbout": [] }
     },
     {
-      "instanceId": "min-dopamine",
-      "schemaId": "it:concept/dopamine",
-      "nodeType": "PriorInstinct",
-      "value": 0.8,
-      "valueVelocity": 0.02,
-      "strength": 0.8,
-      "active": true,
-      "it:priorInstinct": { "setPoint": 1.0, "brainRegion": "Limbic", "isResource": true, "isMood": false, "overridableByMeme": false, "satisfiedByAbout": [] }
-    },
-    {
-      "instanceId": "min-health",
-      "schemaId": "it:concept/health",
-      "nodeType": "PriorInstinct",
-      "value": 1.0,
-      "valueVelocity": 0.01,
-      "strength": 1.0,
-      "active": true,
-      "it:priorInstinct": { "setPoint": 1.0, "brainRegion": "Brainstem", "isResource": true, "isMood": false, "overridableByMeme": false, "satisfiedByAbout": [] }
+      "instanceId": "min-health", "schemaId": "it:concept/health", "nodeType": "PriorInstinct",
+      "value": 1, "valueVelocity": 0.01, "strength": 1, "active": true,
+      "it:priorInstinct": { "setPoint": 1, "brainRegion": "Brainstem", "isResource": true, "isMood": false, "overridableByMeme": false, "satisfiedByAbout": [] }
     }
   ],
   "edges": [
-    {
-      "edgeId": "face-to-defy",
-      "sourceInstanceId": "min-face",
-      "targetInstanceId": "min-defy",
-      "polarity": "Excitatory",
-      "weight": 0.8,
-      "learnable": false,
-      "decayRatePerTick": 0.0,
-      "learnType": "Classical",
-      "evidence": { "coOccurrenceCount": 0, "lastCoOccurredAt": 0, "windowSec": 10.0 }
-    },
-    {
-      "edgeId": "survival-instinct-to-submit",
-      "sourceInstanceId": "min-survival-instinct",
-      "targetInstanceId": "min-submit",
-      "polarity": "Excitatory",
-      "weight": 0.7,
-      "learnable": false,
-      "decayRatePerTick": 0.0,
-      "learnType": "Classical",
-      "evidence": { "coOccurrenceCount": 0, "lastCoOccurredAt": 0, "windowSec": 10.0 }
-    },
-    {
-      "edgeId": "face-to-pride",
-      "sourceInstanceId": "min-face",
-      "targetInstanceId": "min-pride",
-      "polarity": "Excitatory",
-      "weight": 0.6,
-      "learnable": false,
-      "decayRatePerTick": 0.0,
-      "learnType": "Classical",
-      "evidence": { "coOccurrenceCount": 0, "lastCoOccurredAt": 0, "windowSec": 10.0 }
-    },
-    {
-      "edgeId": "shame-to-submit",
-      "sourceInstanceId": "min-shame",
-      "targetInstanceId": "min-submit",
-      "polarity": "Excitatory",
-      "weight": 0.5,
-      "learnable": true,
-      "decayRatePerTick": 0.005,
-      "learnType": "Classical",
-      "evidence": { "coOccurrenceCount": 0, "lastCoOccurredAt": 0, "windowSec": 15.0 }
-    },
-    {
-      "edgeId": "loyalty-to-submit",
-      "sourceInstanceId": "min-loyalty",
-      "targetInstanceId": "min-submit",
-      "polarity": "Excitatory",
-      "weight": 0.4,
-      "learnable": false,
-      "decayRatePerTick": 0.0,
-      "learnType": "Classical",
-      "evidence": { "coOccurrenceCount": 0, "lastCoOccurredAt": 0, "windowSec": 10.0 }
-    }
+    { "edgeId": "court-heat-favours-shade", "sourceInstanceId": "min-heat-discomfort", "targetInstanceId": "min-rest-in-shade", "polarity": "Excitatory", "weight": 0.85 },
+    { "edgeId": "court-face-favours-ceremony", "sourceInstanceId": "min-face", "targetInstanceId": "min-keep-ceremony", "polarity": "Excitatory", "weight": 0.27 },
+    { "edgeId": "court-honour-favours-ceremony", "sourceInstanceId": "obs_it_concept_public-honour", "targetInstanceId": "min-keep-ceremony", "polarity": "Excitatory", "weight": 0.55 },
+    { "edgeId": "court-release-favours-shade", "sourceInstanceId": "obs_it_concept_release-from-duty", "targetInstanceId": "min-rest-in-shade", "polarity": "Excitatory", "weight": 0.55 },
+    { "edgeId": "court-release-eases-obligation", "sourceInstanceId": "obs_it_concept_release-from-duty", "targetInstanceId": "min-keep-ceremony", "polarity": "Inhibitory", "weight": 0.40 }
   ]
 }

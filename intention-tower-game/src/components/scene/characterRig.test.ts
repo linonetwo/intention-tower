@@ -86,6 +86,22 @@ describe('shared humanoid-v1 authored rig', () => {
       }
     }
   });
+  it('rises in place before a court walk and settles only at the reached chair', () => {
+    const from = { x: 335, y: 300 }, to = { x: 399, y: 300 };
+    const player = createPlayback(from, true, 'right', 0);
+    const walk: SceneMotion = { sequence: 1, clip: 'walk', startedAt: 0, durationMs: 256, from, to, fromPosture: 'sitting', toPosture: 'standing', facing: 'right', courtTravel: {} };
+    acceptMotion(player, walk, to, false, 0);
+    expect(samplePlayback(player, 90)).toMatchObject({ clip: 'stand-up', position: from });
+    expect(samplePlayback(player, 270)).toMatchObject({ clip: 'walk', sitting: 0 });
+    expect(samplePlayback(player, 450).position).toEqual(to);
+    const back: SceneMotion = { ...walk, from: to, to: from, startedAt: 500, sequence: 2, fromPosture: 'standing', toPosture: 'sitting', courtTravel: { arrival: 'shade-rest' } };
+    acceptMotion(player, back, from, true, 500);
+    expect(samplePlayback(player, 499)).toMatchObject({ clip: 'walk', sitting: 0, position: to });
+    expect(samplePlayback(player, 650)).toMatchObject({ clip: 'walk', sitting: 0 });
+    expect(samplePlayback(player, 820)).toMatchObject({ clip: 'sit-down', position: from });
+    expect(samplePlayback(player, 1150)).toMatchObject({ clip: 'shade-rest', sitting: 1, position: from });
+    expect(samplePlayback(player, 1150, true)).toMatchObject({ clip: 'idle', sitting: 1, position: from });
+  });
   it('retargets 65ms walk updates from the rendered point without restarting gait, then snaps resets', () => {
     const player = createPlayback({ x: 100, y: 300 }, false, 'right', 0);
     const motion: SceneMotion = { sequence: 1, clip: 'walk', startedAt: 0, durationMs: 180, from: { x: 100, y: 300 }, to: { x: 118, y: 300 }, fromPosture: 'standing', toPosture: 'standing', facing: 'right' };

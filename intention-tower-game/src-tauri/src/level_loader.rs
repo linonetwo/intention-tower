@@ -190,6 +190,8 @@ struct MindGraphJson {
 
 #[derive(Deserialize, Debug)]
 struct NodeJson {
+    #[serde(default)]
+    costs: Vec<ResourceCost>,
     #[serde(rename = "instanceId")]
     instance_id: String,
     #[serde(rename = "schemaId")]
@@ -256,6 +258,8 @@ struct PriorInstinctJson {
 
 #[derive(Deserialize, Debug)]
 struct ActionJson {
+    #[serde(rename = "atItem")]
+    at_item: Option<ChoiceDestination>,
     #[serde(rename = "exitsLayer", default)]
     exits_layer: bool,
     #[serde(rename = "entersLayer", default)]
@@ -1073,6 +1077,7 @@ fn parse_mind_graph(char_id: &str, mg: &MindGraphJson) -> Result<MindGraph, Load
             });
 
         let action = node_json.action.as_ref().map(|a| ActionData {
+            at_item: a.at_item.clone(),
             exits_layer: a.exits_layer,
             enters_layer: a.enters_layer,
             graph_driven: a.graph_driven,
@@ -1134,7 +1139,7 @@ fn parse_mind_graph(char_id: &str, mg: &MindGraphJson) -> Result<MindGraph, Load
             ttl: node_json.ttl,
             hidden_by_default: node_json.hidden_by_default.unwrap_or(false),
             thresholds,
-            costs: Vec::new(),
+            costs: node_json.costs.clone(),
             observation,
             prior_instinct,
             motivation,
@@ -1188,6 +1193,18 @@ fn parse_mind_graph(char_id: &str, mg: &MindGraphJson) -> Result<MindGraph, Load
     }
 
     for node in graph.nodes.values() {
+        if node.action.as_ref().is_some_and(|a| a.at_item.is_some()
+            && (node.node_type != NodeType::Action || !a.graph_driven || a.enters_layer || a.exits_layer)) {
+            return Err(LoadError::InvalidAction(format!("character '{char_id}', node '{}': atItem needs a non-transition graph-driven choice", node.instance_id)));
+        }
+        if !node.costs.is_empty() && !(node.node_type == NodeType::Action
+            && node.action.as_ref().is_some_and(|a| a.graph_driven && !a.enters_layer && !a.exits_layer)
+            && matches!(node.costs.as_slice(), [c] if c.amount > 0.0 && c.amount <= 1.0
+                && graph.find_by_schema(&c.resource_schema_id).is_some_and(MindNode::is_resource))) {
+            return Err(LoadError::InvalidAction(format!(
+                "character '{char_id}', node '{}': costs requires one positive personal resource cost <= 1 on a non-transition graph-driven choice",
+                node.instance_id)));
+        }
         let Some(action) = node.action.as_ref().filter(|a| a.need_directed) else { continue; };
         if action.autonomous_need_schema_ids.is_empty()
             || action.autonomous_need_schema_ids.iter().any(|schema|

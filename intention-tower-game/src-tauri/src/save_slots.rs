@@ -127,6 +127,58 @@ fn crowd_restart() -> String {
     "This Crowd save cannot open a new factory book; please restart the level. The original save was not changed.".into()
 }
 
+const COURT_FIRST_RECESS: &str = "court-first-recess";
+fn court_restart() -> String {
+    "This court save needs the current recess rules; please restart the level. The original save was not changed.".into()
+}
+
+fn migrate_court(
+    mut saved: crate::models::world_state::WorldState,
+    fresh: crate::models::world_state::WorldState,
+) -> Result<crate::models::world_state::WorldState, String> {
+    if !saved.progress.objectives.iter().any(|o| o.objective_id == "face-over-survival")
+        || !fresh.progress.objectives.iter().any(|o| o.objective_id == COURT_FIRST_RECESS) {
+        return Err(court_restart());
+    }
+    let raw_pair = saved.characters.get("king").is_some_and(|c| c.position.x == 300.0 && c.position.y == 100.0);
+    for (id, old_spawn_x) in [("king", 300.0), ("minister", 260.0)] {
+        let old = saved.characters.get_mut(id).ok_or_else(court_restart)?;
+        let current = fresh.characters.get(id).ok_or_else(court_restart)?;
+        // a2546df projected the stacked x=300 authored pair onto the ground at
+        // 300 and 260. Replace only old spawn coordinates, not deliberate movement.
+        if old.position.x == old_spawn_x || (raw_pair && id == "minister" && old.position.x == 300.0) {
+            old.position = current.position.clone();
+        }
+        // Old status/submit/defy have distinct identities. They remain historical
+        // facts without becoming a recess cue, public honour, or paid attendance.
+        for (key, node) in &current.mind_graph.nodes {
+            old.mind_graph.nodes.entry(key.clone()).or_insert_with(|| node.clone());
+        }
+        for (key, edge) in &current.mind_graph.edges {
+            old.mind_graph.edges.entry(key.clone()).or_insert_with(|| edge.clone());
+        }
+    }
+    saved.scene = fresh.scene;
+    saved.character_rooms.extend(fresh.character_rooms);
+    saved.item_rooms.extend(fresh.item_rooms);
+    for (id, item) in fresh.items {
+        if let Some(old) = saved.items.get_mut(&id) {
+            old.position = item.position;
+            old.abstract_type = item.abstract_type;
+        } else { saved.items.insert(id, item); }
+    }
+    saved.command_defs = fresh.command_defs;
+    saved.pending_commands.clear();
+    saved.default_actor_id = fresh.default_actor_id;
+    saved.default_target_id = fresh.default_target_id;
+    let old_progress = std::mem::replace(&mut saved.progress, fresh.progress);
+    saved.progress.command_counts = old_progress.command_counts;
+    saved.progress.command_targets = old_progress.command_targets;
+    let mut saved = prepare_restored_world(saved)?;
+    crate::models::scene::resolve_spawn_overlaps(&mut saved);
+    Ok(saved)
+}
+
 fn migrate_crowd_book(
     mut saved: crate::models::world_state::WorldState,
     fresh: crate::models::world_state::WorldState,
@@ -236,6 +288,9 @@ pub fn prepare_restored_world_with_authoring(
     validate_level_id(&saved.level_id)?;
     if fresh.level_id != saved.level_id {
         return Err("saved level differs from authored lookup".into());
+    }
+    if saved.level_id == "face-saving" && !saved.progress.objectives.iter().any(|o| o.objective_id == COURT_FIRST_RECESS) {
+        return migrate_court(saved, fresh);
     }
     if saved.level_id == "chen-sheng-uprising" && !saved.progress.objectives.iter().any(|o| o.objective_id == FIRST_CAMP_REPORT) {
         return migrate_camp(saved, fresh);
@@ -647,6 +702,9 @@ pub fn prepare_restored_world_with_authoring(
 pub fn prepare_restored_world(
     mut world: crate::models::world_state::WorldState,
 ) -> Result<crate::models::world_state::WorldState, String> {
+    if world.level_id == "face-saving" && !world.progress.objectives.iter().any(|o| o.objective_id == COURT_FIRST_RECESS) {
+        return Err(court_restart());
+    }
     if world.level_id == "chen-sheng-uprising" && !world.progress.objectives.iter().any(|o| o.objective_id == FIRST_CAMP_REPORT) {
         return Err(camp_restart());
     }
@@ -699,6 +757,91 @@ pub fn validate_save_slot(slot: &str) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::validate_save_slot;
+
+    #[test]
+    fn court_prior_win_keeps_personal_history_but_only_a_new_stay_costs_stamina() {
+        use crate::models::{commands::CommandDTO, progress::LevelStatus, world_state::WorldState};
+        use crate::models::scene::CharacterPosture::{Sitting, Standing};
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../assets/levels/face-saving");
+        let authored = crate::level_loader::load_level_from_path(&path).unwrap();
+        let restore = |w| super::prepare_restored_world_with_authoring(w, Some(authored.clone())).unwrap();
+        let roundtrip = |w: &WorldState| restore(serde_json::from_slice(&serde_json::to_vec(w).unwrap()).unwrap());
+        // Real four-command a2546df victory, with only event_log cleared.
+        let prior: WorldState = serde_json::from_str(include_str!("../tests/fixtures/face-a2546df-won.json")).unwrap();
+        assert_eq!(prior.progress.status, LevelStatus::Won);
+        assert_eq!(prior.characters["minister"].mind_graph.edges["loyalty-to-submit"].weight, 0.7);
+        let mut world = restore(prior.clone());
+        assert_eq!(world.progress.status, LevelStatus::InProgress);
+        assert!(world.progress.objectives.iter().all(|o| !o.completed && !o.condition.evaluate(&world)));
+        assert_eq!(world.progress.command_counts, prior.progress.command_counts);
+        for (id, old) in &prior.characters {
+            let cur = &world.characters[id];
+            assert_eq!((cur.position.x, cur.position.y), (authored.characters[id].position.x, 300.0));
+            for (key, n) in &old.mind_graph.nodes {
+                assert_eq!(serde_json::to_value(n).unwrap(), serde_json::to_value(&cur.mind_graph.nodes[key]).unwrap());
+            }
+            for (key, e) in &old.mind_graph.edges {
+                assert_eq!(serde_json::to_value(e).unwrap(), serde_json::to_value(&cur.mind_graph.edges[key]).unwrap());
+            }
+            assert!(cur.mind_graph.action_episodes.is_empty());
+        }
+        let mut moved = prior;
+        moved.characters.get_mut("king").unwrap().position.x = 112.0;
+        assert_eq!(restore(moved).characters["king"].position.x, 112.0);
+
+        let runner = crate::systems::runner::SimulationRunner::new();
+        let act = |w: &mut WorldState, id: &str| {
+            let def = w.command_defs.iter().find(|c| c.command_id == id).unwrap();
+            assert!(crate::command_rules::command_available(def, "king", Some("minister"), w), "{id} unavailable");
+            w.pending_commands.push(CommandDTO { command_id: id.into(), actor_id: "king".into(), target_id: Some("minister".into()), effects: def.effect_templates.clone() });
+            runner.tick(w, 0.5);
+        };
+        let stamina = |w: &WorldState| w.characters["minister"].mind_graph.nodes["min-stamina"].value;
+        let arrive = |w: &mut WorldState, item: &str, posture| {
+            for _ in 0..32 {
+                if w.characters["minister"].mind_graph.action_episodes.last()
+                    .and_then(|e| e.choice_arrival.as_ref()).is_some_and(|a| a.item_id == item) { break; }
+                runner.tick(w, 0.5);
+            }
+            let pos = &w.characters["minister"].position;
+            let receipt = w.characters["minister"].mind_graph.action_episodes.last().and_then(|e| e.choice_arrival.as_ref()).unwrap();
+            assert_eq!((receipt.item_id.as_str(), receipt.x, receipt.y, receipt.posture), (item, pos.x, pos.y, posture));
+            assert_eq!((pos.x, pos.y, w.character_postures["minister"]), (w.items[item].position.x, 300.0, posture));
+        };
+        act(&mut world, "ask-court-recess");
+        arrive(&mut world, "shaded-walk", Sitting);
+        assert!(world.progress.objectives[0].completed);
+        act(&mut world, "offer-place-of-honour");
+        act(&mut world, "ask-court-recess");
+        let shade = world.items["shaded-walk"].position.x;
+        let court = world.items["court"].position.x;
+        for _ in 0..32 {
+            if world.characters["minister"].position.x > shade { break; }
+            runner.tick(&mut world, 0.5);
+        }
+        let between = world.characters["minister"].position.x;
+        assert!(shade < between && between < court, "save a real location in transit");
+        assert_eq!(stamina(&world), 1.0);
+        assert!(world.characters["minister"].mind_graph.action_episodes.iter().all(|e| e.choice_cost.is_none()));
+        world = roundtrip(&world);
+        assert_eq!(world.characters["minister"].position.x, between);
+        arrive(&mut world, "court", Standing);
+        assert_eq!(stamina(&world), 0.8);
+        world = roundtrip(&world);
+        for _ in 0..4 { runner.tick(&mut world, 0.5); }
+        assert_eq!(stamina(&world), 0.8, "reloading the same choice must not spend again");
+        act(&mut world, "release-from-duty");
+        assert_eq!(world.progress.status, LevelStatus::InProgress);
+        act(&mut world, "ask-court-recess");
+        arrive(&mut world, "shaded-walk", Sitting);
+        assert_eq!(world.progress.status, LevelStatus::Won);
+        assert_eq!(stamina(&world), 0.8);
+        let paid: Vec<_> = world.characters["minister"].mind_graph.action_episodes.iter()
+            .filter_map(|e| e.choice_cost.as_ref().map(|cost| (e.action_id.as_str(), cost))).collect();
+        assert_eq!(paid.len(), 1);
+        assert_eq!((paid[0].0, paid[0].1.resource_schema_id.as_str(), paid[0].1.before, paid[0].1.after),
+            ("min-keep-ceremony", "it:concept/stamina", 1.0, 0.8));
+    }
 
     #[test]
     fn chen_old_rally_needs_a_new_personal_choice_after_real_news() {

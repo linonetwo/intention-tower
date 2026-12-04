@@ -5,6 +5,11 @@
   "belongsToCharacter": "it:entity/king",
   "nodes": [
     {
+      "instanceId": "king-stamina", "schemaId": "it:concept/stamina", "nodeType": "PriorInstinct",
+      "value": 1, "valueVelocity": 0, "strength": 1, "active": true,
+      "it:priorInstinct": { "setPoint": 1, "brainRegion": "Brainstem", "isResource": true, "isMood": false, "overridableByMeme": false, "satisfiedByAbout": [] }
+    },
+    {
       "instanceId": "king-attention",
       "schemaId": "it:concept/attention",
       "nodeType": "PriorInstinct",

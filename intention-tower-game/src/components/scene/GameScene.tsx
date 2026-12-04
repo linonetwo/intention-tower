@@ -6,6 +6,8 @@ import { useModAssets, resolveCharacterSprite, canCharacterSit } from '../../sto
 import { translateLabel } from '../../i18n';
 import { useResponsiveLayout } from '../../hooks/useResponsiveLayout';
 import { WorldCharacterSprite } from './WorldCharacterSprite';
+import { evaluateCharacterPose, HUMANOID_RIG } from './characterRig';
+import courtBench from '../../../public/mods/gpt-image-2-pack/sideview/props/court-rest-bench.json';
 import { BoardBody, boardBodySnapshot } from './BoardBody';
 import { RoomMemoryNotes } from './RoomMemoryNotes';
 import { LayeredWorldActionRail, LayeredWorldHotspots, LayeredWorldStatus } from './LayeredWorldUI';
@@ -27,6 +29,7 @@ export const GameScene: React.FC<{ width: number; height: number }> = ({ width, 
   const layout = useResponsiveLayout();
   const [targetSelection, setTargetSelection] = useState(false);
   const [watchLower, setWatchLower] = useState(false);
+  const [courtRenderX, setCourtRenderX] = useState<number>();
   const [dialoguePixels, setDialoguePixels] = useState<number | null>(null);
   const dockRef = useRef<HTMLDivElement>(null);
   const [dockPixels, setDockPixels] = useState(0);
@@ -103,8 +106,19 @@ export const GameScene: React.FC<{ width: number; height: number }> = ({ width, 
   const worldScale = hasLayers ? layerWorldScale : scaleRooms.length ? Math.max(...scaleRooms.map(r => sceneCameraGeometry(width, ground, r.x_max - r.x_min, manifest?.backgroundsMetadata?.[r.background_key ?? levelId ?? '']).worldScale)) : legacyScale;
   // Notebook/dialogue visibility must not resize the same physical paperdoll.
   const scale = hasLayers ? layerArtScale : characterArtScale(worldScale, ground, 150);
-  const cameraX = clampCameraX(width, viewActor?.position.x ?? 400, worldScale, worldMin, worldMax);
+  // Frame the conversation while the king is interviewing. At very tight zoom
+  // the minister's answer is the evidence to keep on screen, without switching actors.
+  const minister = world?.level_id === 'face-saving' && actorId === 'king' && targetId === 'minister' ? world.characters.minister : undefined;
+  const ministerX = courtRenderX ?? minister?.position.x ?? 0;
+  const cameraMargin = Math.max(0, (width / 2 - 84) / worldScale);
+  const focusX = minister && viewActor ? Math.max(ministerX - cameraMargin, Math.min(ministerX + cameraMargin,
+    (ministerX + viewActor.position.x) / 2)) : viewActor?.position.x ?? 400;
+  const cameraX = clampCameraX(width, focusX, worldScale, worldMin, worldMax);
   const projectY = (y: number) => projectPlatformY(y, ground, worldScale);
+  const shadeMarker = world?.level_id === 'face-saving' && (!room || entityInRoom(room.id, world.item_rooms, 'shaded-walk', fallbackRoom)) ? world.items['shaded-walk'] : undefined;
+  const shadeFloor = shadeMarker ? platforms.filter(p => shadeMarker.position.x >= p.x_min && shadeMarker.position.x <= p.x_max && p.y >= shadeMarker.position.y).sort((a,b) => a.y-b.y)[0] : undefined;
+  // Support the opaque underside of the padded 22-unit thigh, not its texture edge.
+  const benchScale = (HUMANOID_RIG.foot.y - evaluateCharacterPose('sitting',0,true).hip.y - 8) * 150 / HUMANOID_RIG.standingHeight * scale / (courtBench.groundY - courtBench.seatY);
   const items = Object.values(world?.items ?? {}).filter(item => item.id !== alarm?.id && !item.owner_id && inStrip(world?.item_rooms, item.id) && !presentationFor(world?.item_rooms?.[item.id] ?? fallbackRoom)?.hidden);
   const itemGroups: typeof items[] = [];
   for (const item of [...items].sort((a, b) => a.position.x - b.position.x)) {
@@ -205,6 +219,10 @@ export const GameScene: React.FC<{ width: number; height: number }> = ({ width, 
       {room && <div data-testid="scene-room-title" style={{ position: 'absolute', left: 72, bottom: toolHeight + 8, maxWidth: Math.max(0, width - 144), padding: '5px 12px', borderRadius: 12, background: '#fff7dcd9', color: '#755731', fontSize: 13, pointerEvents: 'none' }}>{activeView?.labelKey ? t(activeView.labelKey, { defaultValue: translateLabel(room.label) }) : translateLabel(room.label)}</div>}
       <div data-testid="scene-ground" data-ground-y={ground} style={{ position: 'absolute', top: ground, left: 0, right: 0, height: toolHeight, background: '#e9cf8d44', borderTop: '2px solid #bda06b66', pointerEvents: 'none' }} />
       <div data-testid="scene-world" data-camera-x={cameraX} data-context-id={layerState?.context_id} style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
+        {shadeMarker && shadeFloor && <img data-testid="scene-court-rest-bench" data-world-x={shadeMarker.position.x} data-world-y={shadeFloor.y}
+          data-seat-y={projectY(shadeFloor.y) - (courtBench.groundY-courtBench.seatY)*benchScale} data-ground-y={projectY(shadeFloor.y)}
+          src={courtBench.image} alt="" draggable={false} style={{position:'absolute',left:shadeMarker.position.x*worldScale+cameraX-courtBench.width*benchScale/2,
+            top:projectY(shadeFloor.y)-courtBench.groundY*benchScale,width:courtBench.width*benchScale,height:courtBench.height*benchScale,pointerEvents:'none'}} />}
         {world?.level_id === 'crowd' && room && world.item_rooms?.billboard === room.id && world.items.billboard && world.progress.command_counts['place-billboard'] > 0 &&
           <img alt={translateLabel(world.items.billboard.label)} data-testid="bakery-poster" src="/mods/gpt-image-2-pack/sideview/props/honey-bun.png"
             style={{ position: 'absolute', left: world.items.billboard.position.x * worldScale + cameraX, top: projectY(world.items.billboard.position.y - 122),
@@ -262,6 +280,7 @@ export const GameScene: React.FC<{ width: number; height: number }> = ({ width, 
           x={boardBody.position.x * worldScale + cameraX} ground={projectY(boardBody.position.y)} scale={scale} />}
         {characters.map(character => <div key={`${levelId}:${character.id}`} style={{ position: 'absolute', inset: 0, pointerEvents: 'none', filter: presentationFor(world?.character_rooms?.[character.id] ?? fallbackRoom)?.filter, opacity: presentationFor(world?.character_rooms?.[character.id] ?? fallbackRoom)?.opacity }}><WorldCharacterSprite character={character} readOnly={observingLower} asset={resolveCharacterSprite(manifest, character.id, selectedOutfits[character.id])} revision={revision} posture={world?.character_postures?.[character.id] ?? 'standing'}
           x={character.position.x * worldScale + cameraX} ground={projectY(character.position.y)} scale={scale} worldScale={worldScale} motion={sceneMotions[character.id]} selected={character.id === actorId} targeted={character.id === targetId}
+          onRenderX={minister?.id === character.id ? setCourtRenderX : undefined}
           onSelect={e => { walkRun.current++; const state = gameStore.getState(); if (e.shiftKey || targetSelection) state.selectTarget(character.id); else state.selectActor(character.id); state.inspectCharacter(character.id); setTargetSelection(false); }} /></div>)}
         {itemsVisible && itemGroups.map(group => {
           const item = group[0];

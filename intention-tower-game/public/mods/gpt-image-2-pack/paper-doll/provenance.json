@@ -939,23 +939,23 @@
       "height": 150
     },
     "it:entity/king": {
-      "headId": "teacher",
-      "outfitId": "teacher",
+      "headId": "court-royal",
+      "outfitId": "court-royal",
       "height": 150
     },
     "king": {
-      "headId": "teacher",
-      "outfitId": "teacher",
+      "headId": "court-royal",
+      "outfitId": "court-royal",
       "height": 150
     },
     "it:entity/minister": {
-      "headId": "teacher",
-      "outfitId": "teacher",
+      "headId": "court-minister",
+      "outfitId": "court-minister",
       "height": 150
     },
     "minister": {
-      "headId": "teacher",
-      "outfitId": "teacher",
+      "headId": "court-minister",
+      "outfitId": "court-minister",
       "height": 150
     },
     "riverside-1": {

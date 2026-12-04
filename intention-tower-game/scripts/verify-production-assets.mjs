@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { crowdIdentities } from './lib/crowd-identities.mjs';
-import { campIdentities } from './lib/camp-identities.mjs';
+import { campIdentities, courtIdentities } from './lib/camp-identities.mjs';
 import { decodeRgbaPng, alphaBounds } from './lib/png-rgba.mjs';
 
 const projectRoot = path.resolve(import.meta.dirname, '..');
@@ -15,6 +15,14 @@ const errors = [];
 const assert = (condition, message) => {
   if (!condition) errors.push(message);
 };
+
+const bench = JSON.parse(await fs.readFile(path.join(packRoot,'sideview/props/court-rest-bench.json'),'utf8'));
+const benchBytes = await fs.readFile(path.join(projectRoot,'public',bench.image));
+const benchSource = await fs.readFile(path.resolve(projectRoot,'..',bench.source.file));
+assert(bench.model === 'gpt-image-2' && bench.generator === 'proxy-imagegen', 'court bench must retain authentic generation provenance');
+assert(createHash('sha256').update(benchBytes).digest('hex') === bench.sha256 && createHash('sha256').update(benchSource).digest('hex') === bench.source.sha256, 'court bench source or derived hash differs');
+const benchImage=decodeRgbaPng(benchBytes), benchBounds=alphaBounds(benchImage,16);
+assert(benchImage.width === bench.width && benchImage.height === bench.height && benchBounds.bottom === bench.groundY && bench.seatY < bench.groundY, 'court bench decoded geometry differs from reviewed seat and feet');
 
 // Chinese UI must render without fonts installed on the host OS or a network CDN.
 try {
@@ -111,7 +119,7 @@ for (const item of uniquePortraitItems) {
   const shortId = item.charId?.includes('/') ? item.charId.split('/').at(-1) : item.charId;
   assert(typeof url === 'string', `missing portrait mapping for ${item.charId}`);
   assert(!shortId || manifest.portraitsByCharacter?.[shortId] === url, `short portrait alias does not match for ${item.charId}`);
-  if (typeof url === 'string') await verifyPng(crowdIdentities[shortId] || campIdentities[shortId] ? item.output : url, 1254, 1254, `portrait ${item.charId}`);
+  if (typeof url === 'string') await verifyPng(crowdIdentities[shortId] || campIdentities[shortId] || courtIdentities[shortId] ? item.output : url, 1254, 1254, `portrait ${item.charId}`);
 }
 
 const spriteUrls = new Set();
@@ -181,13 +189,17 @@ try {
   }
   assert(doll?.version === 1, 'missing version-one articulated paper-doll pack');
   const provenance = JSON.parse(await fs.readFile(path.join(packRoot, 'paper-doll/provenance.json'), 'utf8'));
-  const camp = JSON.parse(await fs.readFile(path.join(packRoot, 'paper-doll/camp-provenance.json'), 'utf8'));
-  const campSource = await fs.readFile(path.resolve(projectRoot, '..', camp.source.file));
-  assert(camp.model === 'gpt-image-2' && camp.generator === 'proxy-imagegen' && camp.parts.length === 30, 'camp needs thirty genuine generated atlas parts');
-  assert(createHash('sha256').update(campSource).digest('hex') === camp.source.sha256, 'camp source hash differs');
-  for (const [character, id] of Object.entries(campIdentities)) for (const alias of [character, `it:entity/${character}`]) {
-    assert(doll.characters[alias]?.headId === id && doll.characters[alias]?.outfitId === id, `historical camp identity missing: ${alias}`);
-    assert(manifest.portraitsByCharacter[alias] === doll.heads[id], `camp portrait differs from actual head: ${alias}`);
+  const historicalParts = [];
+  for (const [family, identities] of [['camp', campIdentities], ['court', courtIdentities]]) {
+    const atlas = JSON.parse(await fs.readFile(path.join(packRoot, `paper-doll/${family}-provenance.json`), 'utf8'));
+    const source = await fs.readFile(path.resolve(projectRoot, '..', atlas.source.file));
+    assert(atlas.model === 'gpt-image-2' && atlas.generator === 'proxy-imagegen' && atlas.parts.length === Object.keys(identities).length * 6, `${family} requires six genuine generated parts per identity`);
+    assert(createHash('sha256').update(source).digest('hex') === atlas.source.sha256, `${family} source hash differs`);
+    historicalParts.push(...atlas.parts);
+    for (const [character, id] of Object.entries(identities)) for (const alias of [character, `it:entity/${character}`]) {
+      assert(doll.characters[alias]?.headId === id && doll.characters[alias]?.outfitId === id, `historical identity missing: ${alias}`);
+      assert(manifest.portraitsByCharacter[alias] === doll.heads[id], `historical portrait differs from actual head: ${alias}`);
+    }
   }
   assert(provenance.model === 'gpt-image-2' && provenance.generator === 'proxy-imagegen', 'paper-doll source has incorrect generator provenance');
   const source = await fs.readFile(path.resolve(projectRoot, '..', 'docs/art/source/gpt-image-2-pack/paper-doll/source-v1.png'));
@@ -202,7 +214,7 @@ try {
     assert(typeof outfit[part] === 'string', `paper-doll outfit lacks ${part}`);
     if (typeof outfit[part] === 'string') partUrls.set(outfit[part], part);
   }
-  assert(partUrls.size === 50, `expected 20 original plus 30 camp articulated PNG parts, found ${partUrls.size}`);
+  assert(partUrls.size === 62, `expected 20 original plus 42 historical articulated PNG parts, found ${partUrls.size}`);
   const partHashes = new Set();
   for (const [url, type] of partUrls) {
     assert(/^\/mods\/gpt-image-2-pack\/paper-doll\/[\w-]+\.png$/.test(url), `paper-doll part is not a dedicated production part: ${url}`);
@@ -220,7 +232,7 @@ try {
     assert(bounds && bounds.left >= 3 && bounds.top >= 3 && bounds.right < width - 3 && bounds.bottom < height - 3, `paper-doll part lacks three-texture-pixel transparent padding: ${url}`);
     const hash = createHash('sha256').update(bytes).digest('hex');
     assert(!partHashes.has(hash), `paper-doll part duplicates another full texture: ${url}`); partHashes.add(hash);
-    const record = [...provenance.parts, ...camp.parts].find(part => url.endsWith(`/${part.id}.png`));
+    const record = [...provenance.parts, ...historicalParts].find(part => url.endsWith(`/${part.id}.png`));
     assert(record?.sha256 === hash && record?.type === type, `paper-doll part differs from deterministic source derivation: ${url}`);
     assert(record?.size?.[0] === width && record?.size?.[1] === height, `paper-doll provenance lacks actual texture dimensions: ${url}`);
   }

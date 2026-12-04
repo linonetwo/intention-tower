@@ -5,7 +5,7 @@ import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { isolated, resize } from './lib/paper-doll-parts.mjs';
 import { applyCrowdIdentities } from './lib/crowd-identities.mjs';
-import { applyCampIdentities } from './lib/camp-identities.mjs';
+import { applyCampIdentities, applyCourtIdentities } from './lib/camp-identities.mjs';
 import { decodeRgbaPng, encodeRgbaPng, cropRgba, alphaBounds } from './lib/png-rgba.mjs';
 
 const pack = path.resolve(import.meta.dirname, '../public/mods/gpt-image-2-pack');
@@ -58,6 +58,7 @@ for (const id of ['it:entity/enemy-target', 'enemy-target']) characters[id] = { 
 manifest.paperDoll = { version: 1, heads, outfits, characters };
 applyCrowdIdentities(manifest);
 applyCampIdentities(manifest);
+applyCourtIdentities(manifest);
 manifest.backgrounds.pavlov_lab = manifest.backgrounds.pavlov;
 manifest.backgroundsMetadata.pavlov_lab = { ...manifest.backgroundsMetadata.pavlov };
 if (!manifest.backgrounds.pavlov_pantry) {

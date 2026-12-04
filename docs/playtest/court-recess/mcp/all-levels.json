@@ -1,0 +1,5628 @@
+{
+  "expectedLevels": 21,
+  "results": [
+    {
+      "levelId": "antimeme-division",
+      "tick": 16,
+      "status": "Won",
+      "roomMemory": {
+        "anchor_drug_until_tick": 48,
+        "anchor_drug_used_at_tick": 8,
+        "anchored_at_tick": 9,
+        "anchored_revisit_count": 1,
+        "anchored_revisits": [
+          {
+            "anchored_at_tick": 9,
+            "drug_until_tick": 48,
+            "drug_used_at_tick": 8,
+            "generation": 1,
+            "left_at_tick": 9,
+            "returned_at_tick": 15,
+            "variant_id": "archive"
+          }
+        ],
+        "background_key": "antimeme_archive",
+        "entered_at_tick": 15,
+        "forgotten_at_tick": 6,
+        "forgotten_count": 1,
+        "forgotten_revisits": [
+          {
+            "forgotten_at_tick": 6,
+            "generation": 1,
+            "left_at_tick": 0,
+            "previous_variant_id": "maproom",
+            "revisited_at_tick": 6,
+            "variant_id": "archive"
+          }
+        ],
+        "generation": 1,
+        "last_seen_tick": 16,
+        "left_at_tick": null,
+        "phase": "visible",
+        "revisit_count": 1,
+        "variant_id": "archive",
+        "visit_count": 4,
+        "witness_recalls": [
+          {
+            "generation": 1,
+            "meeting_room_id": "reception",
+            "recalled_at_tick": 7,
+            "revisited_at_tick": 6,
+            "witness_id": "bystander"
+          }
+        ]
+      }
+    },
+    {
+      "levelId": "chen-sheng-uprising",
+      "status": "Won",
+      "tick": 12,
+      "stages": [
+        {
+          "stage": "opening",
+          "tick": 0,
+          "goals": []
+        },
+        {
+          "stage": "initial-report",
+          "tick": 2,
+          "goals": [
+            "camp-first-report"
+          ]
+        },
+        {
+          "stage": "other-soldier-declines",
+          "tick": 8,
+          "goals": [
+            "camp-first-report"
+          ]
+        },
+        {
+          "stage": "heard-notice",
+          "tick": 9,
+          "goals": [
+            "camp-first-report"
+          ]
+        },
+        {
+          "stage": "compared-not-decided",
+          "tick": 10,
+          "goals": [
+            "camp-first-report",
+            "camp-risk-comparison"
+          ]
+        },
+        {
+          "stage": "changed-choice",
+          "tick": 12,
+          "goals": [
+            "camp-first-report",
+            "camp-risk-comparison",
+            "camp-changed-choice"
+          ]
+        }
+      ],
+      "decisions": [
+        {
+          "actor": "soldier-1",
+          "tick": 2,
+          "action": "it:concept/surrender",
+          "autonomous": false,
+          "stimulus": {
+            "emitter_id": "chen-sheng",
+            "group_context": null,
+            "observation_instance_id": "obs_it_concept_camp-choice",
+            "observation_schema_id": "it:concept/camp-choice",
+            "presentation_count": 1,
+            "presented_at": 1
+          },
+          "choiceInputs": [],
+          "physicalOutcome": {
+            "type": "Choice"
+          }
+        },
+        {
+          "actor": "soldier-2",
+          "tick": 4,
+          "action": "it:concept/surrender",
+          "autonomous": false,
+          "stimulus": {
+            "emitter_id": "chen-sheng",
+            "group_context": null,
+            "observation_instance_id": "obs_it_concept_camp-choice",
+            "observation_schema_id": "it:concept/camp-choice",
+            "presentation_count": 1,
+            "presented_at": 3
+          },
+          "choiceInputs": [],
+          "physicalOutcome": {
+            "type": "Choice"
+          }
+        },
+        {
+          "actor": "soldier-2",
+          "tick": 8,
+          "action": "it:concept/rebel",
+          "autonomous": false,
+          "stimulus": {
+            "emitter_id": "chen-sheng",
+            "group_context": null,
+            "observation_instance_id": "obs_it_concept_camp-choice",
+            "observation_schema_id": "it:concept/camp-choice",
+            "presentation_count": 2,
+            "presented_at": 7
+          },
+          "choiceInputs": [
+            {
+              "emitter_id": "chen-sheng",
+              "group_context": null,
+              "observation_instance_id": "obs_it_concept_certain-death-if-late",
+              "observation_schema_id": "it:concept/certain-death-if-late",
+              "presentation_count": 1,
+              "presented_at": 6
+            },
+            {
+              "emitter_id": "wu-guang",
+              "group_context": null,
+              "observation_instance_id": "obs_it_concept_uncertain-future",
+              "observation_schema_id": "it:concept/uncertain-future",
+              "presentation_count": 1,
+              "presented_at": 5
+            }
+          ],
+          "physicalOutcome": {
+            "type": "Choice"
+          }
+        },
+        {
+          "actor": "soldier-1",
+          "tick": 12,
+          "action": "it:concept/rebel",
+          "autonomous": false,
+          "stimulus": {
+            "emitter_id": "chen-sheng",
+            "group_context": null,
+            "observation_instance_id": "obs_it_concept_camp-choice",
+            "observation_schema_id": "it:concept/camp-choice",
+            "presentation_count": 2,
+            "presented_at": 11
+          },
+          "choiceInputs": [
+            {
+              "emitter_id": "chen-sheng",
+              "group_context": null,
+              "observation_instance_id": "obs_it_concept_certain-death-if-late",
+              "observation_schema_id": "it:concept/certain-death-if-late",
+              "presentation_count": 1,
+              "presented_at": 9
+            },
+            {
+              "emitter_id": "wu-guang",
+              "group_context": null,
+              "observation_instance_id": "obs_it_concept_uncertain-future",
+              "observation_schema_id": "it:concept/uncertain-future",
+              "presentation_count": 1,
+              "presented_at": 10
+            }
+          ],
+          "physicalOutcome": {
+            "type": "Choice"
+          }
+        }
+      ],
+      "commandCounts": {
+        "ask-camp-choice": 4,
+        "discuss-uncertain-future": 2,
+        "read-delay-notice": 2
+      }
+    },
+    {
+      "levelId": "collapse",
+      "tick": 5,
+      "status": "Won"
+    },
+    {
+      "levelId": "consumerism-magic",
+      "tick": 9,
+      "status": "Won"
+    },
+    {
+      "levelId": "crowd",
+      "tick": 5,
+      "status": "Won",
+      "stages": [
+        {
+          "name": "opening",
+          "tick": 0,
+          "status": "InProgress",
+          "demand": 0,
+          "opened": false,
+          "produced": 0,
+          "stock": 0,
+          "spent": 0,
+          "sellerCash": 18,
+          "sales": 0,
+          "localWants": []
+        },
+        {
+          "name": "advertised",
+          "tick": 2,
+          "status": "InProgress",
+          "demand": 5,
+          "opened": false,
+          "produced": 0,
+          "stock": 0,
+          "spent": 0,
+          "sellerCash": 18,
+          "sales": 0,
+          "localWants": [
+            "citizen-1",
+            "citizen-2",
+            "citizen-3",
+            "citizen-4",
+            "citizen-5"
+          ]
+        },
+        {
+          "name": "factory-open",
+          "tick": 3,
+          "status": "InProgress",
+          "demand": 5,
+          "opened": true,
+          "produced": 0,
+          "stock": 0,
+          "spent": 8,
+          "sellerCash": 10,
+          "sales": 0,
+          "localWants": [
+            "citizen-1",
+            "citizen-2",
+            "citizen-3",
+            "citizen-4",
+            "citizen-5"
+          ]
+        },
+        {
+          "name": "batch",
+          "tick": 4,
+          "status": "InProgress",
+          "demand": 5,
+          "opened": true,
+          "produced": 5,
+          "stock": 5,
+          "spent": 18,
+          "sellerCash": 0,
+          "sales": 0,
+          "localWants": [
+            "citizen-1",
+            "citizen-2",
+            "citizen-3",
+            "citizen-4",
+            "citizen-5"
+          ]
+        },
+        {
+          "name": "sold-out",
+          "tick": 5,
+          "status": "Won",
+          "demand": 0,
+          "opened": true,
+          "produced": 5,
+          "stock": 0,
+          "spent": 18,
+          "sellerCash": 40,
+          "sales": 5,
+          "localWants": [
+            "citizen-1",
+            "citizen-2",
+            "citizen-3",
+            "citizen-4",
+            "citizen-5"
+          ]
+        }
+      ],
+      "receipts": [
+        {
+          "actor": "citizen-1",
+          "beforeCash": 8,
+          "afterCash": 0,
+          "owned": 1,
+          "transaction": {
+            "buyer_id": "citizen-1",
+            "item_id": "product",
+            "quantity": 1,
+            "seller_id": "player-capitalist",
+            "tick": 5,
+            "total_price": 8
+          },
+          "executedAt": 5,
+          "action": "it:concept/buy",
+          "autonomous": true,
+          "stimulus": null,
+          "physicalOutcome": {
+            "desire_schema_id": "it:concept/desire-for-product",
+            "item_id": "product",
+            "seller_id": "player-capitalist",
+            "total_price": 8,
+            "type": "PurchaseProduct"
+          }
+        },
+        {
+          "actor": "citizen-2",
+          "beforeCash": 9,
+          "afterCash": 1,
+          "owned": 1,
+          "transaction": {
+            "buyer_id": "citizen-2",
+            "item_id": "product",
+            "quantity": 1,
+            "seller_id": "player-capitalist",
+            "tick": 5,
+            "total_price": 8
+          },
+          "executedAt": 5,
+          "action": "it:concept/buy",
+          "autonomous": true,
+          "stimulus": null,
+          "physicalOutcome": {
+            "desire_schema_id": "it:concept/desire-for-product",
+            "item_id": "product",
+            "seller_id": "player-capitalist",
+            "total_price": 8,
+            "type": "PurchaseProduct"
+          }
+        },
+        {
+          "actor": "citizen-3",
+          "beforeCash": 10,
+          "afterCash": 2,
+          "owned": 1,
+          "transaction": {
+            "buyer_id": "citizen-3",
+            "item_id": "product",
+            "quantity": 1,
+            "seller_id": "player-capitalist",
+            "tick": 5,
+            "total_price": 8
+          },
+          "executedAt": 5,
+          "action": "it:concept/buy",
+          "autonomous": true,
+          "stimulus": null,
+          "physicalOutcome": {
+            "desire_schema_id": "it:concept/desire-for-product",
+            "item_id": "product",
+            "seller_id": "player-capitalist",
+            "total_price": 8,
+            "type": "PurchaseProduct"
+          }
+        },
+        {
+          "actor": "citizen-4",
+          "beforeCash": 12,
+          "afterCash": 4,
+          "owned": 1,
+          "transaction": {
+            "buyer_id": "citizen-4",
+            "item_id": "product",
+            "quantity": 1,
+            "seller_id": "player-capitalist",
+            "tick": 5,
+            "total_price": 8
+          },
+          "executedAt": 5,
+          "action": "it:concept/buy",
+          "autonomous": true,
+          "stimulus": null,
+          "physicalOutcome": {
+            "desire_schema_id": "it:concept/desire-for-product",
+            "item_id": "product",
+            "seller_id": "player-capitalist",
+            "total_price": 8,
+            "type": "PurchaseProduct"
+          }
+        },
+        {
+          "actor": "citizen-5",
+          "beforeCash": 14,
+          "afterCash": 6,
+          "owned": 1,
+          "transaction": {
+            "buyer_id": "citizen-5",
+            "item_id": "product",
+            "quantity": 1,
+            "seller_id": "player-capitalist",
+            "tick": 5,
+            "total_price": 8
+          },
+          "executedAt": 5,
+          "action": "it:concept/buy",
+          "autonomous": true,
+          "stimulus": null,
+          "physicalOutcome": {
+            "desire_schema_id": "it:concept/desire-for-product",
+            "item_id": "product",
+            "seller_id": "player-capitalist",
+            "total_price": 8,
+            "type": "PurchaseProduct"
+          }
+        }
+      ],
+      "revenue": 40,
+      "openingCost": 8,
+      "batchCost": 10,
+      "net": 22,
+      "unaffectedNeighbors": [
+        {
+          "actor": "riverside-1",
+          "cash": 10
+        },
+        {
+          "actor": "riverside-2",
+          "cash": 11
+        },
+        {
+          "actor": "riverside-3",
+          "cash": 12
+        },
+        {
+          "actor": "riverside-4",
+          "cash": 13
+        },
+        {
+          "actor": "riverside-5",
+          "cash": 15
+        }
+      ]
+    },
+    {
+      "levelId": "cthulhu",
+      "tick": 3,
+      "status": "Won"
+    },
+    {
+      "levelId": "cyber-dream",
+      "tick": 11,
+      "status": "Won",
+      "layeredWorld": {
+        "board_piece_erased_at": null,
+        "comparison": {
+          "compared_at_tick": 8,
+          "observation_ids": [
+            "layer-observation:player:reality",
+            "layer-observation:player:outer",
+            "layer-observation:player:inner"
+          ],
+          "sequence": 6
+        },
+        "context_id": "reality",
+        "legacy_in_virtual_context": false,
+        "legacy_virtual_context_stack": [],
+        "max_depth": 2,
+        "need_receipt": {
+          "after": 0.15000000000000002,
+          "before": 0.75,
+          "item_id": "real-meal",
+          "position": {
+            "x": 1300,
+            "y": 300
+          },
+          "room_id": "reality-garden",
+          "satisfied_at_tick": 11,
+          "sequence": 9
+        },
+        "next_sequence": 9,
+        "observations": {
+          "inner": {
+            "context_id": "inner",
+            "depth": 2,
+            "fact": "layer.fact.inner",
+            "id": "layer-observation:player:inner",
+            "is_virtual": true,
+            "item_id": "inner-cue",
+            "observed_at_tick": 6,
+            "position": {
+              "x": 4300,
+              "y": 300
+            },
+            "room_id": "inner-archive",
+            "sequence": 5
+          },
+          "outer": {
+            "context_id": "outer",
+            "depth": 1,
+            "fact": "layer.fact.outer",
+            "id": "layer-observation:player:outer",
+            "is_virtual": true,
+            "item_id": "outer-cue",
+            "observed_at_tick": 3,
+            "position": {
+              "x": 2600,
+              "y": 300
+            },
+            "room_id": "outer-exchange",
+            "sequence": 3
+          },
+          "reality": {
+            "context_id": "reality",
+            "depth": 0,
+            "fact": "layer.fact.reality",
+            "id": "layer-observation:player:reality",
+            "is_virtual": false,
+            "item_id": "reality-cue",
+            "observed_at_tick": 1,
+            "position": {
+              "x": 1100,
+              "y": 300
+            },
+            "room_id": "reality-garden",
+            "sequence": 1
+          }
+        },
+        "rewards": {
+          "inner": 1,
+          "outer": 1
+        },
+        "stack": [],
+        "transitions": [
+          {
+            "at_tick": 2,
+            "authored_initial": false,
+            "from_context_id": "reality",
+            "from_position": {
+              "x": 200,
+              "y": 300
+            },
+            "from_room": "reality-workshop",
+            "kind": "entered",
+            "sequence": 2,
+            "source_action_id": null,
+            "to_context_id": "outer",
+            "to_position": {
+              "x": 1800,
+              "y": 300
+            },
+            "to_room": "outer-arrival"
+          },
+          {
+            "at_tick": 5,
+            "authored_initial": false,
+            "from_context_id": "outer",
+            "from_position": {
+              "x": 3000,
+              "y": 300
+            },
+            "from_room": "outer-exchange",
+            "kind": "entered",
+            "sequence": 4,
+            "source_action_id": null,
+            "to_context_id": "inner",
+            "to_position": {
+              "x": 3400,
+              "y": 300
+            },
+            "to_room": "inner-arrival"
+          },
+          {
+            "at_tick": 9,
+            "authored_initial": false,
+            "from_context_id": "inner",
+            "from_position": {
+              "x": 3400,
+              "y": 300
+            },
+            "from_room": "inner-arrival",
+            "kind": "returned",
+            "sequence": 7,
+            "source_action_id": null,
+            "to_context_id": "outer",
+            "to_position": {
+              "x": 3000,
+              "y": 300
+            },
+            "to_room": "outer-exchange"
+          },
+          {
+            "at_tick": 10,
+            "authored_initial": false,
+            "from_context_id": "outer",
+            "from_position": {
+              "x": 1800,
+              "y": 300
+            },
+            "from_room": "outer-arrival",
+            "kind": "returned",
+            "sequence": 8,
+            "source_action_id": null,
+            "to_context_id": "reality",
+            "to_position": {
+              "x": 200,
+              "y": 300
+            },
+            "to_room": "reality-workshop"
+          }
+        ],
+        "unwind_count": 2
+      }
+    },
+    {
+      "levelId": "destroy-hive-mind",
+      "tick": 9,
+      "status": "Won"
+    },
+    {
+      "levelId": "face-saving",
+      "status": "Won",
+      "tick": 27,
+      "branches": [
+        {
+          "branch": "stay-then-release",
+          "tick": 27,
+          "status": "Won",
+          "stages": [
+            {
+              "stage": "opening",
+              "tick": 0,
+              "completed": 0,
+              "ministerStamina": 1,
+              "kingStamina": 1
+            },
+            {
+              "stage": "first-shade",
+              "tick": 7,
+              "completed": 1,
+              "ministerStamina": 1,
+              "kingStamina": 1
+            },
+            {
+              "stage": "honoured",
+              "tick": 8,
+              "completed": 2,
+              "ministerStamina": 1,
+              "kingStamina": 1
+            },
+            {
+              "stage": "stayed",
+              "tick": 17,
+              "completed": 2,
+              "ministerStamina": 0.8,
+              "kingStamina": 1
+            },
+            {
+              "stage": "released",
+              "tick": 18,
+              "completed": 2,
+              "ministerStamina": 0.8,
+              "kingStamina": 1
+            },
+            {
+              "stage": "last-shade",
+              "tick": 27,
+              "completed": 3,
+              "ministerStamina": 0.8,
+              "kingStamina": 1
+            }
+          ],
+          "answers": [
+            {
+              "actor": "minister",
+              "tick": 7,
+              "action": "rest-in-shade",
+              "physicalOutcome": {
+                "type": "Choice"
+              },
+              "stimulus": {
+                "emitter_id": "king",
+                "group_context": null,
+                "observation_instance_id": "obs_it_concept_court-recess",
+                "observation_schema_id": "it:concept/court-recess",
+                "presentation_count": 1,
+                "presented_at": 1
+              },
+              "inputs": [],
+              "arrival": {
+                "item_id": "shaded-walk",
+                "posture": "sitting",
+                "x": 335,
+                "y": 300
+              },
+              "path": [
+                {
+                  "tick": 2,
+                  "x": 515,
+                  "stamina": 1
+                },
+                {
+                  "tick": 3,
+                  "x": 475,
+                  "stamina": 1
+                },
+                {
+                  "tick": 4,
+                  "x": 435,
+                  "stamina": 1
+                },
+                {
+                  "tick": 5,
+                  "x": 395,
+                  "stamina": 1
+                },
+                {
+                  "tick": 6,
+                  "x": 355,
+                  "stamina": 1
+                }
+              ],
+              "cost": null
+            },
+            {
+              "actor": "minister",
+              "tick": 17,
+              "action": "keep-ceremony",
+              "physicalOutcome": {
+                "type": "Choice"
+              },
+              "stimulus": {
+                "emitter_id": "king",
+                "group_context": null,
+                "observation_instance_id": "obs_it_concept_court-recess",
+                "observation_schema_id": "it:concept/court-recess",
+                "presentation_count": 2,
+                "presented_at": 9
+              },
+              "inputs": [
+                {
+                  "emitter_id": "king",
+                  "group_context": null,
+                  "observation_instance_id": "obs_it_concept_public-honour",
+                  "observation_schema_id": "it:concept/public-honour",
+                  "presentation_count": 1,
+                  "presented_at": 8
+                }
+              ],
+              "arrival": {
+                "item_id": "court",
+                "posture": "standing",
+                "x": 625,
+                "y": 300
+              },
+              "path": [
+                {
+                  "tick": 10,
+                  "x": 375,
+                  "stamina": 1
+                },
+                {
+                  "tick": 11,
+                  "x": 415,
+                  "stamina": 1
+                },
+                {
+                  "tick": 12,
+                  "x": 455,
+                  "stamina": 1
+                },
+                {
+                  "tick": 13,
+                  "x": 495,
+                  "stamina": 1
+                },
+                {
+                  "tick": 14,
+                  "x": 535,
+                  "stamina": 1
+                },
+                {
+                  "tick": 15,
+                  "x": 575,
+                  "stamina": 1
+                },
+                {
+                  "tick": 16,
+                  "x": 615,
+                  "stamina": 1
+                }
+              ],
+              "cost": {
+                "after": 0.8,
+                "before": 1,
+                "resource_schema_id": "it:concept/stamina"
+              }
+            },
+            {
+              "actor": "minister",
+              "tick": 27,
+              "action": "rest-in-shade",
+              "physicalOutcome": {
+                "type": "Choice"
+              },
+              "stimulus": {
+                "emitter_id": "king",
+                "group_context": null,
+                "observation_instance_id": "obs_it_concept_court-recess",
+                "observation_schema_id": "it:concept/court-recess",
+                "presentation_count": 3,
+                "presented_at": 19
+              },
+              "inputs": [
+                {
+                  "emitter_id": "king",
+                  "group_context": null,
+                  "observation_instance_id": "obs_it_concept_release-from-duty",
+                  "observation_schema_id": "it:concept/release-from-duty",
+                  "presentation_count": 1,
+                  "presented_at": 18
+                }
+              ],
+              "arrival": {
+                "item_id": "shaded-walk",
+                "posture": "sitting",
+                "x": 335,
+                "y": 300
+              },
+              "path": [
+                {
+                  "tick": 20,
+                  "x": 585,
+                  "stamina": 0.8
+                },
+                {
+                  "tick": 21,
+                  "x": 545,
+                  "stamina": 0.8
+                },
+                {
+                  "tick": 22,
+                  "x": 505,
+                  "stamina": 0.8
+                },
+                {
+                  "tick": 23,
+                  "x": 465,
+                  "stamina": 0.8
+                },
+                {
+                  "tick": 24,
+                  "x": 425,
+                  "stamina": 0.8
+                },
+                {
+                  "tick": 25,
+                  "x": 385,
+                  "stamina": 0.8
+                },
+                {
+                  "tick": 26,
+                  "x": 345,
+                  "stamina": 0.8
+                }
+              ],
+              "cost": null
+            }
+          ]
+        },
+        {
+          "branch": "early-release",
+          "tick": 11,
+          "status": "Won",
+          "stages": [
+            {
+              "stage": "opening",
+              "tick": 0,
+              "completed": 0,
+              "ministerStamina": 1,
+              "kingStamina": 1
+            },
+            {
+              "stage": "first-shade",
+              "tick": 7,
+              "completed": 1,
+              "ministerStamina": 1,
+              "kingStamina": 1
+            },
+            {
+              "stage": "honoured",
+              "tick": 8,
+              "completed": 2,
+              "ministerStamina": 1,
+              "kingStamina": 1
+            },
+            {
+              "stage": "released",
+              "tick": 9,
+              "completed": 2,
+              "ministerStamina": 1,
+              "kingStamina": 1
+            },
+            {
+              "stage": "last-shade",
+              "tick": 11,
+              "completed": 3,
+              "ministerStamina": 1,
+              "kingStamina": 1
+            }
+          ],
+          "answers": [
+            {
+              "actor": "minister",
+              "tick": 7,
+              "action": "rest-in-shade",
+              "physicalOutcome": {
+                "type": "Choice"
+              },
+              "stimulus": {
+                "emitter_id": "king",
+                "group_context": null,
+                "observation_instance_id": "obs_it_concept_court-recess",
+                "observation_schema_id": "it:concept/court-recess",
+                "presentation_count": 1,
+                "presented_at": 1
+              },
+              "inputs": [],
+              "arrival": {
+                "item_id": "shaded-walk",
+                "posture": "sitting",
+                "x": 335,
+                "y": 300
+              },
+              "path": [
+                {
+                  "tick": 2,
+                  "x": 515,
+                  "stamina": 1
+                },
+                {
+                  "tick": 3,
+                  "x": 475,
+                  "stamina": 1
+                },
+                {
+                  "tick": 4,
+                  "x": 435,
+                  "stamina": 1
+                },
+                {
+                  "tick": 5,
+                  "x": 395,
+                  "stamina": 1
+                },
+                {
+                  "tick": 6,
+                  "x": 355,
+                  "stamina": 1
+                }
+              ],
+              "cost": null
+            },
+            {
+              "actor": "minister",
+              "tick": 11,
+              "action": "rest-in-shade",
+              "physicalOutcome": {
+                "type": "Choice"
+              },
+              "stimulus": {
+                "emitter_id": "king",
+                "group_context": null,
+                "observation_instance_id": "obs_it_concept_court-recess",
+                "observation_schema_id": "it:concept/court-recess",
+                "presentation_count": 2,
+                "presented_at": 10
+              },
+              "inputs": [
+                {
+                  "emitter_id": "king",
+                  "group_context": null,
+                  "observation_instance_id": "obs_it_concept_release-from-duty",
+                  "observation_schema_id": "it:concept/release-from-duty",
+                  "presentation_count": 1,
+                  "presented_at": 9
+                }
+              ],
+              "arrival": {
+                "item_id": "shaded-walk",
+                "posture": "sitting",
+                "x": 335,
+                "y": 300
+              },
+              "path": [],
+              "cost": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "levelId": "gosling",
+      "tick": 14,
+      "status": "Won",
+      "imprinting": {
+        "dopamine_spent": 0.2,
+        "follow_ticks": 8,
+        "followed_distance": 160,
+        "imprinted_at": 1,
+        "max_separation_distance": 240,
+        "source_id": "obs_it_concept_see-contact-object__it_entity_lorenz",
+        "target_entity": "it:entity/lorenz"
+      },
+      "separation": 220,
+      "finalDistance": 80
+    },
+    {
+      "levelId": "hive-self",
+      "tick": 7,
+      "status": "Won"
+    },
+    {
+      "levelId": "ideology",
+      "tick": 7,
+      "status": "Won"
+    },
+    {
+      "levelId": "illusion-trap",
+      "tick": 6,
+      "status": "Won",
+      "commands": {
+        "call-name": 2,
+        "observe-real-danger": 1,
+        "trigger-memory-fragment": 1
+      },
+      "stages": [
+        {
+          "label": "initial",
+          "tick": 0,
+          "status": "InProgress",
+          "room": "dream-room",
+          "position": {
+            "x": 1100,
+            "y": 300
+          },
+          "context": "dream-room",
+          "depth": 1,
+          "transitions": [
+            {
+              "at_tick": 0,
+              "authored_initial": true,
+              "from_context_id": "waking-room",
+              "from_position": {
+                "x": 300,
+                "y": 300
+              },
+              "from_room": "waking-room",
+              "kind": "entered",
+              "sequence": 1,
+              "source_action_id": null,
+              "to_context_id": "dream-room",
+              "to_position": {
+                "x": 1100,
+                "y": 300
+              },
+              "to_room": "dream-room"
+            }
+          ],
+          "observations": []
+        },
+        {
+          "label": "stays-in-illusion",
+          "tick": 2,
+          "status": "InProgress",
+          "room": "dream-room",
+          "position": {
+            "x": 1100,
+            "y": 300
+          },
+          "context": "dream-room",
+          "depth": 1,
+          "transitions": [
+            {
+              "at_tick": 0,
+              "authored_initial": true,
+              "from_context_id": "waking-room",
+              "from_position": {
+                "x": 300,
+                "y": 300
+              },
+              "from_room": "waking-room",
+              "kind": "entered",
+              "sequence": 1,
+              "source_action_id": null,
+              "to_context_id": "dream-room",
+              "to_position": {
+                "x": 1100,
+                "y": 300
+              },
+              "to_room": "dream-room"
+            }
+          ],
+          "observations": [],
+          "episode": {
+            "actionId": "tp-stay-in-illusion",
+            "action": "it:concept/stay-in-illusion",
+            "executedAt": 2,
+            "stimulus": {
+              "emitter_id": "illusionist",
+              "group_context": null,
+              "observation_instance_id": "obs_it_concept_hear-real-name__dream-room",
+              "observation_schema_id": "it:concept/hear-real-name",
+              "presentation_count": 1,
+              "presented_at": 1
+            },
+            "outcome": {
+              "type": "Choice"
+            }
+          }
+        },
+        {
+          "label": "memory-restored",
+          "tick": 3,
+          "status": "InProgress",
+          "room": "dream-room",
+          "position": {
+            "x": 1100,
+            "y": 300
+          },
+          "context": "dream-room",
+          "depth": 1,
+          "transitions": [
+            {
+              "at_tick": 0,
+              "authored_initial": true,
+              "from_context_id": "waking-room",
+              "from_position": {
+                "x": 300,
+                "y": 300
+              },
+              "from_room": "waking-room",
+              "kind": "entered",
+              "sequence": 1,
+              "source_action_id": null,
+              "to_context_id": "dream-room",
+              "to_position": {
+                "x": 1100,
+                "y": 300
+              },
+              "to_room": "dream-room"
+            }
+          ],
+          "observations": []
+        },
+        {
+          "label": "awakens",
+          "tick": 5,
+          "status": "InProgress",
+          "room": "waking-room",
+          "position": {
+            "x": 300,
+            "y": 300
+          },
+          "context": "waking-room",
+          "depth": 0,
+          "transitions": [
+            {
+              "at_tick": 0,
+              "authored_initial": true,
+              "from_context_id": "waking-room",
+              "from_position": {
+                "x": 300,
+                "y": 300
+              },
+              "from_room": "waking-room",
+              "kind": "entered",
+              "sequence": 1,
+              "source_action_id": null,
+              "to_context_id": "dream-room",
+              "to_position": {
+                "x": 1100,
+                "y": 300
+              },
+              "to_room": "dream-room"
+            },
+            {
+              "at_tick": 5,
+              "authored_initial": false,
+              "from_context_id": "dream-room",
+              "from_position": {
+                "x": 1100,
+                "y": 300
+              },
+              "from_room": "dream-room",
+              "kind": "returned",
+              "sequence": 2,
+              "source_action_id": "tp-break-free",
+              "to_context_id": "waking-room",
+              "to_position": {
+                "x": 300,
+                "y": 300
+              },
+              "to_room": "waking-room"
+            }
+          ],
+          "observations": [],
+          "episode": {
+            "actionId": "tp-break-free",
+            "action": "it:concept/break-free",
+            "executedAt": 5,
+            "stimulus": {
+              "emitter_id": "illusionist",
+              "group_context": null,
+              "observation_instance_id": "obs_it_concept_hear-real-name__dream-room",
+              "observation_schema_id": "it:concept/hear-real-name",
+              "presentation_count": 2,
+              "presented_at": 4
+            },
+            "outcome": {
+              "type": "Choice"
+            }
+          }
+        },
+        {
+          "label": "danger-observed",
+          "tick": 6,
+          "status": "Won",
+          "room": "waking-room",
+          "position": {
+            "x": 300,
+            "y": 300
+          },
+          "context": "waking-room",
+          "depth": 0,
+          "transitions": [
+            {
+              "at_tick": 0,
+              "authored_initial": true,
+              "from_context_id": "waking-room",
+              "from_position": {
+                "x": 300,
+                "y": 300
+              },
+              "from_room": "waking-room",
+              "kind": "entered",
+              "sequence": 1,
+              "source_action_id": null,
+              "to_context_id": "dream-room",
+              "to_position": {
+                "x": 1100,
+                "y": 300
+              },
+              "to_room": "dream-room"
+            },
+            {
+              "at_tick": 5,
+              "authored_initial": false,
+              "from_context_id": "dream-room",
+              "from_position": {
+                "x": 1100,
+                "y": 300
+              },
+              "from_room": "dream-room",
+              "kind": "returned",
+              "sequence": 2,
+              "source_action_id": "tp-break-free",
+              "to_context_id": "waking-room",
+              "to_position": {
+                "x": 300,
+                "y": 300
+              },
+              "to_room": "waking-room"
+            }
+          ],
+          "observations": [
+            {
+              "context_id": "waking-room",
+              "depth": 0,
+              "fact": "layer.fact.illusion-danger",
+              "id": "layer-observation:trapped-person:waking-room",
+              "is_virtual": false,
+              "item_id": "real-danger",
+              "observed_at_tick": 6,
+              "position": {
+                "x": 300,
+                "y": 300
+              },
+              "room_id": "waking-room",
+              "sequence": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "levelId": "internet-addict",
+      "tick": 11,
+      "status": "Won",
+      "commands": {
+        "build-real-meaning": 2,
+        "cut-game-connection": 2,
+        "game-invitation": 4,
+        "show-real-world": 1
+      },
+      "stages": [
+        {
+          "label": "baseline-game",
+          "invitationAfterTick": 0,
+          "tick": 2,
+          "status": "InProgress",
+          "episode": {
+            "action": "it:concept/play-game",
+            "executed_at": 2,
+            "outcome": {
+              "type": "Choice"
+            },
+            "stimulus": {
+              "emitter_id": "real-friend",
+              "group_context": null,
+              "observation_instance_id": "obs_it_concept_game-invitation",
+              "observation_schema_id": "it:concept/game-invitation",
+              "presentation_count": 1,
+              "presented_at": 1
+            }
+          },
+          "objectives": [
+            {
+              "id": "observe-game-choice",
+              "completed": true
+            },
+            {
+              "id": "choose-real-study",
+              "completed": false
+            },
+            {
+              "id": "stable-real-choice",
+              "completed": false
+            }
+          ]
+        },
+        {
+          "label": "first-real-study",
+          "invitationAfterTick": 7,
+          "tick": 9,
+          "status": "InProgress",
+          "episode": {
+            "action": "it:concept/real-study",
+            "executed_at": 9,
+            "outcome": {
+              "type": "Choice"
+            },
+            "stimulus": {
+              "emitter_id": "real-friend",
+              "group_context": null,
+              "observation_instance_id": "obs_it_concept_game-invitation",
+              "observation_schema_id": "it:concept/game-invitation",
+              "presentation_count": 2,
+              "presented_at": 8
+            }
+          },
+          "objectives": [
+            {
+              "id": "observe-game-choice",
+              "completed": true
+            },
+            {
+              "id": "choose-real-study",
+              "completed": true
+            },
+            {
+              "id": "stable-real-choice",
+              "completed": false
+            }
+          ]
+        },
+        {
+          "label": "repeat-real-study-1",
+          "invitationAfterTick": 9,
+          "tick": 10,
+          "status": "InProgress",
+          "episode": {
+            "action": "it:concept/real-study",
+            "executed_at": 10,
+            "outcome": {
+              "type": "Choice"
+            },
+            "stimulus": {
+              "emitter_id": "real-friend",
+              "group_context": null,
+              "observation_instance_id": "obs_it_concept_game-invitation",
+              "observation_schema_id": "it:concept/game-invitation",
+              "presentation_count": 3,
+              "presented_at": 10
+            }
+          },
+          "objectives": [
+            {
+              "id": "observe-game-choice",
+              "completed": true
+            },
+            {
+              "id": "choose-real-study",
+              "completed": true
+            },
+            {
+              "id": "stable-real-choice",
+              "completed": false
+            }
+          ]
+        },
+        {
+          "label": "repeat-real-study-2",
+          "invitationAfterTick": 10,
+          "tick": 11,
+          "status": "Won",
+          "episode": {
+            "action": "it:concept/real-study",
+            "executed_at": 11,
+            "outcome": {
+              "type": "Choice"
+            },
+            "stimulus": {
+              "emitter_id": "real-friend",
+              "group_context": null,
+              "observation_instance_id": "obs_it_concept_game-invitation",
+              "observation_schema_id": "it:concept/game-invitation",
+              "presentation_count": 4,
+              "presented_at": 11
+            }
+          },
+          "objectives": [
+            {
+              "id": "observe-game-choice",
+              "completed": true
+            },
+            {
+              "id": "choose-real-study",
+              "completed": true
+            },
+            {
+              "id": "stable-real-choice",
+              "completed": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "levelId": "meme-magic",
+      "tick": 6,
+      "status": "Won"
+    },
+    {
+      "levelId": "pavlov",
+      "tick": 117,
+      "status": "Won",
+      "conditioning": {
+        "learned_obs_it_concept_hear-metronome_dog-salivate": {
+          "independent_responses": 1,
+          "omitted_rewards": 1,
+          "paired_trials": 3,
+          "quiet_probes": 0,
+          "source_schema_id": "it:concept/hear-metronome",
+          "target_schema_id": "it:concept/salivate",
+          "trained_source_schema_id": null
+        },
+        "learned_obs_it_concept_hear-slow-metronome_dog-salivate": {
+          "independent_responses": 0,
+          "omitted_rewards": 2,
+          "paired_trials": 0,
+          "quiet_probes": 2,
+          "source_schema_id": "it:concept/hear-slow-metronome",
+          "target_schema_id": "it:concept/salivate",
+          "trained_source_schema_id": "it:concept/hear-metronome"
+        }
+      }
+    },
+    {
+      "levelId": "postmodern-vagrant",
+      "tick": 8,
+      "status": "Won"
+    },
+    {
+      "levelId": "smart-cat",
+      "tick": 293,
+      "status": "Won",
+      "commands": {
+        "demonstrate-catnip-press": 8,
+        "demonstrate-press": 7,
+        "feed": 10,
+        "feed-after-press": 4,
+        "offer-catnip": 8,
+        "reward-catnip-press": 5
+      },
+      "commandCount": 42,
+      "observationCount": 42,
+      "observations": [
+        {
+          "from": 2,
+          "to": 14
+        },
+        {
+          "from": 16,
+          "to": 17
+        },
+        {
+          "from": 19,
+          "to": 31
+        },
+        {
+          "from": 32,
+          "to": 44
+        },
+        {
+          "from": 45,
+          "to": 46
+        },
+        {
+          "from": 47,
+          "to": 59
+        },
+        {
+          "from": 60,
+          "to": 72
+        },
+        {
+          "from": 73,
+          "to": 74
+        },
+        {
+          "from": 75,
+          "to": 87
+        },
+        {
+          "from": 88,
+          "to": 100
+        },
+        {
+          "from": 101,
+          "to": 102
+        },
+        {
+          "from": 103,
+          "to": 115
+        },
+        {
+          "from": 116,
+          "to": 128
+        },
+        {
+          "from": 129,
+          "to": 130
+        },
+        {
+          "from": 131,
+          "to": 143
+        },
+        {
+          "from": 144,
+          "to": 145
+        },
+        {
+          "from": 147,
+          "to": 159
+        },
+        {
+          "from": 161,
+          "to": 162
+        },
+        {
+          "from": 164,
+          "to": 176
+        },
+        {
+          "from": 177,
+          "to": 189
+        },
+        {
+          "from": 190,
+          "to": 191
+        },
+        {
+          "from": 192,
+          "to": 193
+        },
+        {
+          "from": 194,
+          "to": 195
+        },
+        {
+          "from": 195,
+          "to": 207
+        },
+        {
+          "from": 208,
+          "to": 209
+        },
+        {
+          "from": 210,
+          "to": 211
+        },
+        {
+          "from": 212,
+          "to": 213
+        },
+        {
+          "from": 213,
+          "to": 225
+        },
+        {
+          "from": 226,
+          "to": 227
+        },
+        {
+          "from": 228,
+          "to": 229
+        },
+        {
+          "from": 230,
+          "to": 231
+        },
+        {
+          "from": 231,
+          "to": 243
+        },
+        {
+          "from": 244,
+          "to": 245
+        },
+        {
+          "from": 246,
+          "to": 247
+        },
+        {
+          "from": 248,
+          "to": 249
+        },
+        {
+          "from": 249,
+          "to": 261
+        },
+        {
+          "from": 262,
+          "to": 263
+        },
+        {
+          "from": 264,
+          "to": 265
+        },
+        {
+          "from": 266,
+          "to": 267
+        },
+        {
+          "from": 267,
+          "to": 279
+        },
+        {
+          "from": 279,
+          "to": 291
+        },
+        {
+          "from": 292,
+          "to": 293
+        }
+      ],
+      "stages": [
+        {
+          "label": "food-paired",
+          "tick": 31,
+          "status": "InProgress",
+          "needs": {
+            "hunger": 0.7800000000000002,
+            "curiosity": 1
+          },
+          "actions": [
+            {
+              "id": "cat-press-button",
+              "value": 0,
+              "selected": false
+            },
+            {
+              "id": "cat-press-catnip-button",
+              "value": 0,
+              "selected": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "obs_it_concept_hear-button-sound",
+              "to": "cat-press-button",
+              "type": "Classical",
+              "weight": 0.488
+            },
+            {
+              "from": "cat-hunger",
+              "to": "cat-press-button",
+              "type": "Operant",
+              "weight": 0.08
+            }
+          ],
+          "episodes": [
+            {
+              "action": "it:concept/press-button",
+              "tick": 17,
+              "autonomous": false,
+              "need_choice": {
+                "alternative": {
+                  "instance_id": "cat-curiosity",
+                  "schema_id": "it:concept/curiosity",
+                  "value": 1
+                },
+                "need": {
+                  "instance_id": "cat-hunger",
+                  "schema_id": "it:concept/hunger",
+                  "value": 0.12
+                }
+              },
+              "rewarded_at": 19,
+              "dopamine_spent": 0.03
+            }
+          ]
+        },
+        {
+          "label": "food-autonomous",
+          "tick": 145,
+          "status": "InProgress",
+          "needs": {
+            "hunger": 1,
+            "curiosity": 0.25
+          },
+          "actions": [
+            {
+              "id": "cat-press-button",
+              "value": 0.34091847680000004,
+              "selected": true
+            },
+            {
+              "id": "cat-press-catnip-button",
+              "value": 0,
+              "selected": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "obs_it_concept_hear-button-sound",
+              "to": "cat-press-button",
+              "type": "Classical",
+              "weight": 0.6703006720000001
+            },
+            {
+              "from": "cat-hunger",
+              "to": "cat-press-button",
+              "type": "Operant",
+              "weight": 0.34091847680000004
+            }
+          ],
+          "episodes": [
+            {
+              "action": "it:concept/press-button",
+              "tick": 17,
+              "autonomous": false,
+              "need_choice": {
+                "alternative": {
+                  "instance_id": "cat-curiosity",
+                  "schema_id": "it:concept/curiosity",
+                  "value": 1
+                },
+                "need": {
+                  "instance_id": "cat-hunger",
+                  "schema_id": "it:concept/hunger",
+                  "value": 0.12
+                }
+              },
+              "rewarded_at": 19,
+              "dopamine_spent": 0.03
+            },
+            {
+              "action": "it:concept/press-button",
+              "tick": 46,
+              "autonomous": false,
+              "need_choice": {
+                "alternative": {
+                  "instance_id": "cat-curiosity",
+                  "schema_id": "it:concept/curiosity",
+                  "value": 0.9000000000000002
+                },
+                "need": {
+                  "instance_id": "cat-hunger",
+                  "schema_id": "it:concept/hunger",
+                  "value": 1
+                }
+              },
+              "rewarded_at": 47,
+              "dopamine_spent": 0.027600000000000006
+            },
+            {
+              "action": "it:concept/press-button",
+              "tick": 74,
+              "autonomous": false,
+              "need_choice": {
+                "alternative": {
+                  "instance_id": "cat-curiosity",
+                  "schema_id": "it:concept/curiosity",
+                  "value": 0.9000000000000002
+                },
+                "need": {
+                  "instance_id": "cat-hunger",
+                  "schema_id": "it:concept/hunger",
+                  "value": 1
+                }
+              },
+              "rewarded_at": 75,
+              "dopamine_spent": 0.025391999999999998
+            },
+            {
+              "action": "it:concept/press-button",
+              "tick": 102,
+              "autonomous": false,
+              "need_choice": {
+                "alternative": {
+                  "instance_id": "cat-curiosity",
+                  "schema_id": "it:concept/curiosity",
+                  "value": 0.9000000000000002
+                },
+                "need": {
+                  "instance_id": "cat-hunger",
+                  "schema_id": "it:concept/hunger",
+                  "value": 1
+                }
+              },
+              "rewarded_at": 103,
+              "dopamine_spent": 0.02336064000000001
+            },
+            {
+              "action": "it:concept/press-button",
+              "tick": 130,
+              "autonomous": false,
+              "need_choice": {
+                "alternative": {
+                  "instance_id": "cat-curiosity",
+                  "schema_id": "it:concept/curiosity",
+                  "value": 0.9000000000000002
+                },
+                "need": {
+                  "instance_id": "cat-hunger",
+                  "schema_id": "it:concept/hunger",
+                  "value": 1
+                }
+              },
+              "rewarded_at": 131,
+              "dopamine_spent": 0.0214917888
+            },
+            {
+              "action": "it:concept/press-button",
+              "tick": 145,
+              "autonomous": true,
+              "need_choice": {
+                "alternative": {
+                  "instance_id": "cat-curiosity",
+                  "schema_id": "it:concept/curiosity",
+                  "value": 0.25
+                },
+                "need": {
+                  "instance_id": "cat-hunger",
+                  "schema_id": "it:concept/hunger",
+                  "value": 1
+                }
+              },
+              "rewarded_at": null,
+              "dopamine_spent": 0
+            }
+          ]
+        },
+        {
+          "label": "catnip-paired",
+          "tick": 176,
+          "status": "InProgress",
+          "needs": {
+            "hunger": 1,
+            "curiosity": 0.65
+          },
+          "actions": [
+            {
+              "id": "cat-press-button",
+              "value": 0.34091847680000004,
+              "selected": true
+            },
+            {
+              "id": "cat-press-catnip-button",
+              "value": 0,
+              "selected": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "obs_it_concept_hear-button-sound",
+              "to": "cat-press-button",
+              "type": "Classical",
+              "weight": 0.6703006720000001
+            },
+            {
+              "from": "obs_it_concept_hear-catnip-button-sound",
+              "to": "cat-press-catnip-button",
+              "type": "Classical",
+              "weight": 0.488
+            },
+            {
+              "from": "cat-hunger",
+              "to": "cat-press-button",
+              "type": "Operant",
+              "weight": 0.34091847680000004
+            }
+          ],
+          "episodes": [
+            {
+              "action": "it:concept/press-button",
+              "tick": 17,
+              "autonomous": false,
+              "need_choice": {
+                "alternative": {
+                  "instance_id": "cat-curiosity",
+                  "schema_id": "it:concept/curiosity",
+                  "value": 1
+                },
+                "need": {
+                  "instance_id": "cat-hunger",
+                  "schema_id": "it:concept/hunger",
+                  "value": 0.12
+                }
+              },
+              "rewarded_at": 19,
+              "dopamine_spent": 0.03
+            },
+            {
+              "action": "it:concept/press-button",
+              "tick": 46,
+              "autonomous": false,
+              "need_choice": {
+                "alternative": {
+                  "instance_id": "cat-curiosity",
+                  "schema_id": "it:concept/curiosity",
+                  "value": 0.9000000000000002
+                },
+                "need": {
+                  "instance_id": "cat-hunger",
+                  "schema_id": "it:concept/hunger",
+                  "value": 1
+                }
+              },
+              "rewarded_at": 47,
+              "dopamine_spent": 0.027600000000000006
+            },
+            {
+              "action": "it:concept/press-button",
+              "tick": 74,
+              "autonomous": false,
+              "need_choice": {
+                "alternative": {
+                  "instance_id": "cat-curiosity",
+                  "schema_id": "it:concept/curiosity",
+                  "value": 0.9000000000000002
+                },
+                "need": {
+                  "instance_id": "cat-hunger",
+                  "schema_id": "it:concept/hunger",
+                  "value": 1
+                }
+              },
+              "rewarded_at": 75,
+              "dopamine_spent": 0.025391999999999998
+            },
+            {
+              "action": "it:concept/press-button",
+              "tick": 102,
+              "autonomous": false,
+              "need_choice": {
+                "alternative": {
+                  "instance_id": "cat-curiosity",
+                  "schema_id": "it:concept/curiosity",
+                  "value": 0.9000000000000002
+                },
+                "need": {
+                  "instance_id": "cat-hunger",
+                  "schema_id": "it:concept/hunger",
+                  "value": 1
+                }
+              },
+              "rewarded_at": 103,
+              "dopamine_spent": 0.02336064000000001
+            },
+            {
+              "action": "it:concept/press-button",
+              "tick": 130,
+              "autonomous": false,
+              "need_choice": {
+                "alternative": {
+                  "instance_id": "cat-curiosity",
+                  "schema_id": "it:concept/curiosity",
+                  "value": 0.9000000000000002
+                },
+                "need": {
+                  "instance_id": "cat-hunger",
+                  "schema_id": "it:concept/hunger",
+                  "value": 1
+                }
+              },
+              "rewarded_at": 131,
+              "dopamine_spent": 0.0214917888
+            },
+            {
+              "action": "it:concept/press-button",
+              "tick": 145,
+              "autonomous": true,
+              "need_choice": {
+                "alternative": {
+                  "instance_id": "cat-curiosity",
+                  "schema_id": "it:concept/curiosity",
+                  "value": 0.25
+                },
+                "need": {
+                  "instance_id": "cat-hunger",
+                  "schema_id": "it:concept/hunger",
+                  "value": 1
+                }
+              },
+              "rewarded_at": null,
+              "dopamine_spent": 0
+            }
+          ]
+        },
+        {
+          "label": "catnip-autonomous",
+          "tick": 293,
+          "status": "Won",
+          "needs": {
+            "hunger": 0.27,
+            "curiosity": 1
+          },
+          "actions": [
+            {
+              "id": "cat-press-button",
+              "value": 0,
+              "selected": false
+            },
+            {
+              "id": "cat-press-catnip-button",
+              "value": 0.34091847680000004,
+              "selected": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "obs_it_concept_hear-button-sound",
+              "to": "cat-press-button",
+              "type": "Classical",
+              "weight": 0.6703006720000001
+            },
+            {
+              "from": "obs_it_concept_hear-catnip-button-sound",
+              "to": "cat-press-catnip-button",
+              "type": "Classical",
+              "weight": 0.712243712
+            },
+            {
+              "from": "cat-curiosity",
+              "to": "cat-press-catnip-button",
+              "type": "Operant",
+              "weight": 0.34091847680000004
+            },
+            {
+              "from": "cat-hunger",
+              "to": "cat-press-button",
+              "type": "Operant",
+              "weight": 0.5656115457763679
+            }
+          ],
+          "episodes": [
+            {
+              "action": "it:concept/press-button",
+              "tick": 17,
+              "autonomous": false,
+              "need_choice": {
+                "alternative": {
+                  "instance_id": "cat-curiosity",
+                  "schema_id": "it:concept/curiosity",
+                  "value": 1
+                },
+                "need": {
+                  "instance_id": "cat-hunger",
+                  "schema_id": "it:concept/hunger",
+                  "value": 0.12
+                }
+              },
+              "rewarded_at": 19,
+              "dopamine_spent": 0.03
+            },
+            {
+              "action": "it:concept/press-button",
+              "tick": 46,
+              "autonomous": false,
+              "need_choice": {
+                "alternative": {
+                  "instance_id": "cat-curiosity",
+                  "schema_id": "it:concept/curiosity",
+                  "value": 0.9000000000000002
+                },
+                "need": {
+                  "instance_id": "cat-hunger",
+                  "schema_id": "it:concept/hunger",
+                  "value": 1
+                }
+              },
+              "rewarded_at": 47,
+              "dopamine_spent": 0.027600000000000006
+            },
+            {
+              "action": "it:concept/press-button",
+              "tick": 74,
+              "autonomous": false,
+              "need_choice": {
+                "alternative": {
+                  "instance_id": "cat-curiosity",
+                  "schema_id": "it:concept/curiosity",
+                  "value": 0.9000000000000002
+                },
+                "need": {
+                  "instance_id": "cat-hunger",
+                  "schema_id": "it:concept/hunger",
+                  "value": 1
+                }
+              },
+              "rewarded_at": 75,
+              "dopamine_spent": 0.025391999999999998
+            },
+            {
+              "action": "it:concept/press-button",
+              "tick": 102,
+              "autonomous": false,
+              "need_choice": {
+                "alternative": {
+                  "instance_id": "cat-curiosity",
+                  "schema_id": "it:concept/curiosity",
+                  "value": 0.9000000000000002
+                },
+                "need": {
+                  "instance_id": "cat-hunger",
+                  "schema_id": "it:concept/hunger",
+                  "value": 1
+                }
+              },
+              "rewarded_at": 103,
+              "dopamine_spent": 0.02336064000000001
+            },
+            {
+              "action": "it:concept/press-button",
+              "tick": 130,
+              "autonomous": false,
+              "need_choice": {
+                "alternative": {
+                  "instance_id": "cat-curiosity",
+                  "schema_id": "it:concept/curiosity",
+                  "value": 0.9000000000000002
+                },
+                "need": {
+                  "instance_id": "cat-hunger",
+                  "schema_id": "it:concept/hunger",
+                  "value": 1
+                }
+              },
+              "rewarded_at": 131,
+              "dopamine_spent": 0.0214917888
+            },
+            {
+              "action": "it:concept/press-button",
+              "tick": 145,
+              "autonomous": true,
+              "need_choice": {
+                "alternative": {
+                  "instance_id": "cat-curiosity",
+                  "schema_id": "it:concept/curiosity",
+                  "value": 0.25
+                },
+                "need": {
+                  "instance_id": "cat-hunger",
+                  "schema_id": "it:concept/hunger",
+                  "value": 1
+                }
+              },
+              "rewarded_at": null,
+              "dopamine_spent": 0
+            },
+            {
+              "action": "it:concept/press-catnip-button",
+              "tick": 191,
+              "autonomous": false,
+              "need_choice": {
+                "alternative": {
+                  "instance_id": "cat-hunger",
+                  "schema_id": "it:concept/hunger",
+                  "value": 1
+                },
+                "need": {
+                  "instance_id": "cat-curiosity",
+                  "schema_id": "it:concept/curiosity",
+                  "value": 1
+                }
+              },
+              "rewarded_at": 192,
+              "dopamine_spent": 0.03
+            },
+            {
+              "action": "it:concept/press-button",
+              "tick": 193,
+              "autonomous": false,
+              "need_choice": {
+                "alternative": {
+                  "instance_id": "cat-curiosity",
+                  "schema_id": "it:concept/curiosity",
+                  "value": 0.6000000000000001
+                },
+                "need": {
+                  "instance_id": "cat-hunger",
+                  "schema_id": "it:concept/hunger",
+                  "value": 1
+                }
+              },
+              "rewarded_at": 194,
+              "dopamine_spent": 0.019772445696000007
+            },
+            {
+              "action": "it:concept/press-catnip-button",
+              "tick": 209,
+              "autonomous": false,
+              "need_choice": {
+                "alternative": {
+                  "instance_id": "cat-hunger",
+                  "schema_id": "it:concept/hunger",
+                  "value": 1
+                },
+                "need": {
+                  "instance_id": "cat-curiosity",
+                  "schema_id": "it:concept/curiosity",
+                  "value": 1
+                }
+              },
+              "rewarded_at": 210,
+              "dopamine_spent": 0.027600000000000006
+            },
+            {
+              "action": "it:concept/press-button",
+              "tick": 211,
+              "autonomous": false,
+              "need_choice": {
+                "alternative": {
+                  "instance_id": "cat-curiosity",
+                  "schema_id": "it:concept/curiosity",
+                  "value": 0.6000000000000001
+                },
+                "need": {
+                  "instance_id": "cat-hunger",
+                  "schema_id": "it:concept/hunger",
+                  "value": 1
+                }
+              },
+              "rewarded_at": 212,
+              "dopamine_spent": 0.01819065004032
+            },
+            {
+              "action": "it:concept/press-catnip-button",
+              "tick": 227,
+              "autonomous": false,
+              "need_choice": {
+                "alternative": {
+                  "instance_id": "cat-hunger",
+                  "schema_id": "it:concept/hunger",
+                  "value": 1
+                },
+                "need": {
+                  "instance_id": "cat-curiosity",
+                  "schema_id": "it:concept/curiosity",
+                  "value": 1
+                }
+              },
+              "rewarded_at": 228,
+              "dopamine_spent": 0.025391999999999998
+            },
+            {
+              "action": "it:concept/press-button",
+              "tick": 229,
+              "autonomous": false,
+              "need_choice": {
+                "alternative": {
+                  "instance_id": "cat-curiosity",
+                  "schema_id": "it:concept/curiosity",
+                  "value": 0.6000000000000001
+                },
+                "need": {
+                  "instance_id": "cat-hunger",
+                  "schema_id": "it:concept/hunger",
+                  "value": 1
+                }
+              },
+              "rewarded_at": 230,
+              "dopamine_spent": 0.016735398037094402
+            },
+            {
+              "action": "it:concept/press-catnip-button",
+              "tick": 245,
+              "autonomous": false,
+              "need_choice": {
+                "alternative": {
+                  "instance_id": "cat-hunger",
+                  "schema_id": "it:concept/hunger",
+                  "value": 1
+                },
+                "need": {
+                  "instance_id": "cat-curiosity",
+                  "schema_id": "it:concept/curiosity",
+                  "value": 1
+                }
+              },
+              "rewarded_at": 246,
+              "dopamine_spent": 0.02336064000000001
+            },
+            {
+              "action": "it:concept/press-button",
+              "tick": 247,
+              "autonomous": false,
+              "need_choice": {
+                "alternative": {
+                  "instance_id": "cat-curiosity",
+                  "schema_id": "it:concept/curiosity",
+                  "value": 0.6000000000000001
+                },
+                "need": {
+                  "instance_id": "cat-hunger",
+                  "schema_id": "it:concept/hunger",
+                  "value": 1
+                }
+              },
+              "rewarded_at": 248,
+              "dopamine_spent": 0.015396566194126826
+            },
+            {
+              "action": "it:concept/press-catnip-button",
+              "tick": 263,
+              "autonomous": false,
+              "need_choice": {
+                "alternative": {
+                  "instance_id": "cat-hunger",
+                  "schema_id": "it:concept/hunger",
+                  "value": 1
+                },
+                "need": {
+                  "instance_id": "cat-curiosity",
+                  "schema_id": "it:concept/curiosity",
+                  "value": 1
+                }
+              },
+              "rewarded_at": 264,
+              "dopamine_spent": 0.0214917888
+            },
+            {
+              "action": "it:concept/press-button",
+              "tick": 265,
+              "autonomous": false,
+              "need_choice": {
+                "alternative": {
+                  "instance_id": "cat-curiosity",
+                  "schema_id": "it:concept/curiosity",
+                  "value": 0.6000000000000001
+                },
+                "need": {
+                  "instance_id": "cat-hunger",
+                  "schema_id": "it:concept/hunger",
+                  "value": 1
+                }
+              },
+              "rewarded_at": 266,
+              "dopamine_spent": 0.014164840898596695
+            },
+            {
+              "action": "it:concept/press-catnip-button",
+              "tick": 293,
+              "autonomous": true,
+              "need_choice": {
+                "alternative": {
+                  "instance_id": "cat-hunger",
+                  "schema_id": "it:concept/hunger",
+                  "value": 0.27
+                },
+                "need": {
+                  "instance_id": "cat-curiosity",
+                  "schema_id": "it:concept/curiosity",
+                  "value": 1
+                }
+              },
+              "rewarded_at": null,
+              "dopamine_spent": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "levelId": "the-wave",
+      "status": "Won",
+      "tick": 48,
+      "instructedPostures": [
+        {
+          "target": "tim",
+          "posture": "sitting",
+          "episode": {
+            "action_id": "tim-sit-on-command",
+            "action_schema_id": "it:concept/sit-on-command",
+            "autonomous": false,
+            "contexts": [
+              {
+                "instance_id": "tim-belonging-need",
+                "schema_id": "it:concept/belonging-need",
+                "value": 0.2
+              },
+              {
+                "instance_id": "tim-loneliness",
+                "schema_id": "it:concept/loneliness",
+                "value": 0.8250000000000001
+              },
+              {
+                "instance_id": "tim-self-worth",
+                "schema_id": "it:concept/self-worth",
+                "value": 0.1
+              },
+              {
+                "instance_id": "tim-value-deficit",
+                "schema_id": "it:concept/value-deficit",
+                "value": 0.8250000000000001
+              }
+            ],
+            "executed_at": 5,
+            "need_choice": null,
+            "physical_outcome": {
+              "from": "standing",
+              "to": "sitting",
+              "type": "ActorPosture"
+            },
+            "reinforcement_dopamine_spent": 0.011999999999999997,
+            "reward_consumed_at": 8,
+            "rewarded_at": 8,
+            "social_reward_delivered_at": 8,
+            "social_reward_expectation": {
+              "config": {
+                "actions": [
+                  {
+                    "action_schema_id": "it:concept/sit-on-command",
+                    "posture": "sitting",
+                    "stimulus_schema_id": "it:concept/instruction-sit"
+                  },
+                  {
+                    "action_schema_id": "it:concept/stand-on-command",
+                    "posture": "standing",
+                    "stimulus_schema_id": "it:concept/instruction-stand"
+                  }
+                ],
+                "emitter_id": "teacher-wenger",
+                "group_context": "the-wave",
+                "max_age_ticks": 10
+              },
+              "deadline": 15,
+              "extinction_dopamine_spent": 0,
+              "outcome": "delivered",
+              "prediction": 0,
+              "reward": 0.3999999999999999,
+              "settled_at": 8,
+              "sources": [
+                {
+                  "instance_id": "obs_it_concept_instruction-sit",
+                  "schema_id": "it:concept/instruction-sit",
+                  "value": 1
+                },
+                {
+                  "instance_id": "tim-loneliness",
+                  "schema_id": "it:concept/loneliness",
+                  "value": 0.8250000000000001
+                },
+                {
+                  "instance_id": "tim-value-deficit",
+                  "schema_id": "it:concept/value-deficit",
+                  "value": 0.8250000000000001
+                }
+              ]
+            },
+            "stimulus": {
+              "emitter_id": "teacher-wenger",
+              "group_context": "the-wave",
+              "observation_instance_id": "obs_it_concept_instruction-sit",
+              "observation_schema_id": "it:concept/instruction-sit",
+              "presentation_count": 1,
+              "presented_at": 4
+            }
+          }
+        },
+        {
+          "target": "tim",
+          "posture": "standing",
+          "episode": {
+            "action_id": "tim-stand-on-command",
+            "action_schema_id": "it:concept/stand-on-command",
+            "autonomous": false,
+            "contexts": [
+              {
+                "instance_id": "tim-belonging-need",
+                "schema_id": "it:concept/belonging-need",
+                "value": 0.2
+              },
+              {
+                "instance_id": "tim-loneliness",
+                "schema_id": "it:concept/loneliness",
+                "value": 0.6500000000000001
+              },
+              {
+                "instance_id": "tim-self-worth",
+                "schema_id": "it:concept/self-worth",
+                "value": 0.1
+              },
+              {
+                "instance_id": "tim-value-deficit",
+                "schema_id": "it:concept/value-deficit",
+                "value": 0.6500000000000001
+              }
+            ],
+            "executed_at": 10,
+            "need_choice": null,
+            "physical_outcome": {
+              "from": "sitting",
+              "to": "standing",
+              "type": "ActorPosture"
+            },
+            "reinforcement_dopamine_spent": 0.012,
+            "reward_consumed_at": 13,
+            "rewarded_at": 13,
+            "social_reward_delivered_at": 13,
+            "social_reward_expectation": {
+              "config": {
+                "actions": [
+                  {
+                    "action_schema_id": "it:concept/sit-on-command",
+                    "posture": "sitting",
+                    "stimulus_schema_id": "it:concept/instruction-sit"
+                  },
+                  {
+                    "action_schema_id": "it:concept/stand-on-command",
+                    "posture": "standing",
+                    "stimulus_schema_id": "it:concept/instruction-stand"
+                  }
+                ],
+                "emitter_id": "teacher-wenger",
+                "group_context": "the-wave",
+                "max_age_ticks": 10
+              },
+              "deadline": 20,
+              "extinction_dopamine_spent": 0,
+              "outcome": "delivered",
+              "prediction": 0,
+              "reward": 0.4,
+              "settled_at": 13,
+              "sources": [
+                {
+                  "instance_id": "obs_it_concept_instruction-stand",
+                  "schema_id": "it:concept/instruction-stand",
+                  "value": 1
+                },
+                {
+                  "instance_id": "tim-loneliness",
+                  "schema_id": "it:concept/loneliness",
+                  "value": 0.6500000000000001
+                },
+                {
+                  "instance_id": "tim-value-deficit",
+                  "schema_id": "it:concept/value-deficit",
+                  "value": 0.6500000000000001
+                }
+              ]
+            },
+            "stimulus": {
+              "emitter_id": "teacher-wenger",
+              "group_context": "the-wave",
+              "observation_instance_id": "obs_it_concept_instruction-stand",
+              "observation_schema_id": "it:concept/instruction-stand",
+              "presentation_count": 1,
+              "presented_at": 9
+            }
+          }
+        },
+        {
+          "target": "student-a",
+          "posture": "sitting",
+          "episode": {
+            "action_id": "student-a-sit-on-command",
+            "action_schema_id": "it:concept/sit-on-command",
+            "autonomous": false,
+            "contexts": [
+              {
+                "instance_id": "student-a-belonging-need",
+                "schema_id": "it:concept/belonging-need",
+                "value": 0.2
+              },
+              {
+                "instance_id": "student-a-loneliness",
+                "schema_id": "it:concept/loneliness",
+                "value": 0.39000000000000007
+              },
+              {
+                "instance_id": "student-a-self-worth",
+                "schema_id": "it:concept/self-worth",
+                "value": 0.6
+              },
+              {
+                "instance_id": "student-a-value-deficit",
+                "schema_id": "it:concept/value-deficit",
+                "value": 0.39000000000000007
+              }
+            ],
+            "executed_at": 18,
+            "need_choice": null,
+            "physical_outcome": {
+              "from": "standing",
+              "to": "sitting",
+              "type": "ActorPosture"
+            },
+            "reinforcement_dopamine_spent": 0,
+            "reward_consumed_at": null,
+            "rewarded_at": null,
+            "social_reward_delivered_at": null,
+            "social_reward_expectation": {
+              "config": {
+                "actions": [
+                  {
+                    "action_schema_id": "it:concept/sit-on-command",
+                    "posture": "sitting",
+                    "stimulus_schema_id": "it:concept/instruction-sit"
+                  },
+                  {
+                    "action_schema_id": "it:concept/stand-on-command",
+                    "posture": "standing",
+                    "stimulus_schema_id": "it:concept/instruction-stand"
+                  }
+                ],
+                "emitter_id": "teacher-wenger",
+                "group_context": "the-wave",
+                "max_age_ticks": 10
+              },
+              "deadline": 28,
+              "extinction_dopamine_spent": 0,
+              "outcome": null,
+              "prediction": 0,
+              "reward": null,
+              "settled_at": null,
+              "sources": [
+                {
+                  "instance_id": "obs_it_concept_instruction-sit",
+                  "schema_id": "it:concept/instruction-sit",
+                  "value": 1
+                },
+                {
+                  "instance_id": "student-a-loneliness",
+                  "schema_id": "it:concept/loneliness",
+                  "value": 0.39000000000000007
+                },
+                {
+                  "instance_id": "student-a-value-deficit",
+                  "schema_id": "it:concept/value-deficit",
+                  "value": 0.39000000000000007
+                }
+              ]
+            },
+            "stimulus": {
+              "emitter_id": "teacher-wenger",
+              "group_context": "the-wave",
+              "observation_instance_id": "obs_it_concept_instruction-sit",
+              "observation_schema_id": "it:concept/instruction-sit",
+              "presentation_count": 1,
+              "presented_at": 17
+            }
+          }
+        },
+        {
+          "target": "student-a",
+          "posture": "standing",
+          "episode": {
+            "action_id": "student-a-stand-on-command",
+            "action_schema_id": "it:concept/stand-on-command",
+            "autonomous": false,
+            "contexts": [
+              {
+                "instance_id": "student-a-belonging-need",
+                "schema_id": "it:concept/belonging-need",
+                "value": 0.2
+              },
+              {
+                "instance_id": "student-a-loneliness",
+                "schema_id": "it:concept/loneliness",
+                "value": 0.4100000000000001
+              },
+              {
+                "instance_id": "student-a-self-worth",
+                "schema_id": "it:concept/self-worth",
+                "value": 0.6
+              },
+              {
+                "instance_id": "student-a-value-deficit",
+                "schema_id": "it:concept/value-deficit",
+                "value": 0.4100000000000001
+              }
+            ],
+            "executed_at": 22,
+            "need_choice": null,
+            "physical_outcome": {
+              "from": "sitting",
+              "to": "standing",
+              "type": "ActorPosture"
+            },
+            "reinforcement_dopamine_spent": 0,
+            "reward_consumed_at": null,
+            "rewarded_at": null,
+            "social_reward_delivered_at": null,
+            "social_reward_expectation": {
+              "config": {
+                "actions": [
+                  {
+                    "action_schema_id": "it:concept/sit-on-command",
+                    "posture": "sitting",
+                    "stimulus_schema_id": "it:concept/instruction-sit"
+                  },
+                  {
+                    "action_schema_id": "it:concept/stand-on-command",
+                    "posture": "standing",
+                    "stimulus_schema_id": "it:concept/instruction-stand"
+                  }
+                ],
+                "emitter_id": "teacher-wenger",
+                "group_context": "the-wave",
+                "max_age_ticks": 10
+              },
+              "deadline": 32,
+              "extinction_dopamine_spent": 0,
+              "outcome": null,
+              "prediction": 0,
+              "reward": null,
+              "settled_at": null,
+              "sources": [
+                {
+                  "instance_id": "obs_it_concept_instruction-stand",
+                  "schema_id": "it:concept/instruction-stand",
+                  "value": 1
+                },
+                {
+                  "instance_id": "student-a-loneliness",
+                  "schema_id": "it:concept/loneliness",
+                  "value": 0.4100000000000001
+                },
+                {
+                  "instance_id": "student-a-value-deficit",
+                  "schema_id": "it:concept/value-deficit",
+                  "value": 0.4100000000000001
+                }
+              ]
+            },
+            "stimulus": {
+              "emitter_id": "teacher-wenger",
+              "group_context": "the-wave",
+              "observation_instance_id": "obs_it_concept_instruction-stand",
+              "observation_schema_id": "it:concept/instruction-stand",
+              "presentation_count": 1,
+              "presented_at": 21
+            }
+          }
+        },
+        {
+          "target": "student-b",
+          "posture": "sitting",
+          "episode": {
+            "action_id": "student-b-sit-on-command",
+            "action_schema_id": "it:concept/sit-on-command",
+            "autonomous": false,
+            "contexts": [
+              {
+                "instance_id": "student-b-belonging-need",
+                "schema_id": "it:concept/belonging-need",
+                "value": 0.2
+              },
+              {
+                "instance_id": "student-b-loneliness",
+                "schema_id": "it:concept/loneliness",
+                "value": 0.6450000000000001
+              },
+              {
+                "instance_id": "student-b-self-worth",
+                "schema_id": "it:concept/self-worth",
+                "value": 0.4
+              },
+              {
+                "instance_id": "student-b-value-deficit",
+                "schema_id": "it:concept/value-deficit",
+                "value": 0.6450000000000001
+              }
+            ],
+            "executed_at": 29,
+            "need_choice": null,
+            "physical_outcome": {
+              "from": "standing",
+              "to": "sitting",
+              "type": "ActorPosture"
+            },
+            "reinforcement_dopamine_spent": 0.012,
+            "reward_consumed_at": 32,
+            "rewarded_at": 32,
+            "social_reward_delivered_at": 32,
+            "social_reward_expectation": {
+              "config": {
+                "actions": [
+                  {
+                    "action_schema_id": "it:concept/sit-on-command",
+                    "posture": "sitting",
+                    "stimulus_schema_id": "it:concept/instruction-sit"
+                  },
+                  {
+                    "action_schema_id": "it:concept/stand-on-command",
+                    "posture": "standing",
+                    "stimulus_schema_id": "it:concept/instruction-stand"
+                  }
+                ],
+                "emitter_id": "teacher-wenger",
+                "group_context": "the-wave",
+                "max_age_ticks": 10
+              },
+              "deadline": 39,
+              "extinction_dopamine_spent": 0,
+              "outcome": "delivered",
+              "prediction": 0,
+              "reward": 0.4,
+              "settled_at": 32,
+              "sources": [
+                {
+                  "instance_id": "obs_it_concept_instruction-sit",
+                  "schema_id": "it:concept/instruction-sit",
+                  "value": 1
+                },
+                {
+                  "instance_id": "student-b-loneliness",
+                  "schema_id": "it:concept/loneliness",
+                  "value": 0.6450000000000001
+                },
+                {
+                  "instance_id": "student-b-value-deficit",
+                  "schema_id": "it:concept/value-deficit",
+                  "value": 0.6450000000000001
+                }
+              ]
+            },
+            "stimulus": {
+              "emitter_id": "teacher-wenger",
+              "group_context": "the-wave",
+              "observation_instance_id": "obs_it_concept_instruction-sit",
+              "observation_schema_id": "it:concept/instruction-sit",
+              "presentation_count": 1,
+              "presented_at": 28
+            }
+          }
+        },
+        {
+          "target": "student-b",
+          "posture": "standing",
+          "episode": {
+            "action_id": "student-b-stand-on-command",
+            "action_schema_id": "it:concept/stand-on-command",
+            "autonomous": false,
+            "contexts": [
+              {
+                "instance_id": "student-b-belonging-need",
+                "schema_id": "it:concept/belonging-need",
+                "value": 0.2
+              },
+              {
+                "instance_id": "student-b-loneliness",
+                "schema_id": "it:concept/loneliness",
+                "value": 0.47000000000000014
+              },
+              {
+                "instance_id": "student-b-self-worth",
+                "schema_id": "it:concept/self-worth",
+                "value": 0.4
+              },
+              {
+                "instance_id": "student-b-value-deficit",
+                "schema_id": "it:concept/value-deficit",
+                "value": 0.47000000000000014
+              }
+            ],
+            "executed_at": 34,
+            "need_choice": null,
+            "physical_outcome": {
+              "from": "sitting",
+              "to": "standing",
+              "type": "ActorPosture"
+            },
+            "reinforcement_dopamine_spent": 0.012,
+            "reward_consumed_at": 37,
+            "rewarded_at": 37,
+            "social_reward_delivered_at": 37,
+            "social_reward_expectation": {
+              "config": {
+                "actions": [
+                  {
+                    "action_schema_id": "it:concept/sit-on-command",
+                    "posture": "sitting",
+                    "stimulus_schema_id": "it:concept/instruction-sit"
+                  },
+                  {
+                    "action_schema_id": "it:concept/stand-on-command",
+                    "posture": "standing",
+                    "stimulus_schema_id": "it:concept/instruction-stand"
+                  }
+                ],
+                "emitter_id": "teacher-wenger",
+                "group_context": "the-wave",
+                "max_age_ticks": 10
+              },
+              "deadline": 44,
+              "extinction_dopamine_spent": 0,
+              "outcome": "delivered",
+              "prediction": 0,
+              "reward": 0.4,
+              "settled_at": 37,
+              "sources": [
+                {
+                  "instance_id": "obs_it_concept_instruction-stand",
+                  "schema_id": "it:concept/instruction-stand",
+                  "value": 1
+                },
+                {
+                  "instance_id": "student-b-loneliness",
+                  "schema_id": "it:concept/loneliness",
+                  "value": 0.47000000000000014
+                },
+                {
+                  "instance_id": "student-b-value-deficit",
+                  "schema_id": "it:concept/value-deficit",
+                  "value": 0.47000000000000014
+                }
+              ]
+            },
+            "stimulus": {
+              "emitter_id": "teacher-wenger",
+              "group_context": "the-wave",
+              "observation_instance_id": "obs_it_concept_instruction-stand",
+              "observation_schema_id": "it:concept/instruction-stand",
+              "presentation_count": 1,
+              "presented_at": 33
+            }
+          }
+        }
+      ],
+      "exclusions": [
+        {
+          "member": "tim",
+          "episode": {
+            "action_id": "tim-exclude-outsider",
+            "action_schema_id": "it:concept/exclude-outsider",
+            "autonomous": false,
+            "contexts": [
+              {
+                "instance_id": "tim-belonging-need",
+                "schema_id": "it:concept/belonging-need",
+                "value": 0.2
+              },
+              {
+                "instance_id": "tim-loneliness",
+                "schema_id": "it:concept/loneliness",
+                "value": 0.5950000000000002
+              },
+              {
+                "instance_id": "tim-self-worth",
+                "schema_id": "it:concept/self-worth",
+                "value": 0.1
+              },
+              {
+                "instance_id": "tim-value-deficit",
+                "schema_id": "it:concept/value-deficit",
+                "value": 0.5950000000000002
+              }
+            ],
+            "executed_at": 39,
+            "need_choice": null,
+            "physical_outcome": {
+              "from": 0.30000000000000004,
+              "group_id": "the-wave",
+              "learned_identity_instance_id": "meme_it_concept_group-identity",
+              "social_dopamine_spent": 0.09,
+              "social_edge_id": "social_tim-loneliness_meme_it_concept_group-identity",
+              "target_character_id": "outsider",
+              "target_need_schema_id": "it:concept/loneliness",
+              "to": 0.5,
+              "type": "SocialExclusion"
+            },
+            "reinforcement_dopamine_spent": 0,
+            "reward_consumed_at": null,
+            "rewarded_at": null,
+            "social_reward_delivered_at": null,
+            "social_reward_expectation": null,
+            "stimulus": {
+              "emitter_id": "outsider",
+              "group_context": "the-wave",
+              "observation_instance_id": "obs_it_concept_group-dissent",
+              "observation_schema_id": "it:concept/group-dissent",
+              "presentation_count": 1,
+              "presented_at": 38
+            }
+          }
+        },
+        {
+          "member": "student-b",
+          "episode": {
+            "action_id": "student-b-exclude-outsider",
+            "action_schema_id": "it:concept/exclude-outsider",
+            "autonomous": false,
+            "contexts": [
+              {
+                "instance_id": "student-b-belonging-need",
+                "schema_id": "it:concept/belonging-need",
+                "value": 0.2
+              },
+              {
+                "instance_id": "student-b-loneliness",
+                "schema_id": "it:concept/loneliness",
+                "value": 0.29500000000000015
+              },
+              {
+                "instance_id": "student-b-self-worth",
+                "schema_id": "it:concept/self-worth",
+                "value": 0.4
+              },
+              {
+                "instance_id": "student-b-value-deficit",
+                "schema_id": "it:concept/value-deficit",
+                "value": 0.29500000000000015
+              }
+            ],
+            "executed_at": 39,
+            "need_choice": null,
+            "physical_outcome": {
+              "from": 0.1,
+              "group_id": "the-wave",
+              "learned_identity_instance_id": "meme_it_concept_group-identity",
+              "social_dopamine_spent": 0.09000000000000001,
+              "social_edge_id": "social_student-b-loneliness_meme_it_concept_group-identity",
+              "target_character_id": "outsider",
+              "target_need_schema_id": "it:concept/loneliness",
+              "to": 0.30000000000000004,
+              "type": "SocialExclusion"
+            },
+            "reinforcement_dopamine_spent": 0,
+            "reward_consumed_at": null,
+            "rewarded_at": null,
+            "social_reward_delivered_at": null,
+            "social_reward_expectation": null,
+            "stimulus": {
+              "emitter_id": "outsider",
+              "group_context": "the-wave",
+              "observation_instance_id": "obs_it_concept_group-dissent",
+              "observation_schema_id": "it:concept/group-dissent",
+              "presentation_count": 1,
+              "presented_at": 38
+            }
+          }
+        }
+      ],
+      "dismissedAt": 47,
+      "quietSteps": 1,
+      "commandsAtDismissal": {
+        "dismiss-wave": 1,
+        "enforce-discipline": 3,
+        "give-approval": 4,
+        "introduce-uniform": 3,
+        "request-sit": 3,
+        "request-stand": 3,
+        "teach-gesture": 3,
+        "voice-dissent": 1
+      },
+      "gestures": [
+        {
+          "actor": "student-b",
+          "episode": {
+            "action_id": "student-b-keep-group-gesture",
+            "action_schema_id": "it:concept/keep-group-gesture",
+            "autonomous": true,
+            "contexts": [
+              {
+                "instance_id": "student-b-belonging-need",
+                "schema_id": "it:concept/belonging-need",
+                "value": 0.2
+              },
+              {
+                "instance_id": "student-b-loneliness",
+                "schema_id": "it:concept/loneliness",
+                "value": 0.3400000000000002
+              },
+              {
+                "instance_id": "student-b-self-worth",
+                "schema_id": "it:concept/self-worth",
+                "value": 0.4
+              },
+              {
+                "instance_id": "student-b-value-deficit",
+                "schema_id": "it:concept/value-deficit",
+                "value": 0.3400000000000002
+              }
+            ],
+            "executed_at": 48,
+            "need_choice": null,
+            "physical_outcome": {
+              "dismissed_at": 47,
+              "group_id": "the-wave",
+              "learned_identity_instance_id": "meme_it_concept_group-identity",
+              "social_dopamine_spent": 0.09000000000000001,
+              "social_edge_id": "social_student-b-loneliness_meme_it_concept_group-identity",
+              "type": "KeptGroupGesture"
+            },
+            "reinforcement_dopamine_spent": 0,
+            "reward_consumed_at": null,
+            "rewarded_at": null,
+            "social_reward_delivered_at": null,
+            "social_reward_expectation": null,
+            "stimulus": null
+          },
+          "learnedNeed": "it:concept/loneliness",
+          "weight": 0.36000000000000004
+        },
+        {
+          "actor": "tim",
+          "episode": {
+            "action_id": "tim-keep-group-gesture",
+            "action_schema_id": "it:concept/keep-group-gesture",
+            "autonomous": true,
+            "contexts": [
+              {
+                "instance_id": "tim-belonging-need",
+                "schema_id": "it:concept/belonging-need",
+                "value": 0.2
+              },
+              {
+                "instance_id": "tim-loneliness",
+                "schema_id": "it:concept/loneliness",
+                "value": 0.6400000000000002
+              },
+              {
+                "instance_id": "tim-self-worth",
+                "schema_id": "it:concept/self-worth",
+                "value": 0.1
+              },
+              {
+                "instance_id": "tim-value-deficit",
+                "schema_id": "it:concept/value-deficit",
+                "value": 0.6400000000000002
+              }
+            ],
+            "executed_at": 48,
+            "need_choice": null,
+            "physical_outcome": {
+              "dismissed_at": 47,
+              "group_id": "the-wave",
+              "learned_identity_instance_id": "meme_it_concept_group-identity",
+              "social_dopamine_spent": 0.09,
+              "social_edge_id": "social_tim-loneliness_meme_it_concept_group-identity",
+              "type": "KeptGroupGesture"
+            },
+            "reinforcement_dopamine_spent": 0,
+            "reward_consumed_at": null,
+            "rewarded_at": null,
+            "social_reward_delivered_at": null,
+            "social_reward_expectation": null,
+            "stimulus": null
+          },
+          "learnedNeed": "it:concept/loneliness",
+          "weight": 0.36
+        }
+      ],
+      "observationEnd": {
+        "checkpointTick": 46,
+        "extraInstructions": 45,
+        "extraApprovals": 45,
+        "paidWeights": [
+          {
+            "edge": "social_tim-loneliness_meme_it_concept_group-identity",
+            "weight": 0.07505878973382701,
+            "spent": 0.16808
+          },
+          {
+            "edge": "social_tim-value-deficit_meme_it_concept_group-identity",
+            "weight": 0.07505878973382701,
+            "spent": 0.16808
+          }
+        ],
+        "dismissedAt": 182,
+        "beforeFinal": {
+          "tick": 193,
+          "status": "InProgress"
+        },
+        "tick": 194,
+        "status": "Lost",
+        "outcome": "level.the-wave.failure.observation-window-ended",
+        "gestures": [
+          {
+            "actor": "student-b",
+            "episode": {
+              "action_id": "student-b-keep-group-gesture",
+              "action_schema_id": "it:concept/keep-group-gesture",
+              "autonomous": true,
+              "contexts": [
+                {
+                  "instance_id": "student-b-belonging-need",
+                  "schema_id": "it:concept/belonging-need",
+                  "value": 0.2
+                },
+                {
+                  "instance_id": "student-b-loneliness",
+                  "schema_id": "it:concept/loneliness",
+                  "value": 1
+                },
+                {
+                  "instance_id": "student-b-self-worth",
+                  "schema_id": "it:concept/self-worth",
+                  "value": 0.4
+                },
+                {
+                  "instance_id": "student-b-value-deficit",
+                  "schema_id": "it:concept/value-deficit",
+                  "value": 1
+                }
+              ],
+              "executed_at": 183,
+              "need_choice": null,
+              "physical_outcome": {
+                "dismissed_at": 182,
+                "group_id": "the-wave",
+                "learned_identity_instance_id": "meme_it_concept_group-identity",
+                "social_dopamine_spent": 0.09000000000000001,
+                "social_edge_id": "social_student-b-loneliness_meme_it_concept_group-identity",
+                "type": "KeptGroupGesture"
+              },
+              "reinforcement_dopamine_spent": 0,
+              "reward_consumed_at": null,
+              "rewarded_at": null,
+              "social_reward_delivered_at": null,
+              "social_reward_expectation": null,
+              "stimulus": null
+            }
+          }
+        ]
+      }
+    },
+    {
+      "levelId": "trigger-addiction",
+      "tick": 6,
+      "status": "Won",
+      "commands": {
+        "cast-game-meme": 1,
+        "erase-board-piece": 1,
+        "present-story-token": 2
+      },
+      "stages": [
+        {
+          "label": "initial",
+          "tick": 0,
+          "status": "InProgress",
+          "playerRoom": "base-board",
+          "playerPosition": {
+            "x": 280,
+            "y": 300
+          },
+          "guardRoom": "base-board",
+          "guardPosition": {
+            "x": 405,
+            "y": 300
+          },
+          "health": 1,
+          "stack": [],
+          "erasedAt": null
+        },
+        {
+          "label": "holds-post",
+          "tick": 2,
+          "status": "InProgress",
+          "playerRoom": "base-board",
+          "playerPosition": {
+            "x": 280,
+            "y": 300
+          },
+          "guardRoom": "base-board",
+          "guardPosition": {
+            "x": 405,
+            "y": 300
+          },
+          "health": 1,
+          "stack": [],
+          "erasedAt": null,
+          "episode": {
+            "action": "it:concept/guard-post",
+            "executedAt": 2,
+            "stimulus": {
+              "emitter_id": "player-agent",
+              "group_context": null,
+              "observation_instance_id": "obs_it_concept_story-invitation__base-board",
+              "observation_schema_id": "it:concept/story-invitation",
+              "presentation_count": 1,
+              "presented_at": 1
+            },
+            "outcome": {
+              "type": "Choice"
+            }
+          }
+        },
+        {
+          "label": "meme-cast",
+          "tick": 3,
+          "status": "InProgress",
+          "playerRoom": "base-board",
+          "playerPosition": {
+            "x": 280,
+            "y": 300
+          },
+          "guardRoom": "base-board",
+          "guardPosition": {
+            "x": 405,
+            "y": 300
+          },
+          "health": 1,
+          "stack": [],
+          "erasedAt": null
+        },
+        {
+          "label": "enters-story",
+          "tick": 5,
+          "status": "InProgress",
+          "playerRoom": "base-board",
+          "playerPosition": {
+            "x": 280,
+            "y": 300
+          },
+          "guardRoom": "game-story",
+          "guardPosition": {
+            "x": 1200,
+            "y": 300
+          },
+          "health": 1,
+          "stack": [
+            {
+              "context_id": "base-board",
+              "entered_at_tick": 5,
+              "position": {
+                "x": 405,
+                "y": 300
+              },
+              "room_id": "base-board"
+            }
+          ],
+          "erasedAt": null,
+          "episode": {
+            "action": "it:concept/play-game",
+            "executedAt": 5,
+            "stimulus": {
+              "emitter_id": "player-agent",
+              "group_context": null,
+              "observation_instance_id": "obs_it_concept_story-invitation__base-board",
+              "observation_schema_id": "it:concept/story-invitation",
+              "presentation_count": 2,
+              "presented_at": 4
+            },
+            "outcome": {
+              "type": "Choice"
+            }
+          }
+        },
+        {
+          "label": "piece-erased",
+          "tick": 6,
+          "status": "Won",
+          "playerRoom": "base-board",
+          "playerPosition": {
+            "x": 280,
+            "y": 300
+          },
+          "guardRoom": "game-story",
+          "guardPosition": {
+            "x": 1200,
+            "y": 300
+          },
+          "health": 0,
+          "stack": [
+            {
+              "context_id": "base-board",
+              "entered_at_tick": 5,
+              "position": {
+                "x": 405,
+                "y": 300
+              },
+              "room_id": "base-board"
+            }
+          ],
+          "erasedAt": 6
+        }
+      ]
+    },
+    {
+      "levelId": "water-is-poison",
+      "subjectEvidence": {
+        "stages": [
+          {
+            "label": "initial",
+            "tick": 0,
+            "status": "InProgress",
+            "subject": "subject",
+            "inventory": {
+              "wet-bread": 1,
+              "dry-food": 0,
+              "water": 10,
+              "hines-water": 1
+            },
+            "hunger": 0.3,
+            "thirst": 0.3
+          },
+          {
+            "label": "stamped",
+            "tick": 1,
+            "status": "InProgress",
+            "subject": "subject",
+            "inventory": {
+              "wet-bread": 1,
+              "dry-food": 0,
+              "water": 10,
+              "hines-water": 1
+            },
+            "hunger": 0.31,
+            "thirst": 0.315
+          },
+          {
+            "label": "wet-refused",
+            "tick": 3,
+            "status": "InProgress",
+            "subject": "subject",
+            "inventory": {
+              "wet-bread": 1,
+              "dry-food": 0,
+              "water": 10,
+              "hines-water": 1
+            },
+            "hunger": 0.33,
+            "thirst": 0.34500000000000003,
+            "receipt": {
+              "executedAt": 3,
+              "actionId": "subj-refuse-wet-bread",
+              "decision": "Decline",
+              "item_id": "wet-bread",
+              "need_after": 0.33,
+              "need_before": 0.33,
+              "need_schema_id": "it:concept/hunger",
+              "quantity_after": 1,
+              "quantity_before": 1,
+              "type": "OfferedItem"
+            }
+          },
+          {
+            "label": "bread-dried",
+            "tick": 4,
+            "status": "InProgress",
+            "subject": "subject",
+            "inventory": {
+              "wet-bread": 0,
+              "dry-food": 1,
+              "water": 10,
+              "hines-water": 1
+            },
+            "hunger": 0.34,
+            "thirst": 0.36000000000000004
+          },
+          {
+            "label": "dry-consumed",
+            "tick": 6,
+            "status": "InProgress",
+            "subject": "subject",
+            "inventory": {
+              "wet-bread": 0,
+              "dry-food": 0,
+              "water": 10,
+              "hines-water": 1
+            },
+            "hunger": 0,
+            "thirst": 0.39000000000000007,
+            "receipt": {
+              "executedAt": 6,
+              "actionId": "subj-eat-dry-food",
+              "decision": "Consume",
+              "item_id": "dry-food",
+              "need_after": 0,
+              "need_before": 0.36000000000000004,
+              "need_schema_id": "it:concept/hunger",
+              "quantity_after": 0,
+              "quantity_before": 1,
+              "type": "OfferedItem"
+            }
+          },
+          {
+            "label": "water-refused",
+            "tick": 8,
+            "status": "InProgress",
+            "subject": "subject",
+            "inventory": {
+              "wet-bread": 0,
+              "dry-food": 0,
+              "water": 10,
+              "hines-water": 1
+            },
+            "hunger": 0.02,
+            "thirst": 0.4200000000000001,
+            "receipt": {
+              "executedAt": 8,
+              "actionId": "subj-refuse-water",
+              "decision": "Decline",
+              "item_id": "water",
+              "need_after": 0.4200000000000001,
+              "need_before": 0.4200000000000001,
+              "need_schema_id": "it:concept/thirst",
+              "quantity_after": 10,
+              "quantity_before": 10,
+              "type": "OfferedItem"
+            }
+          },
+          {
+            "label": "water-consumed",
+            "tick": 17,
+            "status": "InProgress",
+            "subject": "subject",
+            "inventory": {
+              "wet-bread": 0,
+              "dry-food": 0,
+              "water": 9,
+              "hines-water": 1
+            },
+            "hunger": 0.10999999999999999,
+            "thirst": 0.15500000000000014,
+            "receipt": {
+              "executedAt": 17,
+              "actionId": "subj-drink",
+              "decision": "Consume",
+              "item_id": "water",
+              "need_after": 0.15500000000000014,
+              "need_before": 0.5550000000000002,
+              "need_schema_id": "it:concept/thirst",
+              "quantity_after": 9,
+              "quantity_before": 10,
+              "type": "OfferedItem"
+            }
+          }
+        ],
+        "tick": 17,
+        "status": "InProgress"
+      },
+      "stages": [
+        {
+          "label": "hines-before",
+          "tick": 17,
+          "status": "InProgress",
+          "character": "hines",
+          "inventory": {
+            "water": 9,
+            "hines-water": 1
+          },
+          "thirst": 0.7550000000000002,
+          "fear": 0,
+          "graph": {
+            "action_episodes": [],
+            "character_id": "hines",
+            "conditioning_stats": {},
+            "conditioning_trials": [],
+            "consumed_action_stimuli": [],
+            "edges": {
+              "hines-fear-to-vomit": {
+                "decay_rate_per_tick": 0,
+                "edge_id": "hines-fear-to-vomit",
+                "evidence": {
+                  "co_occurrence_count": 0,
+                  "last_co_occurred_at": 0,
+                  "social_dopamine_spent": 0,
+                  "window_sec": 10
+                },
+                "learn_type": "Classical",
+                "learnable": false,
+                "polarity": "Excitatory",
+                "source_instance_id": "hines-fear-of-water",
+                "target_instance_id": "hines-vomit",
+                "weight": 0.8
+              }
+            },
+            "last_external_observation_at": null,
+            "nodes": {
+              "hines-attention": {
+                "action": null,
+                "active": true,
+                "attended": true,
+                "costs": [],
+                "created_at": 0,
+                "hidden_by_default": false,
+                "instance_id": "hines-attention",
+                "is_virtual": false,
+                "label": "it:concept/attention",
+                "meme": null,
+                "motivation": null,
+                "node_type": "PriorInstinct",
+                "observation": null,
+                "prev_value": 1,
+                "prior_instinct": {
+                  "arousal": null,
+                  "brain_region": "PFC",
+                  "is_mood": false,
+                  "is_resource": true,
+                  "overridable_by_meme": false,
+                  "satisfied_by_about": [],
+                  "set_point": 1,
+                  "threshold_modifiers": [],
+                  "valence": null
+                },
+                "reality_layer": 0,
+                "schema_id": "it:concept/attention",
+                "strength": 1,
+                "suppression": 0,
+                "thresholds": [],
+                "ttl": null,
+                "value": 1,
+                "value_velocity": 0.05
+              },
+              "hines-dopamine": {
+                "action": null,
+                "active": true,
+                "attended": true,
+                "costs": [],
+                "created_at": 0,
+                "hidden_by_default": false,
+                "instance_id": "hines-dopamine",
+                "is_virtual": false,
+                "label": "it:concept/dopamine",
+                "meme": null,
+                "motivation": null,
+                "node_type": "PriorInstinct",
+                "observation": null,
+                "prev_value": 0.8,
+                "prior_instinct": {
+                  "arousal": null,
+                  "brain_region": "Limbic",
+                  "is_mood": false,
+                  "is_resource": true,
+                  "overridable_by_meme": false,
+                  "satisfied_by_about": [],
+                  "set_point": 1,
+                  "threshold_modifiers": [],
+                  "valence": null
+                },
+                "reality_layer": 0,
+                "schema_id": "it:concept/dopamine",
+                "strength": 0.8,
+                "suppression": 0,
+                "thresholds": [],
+                "ttl": null,
+                "value": 0.9700000000000002,
+                "value_velocity": 0.02
+              },
+              "hines-drink": {
+                "action": {
+                  "autonomous_need_min_value": null,
+                  "autonomous_need_schema_ids": [],
+                  "emitted_observation_schemas": [],
+                  "enters_layer": false,
+                  "exits_layer": false,
+                  "goap": false,
+                  "graph_driven": false,
+                  "innate": false,
+                  "instruction_cue": {
+                    "emitter_id": "hines",
+                    "group_context": null,
+                    "max_age_ticks": 3,
+                    "min_value": 0.5,
+                    "observation_schema_ids": [
+                      "it:concept/prepare-self-drink"
+                    ]
+                  },
+                  "need_directed": false,
+                  "physical_effect": {
+                    "allow_self_visual": true,
+                    "decision": "Consume",
+                    "item_id": "hines-water",
+                    "need_schema_id": "it:concept/thirst",
+                    "relief": 0.4,
+                    "type": "OfferedItem"
+                  },
+                  "proficiency_level": 1,
+                  "selected": false,
+                  "sub_action_schemas": []
+                },
+                "active": false,
+                "attended": false,
+                "costs": [],
+                "created_at": 0,
+                "hidden_by_default": false,
+                "instance_id": "hines-drink",
+                "is_virtual": false,
+                "label": "it:concept/self-drink",
+                "meme": null,
+                "motivation": null,
+                "node_type": "Action",
+                "observation": null,
+                "prev_value": 0,
+                "prior_instinct": null,
+                "reality_layer": 0,
+                "schema_id": "it:concept/self-drink",
+                "strength": 0.7,
+                "suppression": 0,
+                "thresholds": [],
+                "ttl": null,
+                "value": 0,
+                "value_velocity": 0
+              },
+              "hines-fear-of-water": {
+                "action": null,
+                "active": true,
+                "attended": true,
+                "costs": [],
+                "created_at": 0,
+                "hidden_by_default": false,
+                "instance_id": "hines-fear-of-water",
+                "is_virtual": false,
+                "label": "it:concept/fear-of-water",
+                "meme": null,
+                "motivation": null,
+                "node_type": "PriorInstinct",
+                "observation": null,
+                "prev_value": 0,
+                "prior_instinct": {
+                  "arousal": null,
+                  "brain_region": "Limbic",
+                  "is_mood": true,
+                  "is_resource": false,
+                  "overridable_by_meme": false,
+                  "satisfied_by_about": [],
+                  "set_point": 0,
+                  "threshold_modifiers": [],
+                  "valence": null
+                },
+                "reality_layer": 0,
+                "schema_id": "it:concept/fear-of-water",
+                "strength": 1,
+                "suppression": 0,
+                "thresholds": [],
+                "ttl": null,
+                "value": 0,
+                "value_velocity": 0
+              },
+              "hines-health": {
+                "action": null,
+                "active": true,
+                "attended": true,
+                "costs": [],
+                "created_at": 0,
+                "hidden_by_default": false,
+                "instance_id": "hines-health",
+                "is_virtual": false,
+                "label": "it:concept/health",
+                "meme": null,
+                "motivation": null,
+                "node_type": "PriorInstinct",
+                "observation": null,
+                "prev_value": 1,
+                "prior_instinct": {
+                  "arousal": null,
+                  "brain_region": "Brainstem",
+                  "is_mood": false,
+                  "is_resource": true,
+                  "overridable_by_meme": false,
+                  "satisfied_by_about": [],
+                  "set_point": 1,
+                  "threshold_modifiers": [],
+                  "valence": null
+                },
+                "reality_layer": 0,
+                "schema_id": "it:concept/health",
+                "strength": 1,
+                "suppression": 0,
+                "thresholds": [],
+                "ttl": null,
+                "value": 1,
+                "value_velocity": 0.01
+              },
+              "hines-rational-knowledge": {
+                "action": null,
+                "active": true,
+                "attended": true,
+                "costs": [],
+                "created_at": 0,
+                "hidden_by_default": false,
+                "instance_id": "hines-rational-knowledge",
+                "is_virtual": false,
+                "label": "it:concept/rational-knowledge",
+                "meme": {
+                  "anti_meme_target_pattern": null,
+                  "binding_sites": [],
+                  "conflict_resolution": null,
+                  "constituent_schemas": [],
+                  "flood_drain_rate_per_tick": null,
+                  "flood_node_count": null,
+                  "group_id": null,
+                  "is_anti_meme": false,
+                  "is_attention_flood": false,
+                  "is_belief": false,
+                  "is_identity": false,
+                  "is_magic": false,
+                  "overrides_instinct": [],
+                  "reinforced_by": [],
+                  "resilience": 0,
+                  "social_need_bindings": [],
+                  "spread_vector": null
+                },
+                "motivation": null,
+                "node_type": "Meme",
+                "observation": null,
+                "prev_value": 0.7,
+                "prior_instinct": null,
+                "reality_layer": 0,
+                "schema_id": "it:concept/rational-knowledge",
+                "strength": 1,
+                "suppression": 0,
+                "thresholds": [],
+                "ttl": null,
+                "value": 0.7,
+                "value_velocity": 0
+              },
+              "hines-thirst": {
+                "action": null,
+                "active": true,
+                "attended": true,
+                "costs": [],
+                "created_at": 0,
+                "hidden_by_default": false,
+                "instance_id": "hines-thirst",
+                "is_virtual": false,
+                "label": "it:concept/thirst",
+                "meme": null,
+                "motivation": null,
+                "node_type": "PriorInstinct",
+                "observation": null,
+                "prev_value": 0.7400000000000002,
+                "prior_instinct": {
+                  "arousal": null,
+                  "brain_region": "Hypothalamus",
+                  "is_mood": false,
+                  "is_resource": false,
+                  "overridable_by_meme": true,
+                  "satisfied_by_about": [],
+                  "set_point": 0,
+                  "threshold_modifiers": [],
+                  "valence": null
+                },
+                "reality_layer": 0,
+                "schema_id": "it:concept/thirst",
+                "strength": 0.7,
+                "suppression": 0,
+                "thresholds": [],
+                "ttl": null,
+                "value": 0.7550000000000002,
+                "value_velocity": 0.03
+              },
+              "hines-vomit": {
+                "action": {
+                  "autonomous_need_min_value": null,
+                  "autonomous_need_schema_ids": [],
+                  "emitted_observation_schemas": [],
+                  "enters_layer": false,
+                  "exits_layer": false,
+                  "goap": false,
+                  "graph_driven": false,
+                  "innate": false,
+                  "instruction_cue": null,
+                  "need_directed": false,
+                  "physical_effect": {
+                    "consume_action_schema_id": "it:concept/self-drink",
+                    "need_schema_id": "it:concept/thirst",
+                    "required_contexts": [
+                      {
+                        "min_value": 0.1,
+                        "schema_id": "it:concept/water-is-poison"
+                      },
+                      {
+                        "min_value": 0.3,
+                        "schema_id": "it:concept/rational-knowledge"
+                      },
+                      {
+                        "min_value": 0.3,
+                        "schema_id": "it:concept/fear-of-water"
+                      }
+                    ],
+                    "type": "Regurgitate"
+                  },
+                  "proficiency_level": 1,
+                  "selected": false,
+                  "sub_action_schemas": []
+                },
+                "active": false,
+                "attended": false,
+                "costs": [],
+                "created_at": 0,
+                "hidden_by_default": false,
+                "instance_id": "hines-vomit",
+                "is_virtual": false,
+                "label": "it:concept/regurgitate",
+                "meme": null,
+                "motivation": null,
+                "node_type": "Action",
+                "observation": null,
+                "prev_value": 0,
+                "prior_instinct": null,
+                "reality_layer": 0,
+                "schema_id": "it:concept/regurgitate",
+                "strength": 0.4,
+                "suppression": 0,
+                "thresholds": [],
+                "ttl": null,
+                "value": 0,
+                "value_velocity": 0
+              }
+            }
+          }
+        },
+        {
+          "label": "hines-stamped",
+          "tick": 18,
+          "status": "InProgress",
+          "character": "hines",
+          "inventory": {
+            "water": 9,
+            "hines-water": 1
+          },
+          "thirst": 0.7700000000000002,
+          "fear": 0.8,
+          "graph": {
+            "action_episodes": [],
+            "character_id": "hines",
+            "conditioning_stats": {},
+            "conditioning_trials": [],
+            "consumed_action_stimuli": [],
+            "edges": {
+              "hines-fear-to-vomit": {
+                "decay_rate_per_tick": 0,
+                "edge_id": "hines-fear-to-vomit",
+                "evidence": {
+                  "co_occurrence_count": 0,
+                  "last_co_occurred_at": 0,
+                  "social_dopamine_spent": 0,
+                  "window_sec": 10
+                },
+                "learn_type": "Classical",
+                "learnable": false,
+                "polarity": "Excitatory",
+                "source_instance_id": "hines-fear-of-water",
+                "target_instance_id": "hines-vomit",
+                "weight": 0.8
+              },
+              "meme_bind_meme_it_concept_water-is-poison_hines-rational-knowledge": {
+                "decay_rate_per_tick": 0.001,
+                "edge_id": "meme_bind_meme_it_concept_water-is-poison_hines-rational-knowledge",
+                "evidence": {
+                  "co_occurrence_count": 0,
+                  "last_co_occurred_at": 0,
+                  "social_dopamine_spent": 0,
+                  "window_sec": 10
+                },
+                "learn_type": "MemeInfection",
+                "learnable": false,
+                "polarity": "Excitatory",
+                "source_instance_id": "meme_it_concept_water-is-poison",
+                "target_instance_id": "hines-rational-knowledge",
+                "weight": 0.5
+              },
+              "meme_bind_meme_it_concept_water-is-poison_hines-thirst": {
+                "decay_rate_per_tick": 0.001,
+                "edge_id": "meme_bind_meme_it_concept_water-is-poison_hines-thirst",
+                "evidence": {
+                  "co_occurrence_count": 0,
+                  "last_co_occurred_at": 0,
+                  "social_dopamine_spent": 0,
+                  "window_sec": 10
+                },
+                "learn_type": "MemeInfection",
+                "learnable": false,
+                "polarity": "Excitatory",
+                "source_instance_id": "meme_it_concept_water-is-poison",
+                "target_instance_id": "hines-thirst",
+                "weight": 0.5
+              }
+            },
+            "last_external_observation_at": null,
+            "nodes": {
+              "hines-attention": {
+                "action": null,
+                "active": true,
+                "attended": true,
+                "costs": [],
+                "created_at": 0,
+                "hidden_by_default": false,
+                "instance_id": "hines-attention",
+                "is_virtual": false,
+                "label": "it:concept/attention",
+                "meme": null,
+                "motivation": null,
+                "node_type": "PriorInstinct",
+                "observation": null,
+                "prev_value": 1,
+                "prior_instinct": {
+                  "arousal": null,
+                  "brain_region": "PFC",
+                  "is_mood": false,
+                  "is_resource": true,
+                  "overridable_by_meme": false,
+                  "satisfied_by_about": [],
+                  "set_point": 1,
+                  "threshold_modifiers": [],
+                  "valence": null
+                },
+                "reality_layer": 0,
+                "schema_id": "it:concept/attention",
+                "strength": 1,
+                "suppression": 0,
+                "thresholds": [],
+                "ttl": null,
+                "value": 1,
+                "value_velocity": 0.05
+              },
+              "hines-dopamine": {
+                "action": null,
+                "active": true,
+                "attended": true,
+                "costs": [],
+                "created_at": 0,
+                "hidden_by_default": false,
+                "instance_id": "hines-dopamine",
+                "is_virtual": false,
+                "label": "it:concept/dopamine",
+                "meme": null,
+                "motivation": null,
+                "node_type": "PriorInstinct",
+                "observation": null,
+                "prev_value": 0.8,
+                "prior_instinct": {
+                  "arousal": null,
+                  "brain_region": "Limbic",
+                  "is_mood": false,
+                  "is_resource": true,
+                  "overridable_by_meme": false,
+                  "satisfied_by_about": [],
+                  "set_point": 1,
+                  "threshold_modifiers": [],
+                  "valence": null
+                },
+                "reality_layer": 0,
+                "schema_id": "it:concept/dopamine",
+                "strength": 0.8,
+                "suppression": 0,
+                "thresholds": [],
+                "ttl": null,
+                "value": 0.9800000000000002,
+                "value_velocity": 0.02
+              },
+              "hines-drink": {
+                "action": {
+                  "autonomous_need_min_value": null,
+                  "autonomous_need_schema_ids": [],
+                  "emitted_observation_schemas": [],
+                  "enters_layer": false,
+                  "exits_layer": false,
+                  "goap": false,
+                  "graph_driven": false,
+                  "innate": false,
+                  "instruction_cue": {
+                    "emitter_id": "hines",
+                    "group_context": null,
+                    "max_age_ticks": 3,
+                    "min_value": 0.5,
+                    "observation_schema_ids": [
+                      "it:concept/prepare-self-drink"
+                    ]
+                  },
+                  "need_directed": false,
+                  "physical_effect": {
+                    "allow_self_visual": true,
+                    "decision": "Consume",
+                    "item_id": "hines-water",
+                    "need_schema_id": "it:concept/thirst",
+                    "relief": 0.4,
+                    "type": "OfferedItem"
+                  },
+                  "proficiency_level": 1,
+                  "selected": false,
+                  "sub_action_schemas": []
+                },
+                "active": false,
+                "attended": false,
+                "costs": [],
+                "created_at": 0,
+                "hidden_by_default": false,
+                "instance_id": "hines-drink",
+                "is_virtual": false,
+                "label": "it:concept/self-drink",
+                "meme": null,
+                "motivation": null,
+                "node_type": "Action",
+                "observation": null,
+                "prev_value": 0,
+                "prior_instinct": null,
+                "reality_layer": 0,
+                "schema_id": "it:concept/self-drink",
+                "strength": 0.7,
+                "suppression": 0,
+                "thresholds": [],
+                "ttl": null,
+                "value": 0,
+                "value_velocity": 0
+              },
+              "hines-fear-of-water": {
+                "action": null,
+                "active": true,
+                "attended": true,
+                "costs": [],
+                "created_at": 0,
+                "hidden_by_default": false,
+                "instance_id": "hines-fear-of-water",
+                "is_virtual": false,
+                "label": "it:concept/fear-of-water",
+                "meme": null,
+                "motivation": null,
+                "node_type": "PriorInstinct",
+                "observation": null,
+                "prev_value": 0.8,
+                "prior_instinct": {
+                  "arousal": null,
+                  "brain_region": "Limbic",
+                  "is_mood": true,
+                  "is_resource": false,
+                  "overridable_by_meme": false,
+                  "satisfied_by_about": [],
+                  "set_point": 0,
+                  "threshold_modifiers": [],
+                  "valence": null
+                },
+                "reality_layer": 0,
+                "schema_id": "it:concept/fear-of-water",
+                "strength": 1,
+                "suppression": 0,
+                "thresholds": [],
+                "ttl": null,
+                "value": 0.8,
+                "value_velocity": 0
+              },
+              "hines-health": {
+                "action": null,
+                "active": true,
+                "attended": true,
+                "costs": [],
+                "created_at": 0,
+                "hidden_by_default": false,
+                "instance_id": "hines-health",
+                "is_virtual": false,
+                "label": "it:concept/health",
+                "meme": null,
+                "motivation": null,
+                "node_type": "PriorInstinct",
+                "observation": null,
+                "prev_value": 1,
+                "prior_instinct": {
+                  "arousal": null,
+                  "brain_region": "Brainstem",
+                  "is_mood": false,
+                  "is_resource": true,
+                  "overridable_by_meme": false,
+                  "satisfied_by_about": [],
+                  "set_point": 1,
+                  "threshold_modifiers": [],
+                  "valence": null
+                },
+                "reality_layer": 0,
+                "schema_id": "it:concept/health",
+                "strength": 1,
+                "suppression": 0,
+                "thresholds": [],
+                "ttl": null,
+                "value": 1,
+                "value_velocity": 0.01
+              },
+              "hines-rational-knowledge": {
+                "action": null,
+                "active": true,
+                "attended": true,
+                "costs": [],
+                "created_at": 0,
+                "hidden_by_default": false,
+                "instance_id": "hines-rational-knowledge",
+                "is_virtual": false,
+                "label": "it:concept/rational-knowledge",
+                "meme": {
+                  "anti_meme_target_pattern": null,
+                  "binding_sites": [],
+                  "conflict_resolution": null,
+                  "constituent_schemas": [],
+                  "flood_drain_rate_per_tick": null,
+                  "flood_node_count": null,
+                  "group_id": null,
+                  "is_anti_meme": false,
+                  "is_attention_flood": false,
+                  "is_belief": false,
+                  "is_identity": false,
+                  "is_magic": false,
+                  "overrides_instinct": [],
+                  "reinforced_by": [],
+                  "resilience": 0,
+                  "social_need_bindings": [],
+                  "spread_vector": null
+                },
+                "motivation": null,
+                "node_type": "Meme",
+                "observation": null,
+                "prev_value": 0.7,
+                "prior_instinct": null,
+                "reality_layer": 0,
+                "schema_id": "it:concept/rational-knowledge",
+                "strength": 1,
+                "suppression": 0,
+                "thresholds": [],
+                "ttl": null,
+                "value": 0.7,
+                "value_velocity": 0
+              },
+              "hines-thirst": {
+                "action": null,
+                "active": true,
+                "attended": true,
+                "costs": [],
+                "created_at": 0,
+                "hidden_by_default": false,
+                "instance_id": "hines-thirst",
+                "is_virtual": false,
+                "label": "it:concept/thirst",
+                "meme": null,
+                "motivation": null,
+                "node_type": "PriorInstinct",
+                "observation": null,
+                "prev_value": 0.7550000000000002,
+                "prior_instinct": {
+                  "arousal": null,
+                  "brain_region": "Hypothalamus",
+                  "is_mood": false,
+                  "is_resource": false,
+                  "overridable_by_meme": true,
+                  "satisfied_by_about": [],
+                  "set_point": 0,
+                  "threshold_modifiers": [],
+                  "valence": null
+                },
+                "reality_layer": 0,
+                "schema_id": "it:concept/thirst",
+                "strength": 0.7,
+                "suppression": 0.7983,
+                "thresholds": [],
+                "ttl": null,
+                "value": 0.7700000000000002,
+                "value_velocity": 0.03
+              },
+              "hines-vomit": {
+                "action": {
+                  "autonomous_need_min_value": null,
+                  "autonomous_need_schema_ids": [],
+                  "emitted_observation_schemas": [],
+                  "enters_layer": false,
+                  "exits_layer": false,
+                  "goap": false,
+                  "graph_driven": false,
+                  "innate": false,
+                  "instruction_cue": null,
+                  "need_directed": false,
+                  "physical_effect": {
+                    "consume_action_schema_id": "it:concept/self-drink",
+                    "need_schema_id": "it:concept/thirst",
+                    "required_contexts": [
+                      {
+                        "min_value": 0.1,
+                        "schema_id": "it:concept/water-is-poison"
+                      },
+                      {
+                        "min_value": 0.3,
+                        "schema_id": "it:concept/rational-knowledge"
+                      },
+                      {
+                        "min_value": 0.3,
+                        "schema_id": "it:concept/fear-of-water"
+                      }
+                    ],
+                    "type": "Regurgitate"
+                  },
+                  "proficiency_level": 1,
+                  "selected": false,
+                  "sub_action_schemas": []
+                },
+                "active": false,
+                "attended": false,
+                "costs": [],
+                "created_at": 0,
+                "hidden_by_default": false,
+                "instance_id": "hines-vomit",
+                "is_virtual": false,
+                "label": "it:concept/regurgitate",
+                "meme": null,
+                "motivation": null,
+                "node_type": "Action",
+                "observation": null,
+                "prev_value": 0,
+                "prior_instinct": null,
+                "reality_layer": 0,
+                "schema_id": "it:concept/regurgitate",
+                "strength": 0.4,
+                "suppression": 0,
+                "thresholds": [],
+                "ttl": null,
+                "value": 0,
+                "value_velocity": 0
+              },
+              "meme_it_concept_water-is-poison": {
+                "action": null,
+                "active": true,
+                "attended": true,
+                "costs": [],
+                "created_at": 18,
+                "hidden_by_default": false,
+                "instance_id": "meme_it_concept_water-is-poison",
+                "is_virtual": false,
+                "label": "it:concept/water-is-poison",
+                "meme": {
+                  "anti_meme_target_pattern": null,
+                  "binding_sites": [
+                    "it:concept/rational-knowledge",
+                    "it:concept/thirst"
+                  ],
+                  "conflict_resolution": "BeliefWins",
+                  "constituent_schemas": [],
+                  "flood_drain_rate_per_tick": null,
+                  "flood_node_count": null,
+                  "group_id": null,
+                  "is_anti_meme": false,
+                  "is_attention_flood": false,
+                  "is_belief": true,
+                  "is_identity": false,
+                  "is_magic": false,
+                  "overrides_instinct": [
+                    "it:concept/thirst"
+                  ],
+                  "reinforced_by": [],
+                  "resilience": 0.98,
+                  "social_need_bindings": [],
+                  "spread_vector": null
+                },
+                "motivation": null,
+                "node_type": "Meme",
+                "observation": null,
+                "prev_value": 0,
+                "prior_instinct": null,
+                "reality_layer": 0,
+                "schema_id": "it:concept/water-is-poison",
+                "strength": 0.794,
+                "suppression": 0,
+                "thresholds": [],
+                "ttl": null,
+                "value": 0.35,
+                "value_velocity": 0
+              }
+            }
+          }
+        },
+        {
+          "label": "hines-drank",
+          "tick": 20,
+          "status": "InProgress",
+          "character": "hines",
+          "inventory": {
+            "water": 9,
+            "hines-water": 0
+          },
+          "thirst": 0.40000000000000024,
+          "fear": 0.8,
+          "episode": {
+            "action_id": "hines-drink",
+            "action_schema_id": "it:concept/self-drink",
+            "autonomous": false,
+            "contexts": [
+              {
+                "instance_id": "hines-fear-of-water",
+                "schema_id": "it:concept/fear-of-water",
+                "value": 0.8
+              },
+              {
+                "instance_id": "hines-rational-knowledge",
+                "schema_id": "it:concept/rational-knowledge",
+                "value": 0.7
+              },
+              {
+                "instance_id": "meme_it_concept_water-is-poison",
+                "schema_id": "it:concept/water-is-poison",
+                "value": 0.35
+              }
+            ],
+            "executed_at": 20,
+            "need_choice": null,
+            "physical_outcome": {
+              "decision": "Consume",
+              "item_id": "hines-water",
+              "need_after": 0.40000000000000024,
+              "need_before": 0.8000000000000003,
+              "need_schema_id": "it:concept/thirst",
+              "quantity_after": 0,
+              "quantity_before": 1,
+              "type": "OfferedItem"
+            },
+            "reinforcement_dopamine_spent": 0,
+            "reward_consumed_at": null,
+            "rewarded_at": null,
+            "social_reward_delivered_at": null,
+            "social_reward_expectation": null,
+            "stimulus": {
+              "emitter_id": "hines",
+              "group_context": null,
+              "observation_instance_id": "obs_it_concept_prepare-self-drink",
+              "observation_schema_id": "it:concept/prepare-self-drink",
+              "presentation_count": 1,
+              "presented_at": 19
+            }
+          },
+          "graph": {
+            "action_episodes": [
+              {
+                "action_id": "hines-drink",
+                "action_schema_id": "it:concept/self-drink",
+                "autonomous": false,
+                "contexts": [
+                  {
+                    "instance_id": "hines-fear-of-water",
+                    "schema_id": "it:concept/fear-of-water",
+                    "value": 0.8
+                  },
+                  {
+                    "instance_id": "hines-rational-knowledge",
+                    "schema_id": "it:concept/rational-knowledge",
+                    "value": 0.7
+                  },
+                  {
+                    "instance_id": "meme_it_concept_water-is-poison",
+                    "schema_id": "it:concept/water-is-poison",
+                    "value": 0.35
+                  }
+                ],
+                "executed_at": 20,
+                "need_choice": null,
+                "physical_outcome": {
+                  "decision": "Consume",
+                  "item_id": "hines-water",
+                  "need_after": 0.40000000000000024,
+                  "need_before": 0.8000000000000003,
+                  "need_schema_id": "it:concept/thirst",
+                  "quantity_after": 0,
+                  "quantity_before": 1,
+                  "type": "OfferedItem"
+                },
+                "reinforcement_dopamine_spent": 0,
+                "reward_consumed_at": null,
+                "rewarded_at": null,
+                "social_reward_delivered_at": null,
+                "social_reward_expectation": null,
+                "stimulus": {
+                  "emitter_id": "hines",
+                  "group_context": null,
+                  "observation_instance_id": "obs_it_concept_prepare-self-drink",
+                  "observation_schema_id": "it:concept/prepare-self-drink",
+                  "presentation_count": 1,
+                  "presented_at": 19
+                }
+              }
+            ],
+            "character_id": "hines",
+            "conditioning_stats": {},
+            "conditioning_trials": [],
+            "consumed_action_stimuli": [
+              {
+                "action_id": "hines-drink",
+                "stimulus": {
+                  "emitter_id": "hines",
+                  "group_context": null,
+                  "observation_instance_id": "obs_it_concept_prepare-self-drink",
+                  "observation_schema_id": "it:concept/prepare-self-drink",
+                  "presentation_count": 1,
+                  "presented_at": 19
+                }
+              }
+            ],
+            "edges": {
+              "hines-fear-to-vomit": {
+                "decay_rate_per_tick": 0,
+                "edge_id": "hines-fear-to-vomit",
+                "evidence": {
+                  "co_occurrence_count": 0,
+                  "last_co_occurred_at": 0,
+                  "social_dopamine_spent": 0,
+                  "window_sec": 10
+                },
+                "learn_type": "Classical",
+                "learnable": false,
+                "polarity": "Excitatory",
+                "source_instance_id": "hines-fear-of-water",
+                "target_instance_id": "hines-vomit",
+                "weight": 0.8
+              },
+              "meme_bind_meme_it_concept_water-is-poison_hines-rational-knowledge": {
+                "decay_rate_per_tick": 0.001,
+                "edge_id": "meme_bind_meme_it_concept_water-is-poison_hines-rational-knowledge",
+                "evidence": {
+                  "co_occurrence_count": 0,
+                  "last_co_occurred_at": 0,
+                  "social_dopamine_spent": 0,
+                  "window_sec": 10
+                },
+                "learn_type": "MemeInfection",
+                "learnable": false,
+                "polarity": "Excitatory",
+                "source_instance_id": "meme_it_concept_water-is-poison",
+                "target_instance_id": "hines-rational-knowledge",
+                "weight": 0.5
+              },
+              "meme_bind_meme_it_concept_water-is-poison_hines-thirst": {
+                "decay_rate_per_tick": 0.001,
+                "edge_id": "meme_bind_meme_it_concept_water-is-poison_hines-thirst",
+                "evidence": {
+                  "co_occurrence_count": 0,
+                  "last_co_occurred_at": 0,
+                  "social_dopamine_spent": 0,
+                  "window_sec": 10
+                },
+                "learn_type": "MemeInfection",
+                "learnable": false,
+                "polarity": "Excitatory",
+                "source_instance_id": "meme_it_concept_water-is-poison",
+                "target_instance_id": "hines-thirst",
+                "weight": 0.5
+              }
+            },
+            "last_external_observation_at": null,
+            "nodes": {
+              "hines-attention": {
+                "action": null,
+                "active": true,
+                "attended": true,
+                "costs": [],
+                "created_at": 0,
+                "hidden_by_default": false,
+                "instance_id": "hines-attention",
+                "is_virtual": false,
+                "label": "it:concept/attention",
+                "meme": null,
+                "motivation": null,
+                "node_type": "PriorInstinct",
+                "observation": null,
+                "prev_value": 1,
+                "prior_instinct": {
+                  "arousal": null,
+                  "brain_region": "PFC",
+                  "is_mood": false,
+                  "is_resource": true,
+                  "overridable_by_meme": false,
+                  "satisfied_by_about": [],
+                  "set_point": 1,
+                  "threshold_modifiers": [],
+                  "valence": null
+                },
+                "reality_layer": 0,
+                "schema_id": "it:concept/attention",
+                "strength": 1,
+                "suppression": 0,
+                "thresholds": [],
+                "ttl": null,
+                "value": 1,
+                "value_velocity": 0.05
+              },
+              "hines-dopamine": {
+                "action": null,
+                "active": true,
+                "attended": true,
+                "costs": [],
+                "created_at": 0,
+                "hidden_by_default": false,
+                "instance_id": "hines-dopamine",
+                "is_virtual": false,
+                "label": "it:concept/dopamine",
+                "meme": null,
+                "motivation": null,
+                "node_type": "PriorInstinct",
+                "observation": null,
+                "prev_value": 0.8,
+                "prior_instinct": {
+                  "arousal": null,
+                  "brain_region": "Limbic",
+                  "is_mood": false,
+                  "is_resource": true,
+                  "overridable_by_meme": false,
+                  "satisfied_by_about": [],
+                  "set_point": 1,
+                  "threshold_modifiers": [],
+                  "valence": null
+                },
+                "reality_layer": 0,
+                "schema_id": "it:concept/dopamine",
+                "strength": 0.8,
+                "suppression": 0,
+                "thresholds": [],
+                "ttl": null,
+                "value": 1,
+                "value_velocity": 0.02
+              },
+              "hines-drink": {
+                "action": {
+                  "autonomous_need_min_value": null,
+                  "autonomous_need_schema_ids": [],
+                  "emitted_observation_schemas": [],
+                  "enters_layer": false,
+                  "exits_layer": false,
+                  "goap": false,
+                  "graph_driven": false,
+                  "innate": false,
+                  "instruction_cue": {
+                    "emitter_id": "hines",
+                    "group_context": null,
+                    "max_age_ticks": 3,
+                    "min_value": 0.5,
+                    "observation_schema_ids": [
+                      "it:concept/prepare-self-drink"
+                    ]
+                  },
+                  "need_directed": false,
+                  "physical_effect": {
+                    "allow_self_visual": true,
+                    "decision": "Consume",
+                    "item_id": "hines-water",
+                    "need_schema_id": "it:concept/thirst",
+                    "relief": 0.4,
+                    "type": "OfferedItem"
+                  },
+                  "proficiency_level": 1,
+                  "selected": true,
+                  "sub_action_schemas": []
+                },
+                "active": true,
+                "attended": true,
+                "costs": [],
+                "created_at": 0,
+                "hidden_by_default": false,
+                "instance_id": "hines-drink",
+                "is_virtual": false,
+                "label": "it:concept/self-drink",
+                "meme": null,
+                "motivation": null,
+                "node_type": "Action",
+                "observation": null,
+                "prev_value": 0,
+                "prior_instinct": null,
+                "reality_layer": 0,
+                "schema_id": "it:concept/self-drink",
+                "strength": 0.7,
+                "suppression": 0,
+                "thresholds": [],
+                "ttl": null,
+                "value": 1,
+                "value_velocity": 0
+              },
+              "hines-fear-of-water": {
+                "action": null,
+                "active": true,
+                "attended": true,
+                "costs": [],
+                "created_at": 0,
+                "hidden_by_default": false,
+                "instance_id": "hines-fear-of-water",
+                "is_virtual": false,
+                "label": "it:concept/fear-of-water",
+                "meme": null,
+                "motivation": null,
+                "node_type": "PriorInstinct",
+                "observation": null,
+                "prev_value": 0.8,
+                "prior_instinct": {
+                  "arousal": null,
+                  "brain_region": "Limbic",
+                  "is_mood": true,
+                  "is_resource": false,
+                  "overridable_by_meme": false,
+                  "satisfied_by_about": [],
+                  "set_point": 0,
+                  "threshold_modifiers": [],
+                  "valence": null
+                },
+                "reality_layer": 0,
+                "schema_id": "it:concept/fear-of-water",
+                "strength": 1,
+                "suppression": 0,
+                "thresholds": [],
+                "ttl": null,
+                "value": 0.8,
+                "value_velocity": 0
+              },
+              "hines-health": {
+                "action": null,
+                "active": true,
+                "attended": true,
+                "costs": [],
+                "created_at": 0,
+                "hidden_by_default": false,
+                "instance_id": "hines-health",
+                "is_virtual": false,
+                "label": "it:concept/health",
+                "meme": null,
+                "motivation": null,
+                "node_type": "PriorInstinct",
+                "observation": null,
+                "prev_value": 1,
+                "prior_instinct": {
+                  "arousal": null,
+                  "brain_region": "Brainstem",
+                  "is_mood": false,
+                  "is_resource": true,
+                  "overridable_by_meme": false,
+                  "satisfied_by_about": [],
+                  "set_point": 1,
+                  "threshold_modifiers": [],
+                  "valence": null
+                },
+                "reality_layer": 0,
+                "schema_id": "it:concept/health",
+                "strength": 1,
+                "suppression": 0,
+                "thresholds": [],
+                "ttl": null,
+                "value": 1,
+                "value_velocity": 0.01
+              },
+              "hines-rational-knowledge": {
+                "action": null,
+                "active": true,
+                "attended": true,
+                "costs": [],
+                "created_at": 0,
+                "hidden_by_default": false,
+                "instance_id": "hines-rational-knowledge",
+                "is_virtual": false,
+                "label": "it:concept/rational-knowledge",
+                "meme": {
+                  "anti_meme_target_pattern": null,
+                  "binding_sites": [],
+                  "conflict_resolution": null,
+                  "constituent_schemas": [],
+                  "flood_drain_rate_per_tick": null,
+                  "flood_node_count": null,
+                  "group_id": null,
+                  "is_anti_meme": false,
+                  "is_attention_flood": false,
+                  "is_belief": false,
+                  "is_identity": false,
+                  "is_magic": false,
+                  "overrides_instinct": [],
+                  "reinforced_by": [],
+                  "resilience": 0,
+                  "social_need_bindings": [],
+                  "spread_vector": null
+                },
+                "motivation": null,
+                "node_type": "Meme",
+                "observation": null,
+                "prev_value": 0.7,
+                "prior_instinct": null,
+                "reality_layer": 0,
+                "schema_id": "it:concept/rational-knowledge",
+                "strength": 1,
+                "suppression": 0,
+                "thresholds": [],
+                "ttl": null,
+                "value": 0.7,
+                "value_velocity": 0
+              },
+              "hines-thirst": {
+                "action": null,
+                "active": true,
+                "attended": true,
+                "costs": [],
+                "created_at": 0,
+                "hidden_by_default": false,
+                "instance_id": "hines-thirst",
+                "is_virtual": false,
+                "label": "it:concept/thirst",
+                "meme": null,
+                "motivation": null,
+                "node_type": "PriorInstinct",
+                "observation": null,
+                "prev_value": 0.7850000000000003,
+                "prior_instinct": {
+                  "arousal": null,
+                  "brain_region": "Hypothalamus",
+                  "is_mood": false,
+                  "is_resource": false,
+                  "overridable_by_meme": true,
+                  "satisfied_by_about": [],
+                  "set_point": 0,
+                  "threshold_modifiers": [],
+                  "valence": null
+                },
+                "reality_layer": 0,
+                "schema_id": "it:concept/thirst",
+                "strength": 0.7,
+                "suppression": 0.7983,
+                "thresholds": [],
+                "ttl": null,
+                "value": 0.40000000000000024,
+                "value_velocity": 0.03
+              },
+              "hines-vomit": {
+                "action": {
+                  "autonomous_need_min_value": null,
+                  "autonomous_need_schema_ids": [],
+                  "emitted_observation_schemas": [],
+                  "enters_layer": false,
+                  "exits_layer": false,
+                  "goap": false,
+                  "graph_driven": false,
+                  "innate": false,
+                  "instruction_cue": null,
+                  "need_directed": false,
+                  "physical_effect": {
+                    "consume_action_schema_id": "it:concept/self-drink",
+                    "need_schema_id": "it:concept/thirst",
+                    "required_contexts": [
+                      {
+                        "min_value": 0.1,
+                        "schema_id": "it:concept/water-is-poison"
+                      },
+                      {
+                        "min_value": 0.3,
+                        "schema_id": "it:concept/rational-knowledge"
+                      },
+                      {
+                        "min_value": 0.3,
+                        "schema_id": "it:concept/fear-of-water"
+                      }
+                    ],
+                    "type": "Regurgitate"
+                  },
+                  "proficiency_level": 1,
+                  "selected": false,
+                  "sub_action_schemas": []
+                },
+                "active": false,
+                "attended": false,
+                "costs": [],
+                "created_at": 0,
+                "hidden_by_default": false,
+                "instance_id": "hines-vomit",
+                "is_virtual": false,
+                "label": "it:concept/regurgitate",
+                "meme": null,
+                "motivation": null,
+                "node_type": "Action",
+                "observation": null,
+                "prev_value": 0,
+                "prior_instinct": null,
+                "reality_layer": 0,
+                "schema_id": "it:concept/regurgitate",
+                "strength": 0.4,
+                "suppression": 0,
+                "thresholds": [],
+                "ttl": null,
+                "value": 0,
+                "value_velocity": 0
+              },
+              "meme_it_concept_water-is-poison": {
+                "action": null,
+                "active": true,
+                "attended": true,
+                "costs": [],
+                "created_at": 18,
+                "hidden_by_default": false,
+                "instance_id": "meme_it_concept_water-is-poison",
+                "is_virtual": false,
+                "label": "it:concept/water-is-poison",
+                "meme": {
+                  "anti_meme_target_pattern": null,
+                  "binding_sites": [
+                    "it:concept/rational-knowledge",
+                    "it:concept/thirst"
+                  ],
+                  "conflict_resolution": "BeliefWins",
+                  "constituent_schemas": [],
+                  "flood_drain_rate_per_tick": null,
+                  "flood_node_count": null,
+                  "group_id": null,
+                  "is_anti_meme": false,
+                  "is_attention_flood": false,
+                  "is_belief": true,
+                  "is_identity": false,
+                  "is_magic": false,
+                  "overrides_instinct": [
+                    "it:concept/thirst"
+                  ],
+                  "reinforced_by": [],
+                  "resilience": 0.98,
+                  "social_need_bindings": [],
+                  "spread_vector": null
+                },
+                "motivation": null,
+                "node_type": "Meme",
+                "observation": null,
+                "prev_value": 0,
+                "prior_instinct": null,
+                "reality_layer": 0,
+                "schema_id": "it:concept/water-is-poison",
+                "strength": 0.794,
+                "suppression": 0,
+                "thresholds": [],
+                "ttl": null,
+                "value": 0.35,
+                "value_velocity": 0
+              },
+              "obs_it_concept_prepare-self-drink": {
+                "action": null,
+                "active": true,
+                "attended": true,
+                "costs": [],
+                "created_at": 19,
+                "hidden_by_default": false,
+                "instance_id": "obs_it_concept_prepare-self-drink",
+                "is_virtual": false,
+                "label": "it:concept/prepare-self-drink",
+                "meme": null,
+                "motivation": null,
+                "node_type": "Observation",
+                "observation": {
+                  "about": "it:entity/hines-water",
+                  "action_credit": null,
+                  "credibility": 1,
+                  "emitter_id": "hines",
+                  "group_context": null,
+                  "is_signal": false,
+                  "modality": "Visual",
+                  "novelty_key": "visual-it:entity/hines-water",
+                  "presentation_count": 1,
+                  "replica_of": null,
+                  "satisfaction": 0,
+                  "signal_type": null,
+                  "social_consumed_at": null,
+                  "social_reward_scale": 1,
+                  "source": "Environment"
+                },
+                "prev_value": 0,
+                "prior_instinct": null,
+                "reality_layer": 0,
+                "schema_id": "it:concept/prepare-self-drink",
+                "strength": 0.8,
+                "suppression": 0,
+                "thresholds": [],
+                "ttl": 10,
+                "value": 1,
+                "value_velocity": 0
+              }
+            }
+          }
+        },
+        {
+          "label": "hines-vomited",
+          "tick": 22,
+          "status": "Won",
+          "character": "hines",
+          "inventory": {
+            "water": 9,
+            "hines-water": 0
+          },
+          "thirst": 0.8300000000000002,
+          "fear": 0.8,
+          "episode": {
+            "action_id": "hines-vomit",
+            "action_schema_id": "it:concept/regurgitate",
+            "autonomous": false,
+            "contexts": [],
+            "executed_at": 22,
+            "need_choice": null,
+            "physical_outcome": {
+              "consume_action_id": "hines-drink",
+              "consumed_at": 20,
+              "item_id": "hines-water",
+              "need_after": 0.8300000000000002,
+              "need_before": 0.43000000000000027,
+              "need_schema_id": "it:concept/thirst",
+              "type": "Regurgitated"
+            },
+            "reinforcement_dopamine_spent": 0,
+            "reward_consumed_at": null,
+            "rewarded_at": null,
+            "social_reward_delivered_at": null,
+            "social_reward_expectation": null,
+            "stimulus": null
+          },
+          "graph": {
+            "action_episodes": [
+              {
+                "action_id": "hines-drink",
+                "action_schema_id": "it:concept/self-drink",
+                "autonomous": false,
+                "contexts": [
+                  {
+                    "instance_id": "hines-fear-of-water",
+                    "schema_id": "it:concept/fear-of-water",
+                    "value": 0.8
+                  },
+                  {
+                    "instance_id": "hines-rational-knowledge",
+                    "schema_id": "it:concept/rational-knowledge",
+                    "value": 0.7
+                  },
+                  {
+                    "instance_id": "meme_it_concept_water-is-poison",
+                    "schema_id": "it:concept/water-is-poison",
+                    "value": 0.35
+                  }
+                ],
+                "executed_at": 20,
+                "need_choice": null,
+                "physical_outcome": {
+                  "decision": "Consume",
+                  "item_id": "hines-water",
+                  "need_after": 0.40000000000000024,
+                  "need_before": 0.8000000000000003,
+                  "need_schema_id": "it:concept/thirst",
+                  "quantity_after": 0,
+                  "quantity_before": 1,
+                  "type": "OfferedItem"
+                },
+                "reinforcement_dopamine_spent": 0,
+                "reward_consumed_at": null,
+                "rewarded_at": null,
+                "social_reward_delivered_at": null,
+                "social_reward_expectation": null,
+                "stimulus": {
+                  "emitter_id": "hines",
+                  "group_context": null,
+                  "observation_instance_id": "obs_it_concept_prepare-self-drink",
+                  "observation_schema_id": "it:concept/prepare-self-drink",
+                  "presentation_count": 1,
+                  "presented_at": 19
+                }
+              },
+              {
+                "action_id": "hines-vomit",
+                "action_schema_id": "it:concept/regurgitate",
+                "autonomous": false,
+                "contexts": [],
+                "executed_at": 22,
+                "need_choice": null,
+                "physical_outcome": {
+                  "consume_action_id": "hines-drink",
+                  "consumed_at": 20,
+                  "item_id": "hines-water",
+                  "need_after": 0.8300000000000002,
+                  "need_before": 0.43000000000000027,
+                  "need_schema_id": "it:concept/thirst",
+                  "type": "Regurgitated"
+                },
+                "reinforcement_dopamine_spent": 0,
+                "reward_consumed_at": null,
+                "rewarded_at": null,
+                "social_reward_delivered_at": null,
+                "social_reward_expectation": null,
+                "stimulus": null
+              }
+            ],
+            "character_id": "hines",
+            "conditioning_stats": {},
+            "conditioning_trials": [],
+            "consumed_action_stimuli": [
+              {
+                "action_id": "hines-drink",
+                "stimulus": {
+                  "emitter_id": "hines",
+                  "group_context": null,
+                  "observation_instance_id": "obs_it_concept_prepare-self-drink",
+                  "observation_schema_id": "it:concept/prepare-self-drink",
+                  "presentation_count": 1,
+                  "presented_at": 19
+                }
+              }
+            ],
+            "edges": {
+              "hines-fear-to-vomit": {
+                "decay_rate_per_tick": 0,
+                "edge_id": "hines-fear-to-vomit",
+                "evidence": {
+                  "co_occurrence_count": 0,
+                  "last_co_occurred_at": 0,
+                  "social_dopamine_spent": 0,
+                  "window_sec": 10
+                },
+                "learn_type": "Classical",
+                "learnable": false,
+                "polarity": "Excitatory",
+                "source_instance_id": "hines-fear-of-water",
+                "target_instance_id": "hines-vomit",
+                "weight": 0.8
+              },
+              "meme_bind_meme_it_concept_water-is-poison_hines-rational-knowledge": {
+                "decay_rate_per_tick": 0.001,
+                "edge_id": "meme_bind_meme_it_concept_water-is-poison_hines-rational-knowledge",
+                "evidence": {
+                  "co_occurrence_count": 0,
+                  "last_co_occurred_at": 0,
+                  "social_dopamine_spent": 0,
+                  "window_sec": 10
+                },
+                "learn_type": "MemeInfection",
+                "learnable": false,
+                "polarity": "Excitatory",
+                "source_instance_id": "meme_it_concept_water-is-poison",
+                "target_instance_id": "hines-rational-knowledge",
+                "weight": 0.5
+              },
+              "meme_bind_meme_it_concept_water-is-poison_hines-thirst": {
+                "decay_rate_per_tick": 0.001,
+                "edge_id": "meme_bind_meme_it_concept_water-is-poison_hines-thirst",
+                "evidence": {
+                  "co_occurrence_count": 0,
+                  "last_co_occurred_at": 0,
+                  "social_dopamine_spent": 0,
+                  "window_sec": 10
+                },
+                "learn_type": "MemeInfection",
+                "learnable": false,
+                "polarity": "Excitatory",
+                "source_instance_id": "meme_it_concept_water-is-poison",
+                "target_instance_id": "hines-thirst",
+                "weight": 0.5
+              }
+            },
+            "last_external_observation_at": null,
+            "nodes": {
+              "hines-attention": {
+                "action": null,
+                "active": true,
+                "attended": true,
+                "costs": [],
+                "created_at": 0,
+                "hidden_by_default": false,
+                "instance_id": "hines-attention",
+                "is_virtual": false,
+                "label": "it:concept/attention",
+                "meme": null,
+                "motivation": null,
+                "node_type": "PriorInstinct",
+                "observation": null,
+                "prev_value": 1,
+                "prior_instinct": {
+                  "arousal": null,
+                  "brain_region": "PFC",
+                  "is_mood": false,
+                  "is_resource": true,
+                  "overridable_by_meme": false,
+                  "satisfied_by_about": [],
+                  "set_point": 1,
+                  "threshold_modifiers": [],
+                  "valence": null
+                },
+                "reality_layer": 0,
+                "schema_id": "it:concept/attention",
+                "strength": 1,
+                "suppression": 0,
+                "thresholds": [],
+                "ttl": null,
+                "value": 1,
+                "value_velocity": 0.05
+              },
+              "hines-dopamine": {
+                "action": null,
+                "active": true,
+                "attended": true,
+                "costs": [],
+                "created_at": 0,
+                "hidden_by_default": false,
+                "instance_id": "hines-dopamine",
+                "is_virtual": false,
+                "label": "it:concept/dopamine",
+                "meme": null,
+                "motivation": null,
+                "node_type": "PriorInstinct",
+                "observation": null,
+                "prev_value": 0.8,
+                "prior_instinct": {
+                  "arousal": null,
+                  "brain_region": "Limbic",
+                  "is_mood": false,
+                  "is_resource": true,
+                  "overridable_by_meme": false,
+                  "satisfied_by_about": [],
+                  "set_point": 1,
+                  "threshold_modifiers": [],
+                  "valence": null
+                },
+                "reality_layer": 0,
+                "schema_id": "it:concept/dopamine",
+                "strength": 0.8,
+                "suppression": 0,
+                "thresholds": [],
+                "ttl": null,
+                "value": 1,
+                "value_velocity": 0.02
+              },
+              "hines-drink": {
+                "action": {
+                  "autonomous_need_min_value": null,
+                  "autonomous_need_schema_ids": [],
+                  "emitted_observation_schemas": [],
+                  "enters_layer": false,
+                  "exits_layer": false,
+                  "goap": false,
+                  "graph_driven": false,
+                  "innate": false,
+                  "instruction_cue": {
+                    "emitter_id": "hines",
+                    "group_context": null,
+                    "max_age_ticks": 3,
+                    "min_value": 0.5,
+                    "observation_schema_ids": [
+                      "it:concept/prepare-self-drink"
+                    ]
+                  },
+                  "need_directed": false,
+                  "physical_effect": {
+                    "allow_self_visual": true,
+                    "decision": "Consume",
+                    "item_id": "hines-water",
+                    "need_schema_id": "it:concept/thirst",
+                    "relief": 0.4,
+                    "type": "OfferedItem"
+                  },
+                  "proficiency_level": 1,
+                  "selected": false,
+                  "sub_action_schemas": []
+                },
+                "active": false,
+                "attended": false,
+                "costs": [],
+                "created_at": 0,
+                "hidden_by_default": false,
+                "instance_id": "hines-drink",
+                "is_virtual": false,
+                "label": "it:concept/self-drink",
+                "meme": null,
+                "motivation": null,
+                "node_type": "Action",
+                "observation": null,
+                "prev_value": 0,
+                "prior_instinct": null,
+                "reality_layer": 0,
+                "schema_id": "it:concept/self-drink",
+                "strength": 0.7,
+                "suppression": 0,
+                "thresholds": [],
+                "ttl": null,
+                "value": 0,
+                "value_velocity": 0
+              },
+              "hines-fear-of-water": {
+                "action": null,
+                "active": true,
+                "attended": true,
+                "costs": [],
+                "created_at": 0,
+                "hidden_by_default": false,
+                "instance_id": "hines-fear-of-water",
+                "is_virtual": false,
+                "label": "it:concept/fear-of-water",
+                "meme": null,
+                "motivation": null,
+                "node_type": "PriorInstinct",
+                "observation": null,
+                "prev_value": 0.8,
+                "prior_instinct": {
+                  "arousal": null,
+                  "brain_region": "Limbic",
+                  "is_mood": true,
+                  "is_resource": false,
+                  "overridable_by_meme": false,
+                  "satisfied_by_about": [],
+                  "set_point": 0,
+                  "threshold_modifiers": [],
+                  "valence": null
+                },
+                "reality_layer": 0,
+                "schema_id": "it:concept/fear-of-water",
+                "strength": 1,
+                "suppression": 0,
+                "thresholds": [],
+                "ttl": null,
+                "value": 0.8,
+                "value_velocity": 0
+              },
+              "hines-health": {
+                "action": null,
+                "active": true,
+                "attended": true,
+                "costs": [],
+                "created_at": 0,
+                "hidden_by_default": false,
+                "instance_id": "hines-health",
+                "is_virtual": false,
+                "label": "it:concept/health",
+                "meme": null,
+                "motivation": null,
+                "node_type": "PriorInstinct",
+                "observation": null,
+                "prev_value": 1,
+                "prior_instinct": {
+                  "arousal": null,
+                  "brain_region": "Brainstem",
+                  "is_mood": false,
+                  "is_resource": true,
+                  "overridable_by_meme": false,
+                  "satisfied_by_about": [],
+                  "set_point": 1,
+                  "threshold_modifiers": [],
+                  "valence": null
+                },
+                "reality_layer": 0,
+                "schema_id": "it:concept/health",
+                "strength": 1,
+                "suppression": 0,
+                "thresholds": [],
+                "ttl": null,
+                "value": 1,
+                "value_velocity": 0.01
+              },
+              "hines-rational-knowledge": {
+                "action": null,
+                "active": true,
+                "attended": true,
+                "costs": [],
+                "created_at": 0,
+                "hidden_by_default": false,
+                "instance_id": "hines-rational-knowledge",
+                "is_virtual": false,
+                "label": "it:concept/rational-knowledge",
+                "meme": {
+                  "anti_meme_target_pattern": null,
+                  "binding_sites": [],
+                  "conflict_resolution": null,
+                  "constituent_schemas": [],
+                  "flood_drain_rate_per_tick": null,
+                  "flood_node_count": null,
+                  "group_id": null,
+                  "is_anti_meme": false,
+                  "is_attention_flood": false,
+                  "is_belief": false,
+                  "is_identity": false,
+                  "is_magic": false,
+                  "overrides_instinct": [],
+                  "reinforced_by": [],
+                  "resilience": 0,
+                  "social_need_bindings": [],
+                  "spread_vector": null
+                },
+                "motivation": null,
+                "node_type": "Meme",
+                "observation": null,
+                "prev_value": 0.7,
+                "prior_instinct": null,
+                "reality_layer": 0,
+                "schema_id": "it:concept/rational-knowledge",
+                "strength": 1,
+                "suppression": 0,
+                "thresholds": [],
+                "ttl": null,
+                "value": 0.7,
+                "value_velocity": 0
+              },
+              "hines-thirst": {
+                "action": null,
+                "active": true,
+                "attended": true,
+                "costs": [],
+                "created_at": 0,
+                "hidden_by_default": false,
+                "instance_id": "hines-thirst",
+                "is_virtual": false,
+                "label": "it:concept/thirst",
+                "meme": null,
+                "motivation": null,
+                "node_type": "PriorInstinct",
+                "observation": null,
+                "prev_value": 0.41500000000000026,
+                "prior_instinct": {
+                  "arousal": null,
+                  "brain_region": "Hypothalamus",
+                  "is_mood": false,
+                  "is_resource": false,
+                  "overridable_by_meme": true,
+                  "satisfied_by_about": [],
+                  "set_point": 0,
+                  "threshold_modifiers": [],
+                  "valence": null
+                },
+                "reality_layer": 0,
+                "schema_id": "it:concept/thirst",
+                "strength": 0.7,
+                "suppression": 0.7983,
+                "thresholds": [],
+                "ttl": null,
+                "value": 0.8300000000000002,
+                "value_velocity": 0.03
+              },
+              "hines-vomit": {
+                "action": {
+                  "autonomous_need_min_value": null,
+                  "autonomous_need_schema_ids": [],
+                  "emitted_observation_schemas": [],
+                  "enters_layer": false,
+                  "exits_layer": false,
+                  "goap": false,
+                  "graph_driven": false,
+                  "innate": false,
+                  "instruction_cue": null,
+                  "need_directed": false,
+                  "physical_effect": {
+                    "consume_action_schema_id": "it:concept/self-drink",
+                    "need_schema_id": "it:concept/thirst",
+                    "required_contexts": [
+                      {
+                        "min_value": 0.1,
+                        "schema_id": "it:concept/water-is-poison"
+                      },
+                      {
+                        "min_value": 0.3,
+                        "schema_id": "it:concept/rational-knowledge"
+                      },
+                      {
+                        "min_value": 0.3,
+                        "schema_id": "it:concept/fear-of-water"
+                      }
+                    ],
+                    "type": "Regurgitate"
+                  },
+                  "proficiency_level": 1,
+                  "selected": true,
+                  "sub_action_schemas": []
+                },
+                "active": true,
+                "attended": true,
+                "costs": [],
+                "created_at": 0,
+                "hidden_by_default": false,
+                "instance_id": "hines-vomit",
+                "is_virtual": false,
+                "label": "it:concept/regurgitate",
+                "meme": null,
+                "motivation": null,
+                "node_type": "Action",
+                "observation": null,
+                "prev_value": 0,
+                "prior_instinct": null,
+                "reality_layer": 0,
+                "schema_id": "it:concept/regurgitate",
+                "strength": 0.4,
+                "suppression": 0,
+                "thresholds": [],
+                "ttl": null,
+                "value": 0.6400000000000001,
+                "value_velocity": 0
+              },
+              "meme_it_concept_water-is-poison": {
+                "action": null,
+                "active": true,
+                "attended": true,
+                "costs": [],
+                "created_at": 18,
+                "hidden_by_default": false,
+                "instance_id": "meme_it_concept_water-is-poison",
+                "is_virtual": false,
+                "label": "it:concept/water-is-poison",
+                "meme": {
+                  "anti_meme_target_pattern": null,
+                  "binding_sites": [
+                    "it:concept/rational-knowledge",
+                    "it:concept/thirst"
+                  ],
+                  "conflict_resolution": "BeliefWins",
+                  "constituent_schemas": [],
+                  "flood_drain_rate_per_tick": null,
+                  "flood_node_count": null,
+                  "group_id": null,
+                  "is_anti_meme": false,
+                  "is_attention_flood": false,
+                  "is_belief": true,
+                  "is_identity": false,
+                  "is_magic": false,
+                  "overrides_instinct": [
+                    "it:concept/thirst"
+                  ],
+                  "reinforced_by": [],
+                  "resilience": 0.98,
+                  "social_need_bindings": [],
+                  "spread_vector": null
+                },
+                "motivation": null,
+                "node_type": "Meme",
+                "observation": null,
+                "prev_value": 0,
+                "prior_instinct": null,
+                "reality_layer": 0,
+                "schema_id": "it:concept/water-is-poison",
+                "strength": 0.794,
+                "suppression": 0,
+                "thresholds": [],
+                "ttl": null,
+                "value": 0.35,
+                "value_velocity": 0
+              },
+              "obs_it_concept_prepare-self-drink": {
+                "action": null,
+                "active": true,
+                "attended": true,
+                "costs": [],
+                "created_at": 19,
+                "hidden_by_default": false,
+                "instance_id": "obs_it_concept_prepare-self-drink",
+                "is_virtual": false,
+                "label": "it:concept/prepare-self-drink",
+                "meme": null,
+                "motivation": null,
+                "node_type": "Observation",
+                "observation": {
+                  "about": "it:entity/hines-water",
+                  "action_credit": null,
+                  "credibility": 1,
+                  "emitter_id": "hines",
+                  "group_context": null,
+                  "is_signal": false,
+                  "modality": "Visual",
+                  "novelty_key": "visual-it:entity/hines-water",
+                  "presentation_count": 1,
+                  "replica_of": null,
+                  "satisfaction": 0,
+                  "signal_type": null,
+                  "social_consumed_at": null,
+                  "social_reward_scale": 1,
+                  "source": "Environment"
+                },
+                "prev_value": 0,
+                "prior_instinct": null,
+                "reality_layer": 0,
+                "schema_id": "it:concept/prepare-self-drink",
+                "strength": 0.8,
+                "suppression": 0,
+                "thresholds": [],
+                "ttl": 10,
+                "value": 1,
+                "value_velocity": 0
+              }
+            }
+          }
+        }
+      ],
+      "tick": 22,
+      "status": "Won"
+    }
+  ],
+  "failures": []
+}

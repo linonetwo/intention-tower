@@ -1,5 +1,5 @@
 use super::{
-    mind_graph::{ActionEpisode, ActionPhysicalOutcome, ActionStimulus},
+    mind_graph::{ActionEpisode, ActionPhysicalOutcome, ActionStimulus, MindGraph},
     world_state::WorldState,
 };
 use serde::{Deserialize, Serialize};
@@ -25,6 +25,8 @@ pub enum Stage {
     Initial,
     Informed,
     Changed,
+    /// A fresh informed decision can confirm the original answer.
+    Reconsidered,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -60,7 +62,7 @@ impl InformedChoice {
         let mut unique = HashSet::new();
         world.characters.contains_key(&self.emitter_id)
             && choice(&self.initial_action_schema_id).is_some()
-            && self.initial_action_schema_id != self.chosen_action_schema_id
+            && (self.stage == Stage::Reconsidered || self.initial_action_schema_id != self.chosen_action_schema_id)
             && self.character_id != self.emitter_id
             && !self.considerations.is_empty()
             && self.considerations.iter().all(|c| {
@@ -79,13 +81,18 @@ impl InformedChoice {
             })
     }
 
-    fn opportunity<'a>(&self, e: &'a ActionEpisode, schema: &str) -> Option<&'a ActionStimulus> {
+    fn opportunity<'a>(&self, graph: &MindGraph, e: &'a ActionEpisode, schema: &str) -> Option<&'a ActionStimulus> {
         // A neutral prompt is external, so the engine's "autonomous" flag
         // (reserved for uncued action) is not the evidence here. Choice is.
         if e.action_schema_id != schema
             || !matches!(e.physical_outcome, Some(ActionPhysicalOutcome::Choice))
         {
             return None;
+        }
+        if let Some(dest) = graph.nodes.get(&e.action_id).and_then(|n| n.action.as_ref()?.at_item.as_ref()) {
+            if !e.choice_arrival.as_ref().is_some_and(|r| r.item_id == dest.item_id && r.posture == dest.posture) {
+                return None;
+            }
         }
         e.stimulus.as_ref().filter(|s| {
             s.observation_schema_id == self.stimulus_schema_id
@@ -119,7 +126,7 @@ impl InformedChoice {
         };
         let graph = &c.mind_graph;
         let Some(baseline) = graph.action_episodes.iter().find(|e| {
-            self.opportunity(e, &self.initial_action_schema_id)
+            self.opportunity(graph, e, &self.initial_action_schema_id)
                 .is_some()
         }) else {
             return false;
@@ -128,7 +135,7 @@ impl InformedChoice {
             return true;
         }
         if graph.action_episodes.iter().any(|e| {
-            self.opportunity(e, &self.chosen_action_schema_id)
+            self.opportunity(graph, e, &self.chosen_action_schema_id)
                 .is_some_and(|cue| {
                     self.last_input_tick(&e.choice_inputs, baseline.executed_at)
                         .is_some_and(|last| last < cue.presented_at)

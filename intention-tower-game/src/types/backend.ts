@@ -139,7 +139,7 @@ export interface FailureRule {
 }
 
 export type LevelCondition =
-  | { type: 'informedChoice'; stage: 'initial' | 'informed' | 'changed'; characterId: string; stimulusSchemaId: string; emitterId: string; initialActionSchemaId: string; chosenActionSchemaId: string; considerations: { schemaId: string; emitterId: string }[] }
+  | { type: 'informedChoice'; stage: 'initial' | 'informed' | 'changed' | 'reconsidered'; characterId: string; stimulusSchemaId: string; emitterId: string; initialActionSchemaId: string; chosenActionSchemaId: string; considerations: { schemaId: string; emitterId: string }[] }
   | { type: 'marketDemand'; itemId: string; minBuyers: number }
   | { type: 'factoryProduction'; itemId: string; minUnits: number }
   | { type: 'marketProfit'; itemId: string; distinctBuyers: number; minProfit: number }
@@ -229,6 +229,8 @@ export interface MindGraph {
 }
 
 export interface ActionEpisode {
+  choice_arrival?: { item_id: string; x: number; y: number; posture: CharacterPosture } | null;
+  choice_cost?: { resource_schema_id: string; before: number; after: number } | null;
   choice_inputs?: ActionStimulus[];
   social_reward_expectation?: SocialRewardExpectation | null;
   stimulus?: ActionStimulus | null;
@@ -451,6 +453,7 @@ export interface ActionData {
   enters_layer?: boolean;
   exits_layer?: boolean;
   graph_driven?: boolean;
+  at_item?: { item_id: string; posture: CharacterPosture } | null;
   need_directed?: boolean;
   instruction_cue?: InstructionCue | null;
   physical_effect?: ActionPhysicalEffect | null;

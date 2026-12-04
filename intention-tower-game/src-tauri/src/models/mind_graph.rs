@@ -29,6 +29,12 @@ pub struct MindGraph {
 /// Durable evidence of one motor response, not of persistent selection.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ActionEpisode {
+    /// Real grounded position and pose at the moment the answer completed.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub choice_arrival: Option<ChoiceArrival>,
+    /// Actual debit to this actor, committed with the physical choice.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub choice_cost: Option<ChoiceCostReceipt>,
     /// Presented observations which actually contributed to a graph-driven choice.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub choice_inputs: Vec<ActionStimulus>,
@@ -55,6 +61,21 @@ pub struct ActionEpisode {
     #[serde(default)]
     pub reinforcement_dopamine_spent: f64,
     pub rewarded_at: Option<u64>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ChoiceCostReceipt {
+    pub resource_schema_id: String,
+    pub before: f64,
+    pub after: f64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ChoiceArrival {
+    pub item_id: String,
+    pub x: f64,
+    pub y: f64,
+    pub posture: super::scene::CharacterPosture,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -465,6 +486,10 @@ impl MindGraph {
     pub fn action_stimuli(&self, action_id: &str, tick: u64) -> Vec<ActionStimulus> {
         let graph_driven = self.nodes.get(action_id).and_then(|n| n.action.as_ref())
             .is_some_and(|a| a.graph_driven);
+        // Do not charge a choice for terms introduced after its question,
+        // even if that question has not yet expired.
+        let paid_inputs = self.nodes.get(action_id).filter(|n| !n.costs.is_empty())
+            .map(|_| self.choice_inputs(action_id, tick)).unwrap_or_default();
         let offered_item = self
             .nodes
             .get(action_id)
@@ -515,6 +540,9 @@ impl MindGraph {
                     return None;
                 }
                 let stimulus = ActionStimulus::from_node(node)?;
+                if paid_inputs.iter().any(|input| input != &stimulus && input.presented_at >= stimulus.presented_at) {
+                    return None;
+                }
                 // Successful decisions remain settled even if their action node
                 // is subsequently deleted or replaced by a cognitive edit.
                 if offered_item.is_some_and(|item| self.action_episodes.iter().any(|episode| {

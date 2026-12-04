@@ -54,11 +54,29 @@ export function acceptMotion(player: Playback, motion: SceneMotion | undefined, 
 }
 export function samplePlayback(player: Playback, now: number, reducedMotion = false): MotionFrame {
   const motion = player.motion;
-  const elapsed = now - player.startedAt;
-  const progress = motion ? Math.min(1, Math.max(0, elapsed / Math.max(1, player.duration))) : 1;
+  const elapsed = Math.max(0, now - player.startedAt);
+  let progress = motion ? Math.min(1, Math.max(0, elapsed / Math.max(1, player.duration))) : 1;
   let clip = motion && progress < 1 && !reducedMotion ? motion.clip : 'idle';
   const target = motion?.to ?? player.frame.position;
-  const positionProgress = motion && locomotion(motion.clip) ? progress : ease(elapsed / 100);
+  let positionProgress = motion && locomotion(motion.clip) ? progress : ease(elapsed / 100);
+  let courtSitting: number | undefined;
+  if (motion?.courtTravel && !reducedMotion) {
+    const rise = 180 * player.fromSitting;
+    const travelled = Math.min(1, Math.max(0, (elapsed - rise) / Math.max(1, player.duration)));
+    const settled = elapsed - rise - player.duration;
+    positionProgress = travelled;
+    if (elapsed < rise) {
+      clip = 'stand-up'; progress = Math.max(0, elapsed / rise); courtSitting = player.fromSitting * (1 - ease(progress));
+    } else if (travelled < 1) {
+      clip = 'walk'; progress = travelled; courtSitting = 0;
+    } else {
+      const sit = motion.toPosture === 'sitting' ? 300 : 0;
+      courtSitting = sit ? ease(settled / sit) : 0;
+      progress = Math.max(0, Math.min(1, (settled - sit) / 850));
+      if (settled < sit) { clip = 'sit-down'; progress = settled / sit; }
+      else clip = motion.courtTravel.arrival && progress < 1 ? motion.courtTravel.arrival : 'idle';
+    }
+  }
   let position = motion && !reducedMotion
     ? { x: player.from.x + (target.x - player.from.x) * positionProgress, y: player.from.y + (target.y - player.from.y) * positionProgress }
     : target;
@@ -80,10 +98,10 @@ export function samplePlayback(player: Playback, now: number, reducedMotion = fa
   }
   const distance = Math.hypot(position.x - player.frame.position.x, position.y - player.frame.position.y);
   player.phase += locomotion(clip) ? distance * Math.PI / 24 : Math.max(0, now - player.lastAt) / 1000 * Math.PI * 2;
-  const sitting = motion
+  const sitting = courtSitting ?? (motion
     ? reducedMotion || progress === 1 ? Number(motion.toPosture === 'sitting')
       : player.fromSitting + (Number(motion.toPosture === 'sitting') - player.fromSitting) * ease((now - player.postureStartedAt) / Math.max(1, player.postureDuration))
-    : player.frame.sitting;
+    : player.frame.sitting);
   let pose = sampleCharacterPose(clip, progress, player.phase, sitting, reducedMotion);
   if (connectorBlend < 1) pose = blendCharacterPose(sampleCharacterPose('walk', progress, player.phase, sitting), pose, connectorBlend);
   const blendDuration = locomotion(clip) ? 50 : 100;

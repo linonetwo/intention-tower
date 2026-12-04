@@ -1,7 +1,8 @@
 import type { CharacterPosture, WorldEvent, WorldState } from '../types/backend';
 import { campAnswer } from './campChoice';
+import { courtAnswer } from './courtChoice';
 
-export type MotionClip = 'idle' | 'walk' | 'sit-down' | 'stand-up' | 'stairs' | 'climb' | 'observe' | 'interact' | 'read' | 'game' | 'speak' | 'offer' | 'eat' | 'drink' | 'vomit' | 'work' | 'celebrate' | 'recoil' | 'hand-to-heart' | 'camp-decline';
+export type MotionClip = 'idle' | 'walk' | 'sit-down' | 'stand-up' | 'stairs' | 'climb' | 'observe' | 'interact' | 'read' | 'game' | 'speak' | 'offer' | 'eat' | 'drink' | 'vomit' | 'work' | 'celebrate' | 'recoil' | 'hand-to-heart' | 'camp-decline' | 'shade-rest';
 export interface MotionPoint { x: number; y: number }
 export interface SceneMotion {
   sequence: number;
@@ -10,6 +11,7 @@ export interface SceneMotion {
   durationMs: number;
   from: MotionPoint;
   via?: MotionPoint;
+  courtTravel?: { arrival?: 'hand-to-heart' | 'shade-rest' };
   to: MotionPoint;
   fromPosture: CharacterPosture;
   toPosture: CharacterPosture;
@@ -37,6 +39,8 @@ commands('interact', 'cast-game-meme erase-board-piece');
 commands('observe', 'resist-madness');
 commands('speak', 'ask-camp-choice discuss-uncertain-future');
 commands('read', 'read-delay-notice');
+commands('speak', 'ask-court-recess release-from-duty');
+commands('offer', 'offer-place-of-honour');
 commands('observe', 'reduce-resources restore-resources reinforce-protocol activate-mind-stamp seize-bonds approach-gosling go-to-wilderness');
 // move-away animates only its authoritative movement, never a second inferred action.
 const actionClips: Record<string, MotionClip> = {};
@@ -56,7 +60,7 @@ actions('recoil', 'give-up break-free suicide-attempt vomit refuse-water');
 actions('eat', 'eat eat-dry-food');
 actions('drink', 'drink');
 
-const durations: Partial<Record<MotionClip, number>> = { 'sit-down': 350, 'stand-up': 350, observe: 700, interact: 650, read: 1150, game: 950, speak: 800, offer: 800, eat: 900, drink: 900, vomit: 1400, work: 1000, celebrate: 650, recoil: 500, 'hand-to-heart': 1350, 'camp-decline': 1200 };
+const durations: Partial<Record<MotionClip, number>> = { 'sit-down': 350, 'stand-up': 350, observe: 700, interact: 650, read: 1150, game: 950, speak: 800, offer: 800, eat: 900, drink: 900, vomit: 1400, work: 1000, celebrate: 650, recoil: 500, 'hand-to-heart': 1350, 'camp-decline': 1200, 'shade-rest': 1250 };
 
 /** Pure presentation reduction: snapshots remain authoritative; only this response's events execute. */
 export function deriveSceneMotions(before: WorldState | null, after: WorldState, events: WorldEvent[], previous: Record<string, SceneMotion>, now: number, options: AcceptWorldOptions = {}): Record<string, SceneMotion> {
@@ -101,6 +105,10 @@ export function deriveSceneMotions(before: WorldState | null, after: WorldState,
       const node = after.characters[character_id]?.mind_graph.nodes[instance_id] ?? before.characters[character_id]?.mind_graph.nodes[instance_id];
       const episode = after.characters[character_id]?.mind_graph.action_episodes?.find(candidate => candidate.action_id === instance_id && candidate.executed_at === event.ActionExecuted.executed_at);
       const outcome = episode?.physical_outcome;
+      if (after.level_id === 'face-saving' && character_id === 'minister' && courtAnswer(episode)) {
+        emit(character_id, episode?.action_schema_id === 'it:concept/keep-ceremony' ? 'hand-to-heart' : 'shade-rest', 'king', 4);
+        continue;
+      }
       if (after.level_id === 'chen-sheng-uprising' && (node?.schema_id === 'it:concept/surrender' || node?.schema_id === 'it:concept/rebel')) {
         if (campAnswer(episode))
           emit(character_id, node.schema_id === 'it:concept/surrender' ? 'hand-to-heart' : 'camp-decline', 'chen-sheng', 4);
@@ -155,7 +163,12 @@ export function deriveSceneMotions(before: WorldState | null, after: WorldState,
         result[id].to = traversal.to;
         result[id].durationMs = Math.max(180, (Math.hypot(traversal.via.x - traversal.from.x, traversal.via.y - traversal.from.y) + Math.hypot(traversal.to.x - traversal.via.x, traversal.to.y - traversal.via.y)) * 4);
       }
-      else if (current.position.y === old.position.y) emit(id, 'walk', null, 5);
+      else if (current.position.y === old.position.y) {
+        const court = after.level_id === 'face-saving' && id === 'minister';
+        const answer = batchPriorities[id] === 4 ? result[id]?.clip : undefined;
+        emit(id, 'walk', null, 5);
+        if (court) result[id].courtTravel = { arrival: answer === 'hand-to-heart' || answer === 'shade-rest' ? answer : undefined };
+      }
       else delete result[id];
     } else if ((before.character_postures?.[id] ?? 'standing') !== (after.character_postures?.[id] ?? 'standing')) emit(id, after.character_postures?.[id] === 'sitting' ? 'sit-down' : 'stand-up', null, 4);
   }
