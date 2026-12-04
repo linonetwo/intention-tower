@@ -11,7 +11,7 @@ import { useTranslation } from 'react-i18next';
 import { useGameState } from '../../store/useGameState';
 import { allLevels } from '../../data/levels/allLevels';
 import { translateLabel } from '../../i18n';
-import { episodeFeedback, presentEvent } from '../hud/eventPresentation';
+import { episodeFeedback, presentEvent, waveObservationEnded } from '../hud/eventPresentation';
 import { WaveGestureOutcome } from './WaveGestureOutcome';
 
 /** Terminal level result. It deliberately cannot be dismissed into a frozen game. */
@@ -23,7 +23,7 @@ export const LevelOutcomeOverlay: React.FC = () => {
   const loadLevel = useGameState((state) => state.loadLevel);
   const reset = useGameState((state) => state.reset);
   const status = worldState?.progress.status ?? 'InProgress';
-  const observationEnded = currentLevelId === 'the-wave' && status === 'Lost' && worldState?.progress.outcome_label === 'level.the-wave.failure.observation-window-ended';
+  const observationEnded = status === 'Lost' && waveObservationEnded(currentLevelId, worldState?.progress.outcome_label);
   const receipts = !worldState || status === 'InProgress' ? [] : Object.values(worldState.characters).flatMap(character => {
     return (character.mind_graph.action_episodes ?? []).flatMap(episode => {
       if (episode.executed_at !== worldState.progress.completed_at_tick) return [];

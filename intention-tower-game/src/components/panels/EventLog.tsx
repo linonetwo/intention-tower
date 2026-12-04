@@ -8,7 +8,7 @@ import { useGameState } from '../../store/useGameState';
 import { t as translateLabel } from '../../i18n';
 import { eventType, eventPayload, type WorldEvent } from '../../types/backend';
 import type { WorldState } from '../../types/backend';
-import { objectName, presentEvent } from '../hud/eventPresentation';
+import { objectName, presentEvent, waveObservationEnded } from '../hud/eventPresentation';
 
 type EventCategory = 'all' | 'command' | 'node' | 'edge' | 'resource' | 'env';
 
@@ -90,6 +90,7 @@ function formatEvent(ev: WorldEvent, worldState: WorldState | null): { icon: str
     case 'LevelWon':
       return { icon: '🏆', text: String(data.level_id), color: '#8f7116' };
     case 'LevelLost':
+      if (waveObservationEnded(data.level_id, data.reason)) return presentEvent(ev, worldState);
       return { icon: '💀', text: `${String(data.level_id)}: ${String(data.reason)}`, color: '#ef5350' };
     case 'SoundEmitted':
       return { icon: '🔔', text: `🔊 ${String(data.about)} (${String(data.modality)})`, color: '#ffa726' };

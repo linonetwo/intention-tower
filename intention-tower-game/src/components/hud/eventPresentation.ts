@@ -69,6 +69,9 @@ export function episodeFeedback(episode: ActionEpisode, actorLabel: string, worl
   };
 }
 
+export const waveObservationEnded = (level: unknown, reason: unknown) =>
+  level === 'the-wave' && reason === 'level.the-wave.failure.observation-window-ended';
+
 export function presentEvent(event: WorldEvent, world: WorldState | null): { icon: string; text: string; color: string } {
   const type = eventType(event);
   const data = eventPayload(event);
@@ -79,6 +82,9 @@ export function presentEvent(event: WorldEvent, world: WorldState | null): { ico
   let text = i18n.t(`event.type.${type}`, { defaultValue: i18n.t('event.updated') });
   let color = '#9aaebd';
   switch (type) {
+    case 'LevelLost':
+      if (waveObservationEnded(data.level_id, data.reason)) return { icon: '◷', text: i18n.t('wave.observationComplete'), color: '#54707d' };
+      break;
     case 'GroupDismissed':
       return { icon: '◇', color: '#665639', text: i18n.t('wave.dismissed', { name, tick: data.dismissed_at }) };
     case 'GroupGestureKept':
