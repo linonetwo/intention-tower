@@ -321,6 +321,20 @@ describe('backend-driven game store', () => {
     expect(api.listCommands).toHaveBeenCalledWith('pavlov', 'dog');
     expect(gameStore.getState().availableCommands).toEqual([enter]);
   });
+  it('drops room-local commands when walking across a non-layered room boundary', async () => {
+    const initial = { ...world(), character_rooms: { pavlov: 'street' } };
+    api.loadLevel.mockResolvedValue(initial);
+    await gameStore.getState().loadLevel('pavlov');
+    gameStore.getState().setUiMode('micro');
+    api.listCommands.mockClear().mockResolvedValue([]);
+    api.moveCharacter.mockResolvedValue({ CharacterMoved: { character_id: 'pavlov', from_x: 0, from_y: 0, to_x: 28, to_y: 0 } });
+    api.snapshot.mockResolvedValueOnce(initial).mockResolvedValueOnce({ ...initial, character_rooms: { pavlov: 'quay' } });
+    await gameStore.getState().moveSelectedActor(28, 0);
+    expect(api.listCommands).not.toHaveBeenCalled();
+    await gameStore.getState().moveSelectedActor(28, 0);
+    expect(api.listCommands).toHaveBeenCalledOnce();
+    expect(gameStore.getState().availableCommands).toEqual([]);
+  });
   it('presents direct room perception immediately without replaying earlier memory history', async () => {
     const oldMemory: WorldEvent = { RoomMemoryChanged: { observer_id: 'pavlov', room_id: 'archive', variant_id: 'archive', kind: 'room_left', tick: 0 } };
     const initial = { ...world(), event_log: [oldMemory] };

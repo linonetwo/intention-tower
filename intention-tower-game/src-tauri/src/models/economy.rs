@@ -27,4 +27,21 @@ pub struct EconomyState {
     pub holdings: HashMap<String, HashMap<String, f64>>,
     pub assets: HashMap<String, EconomyAsset>,
     pub transactions: Vec<EconomyTransaction>,
+    #[serde(default)]
+    pub markets: HashMap<String, FactoryMarket>,
+}
+
+/// Per-product factory terms and the actual production expenditures. Sales
+/// are recorded solely in the ordinary trade ledger, never credited here.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct FactoryMarket {
+    pub factory_id: String,
+    pub desire_schema_id: String,
+    pub min_demanders: u32,
+    pub opening_cost: f64,
+    pub batch_cost: f64,
+    pub batch_size: u32,
+    pub opened: bool,
+    pub units_produced: u32,
+    pub costs_incurred: f64,
 }

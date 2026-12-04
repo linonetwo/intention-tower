@@ -528,6 +528,16 @@
       "outfitId": "student",
       "height": 150
     },
+    "it:entity/real-friend": {
+      "headId": "student-girl",
+      "outfitId": "teal",
+      "height": 150
+    },
+    "real-friend": {
+      "headId": "student-girl",
+      "outfitId": "teal",
+      "height": 150
+    },
     "it:entity/addict-teen": {
       "headId": "student-boy",
       "outfitId": "student",
@@ -649,13 +659,13 @@
       "height": 150
     },
     "it:entity/player-agent": {
-      "headId": "student-boy",
-      "outfitId": "teal",
+      "headId": "student-girl",
+      "outfitId": "student",
       "height": 150
     },
     "player-agent": {
-      "headId": "student-boy",
-      "outfitId": "teal",
+      "headId": "student-girl",
+      "outfitId": "student",
       "height": 150
     },
     "it:entity/ally-agent": {
@@ -669,12 +679,12 @@
       "height": 150
     },
     "it:entity/enemy-target": {
-      "headId": "student-boy",
+      "headId": "teacher",
       "outfitId": "teal",
       "height": 150
     },
     "enemy-target": {
-      "headId": "student-boy",
+      "headId": "teacher",
       "outfitId": "teal",
       "height": 150
     },
@@ -769,52 +779,52 @@
       "height": 150
     },
     "it:entity/citizen-1": {
-      "headId": "teacher",
-      "outfitId": "teal",
+      "headId": "student-boy",
+      "outfitId": "student",
       "height": 150
     },
     "citizen-1": {
-      "headId": "teacher",
-      "outfitId": "teal",
+      "headId": "student-boy",
+      "outfitId": "student",
       "height": 150
     },
     "it:entity/citizen-2": {
-      "headId": "teacher",
+      "headId": "student-girl",
       "outfitId": "teal",
       "height": 150
     },
     "citizen-2": {
-      "headId": "teacher",
+      "headId": "student-girl",
       "outfitId": "teal",
       "height": 150
     },
     "it:entity/citizen-3": {
       "headId": "teacher",
-      "outfitId": "teal",
+      "outfitId": "teacher",
       "height": 150
     },
     "citizen-3": {
       "headId": "teacher",
-      "outfitId": "teal",
+      "outfitId": "teacher",
       "height": 150
     },
     "it:entity/citizen-4": {
-      "headId": "teacher",
-      "outfitId": "teal",
+      "headId": "scientist",
+      "outfitId": "scientist",
       "height": 150
     },
     "citizen-4": {
-      "headId": "teacher",
-      "outfitId": "teal",
+      "headId": "scientist",
+      "outfitId": "scientist",
       "height": 150
     },
     "it:entity/citizen-5": {
-      "headId": "teacher",
+      "headId": "student-boy",
       "outfitId": "teal",
       "height": 150
     },
     "citizen-5": {
-      "headId": "teacher",
+      "headId": "student-boy",
       "outfitId": "teal",
       "height": 150
     },
@@ -956,6 +966,56 @@
     "minister": {
       "headId": "teacher",
       "outfitId": "teacher",
+      "height": 150
+    },
+    "riverside-1": {
+      "headId": "student-girl",
+      "outfitId": "student",
+      "height": 150
+    },
+    "it:entity/riverside-1": {
+      "headId": "student-girl",
+      "outfitId": "student",
+      "height": 150
+    },
+    "riverside-2": {
+      "headId": "teacher",
+      "outfitId": "teal",
+      "height": 150
+    },
+    "it:entity/riverside-2": {
+      "headId": "teacher",
+      "outfitId": "teal",
+      "height": 150
+    },
+    "riverside-3": {
+      "headId": "scientist",
+      "outfitId": "teacher",
+      "height": 150
+    },
+    "it:entity/riverside-3": {
+      "headId": "scientist",
+      "outfitId": "teacher",
+      "height": 150
+    },
+    "riverside-4": {
+      "headId": "student-boy",
+      "outfitId": "teacher",
+      "height": 150
+    },
+    "it:entity/riverside-4": {
+      "headId": "student-boy",
+      "outfitId": "teacher",
+      "height": 150
+    },
+    "riverside-5": {
+      "headId": "student-girl",
+      "outfitId": "scientist",
+      "height": 150
+    },
+    "it:entity/riverside-5": {
+      "headId": "student-girl",
+      "outfitId": "scientist",
       "height": 150
     }
   }

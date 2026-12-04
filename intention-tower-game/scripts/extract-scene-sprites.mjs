@@ -2,6 +2,7 @@
 /** Losslessly extract the generated 4×3 atlas. Never key out black pixels. */
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { applyCrowdIdentities } from './lib/crowd-identities.mjs';
 import { decodeRgbaPng, alphaBounds, cropRgba, encodeRgbaPng } from './lib/png-rgba.mjs';
 
 const pack = path.resolve(import.meta.dirname, '../public/mods/gpt-image-2-pack');
@@ -49,5 +50,6 @@ for (const [archetype, ids] of Object.entries(assignments)) {
 manifest.spriteArtDirection = 'Four-head-tall full-body anime side-scrolling characters; transparent generated RGBA atlas crops with intact feet.';
 manifest.spriteSourceFile = 'docs/art/source/gpt-image-2-pack/sprites/ensemble-source.png';
 manifest.version = Math.max(2, Number(manifest.version || 1));
+applyCrowdIdentities(manifest);
 await fs.writeFile(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
 console.log(`Mapped ${Object.keys(manifest.spritesByCharacter).length / 2} characters; hive PNG is independently generated.`);

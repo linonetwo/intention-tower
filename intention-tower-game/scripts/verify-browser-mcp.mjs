@@ -7,6 +7,7 @@ import { teenRealityRoute } from './teen-reality-route.mjs';
 import { triggerDuelRoute } from './trigger-duel-route.mjs';
 import { illusionAwakeningRoute } from './illusion-awakening-route.mjs';
 import { waveDismissalRoute, waveObservationEndRoute } from './wave-dismissal-route.mjs';
+import { crowdRoute } from './crowd-route.mjs';
 
 const endpoint = process.env.BROWSER_MCP_URL ?? 'http://127.0.0.1:9233/mcp';
 const output = resolve(process.env.EVIDENCE_DIR ?? 'verification-evidence');
@@ -16,6 +17,7 @@ const teenOnly = process.argv.includes('--teen-reality-choice');
 const triggerOnly = process.argv.includes('--trigger-narrative-duel');
 const illusionOnly = process.argv.includes('--illusion-awakening');
 const waveOnly = process.argv.includes('--wave-dismissal');
+const crowdOnly = process.argv.includes('--crowd-market');
 const waterOnly = process.argv.includes('--water-bread') || process.argv.includes('--hines-self-experiment');
 const language = process.env.UI_LANGUAGE ?? 'zh-CN';
 assert.ok(['zh-CN', 'en'].includes(language), 'Supported browser evidence language');
@@ -132,7 +134,7 @@ async function clickWorldX(x, fractionY) {
 async function advance(count) {
   const events = [];
   for (let i = 0; i < count; i++) {
-    if (!pavlovOnly && !waterOnly && !billiOnly && !teenOnly && !triggerOnly && !illusionOnly && !waveOnly) { events.push(...((await call('step_tick')).events ?? [])); continue; }
+    if (!pavlovOnly && !waterOnly && !billiOnly && !teenOnly && !triggerOnly && !illusionOnly && !waveOnly && !crowdOnly) { events.push(...((await call('step_tick')).events ?? [])); continue; }
     const before = await call('snapshot');
     if (before.progress.status === 'Won') break;
     await call('click', { selector: '[data-testid="step-tick"]' });
@@ -194,6 +196,103 @@ try {
   await evaluate(`localStorage.setItem('it-language', ${JSON.stringify(language)})`);
   await call('open_main_menu');
   await waitReady();
+  if (crowdOnly) {
+    const clicks = [], views = [];
+    report.crowdMarket = { clicks, views, bundle: await evaluate(`new URL(document.querySelector('script[type="module"]').src).pathname`) };
+    const click = testId => call('click', { selector: `[data-testid="${testId}"]` });
+    await click('level-card-crowd'); await waitScene();
+    await click('experiment-menu-open');
+    if (await evaluate(`document.querySelector('[data-testid="auto-step-command"]').className.includes('contained')`)) await click('auto-step-command');
+    await closeNotebook();
+    const seller = 'player-capitalist';
+    const reach = async testId => {
+      const target = await evaluate(`(()=>{const el=document.querySelector('[data-testid="${testId}"]');el.scrollIntoView({block:'nearest'});const r=el.getBoundingClientRect();
+        return {testId:el.dataset.testid,viewport:innerWidth,rect:r.toJSON(),enabled:!el.disabled,
+          visible:r.left>=-1&&r.right<=innerWidth+1&&r.top>=0&&r.bottom<=innerHeight+1,hit:el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))}})()`);
+      assert.ok(target.hit && target.enabled && target.visible, `${testId}: enabled, on screen, and unobscured`);
+      if (target.viewport === 390) assert.ok(target.rect.width >= 44 && target.rect.height >= 44, `${testId}: 44px touch target`);
+      clicks.push(target);
+    };
+    const scene = async (name, world) => {
+      await settle(name);
+      const view = await evaluate(`(async()=>{const stage=document.querySelector('[data-testid="scene-viewport"]'),floor=document.querySelector('[data-testid="scene-ground"]').getBoundingClientRect().top;
+        const manifest=await fetch('/mods/gpt-image-2-pack/manifest.json').then(r=>r.json()),w=window.__INTENTION_TEST__.state();
+        const rooms=[...stage.querySelectorAll('img[data-room-id]')].map(img=>{const id=img.dataset.roomId,r=img.getBoundingClientRect(),key=w.scene.rooms.find(room=>room.id===id).background_key,meta=manifest.backgroundsMetadata[key];return {id,asset:new URL(img.currentSrc).pathname,expected:manifest.backgrounds[key],width:img.naturalWidth,height:img.naturalHeight,paintedFloor:r.top+meta.floorY*r.width/meta.width}});
+        const actors=[...stage.querySelectorAll('button[data-world-x]')].map(el=>{const img=el.querySelector('[data-rig-part="head"]'),rig=el.querySelector('[data-rig]'),r=el.getBoundingClientRect(),parts=[...el.querySelectorAll('[data-rig-part]')];return {id:el.dataset.testid.slice('scene-character-'.length),feet:r.bottom,worldY:Number(el.dataset.worldY),head:img&&new URL(img.currentSrc).pathname,outfit:rig?.dataset.outfit,decodedParts:parts.filter(p=>p.complete&&p.naturalWidth>0&&p.naturalHeight>0).length}});
+        return {name:${JSON.stringify(name)},width:innerWidth,height:innerHeight,room:w.character_rooms['player-capitalist'],floor,rooms,actors,overflow:document.documentElement.scrollWidth>innerWidth+1}})()`);
+      assert.equal(view.overflow, false); assert.equal(view.actors.length, Object.keys(world.characters).length);
+      assert.deepEqual(view.rooms.map(r => r.id).sort(), ['market-street','riverside']);
+      assert.equal(new Set(view.rooms.map(r => r.asset)).size, 2);
+      for (const room of view.rooms) {
+        assert.equal(room.asset, room.expected); assert.ok(room.width > 0 && room.height > 0);
+        assert.ok(Math.abs(room.paintedFloor - view.floor) < 1, `${room.id}: painted ground lines up with player feet`);
+      }
+      for (const actor of view.actors) {
+        assert.equal(actor.decodedParts, 10, `${actor.id}: all paper doll parts decoded`);
+        assert.equal(actor.worldY, 300); assert.ok(Math.abs(actor.feet - view.floor) < 1);
+      }
+      assert.equal(new Set(view.actors.filter(a => a.id !== seller).map(a => `${a.head}:${a.outfit}`)).size, 10);
+      views.push(view); return view;
+    };
+    const ledger = async (name, world, terminal = false) => {
+      const selector = terminal ? '[role="dialog"] [data-testid="bakery-book"]' : '[data-testid="bakery-street-note"]';
+      const shown = await evaluate(`(async()=>{const el=document.querySelector(${JSON.stringify(selector)}),img=el.querySelector('img');await img.decode();
+        const rows=[...el.querySelectorAll('[data-testid="bakery-sale"]')].map(row=>({text:row.innerText,rect:row.getBoundingClientRect().toJSON()}));
+        return {name:${JSON.stringify(name)},text:el.innerText,roll:{path:new URL(img.currentSrc).pathname,width:img.naturalWidth,height:img.naturalHeight},rows,width:innerWidth,height:innerHeight}})()`);
+      const { product } = world.economy.assets, { costs_incurred: cost } = world.economy.markets.product;
+      const income = world.economy.transactions.reduce((sum, row) => sum + row.total_price, 0);
+      const cn = language === 'zh-CN';
+      assert.ok(shown.text.includes(cn ? `想买 ${product.demand} 人 · 库存 ${product.supply} 个 · 已售 ${world.economy.transactions.length} 个`
+        : `Want a roll: ${product.demand} · In stock: ${product.supply} · Sold: ${world.economy.transactions.length}`));
+      assert.ok(shown.text.includes(cn ? `收入 ${income} − 支出 ${cost} = 净利 ${income-cost}` : `Sales ¢${income} − costs ¢${cost} = net ¢${income-cost}`));
+      assert.ok(shown.roll.width > 0 && shown.roll.height > 0);
+      if (terminal) {
+        const labels = JSON.parse(await readFile(resolve(`assets/i18n/${cn ? 'zh-cn' : 'en'}.json`), 'utf8'));
+        assert.equal(shown.rows.length, 5);
+        for (const row of world.economy.transactions) {
+          const buyer = labels[world.characters[row.buyer_id].label];
+          const receipt = shown.rows.find(r => r.text.includes(buyer));
+          assert.ok(receipt?.text.includes(cn ? `第 ${row.tick} 刻` : `T${row.tick}`));
+          assert.ok(receipt.text.includes(cn ? '自己决定买 1 个，付了 8 币' : 'chose to buy 1 for ¢8'));
+          assert.ok(receipt.rect.left >= 0 && receipt.rect.right <= shown.width && receipt.rect.top >= 0 && receipt.rect.bottom <= shown.height);
+        }
+      }
+      views.push(shown);
+    };
+    const journey = await crowdRoute({
+      snapshot: () => call('snapshot'),
+      execute: async command => { await reach(`command-${command}`); await clickCommand(command); },
+      step: async () => { await reach('step-tick'); await advance(1); },
+      record: async (name, world) => {
+        await ledger(name, world, name === 'sold-out');
+        if (name === 'opening') assert.equal(await evaluate(`!!document.querySelector('[data-testid="bakery-poster"]')`), false);
+        if (name === 'advertised') {
+          const poster = await evaluate(`(async()=>{const img=document.querySelector('[data-testid="bakery-poster"]');await img.decode();const r=img.getBoundingClientRect();return {asset:new URL(img.currentSrc).pathname,w:img.naturalWidth,h:img.naturalHeight,rect:r.toJSON(),visible:r.left>=0&&r.right<=innerWidth&&r.top>=60&&r.bottom<=innerHeight}})()`);
+          assert.ok(poster.w > 0 && poster.h > 0 && poster.visible); views.push({ name: 'posted-bread', poster });
+          await scene(name, world); await shot('desktop-latent-demand');
+          await reach('scene-portal-river-crossing'); await click('scene-portal-river-crossing');
+          await waitPosition(seller, 828, 300);
+          const riverside = await call('snapshot');
+          assert.equal(riverside.character_rooms[seller], 'riverside');
+          assert.equal(await evaluate(`!!document.querySelector('[data-testid="command-build-factory"]')`), false);
+          assert.equal(await evaluate(`!!document.querySelector('[data-testid="bakery-poster"]')`), false);
+          await scene('riverside', riverside); await shot('desktop-riverside');
+          await reach('scene-portal-river-crossing'); await click('scene-portal-river-crossing');
+          await waitPosition(seller, 772, 300);
+          assert.equal((await call('snapshot')).character_rooms[seller], 'market-street');
+          await clickWorldX(525, .22); await waitPosition(seller, 525, 300, 1);
+          await call('set_viewport', { width: 390, height: 844 }); await settle('narrow-market');
+        }
+        if (name === 'batch') { await scene(name, world); await shot('narrow-unsold-batch'); }
+        if (name === 'sold-out') {
+          await shot('narrow-paid-receipts');
+          await call('set_viewport', { width: 1440, height: 900 }); await settle('desktop-paid-receipts');
+          await ledger('desktop-sold-out', world, true); await shot('desktop-paid-receipts');
+        }
+      },
+    });
+    Object.assign(report.crowdMarket, journey);
+  }
   if (waveOnly) {
     const click = testId => call('click', { selector: `[data-testid="${testId}"]` });
     await click('level-card-the-wave'); await waitScene();
@@ -620,7 +719,7 @@ try {
     const vomitMotion = report.hinesSelfExperiment.motion.findIndex(sample => sample.clip === 'vomit');
     assert.ok(drinkMotion >= 0 && vomitMotion > drinkMotion, 'Real Hines DOM presents drinking before vomiting');
   }
-  if (!waterOnly && !billiOnly && !teenOnly && !triggerOnly && !illusionOnly && !waveOnly) {
+  if (!waterOnly && !billiOnly && !teenOnly && !triggerOnly && !illusionOnly && !waveOnly && !crowdOnly) {
   try {
   // At least one run enters the level through the actual visible menu card.
   await call('click', { selector: '[data-testid="level-card-pavlov"]' });

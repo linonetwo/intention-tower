@@ -1,6 +1,5 @@
 use super::System;
 use crate::models::commands::CommandEffect;
-use crate::models::economy::EconomyTransaction;
 use crate::models::events::WorldEvent;
 use crate::models::mind_node::*;
 use crate::models::world_state::WorldState;
@@ -208,6 +207,25 @@ pub(crate) fn apply_effect(
     let event_count = state.pending_events.len();
     let mut outcome = EffectOutcome::NoOp;
     match effect {
+        CommandEffect::AdvertiseProduct { item_id, meme } => {
+            if let Err(reason) = super::economy::market_command_check(state, &cmd.actor_id, effect) {
+                return EffectOutcome::Rejected(reason);
+            }
+            let schema = state.economy.markets[item_id].desire_schema_id.clone();
+            for id in super::economy::audience(state, item_id) {
+                match apply_effect(state, cmd, &CommandEffect::InjectMeme {
+                    target_character_id: Some(id), meme_schema_id: schema.clone(), meme: meme.clone(),
+                }) {
+                    EffectOutcome::Applied => outcome = EffectOutcome::Applied,
+                    other => return other,
+                }
+            }
+        }
+        CommandEffect::OpenFactory { .. } | CommandEffect::ProduceBatch { .. } => {
+            return match super::economy::operate(state, &cmd.actor_id, effect) {
+                Ok(()) => EffectOutcome::Applied, Err(reason) => EffectOutcome::Rejected(reason),
+            };
+        }
         CommandEffect::DismissGroup { group_id } => {
             if state.dismissed_groups.contains_key(group_id) {
                 return EffectOutcome::Rejected("group_already_dismissed");
@@ -862,81 +880,13 @@ pub(crate) fn apply_effect(
             if !state.same_room(&cmd.actor_id, &buyer) || !state.same_room(&cmd.actor_id, &seller) {
                 return EffectOutcome::Rejected("recipient_in_different_room");
             }
-            let asset = state.economy.assets.get(item_id).cloned();
-            let total_price = asset
-                .as_ref()
-                .map_or(0.0, |asset| asset.unit_price * quantity.max(0.0));
-            let buyer_balance = state
-                .economy
-                .accounts
-                .get(&buyer)
-                .copied()
-                .unwrap_or_default();
-            let rejection = match asset.as_ref() {
-                None => Some("asset_not_found"),
-                Some(_) if buyer == seller => Some("self_trade"),
-                Some(_) if !quantity.is_finite() || *quantity <= 0.0 => Some("invalid_quantity"),
-                Some(asset)
-                    if !asset.unit_price.is_finite()
-                        || asset.unit_price < 0.0
-                        || !asset.supply.is_finite()
-                        || !total_price.is_finite()
-                        || !buyer_balance.is_finite() =>
-                {
-                    Some("invalid_trade_value")
-                }
-                Some(asset) if asset.owner_id.as_deref() != Some(seller.as_str()) => {
-                    Some("seller_does_not_own_asset")
-                }
-                Some(asset) if asset.supply < *quantity => Some("insufficient_supply"),
-                Some(_) if buyer_balance < total_price => Some("insufficient_funds"),
-                _ => None,
-            };
-
-            if let Some(reason) = rejection {
-                return EffectOutcome::Rejected(reason);
-            } else {
-                outcome = EffectOutcome::Applied;
-                if let Some(asset) = state.economy.assets.get_mut(item_id) {
-                    asset.supply -= *quantity;
-                }
-                *state.economy.accounts.entry(buyer.clone()).or_default() -= total_price;
-                *state.economy.accounts.entry(seller.clone()).or_default() += total_price;
-                *state
-                    .economy
-                    .holdings
-                    .entry(buyer.clone())
-                    .or_default()
-                    .entry(item_id.clone())
-                    .or_default() += *quantity;
-                if let Some(holding) = state
-                    .economy
-                    .holdings
-                    .entry(seller.clone())
-                    .or_default()
-                    .get_mut(item_id)
-                {
-                    *holding = (*holding - *quantity).max(0.0);
-                }
-                state.economy.transactions.push(EconomyTransaction {
-                    tick: state.tick,
-                    item_id: item_id.clone(),
-                    seller_id: seller.clone(),
-                    buyer_id: buyer.clone(),
-                    quantity: *quantity,
-                    total_price,
-                });
-                if state.economy.transactions.len() > 500 {
-                    state.economy.transactions.remove(0);
-                }
-                state.pending_events.push(WorldEvent::AssetTraded {
-                    item_id: item_id.clone(),
-                    seller_id: seller,
-                    buyer_id: buyer,
-                    quantity: *quantity,
-                    total_price,
-                });
+            if state.economy.markets.contains_key(item_id) {
+                return EffectOutcome::Rejected("requires_autonomous_purchase");
             }
+            return match super::economy::settle(state, item_id, &buyer, &seller, *quantity) {
+                Ok(_) => EffectOutcome::Applied,
+                Err(reason) => EffectOutcome::Rejected(reason),
+            };
         }
         // Effects that are just world-level events
         CommandEffect::EmitWorldEvent { event } => {

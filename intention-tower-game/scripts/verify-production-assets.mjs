@@ -2,6 +2,7 @@
 import { createHash } from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { crowdIdentities } from './lib/crowd-identities.mjs';
 import { decodeRgbaPng, alphaBounds } from './lib/png-rgba.mjs';
 
 const projectRoot = path.resolve(import.meta.dirname, '..');
@@ -109,7 +110,7 @@ for (const item of uniquePortraitItems) {
   const shortId = item.charId?.includes('/') ? item.charId.split('/').at(-1) : item.charId;
   assert(typeof url === 'string', `missing portrait mapping for ${item.charId}`);
   assert(!shortId || manifest.portraitsByCharacter?.[shortId] === url, `short portrait alias does not match for ${item.charId}`);
-  if (typeof url === 'string') await verifyPng(url, 1254, 1254, `portrait ${item.charId}`);
+  if (typeof url === 'string') await verifyPng(crowdIdentities[shortId] ? item.output : url, 1254, 1254, `portrait ${item.charId}`);
 }
 
 const spriteUrls = new Set();
@@ -134,7 +135,7 @@ for (const item of uniquePortraitItems) {
     }
   }
 }
-assert(Object.keys(manifest.spritesByCharacter ?? {}).filter(id => id.startsWith('it:entity/')).length === 55, 'expected exactly 55 canonical full-body sprite mappings');
+assert(Object.keys(manifest.spritesByCharacter ?? {}).filter(id => id.startsWith('it:entity/')).length === 60, 'expected 55 original plus five riverside canonical full-body sprite mappings');
 // Additional level actors reuse an explicit existing formal sprite, never
 // inflate the canonical asset count or bypass the full-body contract.
 const canonicalSpriteIds = new Set(uniquePortraitItems.map(item => item.charId));
@@ -167,6 +168,16 @@ for (const url of spriteUrls) {
 // never a whole-body idle PNG masquerading as one of the skeleton textures.
 try {
   const doll = manifest.paperDoll;
+  assert(manifest.backgrounds.crowd_riverside === manifest.backgrounds['postmodern-vagrant'] && manifest.backgrounds.crowd_riverside !== manifest.backgrounds.crowd, 'riverside must use distinct official outdoor street art');
+  assert(JSON.stringify(manifest.backgroundsMetadata.crowd_riverside) === JSON.stringify(manifest.backgroundsMetadata['postmodern-vagrant']), 'riverside reused floor geometry differs');
+  assert(new Set(Object.values(crowdIdentities).map(pair => pair.join('/'))).size === 10, 'residents must have ten distinct head/outfit combinations');
+  for (const [id, [head, outfit]] of Object.entries(crowdIdentities)) for (const alias of [id, `it:entity/${id}`]) {
+    assert(doll.characters[alias]?.headId === head && doll.characters[alias]?.outfitId === outfit, `resident identity differs: ${alias}`);
+    assert(manifest.portraitsByCharacter[alias] === doll.heads[head], `resident portrait must match actual head: ${alias}`);
+    const sprite = manifest.spritesByCharacter[alias];
+    assert(sprite?.src && sprite.groundAnchor === .97, `resident lacks grounded fallback: ${alias}`);
+    if (sprite?.src) await fs.access(path.join(projectRoot, 'public', sprite.src));
+  }
   assert(doll?.version === 1, 'missing version-one articulated paper-doll pack');
   const provenance = JSON.parse(await fs.readFile(path.join(packRoot, 'paper-doll/provenance.json'), 'utf8'));
   assert(provenance.model === 'gpt-image-2' && provenance.generator === 'proxy-imagegen', 'paper-doll source has incorrect generator provenance');
@@ -342,5 +353,5 @@ if (errors.length > 0) {
   process.stderr.write(`Production asset verification failed:\n- ${errors.join('\n- ')}\n`);
   process.exitCode = 1;
 } else {
-  process.stdout.write(`Production assets verified: bundled variable Noto Sans SC with OFL license, ${levelIds.length} backgrounds, ${uniquePortraitItems.length} portraits, 55 mapped characters / ${spriteUrls.size} transparent full-body sprites, ${fileRecords.length} unique legacy PNG files.\n`);
+  process.stdout.write(`Production assets verified: bundled variable Noto Sans SC with OFL license, ${levelIds.length} backgrounds, ${uniquePortraitItems.length} legacy portraits, 60 mapped characters / ${spriteUrls.size} transparent full-body sprites, ten distinct resident rigs with matching head portraits, ${fileRecords.length} unique legacy PNG files.\n`);
 }

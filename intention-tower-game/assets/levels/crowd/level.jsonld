@@ -5,12 +5,24 @@
   "label": "level.crowd.name",
   "comment": "level.crowd.description",
   "initialMode": "observe",
+  "marketProducts": [
+    {
+      "itemId": "product", "factoryId": "factory",
+      "desireSchemaId": "it:concept/desire-for-product", "minDemanders": 3,
+      "openingCost": 8, "batchCost": 10, "batchSize": 5
+    }
+  ],
+  "openingBalances": {
+    "player-capitalist": 18,
+    "citizen-1": 8, "citizen-2": 9, "citizen-3": 10, "citizen-4": 12, "citizen-5": 14,
+    "riverside-1": 10, "riverside-2": 11, "riverside-3": 12, "riverside-4": 13, "riverside-5": 15
+  },
   "characters": [
     {
       "@id": "it:entity/player-capitalist",
       "@type": "schema:Person",
       "label": "level.crowd.character.player-capitalist.label",
-      "position": { "x": 300, "y": 100 },
+      "position": { "x": 65, "y": 300 },
       "fallbackChar": "$",
       "mindGraphRef": "it:level/crowd/capitalist-mind"
     },
@@ -19,39 +31,79 @@
       "@type": "schema:Person",
       "label": "level.crowd.character.citizen-1.label",
       "position": { "x": 200, "y": 300 },
-      "fallbackChar": "c",
+      "fallbackChar": "1",
       "mindGraphRef": "it:level/crowd/citizen-mind"
     },
     {
       "@id": "it:entity/citizen-2",
       "@type": "schema:Person",
       "label": "level.crowd.character.citizen-2.label",
-      "position": { "x": 300, "y": 300 },
-      "fallbackChar": "c",
+      "position": { "x": 330, "y": 300 },
+      "fallbackChar": "2",
       "mindGraphRef": "it:level/crowd/citizen-mind"
     },
     {
       "@id": "it:entity/citizen-3",
       "@type": "schema:Person",
       "label": "level.crowd.character.citizen-3.label",
-      "position": { "x": 400, "y": 300 },
-      "fallbackChar": "c",
+      "position": { "x": 460, "y": 300 },
+      "fallbackChar": "3",
       "mindGraphRef": "it:level/crowd/citizen-mind"
     },
     {
       "@id": "it:entity/citizen-4",
       "@type": "schema:Person",
       "label": "level.crowd.character.citizen-4.label",
-      "position": { "x": 250, "y": 400 },
-      "fallbackChar": "c",
+      "position": { "x": 590, "y": 300 },
+      "fallbackChar": "4",
       "mindGraphRef": "it:level/crowd/citizen-mind"
     },
     {
       "@id": "it:entity/citizen-5",
       "@type": "schema:Person",
       "label": "level.crowd.character.citizen-5.label",
-      "position": { "x": 350, "y": 400 },
-      "fallbackChar": "c",
+      "position": { "x": 725, "y": 300 },
+      "fallbackChar": "5",
+      "mindGraphRef": "it:level/crowd/citizen-mind"
+    },
+    {
+      "@id": "it:entity/riverside-1",
+      "@type": "schema:Person",
+      "label": "level.crowd.character.riverside-1.label",
+      "position": { "x": 880, "y": 300 },
+      "fallbackChar": "A",
+      "mindGraphRef": "it:level/crowd/citizen-mind"
+    },
+    {
+      "@id": "it:entity/riverside-2",
+      "@type": "schema:Person",
+      "label": "level.crowd.character.riverside-2.label",
+      "position": { "x": 1035, "y": 300 },
+      "fallbackChar": "B",
+      "mindGraphRef": "it:level/crowd/citizen-mind"
+    },
+    {
+      "@id": "it:entity/riverside-3",
+      "@type": "schema:Person",
+      "label": "level.crowd.character.riverside-3.label",
+      "position": { "x": 1190, "y": 300 },
+      "fallbackChar": "C",
+      "mindGraphRef": "it:level/crowd/citizen-mind"
+    },
+    {
+      "@id": "it:entity/riverside-4",
+      "@type": "schema:Person",
+      "label": "level.crowd.character.riverside-4.label",
+      "position": { "x": 1345, "y": 300 },
+      "fallbackChar": "D",
+      "mindGraphRef": "it:level/crowd/citizen-mind"
+    },
+    {
+      "@id": "it:entity/riverside-5",
+      "@type": "schema:Person",
+      "label": "level.crowd.character.riverside-5.label",
+      "position": { "x": 1500, "y": 300 },
+      "fallbackChar": "E",
       "mindGraphRef": "it:level/crowd/citizen-mind"
     }
   ],
@@ -60,33 +112,25 @@
       "@id": "it:entity/billboard",
       "@type": "schema:Product",
       "label": "level.crowd.item.billboard.label",
-      "position": { "x": 100, "y": 100 },
+      "position": { "x": 135, "y": 272 },
       "fallbackChar": "B"
     },
     {
       "@id": "it:entity/factory",
       "@type": "schema:Place",
       "label": "level.crowd.item.factory.label",
-      "position": { "x": 500, "y": 200 },
+      "position": { "x": 525, "y": 272 },
       "fallbackChar": "F"
     },
     {
       "@id": "it:entity/product",
       "@type": "schema:Product",
       "label": "level.crowd.item.product.label",
-      "position": { "x": 500, "y": 400 },
+      "position": { "x": 655, "y": 272 },
       "ownerId": "it:entity/player-capitalist",
-      "quantity": 100,
+      "quantity": 0,
       "unitPrice": 8,
       "fallbackChar": "P"
-    },
-    {
-      "@id": "it:entity/meme-workbench",
-      "@type": "schema:Product",
-      "label": "level.crowd.item.meme-workbench.label",
-      "it:abstractType": "it:entity-type/meme-workbench",
-      "position": { "x": 100, "y": 400 },
-      "fallbackChar": "M"
     }
   ],
   "objectives": [
@@ -95,12 +139,9 @@
     "level.crowd.objective.2"
   ],
   "objectiveRules": [
-    { "objectiveId": "advertise-to-crowd", "label": "level.crowd.objective.0", "condition": { "type": "commandUsed", "commandId": "place-billboard", "minCount": 5, "distinctTargets": 5 } },
-    { "objectiveId": "craft-infectious-meme", "label": "level.crowd.objective.1", "condition": { "type": "commandUsed", "commandId": "craft-ad-meme", "minCount": 1 } },
-    { "objectiveId": "convert-crowd", "label": "level.crowd.objective.2", "condition": { "type": "all", "conditions": [
-      { "type": "commandUsed", "commandId": "set-price", "minCount": 5, "distinctTargets": 5 },
-      { "type": "assetTransactions", "itemId": "product", "minCount": 5, "distinctBuyers": 5 }
-    ] } }
+    { "objectiveId": "local-demand", "label": "level.crowd.objective.0", "condition": { "type": "marketDemand", "itemId": "product", "minBuyers": 3 } },
+    { "objectiveId": "first-batch", "label": "level.crowd.objective.1", "condition": { "type": "factoryProduction", "itemId": "product", "minUnits": 5 } },
+    { "objectiveId": "profitable-sales", "label": "level.crowd.objective.2", "condition": { "type": "marketProfit", "itemId": "product", "distinctBuyers": 5, "minProfit": 22 } }
   ],
   "defaultActorId": "player-capitalist",
   "defaultTargetId": "citizen-1"

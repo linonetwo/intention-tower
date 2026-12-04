@@ -29,18 +29,18 @@
     "student-worker": "/mods/gpt-image-2-pack/portraits/it-entity-student-worker.png",
     "it:entity/magic-merchant": "/mods/gpt-image-2-pack/portraits/it-entity-magic-merchant.png",
     "magic-merchant": "/mods/gpt-image-2-pack/portraits/it-entity-magic-merchant.png",
-    "it:entity/citizen-1": "/mods/gpt-image-2-pack/portraits/it-entity-citizen-1.png",
-    "citizen-1": "/mods/gpt-image-2-pack/portraits/it-entity-citizen-1.png",
-    "it:entity/citizen-2": "/mods/gpt-image-2-pack/portraits/it-entity-citizen-2.png",
-    "citizen-2": "/mods/gpt-image-2-pack/portraits/it-entity-citizen-2.png",
-    "it:entity/citizen-3": "/mods/gpt-image-2-pack/portraits/it-entity-citizen-3.png",
-    "citizen-3": "/mods/gpt-image-2-pack/portraits/it-entity-citizen-3.png",
+    "it:entity/citizen-1": "/mods/gpt-image-2-pack/paper-doll/student-boy.png",
+    "citizen-1": "/mods/gpt-image-2-pack/paper-doll/student-boy.png",
+    "it:entity/citizen-2": "/mods/gpt-image-2-pack/paper-doll/student-girl.png",
+    "citizen-2": "/mods/gpt-image-2-pack/paper-doll/student-girl.png",
+    "it:entity/citizen-3": "/mods/gpt-image-2-pack/paper-doll/teacher.png",
+    "citizen-3": "/mods/gpt-image-2-pack/paper-doll/teacher.png",
     "it:entity/player-capitalist": "/mods/gpt-image-2-pack/portraits/it-entity-player-capitalist.png",
     "player-capitalist": "/mods/gpt-image-2-pack/portraits/it-entity-player-capitalist.png",
-    "it:entity/citizen-4": "/mods/gpt-image-2-pack/portraits/it-entity-citizen-4.png",
-    "citizen-4": "/mods/gpt-image-2-pack/portraits/it-entity-citizen-4.png",
-    "it:entity/citizen-5": "/mods/gpt-image-2-pack/portraits/it-entity-citizen-5.png",
-    "citizen-5": "/mods/gpt-image-2-pack/portraits/it-entity-citizen-5.png",
+    "it:entity/citizen-4": "/mods/gpt-image-2-pack/paper-doll/scientist.png",
+    "citizen-4": "/mods/gpt-image-2-pack/paper-doll/scientist.png",
+    "it:entity/citizen-5": "/mods/gpt-image-2-pack/paper-doll/student-boy.png",
+    "citizen-5": "/mods/gpt-image-2-pack/paper-doll/student-boy.png",
     "it:entity/investigator": "/mods/gpt-image-2-pack/portraits/it-entity-investigator.png",
     "investigator": "/mods/gpt-image-2-pack/portraits/it-entity-investigator.png",
     "it:entity/victim": "/mods/gpt-image-2-pack/portraits/it-entity-victim.png",
@@ -120,7 +120,17 @@
     "it:entity/hines": "/mods/gpt-image-2-pack/portraits/it-entity-hines.png",
     "hines": "/mods/gpt-image-2-pack/portraits/it-entity-hines.png",
     "it:entity/subject": "/mods/gpt-image-2-pack/portraits/it-entity-subject.png",
-    "subject": "/mods/gpt-image-2-pack/portraits/it-entity-subject.png"
+    "subject": "/mods/gpt-image-2-pack/portraits/it-entity-subject.png",
+    "riverside-1": "/mods/gpt-image-2-pack/paper-doll/student-girl.png",
+    "it:entity/riverside-1": "/mods/gpt-image-2-pack/paper-doll/student-girl.png",
+    "riverside-2": "/mods/gpt-image-2-pack/paper-doll/teacher.png",
+    "it:entity/riverside-2": "/mods/gpt-image-2-pack/paper-doll/teacher.png",
+    "riverside-3": "/mods/gpt-image-2-pack/paper-doll/scientist.png",
+    "it:entity/riverside-3": "/mods/gpt-image-2-pack/paper-doll/scientist.png",
+    "riverside-4": "/mods/gpt-image-2-pack/paper-doll/student-boy.png",
+    "it:entity/riverside-4": "/mods/gpt-image-2-pack/paper-doll/student-boy.png",
+    "riverside-5": "/mods/gpt-image-2-pack/paper-doll/student-girl.png",
+    "it:entity/riverside-5": "/mods/gpt-image-2-pack/paper-doll/student-girl.png"
   },
   "backgrounds": {
     "antimeme-division": "/mods/gpt-image-2-pack/sideview/rooms/antimeme-division.png",
@@ -158,7 +168,8 @@
     "cyber_inner_arrival": "/mods/gpt-image-2-pack/sideview/cyber-layers/inner-arrival.png",
     "cyber_inner_archive": "/mods/gpt-image-2-pack/sideview/cyber-layers/inner-archive.png",
     "cyber_reality_garden": "/mods/gpt-image-2-pack/sideview/room-memory/conservatory.png",
-    "cyber_outer_arrival": "/mods/gpt-image-2-pack/sideview/rooms/cyber-dream.png"
+    "cyber_outer_arrival": "/mods/gpt-image-2-pack/sideview/rooms/cyber-dream.png",
+    "crowd_riverside": "/mods/gpt-image-2-pack/sideview/rooms/postmodern-vagrant.png"
   },
   "items": [
     {
@@ -1157,6 +1168,11 @@
       "width": 1536,
       "height": 1024,
       "floorY": 726
+    },
+    "crowd_riverside": {
+      "width": 1536,
+      "height": 1024,
+      "floorY": 704
     }
   },
   "spritesByCharacter": {
@@ -1929,61 +1945,61 @@
       "groundAnchor": 0.97
     },
     "it:entity/citizen-1": {
-      "src": "/mods/gpt-image-2-pack/sprites/citizen.png",
+      "src": "/mods/gpt-image-2-pack/sprites/student-male.png",
       "height": 150,
       "facing": "right",
       "groundAnchor": 0.97
     },
     "citizen-1": {
-      "src": "/mods/gpt-image-2-pack/sprites/citizen.png",
+      "src": "/mods/gpt-image-2-pack/sprites/student-male.png",
       "height": 150,
       "facing": "right",
       "groundAnchor": 0.97
     },
     "it:entity/citizen-2": {
-      "src": "/mods/gpt-image-2-pack/sprites/citizen.png",
+      "src": "/mods/gpt-image-2-pack/sprites/student-female.png",
       "height": 150,
       "facing": "right",
       "groundAnchor": 0.97
     },
     "citizen-2": {
-      "src": "/mods/gpt-image-2-pack/sprites/citizen.png",
+      "src": "/mods/gpt-image-2-pack/sprites/student-female.png",
       "height": 150,
       "facing": "right",
       "groundAnchor": 0.97
     },
     "it:entity/citizen-3": {
-      "src": "/mods/gpt-image-2-pack/sprites/citizen.png",
+      "src": "/mods/gpt-image-2-pack/sprites/teacher.png",
       "height": 150,
       "facing": "right",
       "groundAnchor": 0.97
     },
     "citizen-3": {
-      "src": "/mods/gpt-image-2-pack/sprites/citizen.png",
+      "src": "/mods/gpt-image-2-pack/sprites/teacher.png",
       "height": 150,
       "facing": "right",
       "groundAnchor": 0.97
     },
     "it:entity/citizen-4": {
-      "src": "/mods/gpt-image-2-pack/sprites/citizen.png",
+      "src": "/mods/gpt-image-2-pack/sprites/researcher.png",
       "height": 150,
       "facing": "right",
       "groundAnchor": 0.97
     },
     "citizen-4": {
-      "src": "/mods/gpt-image-2-pack/sprites/citizen.png",
+      "src": "/mods/gpt-image-2-pack/sprites/researcher.png",
       "height": 150,
       "facing": "right",
       "groundAnchor": 0.97
     },
     "it:entity/citizen-5": {
-      "src": "/mods/gpt-image-2-pack/sprites/citizen.png",
+      "src": "/mods/gpt-image-2-pack/sprites/student-male.png",
       "height": 150,
       "facing": "right",
       "groundAnchor": 0.97
     },
     "citizen-5": {
-      "src": "/mods/gpt-image-2-pack/sprites/citizen.png",
+      "src": "/mods/gpt-image-2-pack/sprites/student-male.png",
       "height": 150,
       "facing": "right",
       "groundAnchor": 0.97
@@ -2217,6 +2233,66 @@
     "hive-mind": {
       "src": "/mods/gpt-image-2-pack/sprites/hive.png",
       "height": 165,
+      "facing": "right",
+      "groundAnchor": 0.97
+    },
+    "riverside-1": {
+      "src": "/mods/gpt-image-2-pack/sprites/student-female.png",
+      "height": 150,
+      "facing": "right",
+      "groundAnchor": 0.97
+    },
+    "it:entity/riverside-1": {
+      "src": "/mods/gpt-image-2-pack/sprites/student-female.png",
+      "height": 150,
+      "facing": "right",
+      "groundAnchor": 0.97
+    },
+    "riverside-2": {
+      "src": "/mods/gpt-image-2-pack/sprites/teacher.png",
+      "height": 150,
+      "facing": "right",
+      "groundAnchor": 0.97
+    },
+    "it:entity/riverside-2": {
+      "src": "/mods/gpt-image-2-pack/sprites/teacher.png",
+      "height": 150,
+      "facing": "right",
+      "groundAnchor": 0.97
+    },
+    "riverside-3": {
+      "src": "/mods/gpt-image-2-pack/sprites/researcher.png",
+      "height": 150,
+      "facing": "right",
+      "groundAnchor": 0.97
+    },
+    "it:entity/riverside-3": {
+      "src": "/mods/gpt-image-2-pack/sprites/researcher.png",
+      "height": 150,
+      "facing": "right",
+      "groundAnchor": 0.97
+    },
+    "riverside-4": {
+      "src": "/mods/gpt-image-2-pack/sprites/student-male.png",
+      "height": 150,
+      "facing": "right",
+      "groundAnchor": 0.97
+    },
+    "it:entity/riverside-4": {
+      "src": "/mods/gpt-image-2-pack/sprites/student-male.png",
+      "height": 150,
+      "facing": "right",
+      "groundAnchor": 0.97
+    },
+    "riverside-5": {
+      "src": "/mods/gpt-image-2-pack/sprites/student-female.png",
+      "height": 150,
+      "facing": "right",
+      "groundAnchor": 0.97
+    },
+    "it:entity/riverside-5": {
+      "src": "/mods/gpt-image-2-pack/sprites/student-female.png",
+      "height": 150,
       "facing": "right",
       "groundAnchor": 0.97
     }
@@ -2601,52 +2677,52 @@
         "height": 150
       },
       "it:entity/citizen-1": {
-        "headId": "teacher",
-        "outfitId": "teal",
+        "headId": "student-boy",
+        "outfitId": "student",
         "height": 150
       },
       "citizen-1": {
-        "headId": "teacher",
-        "outfitId": "teal",
+        "headId": "student-boy",
+        "outfitId": "student",
         "height": 150
       },
       "it:entity/citizen-2": {
-        "headId": "teacher",
+        "headId": "student-girl",
         "outfitId": "teal",
         "height": 150
       },
       "citizen-2": {
-        "headId": "teacher",
+        "headId": "student-girl",
         "outfitId": "teal",
         "height": 150
       },
       "it:entity/citizen-3": {
         "headId": "teacher",
-        "outfitId": "teal",
+        "outfitId": "teacher",
         "height": 150
       },
       "citizen-3": {
         "headId": "teacher",
-        "outfitId": "teal",
+        "outfitId": "teacher",
         "height": 150
       },
       "it:entity/citizen-4": {
-        "headId": "teacher",
-        "outfitId": "teal",
+        "headId": "scientist",
+        "outfitId": "scientist",
         "height": 150
       },
       "citizen-4": {
-        "headId": "teacher",
-        "outfitId": "teal",
+        "headId": "scientist",
+        "outfitId": "scientist",
         "height": 150
       },
       "it:entity/citizen-5": {
-        "headId": "teacher",
+        "headId": "student-boy",
         "outfitId": "teal",
         "height": 150
       },
       "citizen-5": {
-        "headId": "teacher",
+        "headId": "student-boy",
         "outfitId": "teal",
         "height": 150
       },
@@ -2788,6 +2864,56 @@
       "minister": {
         "headId": "teacher",
         "outfitId": "teacher",
+        "height": 150
+      },
+      "riverside-1": {
+        "headId": "student-girl",
+        "outfitId": "student",
+        "height": 150
+      },
+      "it:entity/riverside-1": {
+        "headId": "student-girl",
+        "outfitId": "student",
+        "height": 150
+      },
+      "riverside-2": {
+        "headId": "teacher",
+        "outfitId": "teal",
+        "height": 150
+      },
+      "it:entity/riverside-2": {
+        "headId": "teacher",
+        "outfitId": "teal",
+        "height": 150
+      },
+      "riverside-3": {
+        "headId": "scientist",
+        "outfitId": "teacher",
+        "height": 150
+      },
+      "it:entity/riverside-3": {
+        "headId": "scientist",
+        "outfitId": "teacher",
+        "height": 150
+      },
+      "riverside-4": {
+        "headId": "student-boy",
+        "outfitId": "teacher",
+        "height": 150
+      },
+      "it:entity/riverside-4": {
+        "headId": "student-boy",
+        "outfitId": "teacher",
+        "height": 150
+      },
+      "riverside-5": {
+        "headId": "student-girl",
+        "outfitId": "scientist",
+        "height": 150
+      },
+      "it:entity/riverside-5": {
+        "headId": "student-girl",
+        "outfitId": "scientist",
         "height": 150
       }
     }

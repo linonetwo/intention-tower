@@ -1,0 +1,23 @@
+{
+  "platforms": [
+    { "id": "street", "x_min": 0, "x_max": 800, "y": 300 },
+    { "id": "quay", "x_min": 800, "x_max": 1600, "y": 300 }
+  ],
+  "rooms": [
+    {
+      "id": "market-street", "label": "level.crowd.room.market-street",
+      "x_min": 0, "x_max": 800, "platform_ids": ["street"], "background_key": "crowd"
+    },
+    {
+      "id": "riverside", "label": "level.crowd.room.riverside",
+      "x_min": 800, "x_max": 1600, "platform_ids": ["quay"], "background_key": "crowd_riverside"
+    }
+  ],
+  "portals": [
+    { "id": "river-crossing", "from_room": "market-street", "to_room": "riverside", "from_platform": "street", "to_platform": "quay", "x": 800 }
+  ],
+  "non_blocking_characters": [
+    "player-capitalist", "citizen-1", "citizen-2", "citizen-3", "citizen-4", "citizen-5",
+    "riverside-1", "riverside-2", "riverside-3", "riverside-4", "riverside-5"
+  ]
+}

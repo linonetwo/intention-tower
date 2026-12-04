@@ -25,6 +25,9 @@ pub enum LevelStatus {
     rename_all_fields = "camelCase"
 )]
 pub enum LevelCondition {
+    MarketDemand { item_id: String, min_buyers: u32 },
+    FactoryProduction { item_id: String, min_units: u32 },
+    MarketProfit { item_id: String, distinct_buyers: u32, min_profit: f64 },
     TicksAfterGroupDismissal { group_id: String, min_ticks: u64 },
     KeptGroupGesture { character_id: String, action_schema_id: String, group_id: String },
     ChoiceReturn {
@@ -211,6 +214,13 @@ pub struct SocialExclusionFilter {
 impl LevelCondition {
     pub fn evaluate(&self, world: &WorldState) -> bool {
         match self {
+            Self::MarketDemand { item_id, min_buyers } => *min_buyers > 0
+                && crate::systems::economy::demanders(world, item_id) >= *min_buyers as usize,
+            Self::FactoryProduction { item_id, min_units } => *min_units > 0
+                && world.economy.markets.get(item_id).is_some_and(|market|
+                    market.opened && market.units_produced >= *min_units),
+            Self::MarketProfit { item_id, distinct_buyers, min_profit } =>
+                crate::systems::economy::profit_evidence(world, item_id, *distinct_buyers, *min_profit),
             Self::TicksAfterGroupDismissal { group_id, min_ticks } => world.dismissed_groups
                 .get(group_id)
                 .and_then(|at| world.tick.checked_sub(*at))

@@ -3,6 +3,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
+import { applyCrowdIdentities } from './lib/crowd-identities.mjs';
 import { decodeRgbaPng, encodeRgbaPng, cropRgba, alphaBounds } from './lib/png-rgba.mjs';
 
 const pack = path.resolve(import.meta.dirname, '../public/mods/gpt-image-2-pack');
@@ -109,6 +110,7 @@ for (const id of ['it:entity/real-friend', 'real-friend']) characters[id] = { he
 for (const id of ['it:entity/player-agent', 'player-agent']) characters[id] = { headId: 'student-girl', outfitId: 'student', height: 150 };
 for (const id of ['it:entity/enemy-target', 'enemy-target']) characters[id] = { headId: 'teacher', outfitId: 'teal', height: 150 };
 manifest.paperDoll = { version: 1, heads, outfits, characters };
+applyCrowdIdentities(manifest);
 manifest.backgrounds.pavlov_lab = manifest.backgrounds.pavlov;
 manifest.backgroundsMetadata.pavlov_lab = { ...manifest.backgroundsMetadata.pavlov };
 if (!manifest.backgrounds.pavlov_pantry) {

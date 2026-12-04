@@ -207,40 +207,7 @@ fn play_scenario(level_id: &str, world: &mut WorldState, runner: &SimulationRunn
                 );
             }
         }
-        "crowd" => {
-            for target in [
-                "citizen-1",
-                "citizen-2",
-                "citizen-3",
-                "citizen-4",
-                "citizen-5",
-            ] {
-                act(
-                    world,
-                    runner,
-                    "player-capitalist",
-                    Some(target),
-                    "place-billboard",
-                    1,
-                );
-                act(
-                    world,
-                    runner,
-                    "player-capitalist",
-                    Some(target),
-                    "set-price",
-                    1,
-                );
-            }
-            act(
-                world,
-                runner,
-                "player-capitalist",
-                Some("citizen-1"),
-                "craft-ad-meme",
-                1,
-            );
-        }
+        "crowd" => crowd_market_route(world, runner),
         "cthulhu" => {
             act(
                 world,
@@ -845,6 +812,70 @@ fn play_scenario(level_id: &str, world: &mut WorldState, runner: &SimulationRunn
             for _ in 0..3 { runner.tick(world, 0.5); }
         }
         unknown => panic!("no play scenario for {unknown}"),
+    }
+}
+
+fn crowd_market_route(world: &mut WorldState, runner: &SimulationRunner) {
+    use intention_tower_game_lib::models::mind_graph::ActionPhysicalOutcome;
+
+    const OWNER: &str = "player-capitalist";
+    const PRODUCT: &str = "product";
+    let opening = world.economy.accounts.clone();
+    assert_eq!(opening[OWNER], 18.0);
+    assert_eq!(world.economy.assets[PRODUCT].supply, 0.0);
+    assert_eq!(world.characters.len(), 11);
+    act(world, runner, OWNER, None, "place-billboard", 1);
+    assert_eq!(world.economy.assets[PRODUCT].demand, 5.0);
+    assert!(world.economy.transactions.is_empty());
+
+    let walk_to = |world: &mut WorldState, x: f64| {
+        for _ in 0..64 {
+            let dx = x - world.characters[OWNER].position.x;
+            if dx.abs() < 0.001 {
+                return;
+            }
+            intention_tower_game_lib::movement::move_character(world, OWNER, dx.clamp(-40.0, 40.0), 0.0).unwrap();
+        }
+        panic!("owner could not reach x={x}");
+    };
+    walk_to(world, 850.0);
+    assert_eq!(world.character_rooms[OWNER], "riverside");
+    runner.tick(world, 0.5);
+    assert_eq!(world.economy.assets[PRODUCT].demand, 5.0, "local demand does not travel with the owner");
+    let open = world.command_defs.iter().find(|c| c.command_id == "build-factory").unwrap();
+    assert!(!command_available(open, OWNER, None, world));
+    walk_to(world, 755.0);
+    assert_eq!(world.character_rooms[OWNER], "market-street");
+    act(world, runner, OWNER, None, "build-factory", 1);
+    assert_eq!(world.economy.accounts[OWNER], 10.0);
+    assert_eq!(world.economy.assets[PRODUCT].supply, 0.0);
+    assert!(world.economy.transactions.is_empty());
+    act(world, runner, OWNER, None, "produce-batch", 1);
+    for _ in 0..20 {
+        if world.progress.status != LevelStatus::InProgress {
+            break;
+        }
+        runner.tick(world, 0.5);
+    }
+    assert_eq!(world.economy.markets[PRODUCT].units_produced, 5);
+    assert_eq!(world.economy.markets[PRODUCT].costs_incurred, 18.0);
+    assert_eq!(world.economy.transactions.len(), 5);
+    assert_eq!(world.economy.accounts[OWNER] - opening[OWNER], 22.0);
+    assert_eq!(world.economy.assets[PRODUCT].supply, 0.0);
+    for (id, c) in &world.characters {
+        if id == OWNER {
+            continue;
+        }
+        let local = world.character_rooms[id] == "market-street";
+        assert_eq!(world.economy.accounts[id], opening[id] - if local { 8.0 } else { 0.0 });
+        let bought = c.mind_graph.action_episodes.iter().filter(|e| e.autonomous && matches!(
+            &e.physical_outcome, Some(ActionPhysicalOutcome::PurchaseProduct { item_id, seller_id, .. })
+                if item_id == PRODUCT && seller_id == OWNER
+        )).count();
+        assert_eq!(bought, usize::from(local), "{id}: only neighbors who saw the advert buy");
+        if !local {
+            assert!(c.mind_graph.find_by_schema("it:concept/desire-for-product").is_none());
+        }
     }
 }
 

@@ -123,6 +123,10 @@ pub fn command_available(
     if target_id.is_some_and(|id| !world.same_room(actor_id, id)) && !board_piece_effect {
         return false;
     }
+    if command.effect_templates.iter().any(|effect|
+        crate::systems::economy::market_command_check(world, actor_id, effect).is_err()) {
+        return false;
+    }
     if command.effect_templates.iter().any(|effect| {
         matches!(
             effect,

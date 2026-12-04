@@ -8,6 +8,107 @@ pub struct LayeredMigrationReceipt {
     pub message_key: String,
 }
 
+/// bf92a40's map quantity stayed at 100 even when the asset's supply fell.
+/// Keep both historical facts; neither is proof the new factory produced stock.
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct LegacyCrowdBook {
+    pub migrated_at_tick: u64,
+    pub item: crate::models::world_state::WorldItem,
+    pub asset: crate::models::economy::EconomyAsset,
+    pub accounts: std::collections::HashMap<String, f64>,
+    pub holdings: std::collections::HashMap<String, f64>,
+    pub transactions: Vec<crate::models::economy::EconomyTransaction>,
+    pub progress: crate::models::progress::LevelProgress,
+}
+
+fn crowd_restart() -> String {
+    "This Crowd save cannot open a new factory book; please restart the level. The original save was not changed.".into()
+}
+
+fn migrate_crowd_book(
+    mut saved: crate::models::world_state::WorldState,
+    fresh: crate::models::world_state::WorldState,
+) -> Result<crate::models::world_state::WorldState, String> {
+    const PRODUCT: &str = "product";
+    const ORIGINAL_CAST: [&str; 6] = ["player-capitalist", "citizen-1", "citizen-2", "citizen-3", "citizen-4", "citizen-5"];
+    if saved.legacy_crowd_book.is_some()
+        || !saved.progress.objectives.iter().any(|o| o.objective_id == "convert-crowd")
+        || !fresh.economy.markets.contains_key(PRODUCT)
+        || ORIGINAL_CAST.iter().any(|id| !saved.characters.contains_key(*id) || !fresh.characters.contains_key(*id))
+    {
+        return Err(crowd_restart());
+    }
+
+    let mut accounts = std::collections::HashMap::new();
+    for (id, actor) in fresh.characters {
+        let opening = *fresh.economy.accounts.get(&id).ok_or_else(crowd_restart)?;
+        if ORIGINAL_CAST.contains(&id.as_str()) {
+            let old = saved.characters.get_mut(&id).ok_or_else(crowd_restart)?;
+            // Preserve the original street positions, including a player's movement,
+            // as well as active ad memes, old motivations, learned edges and episodes.
+            if id != "player-capitalist" {
+                let buy = old.mind_graph.nodes.get_mut("cit-buy").ok_or_else(crowd_restart)?;
+                let authored = actor.mind_graph.nodes.get("cit-buy").ok_or_else(crowd_restart)?;
+                buy.strength = authored.strength;
+                buy.action.as_mut().ok_or_else(crowd_restart)?.physical_effect =
+                    authored.action.as_ref().ok_or_else(crowd_restart)?.physical_effect.clone();
+            }
+            let balance = saved.economy.accounts.get_mut(&id).ok_or_else(crowd_restart)?;
+            accounts.insert(id, std::mem::replace(balance, opening));
+        } else {
+            // A newly authored neighborhood must not overwrite an unrelated actor or wallet.
+            if saved.characters.contains_key(&id) || saved.economy.accounts.contains_key(&id) {
+                return Err(crowd_restart());
+            }
+            saved.economy.accounts.insert(id.clone(), opening);
+            saved.economy.holdings.entry(id.clone()).or_default();
+            saved.characters.insert(id, actor);
+        }
+    }
+    let mut holdings = std::collections::HashMap::new();
+    for (owner, inventory) in &mut saved.economy.holdings {
+        if let Some(units) = inventory.remove(PRODUCT) {
+            holdings.insert(owner.clone(), units);
+        }
+    }
+    for (owner, inventory) in fresh.economy.holdings {
+        if let Some(units) = inventory.get(PRODUCT) {
+            saved.economy.holdings.entry(owner).or_default().insert(PRODUCT.into(), *units);
+        }
+    }
+    let (legacy_trades, other_trades) = saved.economy.transactions.into_iter().partition(|t| t.item_id == PRODUCT);
+    saved.economy.transactions = other_trades;
+    let item = saved.items.remove(PRODUCT).ok_or_else(crowd_restart)?;
+    let asset = saved.economy.assets.insert(PRODUCT.into(),
+        fresh.economy.assets.get(PRODUCT).ok_or_else(crowd_restart)?.clone()).ok_or_else(crowd_restart)?;
+    saved.legacy_crowd_book = Some(LegacyCrowdBook {
+        migrated_at_tick: saved.tick, item, asset, accounts, holdings, transactions: legacy_trades,
+        progress: std::mem::replace(&mut saved.progress, fresh.progress),
+    });
+    saved.economy.markets.extend(fresh.economy.markets);
+    saved.scene = fresh.scene;
+    saved.character_rooms.extend(fresh.character_rooms);
+    saved.item_rooms.extend(fresh.item_rooms);
+    for (id, item) in fresh.items {
+        if let Some(old) = saved.items.get_mut(&id) {
+            old.position = item.position;
+        } else {
+            saved.items.insert(id, item);
+        }
+    }
+    // Old scenery only: do not delete anyone's carried goods.
+    if saved.items.get("meme-workbench").is_some_and(|i| i.owner_id.is_none() && i.quantity == 0.0) {
+        saved.items.remove("meme-workbench");
+    }
+    saved.command_defs = fresh.command_defs;
+    saved.pending_commands.clear();
+    saved.default_actor_id = fresh.default_actor_id;
+    saved.default_target_id = fresh.default_target_id;
+    let demand = crate::systems::economy::demanders(&saved, PRODUCT) as f64;
+    saved.economy.assets.get_mut(PRODUCT).ok_or_else(crowd_restart)?.demand = demand;
+    prepare_restored_world(saved)
+}
+
 /// Validate before using an untrusted snapshot's level ID in asset lookup paths.
 pub fn validate_level_id(id: &str) -> Result<(), String> {
     if id.is_empty()
@@ -33,6 +134,9 @@ pub fn prepare_restored_world_with_authoring(
     validate_level_id(&saved.level_id)?;
     if fresh.level_id != saved.level_id {
         return Err("saved level differs from authored lookup".into());
+    }
+    if saved.level_id == "crowd" && !saved.economy.markets.contains_key("product") {
+        return migrate_crowd_book(saved, fresh);
     }
     const WAVE_GESTURE_OBJECTIVE: &str = "observe-gesture-after-dismissal";
     if saved.level_id == "the-wave"
@@ -438,6 +542,9 @@ pub fn prepare_restored_world_with_authoring(
 pub fn prepare_restored_world(
     mut world: crate::models::world_state::WorldState,
 ) -> Result<crate::models::world_state::WorldState, String> {
+    if world.level_id == "crowd" && !world.economy.markets.contains_key("product") {
+        return Err(crowd_restart());
+    }
     world.scene.validate()?;
     if let Some(receipt) = &world.layered_world_migration {
         if world.scene.layered_world.is_none()
@@ -484,6 +591,79 @@ pub fn validate_save_slot(slot: &str) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::validate_save_slot;
+
+    #[test]
+    fn crowd_old_forced_sales_close_the_old_book_and_resume_a_real_factory() {
+        use crate::models::{commands::CommandDTO, progress::LevelStatus, world_state::WorldState};
+        const OWNER: &str = "player-capitalist";
+        const PRODUCT: &str = "product";
+        // bf92a40's actual 11-tick all_levels_playable route, serialized with only event_log cleared.
+        let mut old: WorldState = serde_json::from_str(include_str!("../tests/fixtures/crowd-bf92a40-won.json")).unwrap();
+        assert_eq!(old.progress.status, LevelStatus::Won);
+        assert!(super::prepare_restored_world_with_authoring(old.clone(), None).unwrap_err().contains("restart"));
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../assets/levels/crowd");
+        let authored = crate::level_loader::load_level_from_path(&path).unwrap();
+        let restore = |w| super::prepare_restored_world_with_authoring(w, Some(authored.clone())).unwrap();
+        let json = |w: &WorldState| serde_json::to_value(w).unwrap();
+        let roundtrip = |w: &WorldState| {
+            let before = json(w);
+            let resumed = restore(serde_json::from_value(before.clone()).unwrap());
+            let after = json(&resumed);
+            for key in ["economy", "items", "characters"] {
+                assert_eq!(after[key], before[key], "restoring a current book changed {key}");
+            }
+            assert_eq!(resumed.progress.status, w.progress.status);
+            assert_eq!(after["legacy_crowd_book"]["transactions"], before["legacy_crowd_book"]["transactions"]);
+            resumed
+        };
+        old.economy.holdings.get_mut("citizen-1").unwrap().insert("keepsake".into(), 3.0);
+        let mut world = restore(old.clone());
+        let archive = world.legacy_crowd_book.as_ref().unwrap();
+        assert_eq!(archive.migrated_at_tick, old.tick);
+        assert_eq!(archive.progress.status, LevelStatus::Won);
+        assert_eq!((archive.item.quantity, archive.asset.supply), (100.0, 95.0));
+        assert_eq!(archive.accounts, old.economy.accounts);
+        assert_eq!(archive.holdings[OWNER], 95.0);
+        assert_eq!(archive.transactions.len(), 5);
+        assert_eq!(archive.transactions.iter().map(|t| t.total_price).sum::<f64>(), 40.0);
+        assert_eq!(world.economy.holdings["citizen-1"]["keepsake"], 3.0);
+        assert_eq!(world.economy.accounts, authored.economy.accounts);
+        assert_eq!(world.economy.assets[PRODUCT].supply, 0.0);
+        assert!(world.economy.transactions.is_empty());
+        assert_eq!(world.progress.status, LevelStatus::InProgress);
+        for (id, prior) in &old.characters {
+            let graph = &world.characters[id].mind_graph;
+            assert_eq!(serde_json::to_value(&graph.edges).unwrap(), serde_json::to_value(&prior.mind_graph.edges).unwrap());
+            assert_eq!(serde_json::to_value(&graph.action_episodes).unwrap(), serde_json::to_value(&prior.mind_graph.action_episodes).unwrap());
+            for (node, history) in &prior.mind_graph.nodes {
+                assert_eq!(graph.nodes[node].value, history.value);
+            }
+        }
+
+        let runner = crate::systems::runner::SimulationRunner::new();
+        let command = |w: &mut WorldState, id: &str| {
+            let def = w.command_defs.iter().find(|c| c.command_id == id).unwrap();
+            assert!(crate::command_rules::command_available(def, OWNER, None, w), "{id} unavailable");
+            w.pending_commands.push(CommandDTO { command_id: id.into(), actor_id: OWNER.into(), target_id: None, effects: def.effect_templates.clone() });
+            runner.tick(w, 0.5);
+        };
+        // The old real ad memes still create desire; old trades are not purchases.
+        command(&mut world, "build-factory");
+        assert!(world.economy.transactions.is_empty());
+        world = roundtrip(&world);
+        command(&mut world, "produce-batch");
+        world = roundtrip(&world);
+        for _ in 0..20 {
+            if world.progress.status == LevelStatus::Won { break; }
+            runner.tick(&mut world, 0.5);
+        }
+        assert_eq!(world.progress.status, LevelStatus::Won);
+        assert!(world.economy.transactions.iter().all(|t| t.tick > old.tick));
+        assert_eq!(world.economy.transactions.len(), 5);
+        assert_eq!(world.economy.accounts[OWNER], 40.0);
+        assert_eq!(world.economy.markets[PRODUCT].units_produced, 5);
+        roundtrip(&world);
+    }
 
     #[test]
     fn wave_previous_win_keeps_paid_history_but_requires_actual_dismissal_and_gestures() {

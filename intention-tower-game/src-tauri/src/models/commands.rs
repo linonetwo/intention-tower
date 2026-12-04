@@ -50,6 +50,9 @@ pub struct CommandDTO {
 /// Declarative command effects — no closures, fully serializable.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub enum CommandEffect {
+    AdvertiseProduct { item_id: String, meme: MemeData },
+    OpenFactory { item_id: String },
+    ProduceBatch { item_id: String },
     DismissGroup { group_id: String },
     EraseBoardPiece { action_schema_id: String },
     TransformItem { from_item_id: String, to_item_id: String },
