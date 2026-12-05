@@ -2,21 +2,13 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { guildLampRoute } from './guild-lamp-route.mjs';
 import { guildIdentities } from './lib/crowd-identities.mjs';
+import { checkedControls } from './lib/checked-controls.mjs';
 
 export async function guildBrowser({call,evaluate,waitScene,closeNotebook,clickCommand,advance,shot,settle,language}) {
-  const cn=language==='zh-CN', controls=[], views=[];
+  const cn=language==='zh-CN', views=[], {reach,click,controls}=checkedControls(call,evaluate);
   const {props}=JSON.parse(await readFile(new URL('../public/mods/gpt-image-2-pack/sideview/props/guild-props.json',import.meta.url),'utf8'));
   const names=cn?{ideologue:'验灯导师',believer:'阿岑',skeptic:'阿芮'}:{ideologue:'Guild tutor',believer:'Cen',skeptic:'Rui'};
   const plates=cn?{restored:'修复符片',worn:'磨损符片'}:{restored:'restored plate',worn:'worn plate'};
-  const click=id=>call('click',{selector:`[data-testid="${id}"]`});
-  const reach=async id=>{
-    const result=await evaluate(`(async()=>{const start=performance.now(),find=()=>document.querySelector('[data-testid="${id}"]');
-      while(!find()){if(performance.now()-start>5000)throw Error('Missing player control ${id}');await new Promise(requestAnimationFrame)}
-      const e=find();e.scrollIntoView({block:'nearest'});const r=e.getBoundingClientRect();return {id:e.dataset.testid,viewport:innerWidth,width:r.width,height:r.height,hit:!e.disabled&&e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)),inside:r.left>=-1&&r.right<=innerWidth+1&&r.top>=0&&r.bottom<=innerHeight+1}})()`);
-    assert.ok(result.hit&&result.inside,`${id}: enabled and accessible to a real pointer`);
-    if(result.viewport===390)assert.ok(result.width>=44&&result.height>=44,`${id}: minimum 44px touch area`);
-    controls.push(result);
-  };
   const bundle=await evaluate(`new URL(document.querySelector('script[type="module"]').src).pathname`);
   await click('level-card-ideology');await waitScene();await click('experiment-menu-open');
   if (await evaluate(`document.querySelector('[data-testid="auto-step-command"]').className.includes('contained')`)) await click('auto-step-command');
@@ -73,7 +65,7 @@ export async function guildBrowser({call,evaluate,waitScene,closeNotebook,clickC
       const active={ 'repeated-rule':['believer','speak'], 'restored-four':['believer','interact'], 'different-plates':['skeptic','interact'],
         'same-caster-twice':['skeptic','interact'], 'matched-arrival':['believer','interact'], 'checked-notebook':['believer','read'] }[stage];
       if(active)await evaluate(`new Promise((ok,fail)=>{const at=performance.now();function p(){if(Object.values(window.guildMotions).some(g=>g.id==='${active[0]}'&&g.tick===${w.tick}&&g.clip==='${active[1]}'&&g.arms.length>=2))ok(true);else if(performance.now()-at>4000)fail(Error('No rendered ${active[0]} ${active[1]} at T${w.tick}'));else requestAnimationFrame(p)}p()})`);
-      const scene=await evaluate(`(()=>{const floor=document.querySelector('[data-testid="scene-ground"]').getBoundingClientRect().top,bg=document.querySelector('[data-testid="scene-background"]'),
+      const scene=await evaluate(`(async()=>{await Promise.all([...document.querySelectorAll('img[data-testid^="scene-guild-"]')].map(e=>e.decode()));const floor=document.querySelector('[data-testid="scene-ground"]').getBoundingClientRect().top,bg=document.querySelector('[data-testid="scene-background"]'),
         light=document.querySelector('[data-testid="scene-guild-reading"]'),lr=light?.getBoundingClientRect();
         return {stage:${JSON.stringify(stage)},width:innerWidth,height:innerHeight,floor,background:{url:new URL(bg.currentSrc).pathname,w:bg.naturalWidth,h:bg.naturalHeight},hud:document.querySelector('[data-testid="guild-note"]')?.innerText,
           reading:light?{id:Number(light.dataset.trialId),lit:[...light.children].filter(dot=>{const r=dot.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(dot).visibility==='visible'}).length,
@@ -116,11 +108,10 @@ export async function guildBrowser({call,evaluate,waitScene,closeNotebook,clickC
     assert.ok(f,`${a.actor} must perform ${clip} at T${a.tick}`);
     return{actor:a.actor,tick:a.tick,action:a.action,arrival:a.arrival,clip,armSamples:f.arms.length};
   });
-  const uniqueControls=[...new Map(controls.map(row=>[`${row.viewport}:${row.id}`,row])).values()];
   const ledger=views.filter(v=>v.rows).map(({stage,width,rows,comparisons,answers,heading})=>({stage,width,rows,comparisons,answers,heading}));
   const scene=views.filter(v=>v.actors).map(({stage,width,actors,props,reading})=>({stage,width,positions:Object.fromEntries(Object.entries(actors).map(([id,a])=>[id,a.x])),
     plate:props['lamp-bench'].plate,lit:reading?{trialId:reading.id,marks:reading.lit}:null}));
   const opening=views[0];
-  return {bundle,status:journey.status,tick:journey.tick,controls:uniqueControls,art:{background:opening.background,identities:guildIdentities,
+  return {bundle,status:journey.status,tick:journey.tick,controls:[...controls.values()],art:{background:opening.background,identities:guildIdentities,
     tenPartsLoadedPerRig:true,feetAndPropsOnFloor:true},scene,ledger,actions};
 }

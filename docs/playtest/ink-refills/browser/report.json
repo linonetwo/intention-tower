@@ -1,0 +1,469 @@
+{
+  "backend": "authoritative Rust standalone MCP",
+  "screenshotSource": "real Chromium compositor",
+  "language": "zh-CN",
+  "started": "2026-12-05T05:41:28.792Z",
+  "viewports": [],
+  "learning": [],
+  "errors": [],
+  "fonts": {
+    "family": "Intention CJK",
+    "checks": 19,
+    "failures": [],
+    "passed": true,
+    "lastCheck": {
+      "family": "Intention CJK",
+      "font": "12px \"Intention CJK\"",
+      "text": "中文图谱学习奖励巴甫洛夫聪明猫",
+      "loadedFaces": [
+        {
+          "family": "Intention CJK",
+          "status": "loaded"
+        }
+      ],
+      "checked": true,
+      "passed": true
+    }
+  },
+  "inkRefills": {
+    "bundle": "/assets/index-BaD-GmdB.js",
+    "status": "Won",
+    "tick": 41,
+    "controls": [
+      {
+        "id": "command-craft-product",
+        "viewport": 1440,
+        "width": 1408,
+        "height": 44,
+        "hit": true,
+        "inside": true
+      },
+      {
+        "id": "step-tick",
+        "viewport": 1440,
+        "width": 44,
+        "height": 44,
+        "hit": true,
+        "inside": true
+      },
+      {
+        "id": "ink-target-citizen-1",
+        "viewport": 1440,
+        "width": 44,
+        "height": 44,
+        "hit": true,
+        "inside": true
+      },
+      {
+        "id": "command-cast-magic-ad",
+        "viewport": 1440,
+        "width": 1408,
+        "height": 44,
+        "hit": true,
+        "inside": true
+      },
+      {
+        "id": "ink-target-citizen-2",
+        "viewport": 1440,
+        "width": 44,
+        "height": 44,
+        "hit": true,
+        "inside": true
+      },
+      {
+        "id": "step-tick",
+        "viewport": 390,
+        "width": 44,
+        "height": 44,
+        "hit": true,
+        "inside": true
+      },
+      {
+        "id": "command-shutter-ad",
+        "viewport": 390,
+        "width": 374,
+        "height": 48,
+        "hit": true,
+        "inside": true
+      },
+      {
+        "id": "command-craft-product",
+        "viewport": 390,
+        "width": 374,
+        "height": 48,
+        "hit": true,
+        "inside": true
+      },
+      {
+        "id": "command-open-refill-counter",
+        "viewport": 390,
+        "width": 374,
+        "height": 48,
+        "hit": true,
+        "inside": true
+      },
+      {
+        "id": "ink-open-book",
+        "viewport": 390,
+        "width": 52,
+        "height": 44,
+        "hit": true,
+        "inside": true
+      },
+      {
+        "id": "ink-close-book",
+        "viewport": 390,
+        "width": 64,
+        "height": 44,
+        "hit": true,
+        "inside": true
+      },
+      {
+        "id": "ink-target-citizen-1",
+        "viewport": 390,
+        "width": 44,
+        "height": 44,
+        "hit": true,
+        "inside": true
+      },
+      {
+        "id": "command-enhance-brand",
+        "viewport": 390,
+        "width": 374,
+        "height": 48,
+        "hit": true,
+        "inside": true
+      }
+    ],
+    "clips": [
+      {
+        "tick": 7,
+        "id": "citizen-1",
+        "clip": "interact",
+        "armSamples": 2
+      },
+      {
+        "tick": 10,
+        "id": "citizen-2",
+        "clip": "interact",
+        "armSamples": 2
+      },
+      {
+        "tick": 14,
+        "id": "citizen-1",
+        "clip": "write",
+        "armSamples": 2
+      },
+      {
+        "tick": 17,
+        "id": "citizen-2",
+        "clip": "write",
+        "armSamples": 2
+      },
+      {
+        "tick": 41,
+        "id": "citizen-1",
+        "clip": "interact",
+        "armSamples": 2
+      }
+    ],
+    "ledger": [
+      {
+        "stage": "unsealed-opening-no-sales",
+        "tick": 30,
+        "text": "架上 2 瓶 · 每瓶 12 币\n\n已调 4 瓶 · 支出 8 币 · 销售收入 24 币 · 钱匣 24 币\n\n第 18 刻 · 招牌已收\n\n第 20 刻 · 最近一次开柜，架上 2 瓶。看到开柜的人：阿岚、阿锦、阿禾。\n\n绘图师阿岚\n\n现有 16 币，手中 0 瓶\n\n第 7 刻 · 看过招牌，到架前付 12 币买墨。\n\n第 14 刻 · 用第 7 刻买的墨写字，手中 1 → 0 瓶。\n\n装帧师阿锦\n\n现有 18 币，手中 0 瓶\n\n第 10 刻 · 看过招牌，到架前付 12 币买墨。\n\n第 17 刻 · 用第 10 刻买的墨写字，手中 1 → 0 瓶。\n\n抄写员阿禾\n\n现有 26 币，手中 0 瓶"
+      },
+      {
+        "stage": "refilled",
+        "tick": 41,
+        "text": "架上 1 瓶 · 每瓶 12 币\n\n已调 4 瓶 · 支出 8 币 · 销售收入 36 币 · 钱匣 36 币\n\n第 18 刻 · 招牌已收\n\n第 35 刻 · 最近一次开柜，架上 2 瓶。看到开柜的人：阿岚、阿锦、阿禾。\n\n绘图师阿岚 · 持有星印\n\n现有 4 币，手中 1 瓶\n\n第 7 刻 · 看过招牌，到架前付 12 币买墨。\n\n第 14 刻 · 用第 7 刻买的墨写字，手中 1 → 0 瓶。\n\n第 41 刻 · 想起星印，回到架前付 12 币续墨。\n\n装帧师阿锦\n\n现有 18 币，手中 0 瓶\n\n第 10 刻 · 看过招牌，到架前付 12 币买墨。\n\n第 17 刻 · 用第 10 刻买的墨写字，手中 1 → 0 瓶。\n\n抄写员阿禾\n\n现有 26 币，手中 0 瓶"
+      }
+    ],
+    "seats": [
+      {
+        "id": "citizen-1",
+        "columns": 17,
+        "withinTwoPixels": 17,
+        "medianGap": -1,
+        "visibleForearmPixels": 411,
+        "pixelsNearPaper": 410,
+        "samples": 3
+      },
+      {
+        "id": "citizen-2",
+        "columns": 15,
+        "withinTwoPixels": 15,
+        "medianGap": -1,
+        "visibleForearmPixels": 371,
+        "pixelsNearPaper": 371,
+        "samples": 3
+      }
+    ],
+    "stageArt": {
+      "stage": "empty-workshop",
+      "tick": 0,
+      "width": 1440,
+      "background": "/mods/gpt-image-2-pack/sideview/rooms/consumerism-magic.png",
+      "stock": 0,
+      "lit": false,
+      "actors": {
+        "magic-merchant": {
+          "head": "scientist",
+          "outfit": "teal",
+          "parts": 10,
+          "x": 95,
+          "feet": 621,
+          "posture": "standing"
+        },
+        "citizen-1": {
+          "head": "student-boy",
+          "outfit": "student",
+          "parts": 10,
+          "x": 520,
+          "feet": 621,
+          "posture": "standing"
+        },
+        "citizen-2": {
+          "head": "student-girl",
+          "outfit": "teal",
+          "parts": 10,
+          "x": 745,
+          "feet": 621,
+          "posture": "standing"
+        },
+        "citizen-3": {
+          "head": "teacher",
+          "outfit": "teacher",
+          "parts": 10,
+          "x": 235,
+          "feet": 621,
+          "posture": "standing"
+        }
+      },
+      "props": [
+        {
+          "id": "scene-ink-mixing-table",
+          "url": "/mods/gpt-image-2-pack/sideview/props/ink-desk.png",
+          "native": [
+            540,
+            210
+          ]
+        },
+        {
+          "id": "scene-ink-mixing-bowl",
+          "url": "/mods/gpt-image-2-pack/sideview/props/ink-mixing.png",
+          "native": [
+            120,
+            180
+          ]
+        },
+        {
+          "id": "scene-ink-sign-image",
+          "url": "/mods/gpt-image-2-pack/sideview/props/ink-sign-off.png",
+          "native": [
+            180,
+            252
+          ]
+        },
+        {
+          "id": "scene-ink-empty-shelf",
+          "url": "/mods/gpt-image-2-pack/sideview/props/ink-shelf.png",
+          "native": [
+            210,
+            360
+          ]
+        },
+        {
+          "id": "scene-ink-seat-citizen-1",
+          "url": "/mods/gpt-image-2-pack/sideview/props/court-rest-bench.png",
+          "native": [
+            288,
+            132
+          ],
+          "x": "595"
+        },
+        {
+          "id": "scene-ink-seat-citizen-2",
+          "url": "/mods/gpt-image-2-pack/sideview/props/court-rest-bench.png",
+          "native": [
+            288,
+            132
+          ],
+          "x": "705"
+        },
+        {
+          "id": "scene-ink-seat-citizen-3",
+          "url": "/mods/gpt-image-2-pack/sideview/props/court-rest-bench.png",
+          "native": [
+            288,
+            132
+          ],
+          "x": "650"
+        },
+        {
+          "id": "scene-ink-writing-desk",
+          "url": "/mods/gpt-image-2-pack/sideview/props/ink-desk.png",
+          "native": [
+            540,
+            210
+          ]
+        },
+        {
+          "id": "scene-ink-desk-apron",
+          "url": "/mods/gpt-image-2-pack/sideview/props/ink-desk.png",
+          "native": [
+            540,
+            210
+          ]
+        }
+      ]
+    },
+    "stages": [
+      {
+        "stage": "empty-workshop",
+        "tick": 0,
+        "width": 1440,
+        "stock": 0,
+        "lit": false,
+        "x": [
+          95,
+          520,
+          745,
+          235
+        ]
+      },
+      {
+        "stage": "first-batch",
+        "tick": 1,
+        "width": 1440,
+        "stock": 2,
+        "lit": false,
+        "x": [
+          95,
+          520,
+          745,
+          235
+        ]
+      },
+      {
+        "stage": "invited-not-charged",
+        "tick": 3,
+        "width": 1440,
+        "stock": 2,
+        "lit": true,
+        "x": [
+          95,
+          480,
+          745,
+          235
+        ]
+      },
+      {
+        "stage": "sold-out",
+        "tick": 10,
+        "width": 1440,
+        "stock": 0,
+        "lit": true,
+        "x": [
+          95,
+          435,
+          465,
+          235
+        ]
+      },
+      {
+        "stage": "first-bottles-used",
+        "tick": 17,
+        "width": 390,
+        "stock": 0,
+        "lit": true,
+        "x": [
+          95,
+          595,
+          705,
+          235
+        ]
+      },
+      {
+        "stage": "restocked-no-ad",
+        "tick": 19,
+        "width": 390,
+        "stock": 2,
+        "lit": false,
+        "x": [
+          95,
+          595,
+          705,
+          235
+        ]
+      },
+      {
+        "stage": "unsealed-opening-no-sales",
+        "tick": 30,
+        "width": 390,
+        "stock": 2,
+        "lit": false,
+        "x": [
+          95,
+          595,
+          705,
+          235
+        ]
+      },
+      {
+        "stage": "sealed-without-fresh-opening",
+        "tick": 34,
+        "width": 390,
+        "stock": 2,
+        "lit": false,
+        "x": [
+          95,
+          595,
+          705,
+          235
+        ]
+      },
+      {
+        "stage": "new-opening",
+        "tick": 35,
+        "width": 390,
+        "stock": 2,
+        "lit": false,
+        "x": [
+          95,
+          595,
+          705,
+          235
+        ]
+      },
+      {
+        "stage": "returning-to-shelf",
+        "tick": 39,
+        "width": 390,
+        "stock": 2,
+        "lit": false,
+        "x": [
+          95,
+          435,
+          705,
+          235
+        ]
+      },
+      {
+        "stage": "refilled",
+        "tick": 41,
+        "width": 390,
+        "stock": 1,
+        "lit": false,
+        "x": [
+          95,
+          355,
+          705,
+          235
+        ]
+      }
+    ]
+  },
+  "status": "passed",
+  "finished": "2026-12-05T05:41:43.190Z"
+}
