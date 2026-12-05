@@ -53,8 +53,16 @@ pub struct RefillStall {
     #[serde(alias = "signId")] pub sign_id: String,
     #[serde(alias = "brandSchemaId")] pub brand_schema_id: String,
     #[serde(alias = "openingSchemaId")] pub opening_schema_id: String,
+    /// Exclusive expiry of the physical light, independent of anyone's memory.
+    #[serde(default, skip_serializing_if = "Option::is_none")] pub ad_lit_until: Option<u64>,
     #[serde(default, skip_serializing_if = "Option::is_none")] pub shuttered_at: Option<u64>,
     #[serde(default, skip_serializing_if = "Option::is_none")] pub last_opening: Option<RefillOpening>,
+}
+
+impl RefillStall {
+    pub fn ad_is_lit(&self, tick: u64) -> bool {
+        self.ad_lit_until.is_some_and(|until| tick < until)
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

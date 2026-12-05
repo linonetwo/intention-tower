@@ -27,8 +27,8 @@
     "soldier-3": "/mods/gpt-image-2-pack/paper-doll/camp-clay-head.png",
     "it:entity/student-worker": "/mods/gpt-image-2-pack/portraits/it-entity-student-worker.png",
     "student-worker": "/mods/gpt-image-2-pack/portraits/it-entity-student-worker.png",
-    "it:entity/magic-merchant": "/mods/gpt-image-2-pack/portraits/it-entity-magic-merchant.png",
-    "magic-merchant": "/mods/gpt-image-2-pack/portraits/it-entity-magic-merchant.png",
+    "it:entity/magic-merchant": "/mods/gpt-image-2-pack/paper-doll/scientist.png",
+    "magic-merchant": "/mods/gpt-image-2-pack/paper-doll/scientist.png",
     "it:entity/citizen-1": "/mods/gpt-image-2-pack/paper-doll/student-boy.png",
     "citizen-1": "/mods/gpt-image-2-pack/paper-doll/student-boy.png",
     "it:entity/citizen-2": "/mods/gpt-image-2-pack/paper-doll/student-girl.png",
@@ -1027,7 +1027,7 @@
     "consumerism-magic": {
       "width": 1536,
       "height": 1024,
-      "floorY": 796
+      "floorY": 718
     },
     "crowd": {
       "width": 1536,
@@ -1873,32 +1873,16 @@
       "groundAnchor": 0.97
     },
     "it:entity/magic-merchant": {
-      "src": "/mods/gpt-image-2-pack/sideview/teacher-idle.png",
+      "src": "/mods/gpt-image-2-pack/sprites/researcher.png",
       "height": 150,
       "facing": "right",
-      "groundAnchor": 0.9668508287292817,
-      "walkFrames": [
-        "/mods/gpt-image-2-pack/sideview/teacher-walk-1.png",
-        "/mods/gpt-image-2-pack/sideview/teacher-walk-2.png",
-        "/mods/gpt-image-2-pack/sideview/teacher-walk-3.png",
-        "/mods/gpt-image-2-pack/sideview/teacher-walk-4.png"
-      ],
-      "sittingSrc": "/mods/gpt-image-2-pack/sideview/teacher-sit.png",
-      "chairSrc": "/mods/gpt-image-2-pack/sideview/wood-chair.png"
+      "groundAnchor": 0.97
     },
     "magic-merchant": {
-      "src": "/mods/gpt-image-2-pack/sideview/teacher-idle.png",
+      "src": "/mods/gpt-image-2-pack/sprites/researcher.png",
       "height": 150,
       "facing": "right",
-      "groundAnchor": 0.9668508287292817,
-      "walkFrames": [
-        "/mods/gpt-image-2-pack/sideview/teacher-walk-1.png",
-        "/mods/gpt-image-2-pack/sideview/teacher-walk-2.png",
-        "/mods/gpt-image-2-pack/sideview/teacher-walk-3.png",
-        "/mods/gpt-image-2-pack/sideview/teacher-walk-4.png"
-      ],
-      "sittingSrc": "/mods/gpt-image-2-pack/sideview/teacher-sit.png",
-      "chairSrc": "/mods/gpt-image-2-pack/sideview/wood-chair.png"
+      "groundAnchor": 0.97
     },
     "it:entity/bystander": {
       "src": "/mods/gpt-image-2-pack/sprites/citizen.png",
@@ -2671,13 +2655,13 @@
         "height": 150
       },
       "it:entity/magic-merchant": {
-        "headId": "teacher",
-        "outfitId": "teacher",
+        "headId": "scientist",
+        "outfitId": "teal",
         "height": 150
       },
       "magic-merchant": {
-        "headId": "teacher",
-        "outfitId": "teacher",
+        "headId": "scientist",
+        "outfitId": "teal",
         "height": 150
       },
       "it:entity/bystander": {

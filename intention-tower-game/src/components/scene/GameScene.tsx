@@ -9,6 +9,7 @@ import { WorldCharacterSprite } from './WorldCharacterSprite';
 import { evaluateCharacterPose, HUMANOID_RIG } from './characterRig';
 import courtBench from '../../../public/mods/gpt-image-2-pack/sideview/props/court-rest-bench.json';
 import { GuildProps } from './GuildProps';
+import { InkShopProps } from './InkShopProps';
 import { BoardBody, boardBodySnapshot } from './BoardBody';
 import { RoomMemoryNotes } from './RoomMemoryNotes';
 import { LayeredWorldActionRail, LayeredWorldHotspots, LayeredWorldStatus } from './LayeredWorldUI';
@@ -115,7 +116,9 @@ export const GameScene: React.FC<{ width: number; height: number }> = ({ width, 
   else if (world?.level_id === 'consumerism-magic' && actorId === 'magic-merchant') {
     const latest = Object.entries(sceneMotions)
       .filter(([id, m]) => id.startsWith('citizen-') && m.startedAt >= selectedSince && ['walk', 'write', 'interact'].includes(m.clip))
-      .sort(([a, ma], [b, mb]) => mb.startedAt - ma.startedAt || Number(b === targetId) - Number(a === targetId))[0];
+      .sort(([a, ma], [b, mb]) => mb.startedAt - ma.startedAt ||
+        Number(mb.clip === 'write' || mb.destinationTravel?.arrival === 'write') - Number(ma.clip === 'write' || ma.destinationTravel?.arrival === 'write') ||
+        Number(b === targetId) - Number(a === targetId))[0];
     following = latest?.[0] ?? targetId;
   }
   const onRenderX = React.useCallback((x: number) => {
@@ -235,6 +238,7 @@ export const GameScene: React.FC<{ width: number; height: number }> = ({ width, 
       <div data-testid="scene-ground" data-ground-y={ground} style={{ position: 'absolute', top: ground, left: 0, right: 0, height: toolHeight, background: '#e9cf8d44', borderTop: '2px solid #bda06b66', pointerEvents: 'none' }} />
       <div data-testid="scene-world" data-camera-x={cameraX} data-context-id={layerState?.context_id} style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
         {world && <GuildProps world={world} visible={id=>inStrip(world.item_rooms,id)} worldScale={worldScale} artScale={scale} cameraX={cameraX} projectY={projectY}/>}
+        {world && <InkShopProps world={world} visible={id=>inStrip(world.item_rooms,id)} worldScale={worldScale} artScale={scale} cameraX={cameraX} projectY={projectY}/>}
         {shadeMarker && shadeFloor && <img data-testid="scene-court-rest-bench" data-world-x={shadeMarker.position.x} data-world-y={shadeFloor.y}
           data-seat-y={projectY(shadeFloor.y) - (courtBench.groundY-courtBench.seatY)*benchScale} data-ground-y={projectY(shadeFloor.y)}
           src={courtBench.image} alt="" draggable={false} style={{position:'absolute',left:shadeMarker.position.x*worldScale+cameraX-courtBench.width*benchScale/2,

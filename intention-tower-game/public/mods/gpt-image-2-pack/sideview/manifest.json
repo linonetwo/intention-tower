@@ -122,13 +122,13 @@
         1536,
         1024
       ],
-      "groundY": 796,
-      "groundRatio": 0.77734375,
+      "groundY": 718,
       "levels": [
         "consumerism-magic"
       ],
       "camera": "orthographic-side-elevation",
-      "generatedFloorRatioRequested": 0.85
+      "source": "docs/art/source/gpt-image-2-pack/ink-shop-room.png",
+      "sha256": "0a9759362bd57b2310d3f9fb179f8ccfc3fadcaa2bbd2771da148d63bbc19c3d"
     },
     "rooms/crowd.png": {
       "file": "rooms/crowd.png",
@@ -301,20 +301,30 @@
     },
     "rooms/illusion-waking.webp": {
       "file": "rooms/illusion-waking.webp",
-      "size": [1536, 1024],
+      "size": [
+        1536,
+        1024
+      ],
       "groundY": 829,
       "groundRatio": 0.8095703125,
-      "levels": ["illusion_waking"],
+      "levels": [
+        "illusion_waking"
+      ],
       "camera": "orthographic-side-elevation",
       "generatedFloorRatioRequested": 0.76,
       "promptFile": "docs/art/illusion-waking-room.md"
     },
     "rooms/narrative-game.webp": {
       "file": "rooms/narrative-game.webp",
-      "size": [1536, 1024],
+      "size": [
+        1536,
+        1024
+      ],
       "groundY": 785,
       "groundRatio": 0.7666015625,
-      "levels": ["narrative_game"],
+      "levels": [
+        "narrative_game"
+      ],
       "camera": "orthographic-side-elevation",
       "generatedFloorRatioRequested": 0.8,
       "promptFile": "docs/art/trigger-narrative-background.md"
@@ -366,7 +376,7 @@
             724
           ],
           "anchor": [
-            192.0,
+            192,
             700
           ],
           "sourceBounds": [
@@ -386,7 +396,7 @@
             724
           ],
           "anchor": [
-            192.0,
+            192,
             700
           ],
           "sourceBounds": [
@@ -406,7 +416,7 @@
             724
           ],
           "anchor": [
-            192.0,
+            192,
             700
           ],
           "sourceBounds": [
@@ -426,7 +436,7 @@
             724
           ],
           "anchor": [
-            192.0,
+            192,
             700
           ],
           "sourceBounds": [
@@ -446,7 +456,7 @@
             724
           ],
           "anchor": [
-            192.0,
+            192,
             700
           ],
           "sourceBounds": [
@@ -466,7 +476,7 @@
             724
           ],
           "anchor": [
-            192.0,
+            192,
             700
           ],
           "sourceBounds": [
@@ -524,7 +534,7 @@
             724
           ],
           "anchor": [
-            192.0,
+            192,
             700
           ],
           "sourceBounds": [
@@ -544,7 +554,7 @@
             724
           ],
           "anchor": [
-            192.0,
+            192,
             700
           ],
           "sourceBounds": [
@@ -564,7 +574,7 @@
             724
           ],
           "anchor": [
-            192.0,
+            192,
             700
           ],
           "sourceBounds": [
@@ -584,7 +594,7 @@
             724
           ],
           "anchor": [
-            192.0,
+            192,
             700
           ],
           "sourceBounds": [
@@ -604,7 +614,7 @@
             724
           ],
           "anchor": [
-            192.0,
+            192,
             700
           ],
           "sourceBounds": [
@@ -624,7 +634,7 @@
             724
           ],
           "anchor": [
-            192.0,
+            192,
             700
           ],
           "sourceBounds": [
@@ -682,7 +692,7 @@
             724
           ],
           "anchor": [
-            192.0,
+            192,
             700
           ],
           "sourceBounds": [
@@ -702,7 +712,7 @@
             724
           ],
           "anchor": [
-            192.0,
+            192,
             700
           ],
           "sourceBounds": [
@@ -722,7 +732,7 @@
             724
           ],
           "anchor": [
-            192.0,
+            192,
             700
           ],
           "sourceBounds": [
@@ -742,7 +752,7 @@
             724
           ],
           "anchor": [
-            192.0,
+            192,
             700
           ],
           "sourceBounds": [
@@ -762,7 +772,7 @@
             724
           ],
           "anchor": [
-            192.0,
+            192,
             700
           ],
           "sourceBounds": [
@@ -782,7 +792,7 @@
             724
           ],
           "anchor": [
-            192.0,
+            192,
             700
           ],
           "sourceBounds": [
@@ -979,7 +989,7 @@
         343
       ],
       "anchor": [
-        190.0,
+        190,
         331
       ],
       "facing": "right",
@@ -998,7 +1008,7 @@
             343
           ],
           "anchor": [
-            190.0,
+            190,
             331
           ],
           "sourceBounds": [
@@ -1018,7 +1028,7 @@
             343
           ],
           "anchor": [
-            190.0,
+            190,
             331
           ],
           "sourceBounds": [
@@ -1038,7 +1048,7 @@
             343
           ],
           "anchor": [
-            190.0,
+            190,
             331
           ],
           "sourceBounds": [
@@ -1058,7 +1068,7 @@
             343
           ],
           "anchor": [
-            190.0,
+            190,
             331
           ],
           "sourceBounds": [
@@ -1078,7 +1088,7 @@
             343
           ],
           "anchor": [
-            190.0,
+            190,
             331
           ],
           "sourceBounds": [
@@ -1098,7 +1108,7 @@
             343
           ],
           "anchor": [
-            190.0,
+            190,
             331
           ],
           "sourceBounds": [
@@ -1137,7 +1147,7 @@
         446
       ],
       "anchor": [
-        180.0,
+        180,
         434
       ],
       "facing": "right",
@@ -1156,7 +1166,7 @@
             446
           ],
           "anchor": [
-            180.0,
+            180,
             434
           ],
           "sourceBounds": [
@@ -1176,7 +1186,7 @@
             446
           ],
           "anchor": [
-            180.0,
+            180,
             434
           ],
           "sourceBounds": [
@@ -1196,7 +1206,7 @@
             446
           ],
           "anchor": [
-            180.0,
+            180,
             434
           ],
           "sourceBounds": [
@@ -1216,7 +1226,7 @@
             446
           ],
           "anchor": [
-            180.0,
+            180,
             434
           ],
           "sourceBounds": [
@@ -1236,7 +1246,7 @@
             446
           ],
           "anchor": [
-            180.0,
+            180,
             434
           ],
           "sourceBounds": [
@@ -1256,7 +1266,7 @@
             446
           ],
           "anchor": [
-            180.0,
+            180,
             434
           ],
           "sourceBounds": [

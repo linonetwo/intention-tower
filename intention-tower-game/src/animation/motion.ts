@@ -12,6 +12,7 @@ export interface SceneMotion {
   from: MotionPoint;
   via?: MotionPoint;
   destinationTravel?: { arrival?: 'hand-to-heart' | 'shade-rest' | 'speak' | 'read' | 'interact' | 'write' };
+  arrivalFacing?: 'left' | 'right';
   to: MotionPoint;
   fromPosture: CharacterPosture;
   toPosture: CharacterPosture;
@@ -108,7 +109,11 @@ export function deriveSceneMotions(before: WorldState | null, after: WorldState,
       const episode = after.characters[character_id]?.mind_graph.action_episodes?.find(candidate => candidate.action_id === instance_id && candidate.executed_at === event.ActionExecuted.executed_at);
       const outcome = episode?.physical_outcome;
       if (after.level_id === 'consumerism-magic' && (node?.schema_id === 'it:concept/buy-magic-product' || node?.schema_id === 'it:concept/use-ink')) {
-        if (outcome?.type === 'UsedProduct' && outcome.item_id === 'magic-product' && episode?.choice_arrival?.item_id === 'meme-workbench') emit(character_id, 'write', null, 4);
+        if (outcome?.type === 'UsedProduct' && outcome.item_id === 'magic-product' && episode?.choice_arrival?.item_id === 'meme-workbench') {
+          emit(character_id, 'write', null, 4);
+          const desk = after.items[episode.choice_arrival.item_id];
+          if (desk && result[character_id]) result[character_id].facing = desk.position.x < episode.choice_arrival.x ? 'left' : 'right';
+        }
         if (outcome?.type === 'PurchaseProduct' && outcome.item_id === 'magic-product' && episode?.choice_arrival?.item_id === outcome.item_id) emit(character_id, 'interact', null, 4);
         continue;
       }
@@ -180,9 +185,13 @@ export function deriveSceneMotions(before: WorldState | null, after: WorldState,
       else if (current.position.y === old.position.y) {
         const court = after.level_id === 'face-saving' && id === 'minister';
         const answer = batchPriorities[id] === 4 ? result[id]?.clip : undefined;
+        const paperFacing = answer === 'write' ? result[id]?.facing : undefined;
         emit(id, 'walk', null, 5);
         if (court) result[id].destinationTravel = { arrival: answer === 'hand-to-heart' || answer === 'shade-rest' ? answer : undefined };
-        else if (after.level_id === 'consumerism-magic' && id.startsWith('citizen-')) result[id].destinationTravel = { arrival: answer === 'write' || answer === 'interact' ? answer : undefined };
+        else if (after.level_id === 'consumerism-magic' && id.startsWith('citizen-')) {
+          result[id].destinationTravel = { arrival: answer === 'write' || answer === 'interact' ? answer : undefined };
+          result[id].arrivalFacing = paperFacing;
+        }
         else if (after.level_id === 'ideology' && (answer === 'speak' || answer === 'interact' || answer === 'read')) result[id].destinationTravel = { arrival: answer };
       }
       else delete result[id];

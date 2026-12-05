@@ -297,11 +297,46 @@ fn refill_needs_a_live_funded_opportunity_and_personal_binding_at_arrival() {
         }
     };
     let stall = |w: &WorldState| w.economy.markets[ITEM].units_produced;
+    let light = |w: &WorldState| {
+        w.economy.markets[ITEM]
+            .refill
+            .as_ref()
+            .unwrap()
+            .ad_lit_until
+    };
+    let opening = w
+        .command_defs
+        .iter()
+        .find(|d| d.command_id == "open-refill-counter")
+        .unwrap()
+        .clone();
+    assert_eq!(light(&w), None);
+    act(&mut w, "cast-magic-ad", "magic-merchant");
+    assert_eq!(light(&w), None, "a rejected advert never lit the sign");
     let wallet = w.economy.accounts["citizen-3"];
     act(&mut w, "craft-product", "");
     assert_eq!(stall(&w), 2);
     w.economy.accounts.insert("citizen-3".into(), 11.);
     act(&mut w, "cast-magic-ad", "citizen-3");
+    assert_eq!(light(&w), Some(w.tick + 30));
+    let mut forgot = w.clone();
+    let graph = &mut forgot.characters.get_mut("citizen-3").unwrap().mind_graph;
+    let cue = graph
+        .find_by_schema("it:concept/see-magic-ad")
+        .unwrap()
+        .instance_id
+        .clone();
+    graph.remove_node(&cue);
+    wait(&mut forgot, 29);
+    assert!(
+        !command_available(&opening, "magic-merchant", None, &forgot),
+        "losing the only personal advert early does not turn the physical sign off"
+    );
+    wait(&mut forgot, 1);
+    assert!(
+        command_available(&opening, "magic-merchant", None, &forgot),
+        "the sign expires exactly at its deadline"
+    );
     wait(&mut w, 32); // Can't afford the advertised 12; funds arrive after it expires.
     w.economy.accounts.insert("citizen-3".into(), wallet);
     wait(&mut w, 3);
@@ -316,6 +351,7 @@ fn refill_needs_a_live_funded_opportunity_and_personal_binding_at_arrival() {
     let halfway = w.characters["citizen-3"].position.x;
     assert!(halfway > 235. && halfway < 410., "walker at {halfway}");
     act(&mut w, "shutter-ad", "");
+    assert_eq!(light(&w), None);
     wait(&mut w, 8);
     assert_eq!(w.characters["citizen-3"].position.x, halfway);
     assert_eq!(w.economy.accounts["citizen-3"], wallet);
@@ -383,6 +419,11 @@ fn refill_needs_a_live_funded_opportunity_and_personal_binding_at_arrival() {
     );
     // The third solvent customer may still try a refill at the advertised price.
     act(&mut w, "cast-magic-ad", "citizen-2");
+    assert_eq!(
+        light(&w),
+        Some(w.tick + 30),
+        "a fresh delivery relights the shuttered billboard"
+    );
     wait(&mut w, 16);
     assert_eq!(w.economy.transactions.len(), 3);
     assert_eq!(w.economy.assets[ITEM].supply, 1.);
@@ -402,6 +443,11 @@ fn refill_needs_a_live_funded_opportunity_and_personal_binding_at_arrival() {
         .clone();
     g.edges.get_mut(&binding).unwrap().polarity = Polarity::Inhibitory;
     act(&mut w, "shutter-ad", "");
+    assert_eq!(
+        light(&w),
+        None,
+        "second shutter cancels the new illumination"
+    );
     act(&mut w, "open-refill-counter", "");
     wait(&mut w, 35);
     assert_eq!(

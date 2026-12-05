@@ -749,13 +749,13 @@
       "height": 150
     },
     "it:entity/magic-merchant": {
-      "headId": "teacher",
-      "outfitId": "teacher",
+      "headId": "scientist",
+      "outfitId": "teal",
       "height": 150
     },
     "magic-merchant": {
-      "headId": "teacher",
-      "outfitId": "teacher",
+      "headId": "scientist",
+      "outfitId": "teal",
       "height": 150
     },
     "it:entity/bystander": {

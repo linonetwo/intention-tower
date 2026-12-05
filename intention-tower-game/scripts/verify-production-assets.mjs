@@ -16,12 +16,14 @@ const assert = (condition, message) => {
   if (!condition) errors.push(message);
 };
 
-const guild = JSON.parse(await fs.readFile(path.join(packRoot,'sideview/props/guild-props.json'),'utf8'));
+for(const family of ['guild','ink-shop']){
+const guild = JSON.parse(await fs.readFile(path.join(packRoot,`sideview/props/${family}-props.json`),'utf8'));
 assert(guild.model==='gpt-image-2' && guild.generator==='proxy-imagegen','guild props must retain generation provenance');
 assert(createHash('sha256').update(await fs.readFile(path.resolve(projectRoot,'..',guild.source.file))).digest('hex')===guild.source.sha256,'guild atlas source hash differs');
 for(const [id,prop] of Object.entries(guild.props)) {
   const bytes=await fs.readFile(path.join(projectRoot,'public',prop.image)),image=decodeRgbaPng(bytes);
   assert(createHash('sha256').update(bytes).digest('hex')===prop.sha256 && image.width===prop.width && image.height===prop.height && alphaBounds(image,16).bottom===prop.groundY,`${id} decoded geometry/hash differs`);
+}
 }
 
 const bench = JSON.parse(await fs.readFile(path.join(packRoot,'sideview/props/court-rest-bench.json'),'utf8'));
@@ -353,6 +355,10 @@ try {
   const sideview = JSON.parse(await fs.readFile(path.join(packRoot, 'sideview/manifest.json'), 'utf8'));
   assert(sideview.model === 'gpt-image-2' && sideview.generator === 'proxy-imagegen', 'side-view asset provenance does not identify the requested generator');
   for (const room of Object.values(sideview.backgrounds)) {
+    if(room.source) {
+      const bytes=await fs.readFile(path.join(packRoot,'sideview',room.file));
+      assert(createHash('sha256').update(bytes).digest('hex')===room.sha256 && createHash('sha256').update(await fs.readFile(path.resolve(projectRoot,'..',room.source))).digest('hex')===room.sha256,`${room.file} generated source hash differs`);
+    }
     for (const level of room.levels) {
       assert(manifest.backgrounds?.[level] === `${sideview.urlRoot}${room.file}`, `side-view room is not used by ${level}`);
       const meta = manifest.backgroundsMetadata?.[level];

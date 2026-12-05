@@ -112,8 +112,7 @@ fn visual<'a>(
 
 fn live_ad<'a>(s: &'a WorldState, who: &str, item: &str) -> Option<&'a MindNode> {
     let (m, r, seller) = terms(s, item)?;
-    visual(s, who, &m.desire_schema_id, &r.sign_id, seller)
-        .filter(|n| r.shuttered_at.is_none_or(|t| t < n.created_at))
+    visual(s, who, &m.desire_schema_id, &r.sign_id, seller).filter(|_| r.ad_is_lit(s.tick))
 }
 
 /// The drive, cause and presentation all come from one currently perceived opportunity.
@@ -146,7 +145,9 @@ pub(super) fn motive(
             || open.available_units < 1.
             || !open.observer_ids.iter().any(|id| id == who)
             || r.shuttered_at? >= open.tick
-            || s.characters.keys().any(|id| live_ad(s, id, item).is_some())
+            // Relighting the board interrupts a prior neutral opening. Its
+            // old percept must not resume a return when the new light fades.
+            || r.ad_lit_until.is_some_and(|until| open.tick < until)
             || purchase(s, who, item, &r.brand_schema_id).is_some()
         {
             return None;
@@ -202,12 +203,10 @@ pub(crate) fn command_allowed(
                     });
             }
             CommandEffect::ShutterAd { item_id } if item_id == item => {
-                return owns
-                    && (r.shuttered_at.is_none()
-                        || s.characters.keys().any(|id| live_ad(s, id, item).is_some()));
+                return owns && r.ad_lit_until.is_some();
             }
             CommandEffect::OpenRefillCounter { item_id } if item_id == item => {
-                return owns && !s.characters.keys().any(|id| live_ad(s, id, item).is_some());
+                return owns && !r.ad_is_lit(s.tick);
             }
             _ => {}
         }
@@ -230,8 +229,10 @@ pub(super) fn sign(
             if let Some(n) = c
                 .mind_graph
                 .find_by_schema_mut(&schema)
-                .filter(|n| n.active && n.observation.is_some())
+                .filter(|n| n.observation.is_some())
             {
+                n.ttl = None;
+                if !n.active { continue; }
                 n.active = false;
                 s.pending_events
                     .push(crate::models::events::WorldEvent::NodeDeactivated {
@@ -240,14 +241,15 @@ pub(super) fn sign(
                     });
             }
         }
-        s.economy
+        let stall = s.economy
             .markets
             .get_mut(item)
             .unwrap()
             .refill
             .as_mut()
-            .unwrap()
-            .shuttered_at = Some(s.tick);
+            .unwrap();
+        stall.shuttered_at = Some(s.tick);
+        stall.ad_lit_until = None;
     } else {
         let schema = r.opening_schema_id.clone();
         let about = format!("it:entity/{}", r.sign_id);

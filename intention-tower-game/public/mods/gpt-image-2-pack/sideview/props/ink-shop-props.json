@@ -1,0 +1,55 @@
+{
+  "generator": "proxy-imagegen",
+  "model": "gpt-image-2",
+  "source": {
+    "file": "docs/art/source/gpt-image-2-pack/ink-shop-props.png",
+    "width": 1536,
+    "height": 1024,
+    "sha256": "538a5ac9c7d5a008d57ee1a7faf0808c156b0fdeedb4d851c29c54b893da79ae"
+  },
+  "processing": "Grid crops; largest connected alpha silhouette; premultiplied bilinear resize with 3px padding.",
+  "props": {
+    "ink-mixing": {
+      "image": "/mods/gpt-image-2-pack/sideview/props/ink-mixing.png",
+      "width": 120,
+      "height": 180,
+      "groundY": 175,
+      "sha256": "186db0d897ec8b468ad8e6f86c6fc8e59af94c6a741082cb9bd25019dc6f4d32"
+    },
+    "ink-shelf": {
+      "image": "/mods/gpt-image-2-pack/sideview/props/ink-shelf.png",
+      "width": 210,
+      "height": 360,
+      "groundY": 355,
+      "sha256": "53c5d22a2ccaa1871e7d432c50e93d59da36d481cb8f949bf4b31060a308600b"
+    },
+    "ink-bottle": {
+      "image": "/mods/gpt-image-2-pack/sideview/props/ink-bottle.png",
+      "width": 72,
+      "height": 102,
+      "groundY": 98,
+      "sha256": "c6c22ee6c313f91b190a49dadcff61c187882fa80cf6317366ee46eb12733971"
+    },
+    "ink-desk": {
+      "image": "/mods/gpt-image-2-pack/sideview/props/ink-desk.png",
+      "width": 540,
+      "height": 210,
+      "groundY": 205,
+      "sha256": "01fe991b7488e8745f59821535773e09e8fba839d782ac6a83aed0faf4234d40"
+    },
+    "ink-sign-on": {
+      "image": "/mods/gpt-image-2-pack/sideview/props/ink-sign-on.png",
+      "width": 180,
+      "height": 252,
+      "groundY": 247,
+      "sha256": "866de41d13222e7661fd9fae779ee6334df926b89dac6eed50a9bd8c242ffdbd"
+    },
+    "ink-sign-off": {
+      "image": "/mods/gpt-image-2-pack/sideview/props/ink-sign-off.png",
+      "width": 180,
+      "height": 252,
+      "groundY": 247,
+      "sha256": "52ff8cfaf6a8b19a2e51dbb26d561646acf2373d8edec5ffe3eeb50a82b36898"
+    }
+  }
+}

@@ -829,7 +829,7 @@ fn initialize_economy(world: &mut WorldState, level: &LevelJson) -> Result<(), L
         let valid_opening = if let Some(stall) = &config.refill {
             config.min_demanders == 0 && config.opening_cost == 0. && world.items.contains_key(&stall.sign_id)
                 && !stall.brand_schema_id.is_empty() && !stall.opening_schema_id.is_empty() && stall.opening_schema_id != config.desire_schema_id
-                && stall.shuttered_at.is_none() && stall.last_opening.is_none()
+                && stall.shuttered_at.is_none() && stall.last_opening.is_none() && stall.ad_lit_until.is_none()
         } else { config.min_demanders >= 2 && config.opening_cost.is_finite() && config.opening_cost > 0. };
         if !authored.is_some_and(|i| i.quantity == Some(0.0) && i.unit_price.is_some_and(|p| p.is_finite() && p > 0.0))
             || !world.items.get(&config.item_id).and_then(|i| i.owner_id.as_ref()).is_some_and(|id| world.characters.contains_key(id))

@@ -82,6 +82,7 @@ export function samplePlayback(player: Playback, now: number, reducedMotion = fa
     : target;
   let facing = motion && locomotion(motion.clip) && target.x !== player.from.x
     ? target.x < player.from.x ? 'left' as const : 'right' as const : motion?.facing ?? player.frame.facing;
+  if (motion?.arrivalFacing && (positionProgress >= 1 || reducedMotion)) facing = motion.arrivalFacing;
   let connectorBlend = 1;
   if (motion?.via && progress < 1 && !reducedMotion) {
     const approachLength = pointDistance(player.from, motion.via);

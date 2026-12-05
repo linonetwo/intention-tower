@@ -1,6 +1,7 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { GameScene } from './GameScene';
+import { InkShopProps } from './InkShopProps';
 import { gameStore } from '../../store/useGameState';
 import { modAssetsStore } from '../../store/useModAssets';
 import type { WorldState } from '../../types/backend';
@@ -23,6 +24,33 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.useRealTimers(); });
 
 describe('continuous multi-room scene', () => {
+  it('renders only real ink stock and live advertisements, with authored fixed writing seats', () => {
+    const world={...makeWorld(),level_id:'consumerism-magic',tick:10,items:Object.fromEntries([['magic-workshop',105],['magic-product',410],['magic-billboard',300],['meme-workbench',650]].map(([id,x])=>[id,{position:{x,y:267}}])),
+      economy:{assets:{'magic-product':{supply:2,owner_id:'magic-merchant'}},markets:{'magic-product':{desire_schema_id:'ad',refill:{sign_id:'magic-billboard',shuttered_at:8,ad_lit_until:14}}}},
+      characters:{'citizen-1':{id:'citizen-1',mind_graph:{nodes:{write:{action:{at_item:{item_id:'meme-workbench',offset_x:-55,posture:'sitting'}}}}}}}} as unknown as WorldState;
+    const props={world,visible:()=>true,worldScale:1,artScale:1,cameraX:0,projectY:()=>300};
+    const {rerender}=render(<InkShopProps {...props}/>);
+    expect(screen.getByTestId('scene-ink-stock').getAttribute('data-stock')).toBe('2');
+    expect(screen.getByTestId('scene-ink-bottle-1')).toBeTruthy();
+    expect(screen.getByTestId('scene-ink-billboard').getAttribute('data-lit')).toBe('true');
+    expect(screen.getByTestId('scene-ink-seat-citizen-1').getAttribute('data-world-x')).toBe('595');
+    expect(screen.getByTestId('scene-ink-writing-desk').style.zIndex).toBe('299');
+    expect(screen.getByTestId('scene-ink-writing-desk').style.clipPath).toBe('inset(0 0 76% 0)');
+    expect(screen.getByTestId('scene-ink-desk-apron').style.zIndex).toBe('302');
+    expect(screen.getByTestId('scene-ink-desk-apron').style.clipPath).toBe('inset(24% 0 0 0)');
+    world.economy.assets['magic-product'].supply=0;
+    world.economy.markets!['magic-product'].refill!.shuttered_at=10;
+    world.economy.markets!['magic-product'].refill!.ad_lit_until=undefined;
+    rerender(<InkShopProps {...props}/>);
+    expect(screen.queryByTestId('scene-ink-bottle-0')).toBeNull();
+    expect(screen.getByTestId('scene-ink-billboard').getAttribute('data-lit')).toBe('false');
+    world.economy.markets!['magic-product'].refill!.ad_lit_until=16;world.tick=11;
+    rerender(<InkShopProps {...props}/>);
+    expect(screen.getByTestId('scene-ink-billboard').getAttribute('data-lit')).toBe('true');
+    world.tick=16;
+    rerender(<InkShopProps {...props}/>);
+    expect(screen.getByTestId('scene-ink-billboard').getAttribute('data-lit')).toBe('false');
+  });
   it('grounds guild equipment at authored markers and changes only the authoritative fitted plate', () => {
     const world=makeWorld(); world.level_id='ideology';
     world.lamp_lab={plate:'worn',trials:[]} as unknown as WorldState['lamp_lab'];

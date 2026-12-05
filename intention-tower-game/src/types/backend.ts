@@ -120,7 +120,7 @@ export interface LegacyProductBook {
   migrated_at_tick: number; item: WorldItem; asset: EconomyAsset; accounts: Record<string, number>; holdings: Record<string, number>; transactions: EconomyTransaction[]; progress: LevelProgress;
 }
 export interface RefillStall {
-  sign_id: string; brand_schema_id: string; opening_schema_id: string; shuttered_at?: number;
+  sign_id: string; brand_schema_id: string; opening_schema_id: string; shuttered_at?: number; ad_lit_until?: number;
   last_opening?: { tick: number; available_units: number; observer_ids: string[] };
 }
 export interface EconomyState {
