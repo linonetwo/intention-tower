@@ -1,0 +1,495 @@
+{
+  "expectedLevels": 21,
+  "results": [
+    {
+      "levelId": "antimeme-division",
+      "tick": 16,
+      "status": "Won"
+    },
+    {
+      "levelId": "chen-sheng-uprising",
+      "tick": 12,
+      "status": "Won"
+    },
+    {
+      "levelId": "collapse",
+      "tick": 5,
+      "status": "Won"
+    },
+    {
+      "levelId": "consumerism-magic",
+      "tick": 9,
+      "status": "Won"
+    },
+    {
+      "levelId": "crowd",
+      "tick": 5,
+      "status": "Won"
+    },
+    {
+      "levelId": "cthulhu",
+      "tick": 3,
+      "status": "Won"
+    },
+    {
+      "levelId": "cyber-dream",
+      "tick": 11,
+      "status": "Won"
+    },
+    {
+      "levelId": "destroy-hive-mind",
+      "tick": 9,
+      "status": "Won"
+    },
+    {
+      "levelId": "face-saving",
+      "tick": 27,
+      "status": "Won"
+    },
+    {
+      "levelId": "gosling",
+      "tick": 14,
+      "status": "Won"
+    },
+    {
+      "levelId": "hive-self",
+      "tick": 7,
+      "status": "Won"
+    },
+    {
+      "levelId": "ideology",
+      "status": "Won",
+      "tick": 30,
+      "stages": [
+        {
+          "stage": "opening",
+          "tick": 0,
+          "goals": [],
+          "weight": 0.9,
+          "plate": "worn",
+          "readingId": null,
+          "trialIds": [],
+          "comparisonCount": 0
+        },
+        {
+          "stage": "repeated-rule",
+          "tick": 4,
+          "goals": [
+            "guild-first-answer"
+          ],
+          "weight": 0.9,
+          "plate": "worn",
+          "readingId": null,
+          "trialIds": [],
+          "comparisonCount": 0
+        },
+        {
+          "stage": "restored-four",
+          "tick": 11,
+          "goals": [
+            "guild-first-answer"
+          ],
+          "weight": 0.9,
+          "plate": "restored",
+          "readingId": 1,
+          "trialIds": [
+            1
+          ],
+          "comparisonCount": 0
+        },
+        {
+          "stage": "different-plates",
+          "tick": 18,
+          "goals": [
+            "guild-first-answer"
+          ],
+          "weight": 0.9,
+          "plate": "worn",
+          "readingId": 2,
+          "trialIds": [
+            1,
+            2
+          ],
+          "comparisonCount": 0
+        },
+        {
+          "stage": "same-caster-twice",
+          "tick": 19,
+          "goals": [
+            "guild-first-answer"
+          ],
+          "weight": 0.9,
+          "plate": "worn",
+          "readingId": 3,
+          "trialIds": [
+            1,
+            2,
+            3
+          ],
+          "comparisonCount": 0
+        },
+        {
+          "stage": "matched-not-decided",
+          "tick": 22,
+          "goals": [
+            "guild-first-answer",
+            "guild-matched-trials"
+          ],
+          "weight": 0.35,
+          "plate": "worn",
+          "readingId": 4,
+          "trialIds": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "comparisonCount": 1
+        },
+        {
+          "stage": "checked-notebook",
+          "tick": 30,
+          "goals": [
+            "guild-first-answer",
+            "guild-matched-trials",
+            "guild-revised-answer"
+          ],
+          "weight": 0.35,
+          "plate": "worn",
+          "readingId": 4,
+          "trialIds": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "comparisonCount": 1
+        }
+      ],
+      "actions": [
+        {
+          "actor": "believer",
+          "action": "it:concept/repeat-lineage-rule",
+          "tick": 4,
+          "stimulus": {
+            "emitter_id": "ideologue",
+            "group_context": null,
+            "observation_instance_id": "obs_it_concept_guild-question",
+            "observation_schema_id": "it:concept/guild-question",
+            "presentation_count": 1,
+            "presented_at": 1
+          },
+          "arrival": {
+            "item_id": "guild-lectern",
+            "posture": "standing",
+            "x": 220,
+            "y": 300
+          },
+          "physicalOutcome": {
+            "type": "Choice"
+          },
+          "trialId": null,
+          "path": [
+            {
+              "tick": 2,
+              "x": 295
+            },
+            {
+              "tick": 3,
+              "x": 255
+            }
+          ]
+        },
+        {
+          "actor": "believer",
+          "action": "it:concept/test-lamp",
+          "tick": 11,
+          "stimulus": {
+            "emitter_id": "ideologue",
+            "group_context": null,
+            "observation_instance_id": "obs_it_concept_try-lamp",
+            "observation_schema_id": "it:concept/try-lamp",
+            "presentation_count": 1,
+            "presented_at": 6
+          },
+          "arrival": {
+            "item_id": "lamp-bench",
+            "posture": "standing",
+            "x": 390,
+            "y": 300
+          },
+          "physicalOutcome": {
+            "type": "Choice"
+          },
+          "trialId": 1,
+          "path": [
+            {
+              "tick": 7,
+              "x": 260
+            },
+            {
+              "tick": 8,
+              "x": 300
+            },
+            {
+              "tick": 9,
+              "x": 340
+            },
+            {
+              "tick": 10,
+              "x": 380
+            }
+          ]
+        },
+        {
+          "actor": "skeptic",
+          "action": "it:concept/test-lamp",
+          "tick": 18,
+          "stimulus": {
+            "emitter_id": "ideologue",
+            "group_context": null,
+            "observation_instance_id": "obs_it_concept_try-lamp",
+            "observation_schema_id": "it:concept/try-lamp",
+            "presentation_count": 1,
+            "presented_at": 13
+          },
+          "arrival": {
+            "item_id": "lamp-bench",
+            "posture": "standing",
+            "x": 480,
+            "y": 300
+          },
+          "physicalOutcome": {
+            "type": "Choice"
+          },
+          "trialId": 2,
+          "path": [
+            {
+              "tick": 14,
+              "x": 625
+            },
+            {
+              "tick": 15,
+              "x": 585
+            },
+            {
+              "tick": 16,
+              "x": 545
+            },
+            {
+              "tick": 17,
+              "x": 505
+            }
+          ]
+        },
+        {
+          "actor": "skeptic",
+          "action": "it:concept/test-lamp",
+          "tick": 19,
+          "stimulus": {
+            "emitter_id": "ideologue",
+            "group_context": null,
+            "observation_instance_id": "obs_it_concept_try-lamp",
+            "observation_schema_id": "it:concept/try-lamp",
+            "presentation_count": 2,
+            "presented_at": 19
+          },
+          "arrival": {
+            "item_id": "lamp-bench",
+            "posture": "standing",
+            "x": 480,
+            "y": 300
+          },
+          "physicalOutcome": {
+            "type": "Choice"
+          },
+          "trialId": 3,
+          "path": []
+        },
+        {
+          "actor": "believer",
+          "action": "it:concept/test-lamp",
+          "tick": 21,
+          "stimulus": {
+            "emitter_id": "ideologue",
+            "group_context": null,
+            "observation_instance_id": "obs_it_concept_try-lamp",
+            "observation_schema_id": "it:concept/try-lamp",
+            "presentation_count": 2,
+            "presented_at": 20
+          },
+          "arrival": {
+            "item_id": "lamp-bench",
+            "posture": "standing",
+            "x": 390,
+            "y": 300
+          },
+          "physicalOutcome": {
+            "type": "Choice"
+          },
+          "trialId": 4,
+          "path": []
+        },
+        {
+          "actor": "believer",
+          "action": "it:concept/check-notebook",
+          "tick": 30,
+          "stimulus": {
+            "emitter_id": "ideologue",
+            "group_context": null,
+            "observation_instance_id": "obs_it_concept_guild-question",
+            "observation_schema_id": "it:concept/guild-question",
+            "presentation_count": 2,
+            "presented_at": 23
+          },
+          "arrival": {
+            "item_id": "raw-notebook",
+            "posture": "standing",
+            "x": 650,
+            "y": 300
+          },
+          "physicalOutcome": {
+            "type": "Choice"
+          },
+          "trialId": null,
+          "path": [
+            {
+              "tick": 24,
+              "x": 430
+            },
+            {
+              "tick": 25,
+              "x": 470
+            },
+            {
+              "tick": 26,
+              "x": 510
+            },
+            {
+              "tick": 27,
+              "x": 550
+            },
+            {
+              "tick": 28,
+              "x": 590
+            },
+            {
+              "tick": 29,
+              "x": 630
+            }
+          ]
+        }
+      ],
+      "readings": [
+        {
+          "caster_id": "believer",
+          "id": 1,
+          "marks": 4,
+          "observer_ids": [
+            "believer",
+            "ideologue",
+            "skeptic"
+          ],
+          "plate": "restored",
+          "station_id": "lamp-bench",
+          "tick": 11
+        },
+        {
+          "caster_id": "skeptic",
+          "id": 2,
+          "marks": 2,
+          "observer_ids": [
+            "believer",
+            "ideologue",
+            "skeptic"
+          ],
+          "plate": "worn",
+          "station_id": "lamp-bench",
+          "tick": 18
+        },
+        {
+          "caster_id": "skeptic",
+          "id": 3,
+          "marks": 2,
+          "observer_ids": [
+            "believer",
+            "ideologue",
+            "skeptic"
+          ],
+          "plate": "worn",
+          "station_id": "lamp-bench",
+          "tick": 19
+        },
+        {
+          "caster_id": "believer",
+          "id": 4,
+          "marks": 2,
+          "observer_ids": [
+            "believer",
+            "ideologue",
+            "skeptic"
+          ],
+          "plate": "worn",
+          "station_id": "lamp-bench",
+          "tick": 21
+        }
+      ],
+      "comparison": {
+        "after": 0.35,
+        "before": 0.9,
+        "edge_id": "lineage-to-repeat",
+        "first_generation_trial_id": 3,
+        "legacy_trial_id": 4,
+        "observer_id": "believer",
+        "plate": "worn",
+        "tick": 21
+      }
+    },
+    {
+      "levelId": "illusion-trap",
+      "tick": 6,
+      "status": "Won"
+    },
+    {
+      "levelId": "internet-addict",
+      "tick": 11,
+      "status": "Won"
+    },
+    {
+      "levelId": "meme-magic",
+      "tick": 6,
+      "status": "Won"
+    },
+    {
+      "levelId": "pavlov",
+      "tick": 117,
+      "status": "Won"
+    },
+    {
+      "levelId": "postmodern-vagrant",
+      "tick": 8,
+      "status": "Won"
+    },
+    {
+      "levelId": "smart-cat",
+      "tick": 293,
+      "status": "Won"
+    },
+    {
+      "levelId": "the-wave",
+      "tick": 48,
+      "status": "Won"
+    },
+    {
+      "levelId": "trigger-addiction",
+      "tick": 6,
+      "status": "Won"
+    },
+    {
+      "levelId": "water-is-poison",
+      "tick": 22,
+      "status": "Won"
+    }
+  ],
+  "failures": []
+}

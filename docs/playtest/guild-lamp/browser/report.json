@@ -1,0 +1,431 @@
+{
+  "backend": "authoritative Rust standalone MCP",
+  "screenshotSource": "real Chromium compositor",
+  "language": "zh-CN",
+  "started": "2026-12-05T01:22:06.983Z",
+  "viewports": [],
+  "learning": [],
+  "errors": [],
+  "fonts": {
+    "family": "Intention CJK",
+    "checks": 21,
+    "failures": [],
+    "passed": true,
+    "lastCheck": {
+      "family": "Intention CJK",
+      "font": "12px \"Intention CJK\"",
+      "text": "中文图谱学习奖励巴甫洛夫聪明猫",
+      "loadedFaces": [
+        {
+          "family": "Intention CJK",
+          "status": "loaded"
+        }
+      ],
+      "checked": true,
+      "passed": true
+    }
+  },
+  "guildLamp": {
+    "bundle": "/assets/index-BuKvqDTA.js",
+    "status": "Won",
+    "tick": 30,
+    "controls": [
+      {
+        "id": "guild-target-believer",
+        "viewport": 1440,
+        "width": 44,
+        "height": 44,
+        "hit": true,
+        "inside": true
+      },
+      {
+        "id": "command-ask-guild-question",
+        "viewport": 1440,
+        "width": 1408,
+        "height": 44,
+        "hit": true,
+        "inside": true
+      },
+      {
+        "id": "step-tick",
+        "viewport": 1440,
+        "width": 44,
+        "height": 44,
+        "hit": true,
+        "inside": true
+      },
+      {
+        "id": "command-fit-restored-plate",
+        "viewport": 1440,
+        "width": 1408,
+        "height": 44,
+        "hit": true,
+        "inside": true
+      },
+      {
+        "id": "command-try-lamp",
+        "viewport": 1440,
+        "width": 1408,
+        "height": 44,
+        "hit": true,
+        "inside": true
+      },
+      {
+        "id": "command-fit-worn-plate",
+        "viewport": 390,
+        "width": 374,
+        "height": 48,
+        "hit": true,
+        "inside": true
+      },
+      {
+        "id": "step-tick",
+        "viewport": 390,
+        "width": 44,
+        "height": 44,
+        "hit": true,
+        "inside": true
+      },
+      {
+        "id": "guild-target-skeptic",
+        "viewport": 390,
+        "width": 44,
+        "height": 44,
+        "hit": true,
+        "inside": true
+      },
+      {
+        "id": "command-try-lamp",
+        "viewport": 390,
+        "width": 374,
+        "height": 48,
+        "hit": true,
+        "inside": true
+      },
+      {
+        "id": "guild-open-book",
+        "viewport": 390,
+        "width": 59.1875,
+        "height": 44,
+        "hit": true,
+        "inside": true
+      },
+      {
+        "id": "guild-close-book",
+        "viewport": 390,
+        "width": 64,
+        "height": 44,
+        "hit": true,
+        "inside": true
+      },
+      {
+        "id": "guild-target-believer",
+        "viewport": 390,
+        "width": 44,
+        "height": 44,
+        "hit": true,
+        "inside": true
+      },
+      {
+        "id": "command-ask-guild-question",
+        "viewport": 390,
+        "width": 374,
+        "height": 48,
+        "hit": true,
+        "inside": true
+      }
+    ],
+    "art": {
+      "background": {
+        "url": "/mods/gpt-image-2-pack/sideview/rooms/ideology.png",
+        "w": 1536,
+        "h": 1024
+      },
+      "identities": {
+        "ideologue": [
+          "scientist",
+          "teacher"
+        ],
+        "believer": [
+          "student-boy",
+          "teal"
+        ],
+        "skeptic": [
+          "student-girl",
+          "scientist"
+        ]
+      },
+      "tenPartsLoadedPerRig": true,
+      "feetAndPropsOnFloor": true
+    },
+    "scene": [
+      {
+        "stage": "opening",
+        "width": 1440,
+        "positions": {
+          "ideologue": 95,
+          "believer": 335,
+          "skeptic": 665
+        },
+        "plate": "worn",
+        "lit": null
+      },
+      {
+        "stage": "repeated-rule",
+        "width": 1440,
+        "positions": {
+          "ideologue": 95,
+          "believer": 220,
+          "skeptic": 665
+        },
+        "plate": "worn",
+        "lit": null
+      },
+      {
+        "stage": "fitted-restored",
+        "width": 1440,
+        "positions": {
+          "ideologue": 95,
+          "believer": 220,
+          "skeptic": 665
+        },
+        "plate": "restored",
+        "lit": null
+      },
+      {
+        "stage": "restored-four",
+        "width": 1440,
+        "positions": {
+          "ideologue": 95,
+          "believer": 390,
+          "skeptic": 665
+        },
+        "plate": "restored",
+        "lit": {
+          "trialId": 1,
+          "marks": 4
+        }
+      },
+      {
+        "stage": "fitted-worn",
+        "width": 390,
+        "positions": {
+          "ideologue": 95,
+          "believer": 390,
+          "skeptic": 665
+        },
+        "plate": "worn",
+        "lit": null
+      },
+      {
+        "stage": "different-plates",
+        "width": 390,
+        "positions": {
+          "ideologue": 95,
+          "believer": 390,
+          "skeptic": 480
+        },
+        "plate": "worn",
+        "lit": {
+          "trialId": 2,
+          "marks": 2
+        }
+      },
+      {
+        "stage": "same-caster-twice",
+        "width": 390,
+        "positions": {
+          "ideologue": 95,
+          "believer": 390,
+          "skeptic": 480
+        },
+        "plate": "worn",
+        "lit": {
+          "trialId": 3,
+          "marks": 2
+        }
+      },
+      {
+        "stage": "matched-arrival",
+        "width": 390,
+        "positions": {
+          "ideologue": 95,
+          "believer": 390,
+          "skeptic": 480
+        },
+        "plate": "worn",
+        "lit": {
+          "trialId": 4,
+          "marks": 2
+        }
+      },
+      {
+        "stage": "matched-not-decided",
+        "width": 390,
+        "positions": {
+          "ideologue": 95,
+          "believer": 390,
+          "skeptic": 480
+        },
+        "plate": "worn",
+        "lit": {
+          "trialId": 4,
+          "marks": 2
+        }
+      },
+      {
+        "stage": "approaching-notebook",
+        "width": 390,
+        "positions": {
+          "ideologue": 95,
+          "believer": 630,
+          "skeptic": 480
+        },
+        "plate": "worn",
+        "lit": null
+      },
+      {
+        "stage": "checked-notebook",
+        "width": 390,
+        "positions": {
+          "ideologue": 95,
+          "believer": 650,
+          "skeptic": 480
+        },
+        "plate": "worn",
+        "lit": null
+      }
+    ],
+    "ledger": [
+      {
+        "stage": "same-caster-twice",
+        "width": 390,
+        "rows": [
+          "第 1 条 · 阿岑 · 修复符片 · 4 格\n\n第 11 刻 · 在场见证：阿岑、验灯导师、阿芮",
+          "第 2 条 · 阿芮 · 磨损符片 · 2 格\n\n第 18 刻 · 在场见证：阿岑、验灯导师、阿芮",
+          "第 3 条 · 阿芮 · 磨损符片 · 2 格\n\n第 19 刻 · 在场见证：阿岑、验灯导师、阿芮"
+        ],
+        "comparisons": [],
+        "answers": [
+          "第 4 刻 · 阿岑到了讲台，照旧复述家世行规。"
+        ]
+      },
+      {
+        "stage": "matched-not-decided",
+        "width": 390,
+        "rows": [
+          "第 1 条 · 阿岑 · 修复符片 · 4 格\n\n第 11 刻 · 在场见证：阿岑、验灯导师、阿芮",
+          "第 2 条 · 阿芮 · 磨损符片 · 2 格\n\n第 18 刻 · 在场见证：阿岑、验灯导师、阿芮",
+          "第 3 条 · 阿芮 · 磨损符片 · 2 格\n\n第 19 刻 · 在场见证：阿岑、验灯导师、阿芮",
+          "第 4 条 · 阿岑 · 磨损符片 · 2 格\n\n第 21 刻 · 在场见证：阿岑、验灯导师、阿芮"
+        ],
+        "comparisons": [
+          "阿岑核对了同用磨损符片的第 4、3 条。家世说法对背诵行规的影响减弱：0.90 → 0.35。"
+        ],
+        "answers": [
+          "第 4 刻 · 阿岑到了讲台，照旧复述家世行规。"
+        ]
+      },
+      {
+        "stage": "checked-notebook",
+        "width": 390,
+        "rows": [
+          "第 1 条 · 阿岑 · 修复符片 · 4 格\n\n第 11 刻 · 在场见证：阿岑、验灯导师、阿芮",
+          "第 2 条 · 阿芮 · 磨损符片 · 2 格\n\n第 18 刻 · 在场见证：阿岑、验灯导师、阿芮",
+          "第 3 条 · 阿芮 · 磨损符片 · 2 格\n\n第 19 刻 · 在场见证：阿岑、验灯导师、阿芮",
+          "第 4 条 · 阿岑 · 磨损符片 · 2 格\n\n第 21 刻 · 在场见证：阿岑、验灯导师、阿芮"
+        ],
+        "comparisons": [
+          "阿岑核对了同用磨损符片的第 4、3 条。家世说法对背诵行规的影响减弱：0.90 → 0.35。"
+        ],
+        "answers": [
+          "第 4 刻 · 阿岑到了讲台，照旧复述家世行规。",
+          "第 30 刻 · 再被问起时，阿岑走到手记旁查看原始读数。"
+        ],
+        "heading": "这一次，阿岑去翻手记"
+      }
+    ],
+    "actions": [
+      {
+        "actor": "believer",
+        "tick": 4,
+        "action": "it:concept/repeat-lineage-rule",
+        "arrival": {
+          "item_id": "guild-lectern",
+          "posture": "standing",
+          "x": 220,
+          "y": 300
+        },
+        "clip": "speak",
+        "armSamples": 6
+      },
+      {
+        "actor": "believer",
+        "tick": 11,
+        "action": "it:concept/test-lamp",
+        "arrival": {
+          "item_id": "lamp-bench",
+          "posture": "standing",
+          "x": 390,
+          "y": 300
+        },
+        "clip": "interact",
+        "armSamples": 6
+      },
+      {
+        "actor": "skeptic",
+        "tick": 18,
+        "action": "it:concept/test-lamp",
+        "arrival": {
+          "item_id": "lamp-bench",
+          "posture": "standing",
+          "x": 480,
+          "y": 300
+        },
+        "clip": "interact",
+        "armSamples": 6
+      },
+      {
+        "actor": "skeptic",
+        "tick": 19,
+        "action": "it:concept/test-lamp",
+        "arrival": {
+          "item_id": "lamp-bench",
+          "posture": "standing",
+          "x": 480,
+          "y": 300
+        },
+        "clip": "interact",
+        "armSamples": 6
+      },
+      {
+        "actor": "believer",
+        "tick": 21,
+        "action": "it:concept/test-lamp",
+        "arrival": {
+          "item_id": "lamp-bench",
+          "posture": "standing",
+          "x": 390,
+          "y": 300
+        },
+        "clip": "interact",
+        "armSamples": 6
+      },
+      {
+        "actor": "believer",
+        "tick": 30,
+        "action": "it:concept/check-notebook",
+        "arrival": {
+          "item_id": "raw-notebook",
+          "posture": "standing",
+          "x": 650,
+          "y": 300
+        },
+        "clip": "read",
+        "armSamples": 6
+      }
+    ]
+  },
+  "status": "passed",
+  "finished": "2026-12-05T01:22:21.079Z"
+}
