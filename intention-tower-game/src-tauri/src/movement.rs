@@ -46,7 +46,8 @@ pub(crate) fn approach_choice_item(world: &mut WorldState, actor: &str, dest: &C
     let pos = &world.characters.get(actor)?.position;
     let current_floor = world.scene.support_in_room(pos.x, pos.y, world.entity_room(actor)?)?;
     if floor_under_item(world, &dest.item_id)?.id != current_floor.id { return None; }
-    let target_x = world.items[&dest.item_id].position.x;
+    let target_x = world.items[&dest.item_id].position.x + dest.offset_x;
+    if !(current_floor.x_min..=current_floor.x_max).contains(&target_x) { return None; }
     let dx = target_x - pos.x;
     if dx != 0.0 {
         let event = move_character_in_tick(world, actor, dx, 0.0).ok()?;

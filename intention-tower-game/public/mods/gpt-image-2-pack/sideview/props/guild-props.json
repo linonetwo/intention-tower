@@ -1,0 +1,41 @@
+{
+  "generator": "proxy-imagegen",
+  "model": "gpt-image-2",
+  "source": {
+    "file": "docs/art/source/gpt-image-2-pack/guild-props.png",
+    "width": 1254,
+    "height": 1254,
+    "sha256": "8bb513991d6b26af9d36a53a3824aee4bcb574d029ac14d622a0e542106433e7"
+  },
+  "processing": "Four quadrant crops; largest connected alpha silhouette; premultiplied bilinear resize with 3px padding.",
+  "props": {
+    "guild-lamp-worn": {
+      "image": "/mods/gpt-image-2-pack/sideview/props/guild-lamp-worn.png",
+      "width": 150,
+      "height": 360,
+      "groundY": 355,
+      "sha256": "3ba4b910a703072727e685d0ed751fb8bb397e9dae11ed93aef5ae5df0ba83ea"
+    },
+    "guild-lamp-restored": {
+      "image": "/mods/gpt-image-2-pack/sideview/props/guild-lamp-restored.png",
+      "width": 150,
+      "height": 360,
+      "groundY": 355,
+      "sha256": "5cc1e4ccf8f3798bc975075a7aa873820d60eeb98000db0cf388416ab78038db"
+    },
+    "guild-notebook": {
+      "image": "/mods/gpt-image-2-pack/sideview/props/guild-notebook.png",
+      "width": 270,
+      "height": 285,
+      "groundY": 280,
+      "sha256": "39f79464ccf49fd8661dce2a97659c41a4f14a9b04db0042781f170594994191"
+    },
+    "guild-lectern": {
+      "image": "/mods/gpt-image-2-pack/sideview/props/guild-lectern.png",
+      "width": 180,
+      "height": 285,
+      "groundY": 280,
+      "sha256": "29eae8828c18e501ff5e1ffabe91c8ef117301e11b5826859295106e5761cc74"
+    }
+  }
+}

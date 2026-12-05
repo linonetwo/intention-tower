@@ -25,6 +25,7 @@ pub enum LevelStatus {
     rename_all_fields = "camelCase"
 )]
 pub enum LevelCondition {
+    LampEvidence { stage: super::lamp_lab::Stage },
     InformedChoice(super::informed_choice::InformedChoice),
     MarketDemand { item_id: String, min_buyers: u32 },
     FactoryProduction { item_id: String, min_units: u32 },
@@ -215,6 +216,7 @@ pub struct SocialExclusionFilter {
 impl LevelCondition {
     pub fn evaluate(&self, world: &WorldState) -> bool {
         match self {
+            Self::LampEvidence { stage } => world.lamp_lab.as_ref().is_some_and(|lab| lab.evidence(world, *stage)),
             Self::InformedChoice(rule) => rule.evaluate(world),
             Self::MarketDemand { item_id, min_buyers } => *min_buyers > 0
                 && crate::systems::economy::demanders(world, item_id) >= *min_buyers as usize,

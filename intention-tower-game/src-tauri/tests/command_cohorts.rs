@@ -125,7 +125,7 @@ fn gesture_teaching_creates_the_discipline_binding_for_each_student() {
 }
 
 #[test]
-fn skeptic_acquires_a_real_action_binding_before_faith_can_be_reinforced() {
+fn rumor_can_bind_an_action_but_cannot_manufacture_a_measurement() {
     let mut world = load("ideology");
     let graph = &world.characters["skeptic"].mind_graph;
     assert!(graph.find_by_schema("it:concept/ideology").is_none());
@@ -135,116 +135,153 @@ fn skeptic_acquires_a_real_action_binding_before_faith_can_be_reinforced() {
     assert_eq!(action.action.as_ref().unwrap().proficiency_level, 0.2);
     assert_eq!(faith_weight(&world, "skeptic"), None);
 
-    let premature = execute(&mut world, "reinforce-faith", "skeptic");
-    assert!(premature.iter().any(|event| matches!(event,
-        WorldEvent::CommandRejected { reason, .. } if reason == "no_effect_applied")));
-    assert!(!world
-        .progress
-        .command_counts
-        .contains_key("reinforce-faith"));
-    assert_eq!(faith_weight(&world, "skeptic"), None);
-
     let preached = execute(&mut world, "preach", "skeptic");
     assert!(preached.iter().any(|event| matches!(event,
         WorldEvent::CommandExecuted { command_id, .. } if command_id == "preach")));
     assert!(preached.iter().any(|event| matches!(event,
         WorldEvent::EdgeCreated { character_id, target_id, .. }
             if character_id == "skeptic" && target_id == "skp-struggle-action")));
-    let before = faith_weight(&world, "skeptic").expect("preaching integrates a real binding");
-    let reinforced = execute(&mut world, "reinforce-faith", "skeptic");
-    assert!(reinforced.iter().any(|event| matches!(event,
-        WorldEvent::CommandExecuted { command_id, .. } if command_id == "reinforce-faith")));
-    assert!(faith_weight(&world, "skeptic").unwrap() > before);
-    assert!(
-        !world
-            .progress
-            .objectives
-            .iter()
-            .find(|objective| objective.objective_id == "bind-faith-action")
-            .unwrap()
-            .completed
-    );
-
-    let believer_before = faith_weight(&world, "believer").unwrap();
-    let believer = execute(&mut world, "reinforce-faith", "believer");
-    assert!(believer
-        .iter()
-        .any(|event| matches!(event, WorldEvent::CommandExecuted { .. })));
-    assert!(faith_weight(&world, "believer").unwrap() > believer_before);
-    assert_eq!(
-        world.progress.command_counts.get("reinforce-faith"),
-        Some(&2)
-    );
-    assert_eq!(world.progress.command_targets["reinforce-faith"].len(), 2);
-    assert!(
-        world
-            .progress
-            .objectives
-            .iter()
-            .find(|objective| objective.objective_id == "bind-faith-action")
-            .unwrap()
-            .completed
-    );
+    assert!(faith_weight(&world, "skeptic").unwrap() > 0.0);
+    assert!(world.lamp_lab.as_ref().unwrap().trials.is_empty());
+    assert!(world.progress.objectives.iter().all(|o| !o.completed));
 }
 
 #[test]
-fn ideology_commands_are_limited_to_the_authored_speaker_and_audience() {
+fn guild_commands_are_limited_to_the_authored_speaker_and_audience() {
     let world = load("ideology");
-    for command in &world.command_defs {
-        for target in ["believer", "skeptic"] {
-            assert!(command_available(
-                command,
-                "ideologue",
-                Some(target),
-                &world
-            ));
-            assert!(!command_available(command, target, Some(target), &world));
-        }
-        assert!(!command_available(
-            command,
-            "ideologue",
-            Some("ideologue"),
-            &world
-        ));
-        assert!(!command_available(
-            command,
-            "ideologue",
-            Some("outsider"),
-            &world
-        ));
-        assert!(!command_available(command, "ideologue", None, &world));
-    }
+    let ask = world
+        .command_defs
+        .iter()
+        .find(|c| c.command_id == "ask-guild-question")
+        .unwrap();
+    assert!(!command_available(ask, "skeptic", Some("believer"), &world));
+    assert!(!command_available(
+        ask,
+        "ideologue",
+        Some("skeptic"),
+        &world
+    ));
+    let fit = world
+        .command_defs
+        .iter()
+        .find(|c| c.command_id == "fit-restored-plate")
+        .unwrap();
+    assert!(!command_available(fit, "believer", None, &world));
 }
 
 #[test]
-fn repeated_saturated_faith_does_not_complete_two_person_objective() {
+fn comparisons_require_two_personally_observed_motors_and_settle_once_per_plate() {
+    use intention_tower_game_lib::models::lamp_lab::{Plate, Stage};
     let mut world = load("ideology");
-    let first = execute(&mut world, "reinforce-faith", "believer");
-    assert!(first
-        .iter()
-        .any(|event| matches!(event, WorldEvent::CommandExecuted { .. })));
-    for _ in 0..3 {
-        let events = execute(&mut world, "reinforce-faith", "believer");
-        assert!(events.iter().any(|event| matches!(event,
-            WorldEvent::CommandRejected { reason, .. } if reason == "no_effect_applied")));
-        assert!(!events
+    let runner = SimulationRunner::new();
+    assert_eq!(world.lamp_lab.as_ref().unwrap().reading_id, None);
+    let settle = |w: &mut WorldState, test: &dyn Fn(&WorldState) -> bool| {
+        for _ in 0..32 {
+            if test(w) {
+                return;
+            }
+            runner.tick(w, 0.5);
+        }
+        assert!(test(w), "expected motor did not settle");
+    };
+    let trial = |w: &mut WorldState, caster| {
+        let start = w.lamp_lab.as_ref().unwrap().trials.len();
+        execute(w, "try-lamp", caster);
+        settle(w, &|w| {
+            w.lamp_lab.as_ref().unwrap().trials.len() == start + 1
+        });
+    };
+    // An eager experimenter can fit the apparatus, but cannot miss the
+    // baseline and irreversibly weaken the only edge needed to answer it.
+    for caster in ["skeptic", "believer"] {
+        let events = execute(&mut world, "try-lamp", caster);
+        assert!(events
             .iter()
-            .any(|event| matches!(event, WorldEvent::CommandExecuted { .. })));
+            .any(|e| matches!(e, WorldEvent::CommandRejected { .. })));
     }
+    execute(&mut world, "fit-restored-plate", "");
+    assert_eq!(world.lamp_lab.as_ref().unwrap().plate, Plate::Restored);
+    execute(&mut world, "fit-worn-plate", "");
+    assert!(world.lamp_lab.as_ref().unwrap().trials.is_empty());
+    execute(&mut world, "ask-guild-question", "believer");
+    settle(&mut world, &|w| {
+        w.lamp_lab.as_ref().unwrap().evidence(w, Stage::Initial)
+    });
+
+    // Change the plate while the pupil is still walking, with the believer
+    // in another room. The trial uses the plate at arrival and actual viewers.
+    let home = world.entity_room("believer").unwrap().to_owned();
+    world
+        .character_rooms
+        .insert("believer".into(), "outside".into());
+    execute(&mut world, "try-lamp", "skeptic");
+    assert!(world.lamp_lab.as_ref().unwrap().trials.is_empty());
+    execute(&mut world, "fit-restored-plate", "");
+    settle(&mut world, &|w| {
+        !w.lamp_lab.as_ref().unwrap().trials.is_empty()
+    });
+    let unseen = &world.lamp_lab.as_ref().unwrap().trials[0];
+    assert_eq!(world.lamp_lab.as_ref().unwrap().reading_id, Some(unseen.id));
+    assert_eq!((unseen.plate, unseen.marks), (Plate::Restored, 4));
+    assert!(unseen.observer_ids.iter().any(|id| id == "skeptic"));
+    assert!(!unseen.observer_ids.iter().any(|id| id == "believer"));
+    world.character_rooms.insert("believer".into(), home);
+    trial(&mut world, "believer");
+    trial(&mut world, "believer");
+    assert!(world.lamp_lab.as_ref().unwrap().comparisons.is_empty());
+
+    trial(&mut world, "skeptic");
+    trial(&mut world, "skeptic");
+    let lab = world.lamp_lab.as_ref().unwrap();
+    assert_eq!(lab.comparisons.len(), 1);
+    assert_eq!(lab.reading_id, Some(5));
+    let pair = &lab.comparisons[0];
     assert_eq!(
-        world.progress.command_counts.get("reinforce-faith"),
-        Some(&1)
+        (
+            pair.plate,
+            pair.legacy_trial_id,
+            pair.first_generation_trial_id
+        ),
+        (Plate::Restored, 3, 4)
     );
-    assert_eq!(world.progress.command_targets["reinforce-faith"].len(), 1);
+    assert!(lab.evidence(&world, Stage::Comparison));
+    assert!(!lab.evidence(&world, Stage::Revised));
+    assert_eq!(
+        world.characters["believer"].mind_graph.edges["lineage-to-repeat"].weight,
+        pair.after
+    );
+
+    execute(&mut world, "fit-restored-plate", ""); // already fitted: rejected, latch intact
+    assert_eq!(world.lamp_lab.as_ref().unwrap().reading_id, Some(5));
+    execute(&mut world, "fit-worn-plate", "");
+    assert_eq!(world.lamp_lab.as_ref().unwrap().reading_id, None);
+    assert_eq!(world.lamp_lab.as_ref().unwrap().trials.len(), 5);
+    trial(&mut world, "skeptic");
+    trial(&mut world, "believer");
+    let lab = world.lamp_lab.as_ref().unwrap();
+    assert_eq!(lab.comparisons.len(), 2);
+    assert_eq!(lab.reading_id, Some(7));
+    assert_eq!(lab.comparisons[1].plate, Plate::Worn);
+    assert_eq!(
+        lab.trials.iter().map(|t| t.marks).collect::<Vec<_>>(),
+        [4, 4, 4, 4, 4, 2, 2]
+    );
     assert!(
-        !world
-            .progress
-            .objectives
-            .iter()
-            .find(|objective| objective.objective_id == "bind-faith-action")
-            .unwrap()
-            .completed
+        !lab.evidence(&world, Stage::Revised),
+        "a new question and physical answer are still needed"
     );
+    for _ in 0..128 {
+        runner.tick(&mut world, 0.5);
+    }
+    assert!(world
+        .lamp_lab
+        .as_ref()
+        .unwrap()
+        .evidence(&world, Stage::Comparison));
+    execute(&mut world, "ask-guild-question", "believer");
+    settle(&mut world, &|w| {
+        w.lamp_lab.as_ref().unwrap().evidence(w, Stage::Revised)
+    });
 }
 
 #[test]

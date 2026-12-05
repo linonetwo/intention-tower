@@ -34,6 +34,8 @@ impl std::fmt::Display for LoadError {
 
 #[derive(Deserialize, Debug)]
 struct LevelJson {
+    #[serde(rename = "lampLab")]
+    lamp_lab: Option<crate::models::lamp_lab::LabConfig>,
     #[serde(rename = "marketProducts", default)]
     market_products: Vec<MarketProductJson>,
     #[serde(rename = "openingBalances")]
@@ -258,6 +260,8 @@ struct PriorInstinctJson {
 
 #[derive(Deserialize, Debug)]
 struct ActionJson {
+    #[serde(rename = "lampTrial", default)]
+    lamp_trial: bool,
     #[serde(rename = "atItem")]
     at_item: Option<ChoiceDestination>,
     #[serde(rename = "exitsLayer", default)]
@@ -411,6 +415,7 @@ struct PreconditionJson {
 
 #[derive(Deserialize, Debug)]
 struct EffectJson {
+    plate: Option<crate::models::lamp_lab::Plate>,
     #[serde(rename = "groupId")]
     group_id: Option<String>,
     #[serde(rename = "fromItemId")]
@@ -658,6 +663,7 @@ pub fn load_level_from_path(level_dir: &std::path::Path) -> Result<WorldState, L
 fn validate_conditions(level: &LevelJson, world: &WorldState) -> Result<(), LoadError> {
     fn valid(condition: &LevelCondition, world: &WorldState) -> bool {
         match condition {
+            LevelCondition::LampEvidence { .. } => world.lamp_lab.is_some(),
             LevelCondition::InformedChoice(rule) => rule.valid_for(world),
             LevelCondition::MarketDemand { item_id, min_buyers } => !item_id.trim().is_empty() && *min_buyers > 0,
             LevelCondition::FactoryProduction { item_id, min_units } => !item_id.trim().is_empty() && *min_units > 0,
@@ -711,6 +717,13 @@ fn extract_local_id(full_id: &str) -> String {
 }
 
 fn apply_level_metadata(world: &mut WorldState, level: &LevelJson) -> Result<(), LoadError> {
+    crate::models::lamp_lab::initialize(world, level.lamp_lab.as_ref()).map_err(LoadError::InvalidAction)?;
+    for command in &world.command_defs {
+        if command.effect_templates.iter().any(|e| matches!(e, CommandEffect::SetLampPlate { .. }))
+            && (world.lamp_lab.is_none() || command.targeting != TargetingMode::NoTarget) {
+            return Err(LoadError::InvalidCommand(format!("{} requires a lampLab and NoTarget fitting", command.command_id)));
+        }
+    }
     validate_conditions(level, world)?;
     world.level_id = extract_local_id(&level.id);
     world.level_label = level.label.clone().unwrap_or_default();
@@ -1077,6 +1090,7 @@ fn parse_mind_graph(char_id: &str, mg: &MindGraphJson) -> Result<MindGraph, Load
             });
 
         let action = node_json.action.as_ref().map(|a| ActionData {
+            lamp_trial: a.lamp_trial,
             at_item: a.at_item.clone(),
             exits_layer: a.exits_layer,
             enters_layer: a.enters_layer,
@@ -1376,6 +1390,7 @@ fn parse_effect(e: &EffectJson) -> Option<CommandEffect> {
         "DismissGroup" => Some(CommandEffect::DismissGroup {
             group_id: e.group_id.clone().filter(|id| !id.trim().is_empty())?,
         }),
+        "SetLampPlate" => Some(CommandEffect::SetLampPlate { plate: e.plate? }),
         "EraseBoardPiece" => Some(CommandEffect::EraseBoardPiece { action_schema_id: e.schema_id.clone()? }),
         "EnterLayer" => Some(CommandEffect::EnterLayer),
         "ExitLayer" => Some(CommandEffect::ExitLayer),

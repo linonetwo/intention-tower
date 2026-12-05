@@ -2,7 +2,7 @@
 import { createHash } from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { crowdIdentities } from './lib/crowd-identities.mjs';
+import { crowdIdentities, guildIdentities } from './lib/crowd-identities.mjs';
 import { campIdentities, courtIdentities } from './lib/camp-identities.mjs';
 import { decodeRgbaPng, alphaBounds } from './lib/png-rgba.mjs';
 
@@ -15,6 +15,14 @@ const errors = [];
 const assert = (condition, message) => {
   if (!condition) errors.push(message);
 };
+
+const guild = JSON.parse(await fs.readFile(path.join(packRoot,'sideview/props/guild-props.json'),'utf8'));
+assert(guild.model==='gpt-image-2' && guild.generator==='proxy-imagegen','guild props must retain generation provenance');
+assert(createHash('sha256').update(await fs.readFile(path.resolve(projectRoot,'..',guild.source.file))).digest('hex')===guild.source.sha256,'guild atlas source hash differs');
+for(const [id,prop] of Object.entries(guild.props)) {
+  const bytes=await fs.readFile(path.join(projectRoot,'public',prop.image)),image=decodeRgbaPng(bytes);
+  assert(createHash('sha256').update(bytes).digest('hex')===prop.sha256 && image.width===prop.width && image.height===prop.height && alphaBounds(image,16).bottom===prop.groundY,`${id} decoded geometry/hash differs`);
+}
 
 const bench = JSON.parse(await fs.readFile(path.join(packRoot,'sideview/props/court-rest-bench.json'),'utf8'));
 const benchBytes = await fs.readFile(path.join(projectRoot,'public',bench.image));
@@ -119,7 +127,7 @@ for (const item of uniquePortraitItems) {
   const shortId = item.charId?.includes('/') ? item.charId.split('/').at(-1) : item.charId;
   assert(typeof url === 'string', `missing portrait mapping for ${item.charId}`);
   assert(!shortId || manifest.portraitsByCharacter?.[shortId] === url, `short portrait alias does not match for ${item.charId}`);
-  if (typeof url === 'string') await verifyPng(crowdIdentities[shortId] || campIdentities[shortId] || courtIdentities[shortId] ? item.output : url, 1254, 1254, `portrait ${item.charId}`);
+  if (typeof url === 'string') await verifyPng(crowdIdentities[shortId] || guildIdentities[shortId] || campIdentities[shortId] || courtIdentities[shortId] ? item.output : url, 1254, 1254, `portrait ${item.charId}`);
 }
 
 const spriteUrls = new Set();
@@ -180,7 +188,7 @@ try {
   assert(manifest.backgrounds.crowd_riverside === manifest.backgrounds['postmodern-vagrant'] && manifest.backgrounds.crowd_riverside !== manifest.backgrounds.crowd, 'riverside must use distinct official outdoor street art');
   assert(JSON.stringify(manifest.backgroundsMetadata.crowd_riverside) === JSON.stringify(manifest.backgroundsMetadata['postmodern-vagrant']), 'riverside reused floor geometry differs');
   assert(new Set(Object.values(crowdIdentities).map(pair => pair.join('/'))).size === 10, 'residents must have ten distinct head/outfit combinations');
-  for (const [id, [head, outfit]] of Object.entries(crowdIdentities)) for (const alias of [id, `it:entity/${id}`]) {
+  for (const [id, [head, outfit]] of Object.entries({...crowdIdentities,...guildIdentities})) for (const alias of [id, `it:entity/${id}`]) {
     assert(doll.characters[alias]?.headId === head && doll.characters[alias]?.outfitId === outfit, `resident identity differs: ${alias}`);
     assert(manifest.portraitsByCharacter[alias] === doll.heads[head], `resident portrait must match actual head: ${alias}`);
     const sprite = manifest.spritesByCharacter[alias];

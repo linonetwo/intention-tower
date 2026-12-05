@@ -5,12 +5,19 @@
   "label": "level.ideology.name",
   "comment": "level.ideology.description",
   "initialMode": "observe",
+  "lampLab": {
+    "stationId": "lamp-bench", "legacyId": "believer", "firstGenerationId": "skeptic",
+    "observerId": "believer", "tutorId": "ideologue", "ruleEdgeId": "lineage-to-repeat",
+    "questionSchemaId": "it:concept/guild-question",
+    "initialActionSchemaId": "it:concept/repeat-lineage-rule", "chosenActionSchemaId": "it:concept/check-notebook",
+    "weakening": 0.55
+  },
   "characters": [
     {
       "@id": "it:entity/ideologue",
       "@type": "schema:Person",
       "label": "level.ideology.character.ideologue.label",
-      "position": { "x": 200, "y": 200 },
+      "position": { "x": 95, "y": 300 },
       "fallbackChar": "I",
       "mindGraphRef": "it:level/ideology/ideologue-mind"
     },
@@ -18,7 +25,7 @@
       "@id": "it:entity/believer",
       "@type": "schema:Person",
       "label": "level.ideology.character.believer.label",
-      "position": { "x": 400, "y": 300 },
+      "position": { "x": 335, "y": 300 },
       "fallbackChar": "B",
       "mindGraphRef": "it:level/ideology/believer-mind"
     },
@@ -26,24 +33,34 @@
       "@id": "it:entity/skeptic",
       "@type": "schema:Person",
       "label": "level.ideology.character.skeptic.label",
-      "position": { "x": 400, "y": 400 },
+      "position": { "x": 665, "y": 300 },
       "fallbackChar": "S",
       "mindGraphRef": "it:level/ideology/skeptic-mind"
     }
   ],
-  "items": [],
+  "items": [
+    {
+      "@id": "it:entity/guild-lectern", "@type": "schema:Place", "label": "level.ideology.item.guild-lectern.label",
+      "position": { "x": 220, "y": 267 }, "fallbackChar": "L"
+    },
+    {
+      "@id": "it:entity/lamp-bench", "@type": "schema:Product", "label": "level.ideology.item.lamp-bench.label",
+      "position": { "x": 435, "y": 267 }, "fallbackChar": "*"
+    },
+    {
+      "@id": "it:entity/raw-notebook", "@type": "schema:Product", "label": "level.ideology.item.raw-notebook.label",
+      "position": { "x": 650, "y": 267 }, "fallbackChar": "N"
+    }
+  ],
   "objectives": [
     "level.ideology.objective.0",
     "level.ideology.objective.1",
     "level.ideology.objective.2"
   ],
   "objectiveRules": [
-    { "objectiveId": "spread-ideology", "label": "level.ideology.objective.0", "condition": { "type": "commandUsed", "commandId": "preach", "minCount": 2, "distinctTargets": 2 } },
-    { "objectiveId": "bind-faith-action", "label": "level.ideology.objective.1", "condition": { "type": "commandUsed", "commandId": "reinforce-faith", "minCount": 2, "distinctTargets": 2 } },
-    { "objectiveId": "test-belief", "label": "level.ideology.objective.2", "condition": { "type": "all", "conditions": [
-      { "type": "commandUsed", "commandId": "challenge-belief", "minCount": 1 },
-      { "type": "commandUsed", "commandId": "show-evidence", "minCount": 2 }
-    ] } }
+    { "objectiveId": "guild-first-answer", "label": "level.ideology.objective.0", "condition": { "type": "lampEvidence", "stage": "initial" } },
+    { "objectiveId": "guild-matched-trials", "label": "level.ideology.objective.1", "condition": { "type": "lampEvidence", "stage": "comparison" } },
+    { "objectiveId": "guild-revised-answer", "label": "level.ideology.objective.2", "condition": { "type": "lampEvidence", "stage": "revised" } }
   ],
   "defaultActorId": "ideologue",
   "defaultTargetId": "believer"

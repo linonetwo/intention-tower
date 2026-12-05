@@ -11,7 +11,7 @@ export interface SceneMotion {
   durationMs: number;
   from: MotionPoint;
   via?: MotionPoint;
-  courtTravel?: { arrival?: 'hand-to-heart' | 'shade-rest' };
+  destinationTravel?: { arrival?: 'hand-to-heart' | 'shade-rest' | 'speak' | 'read' | 'interact' };
   to: MotionPoint;
   fromPosture: CharacterPosture;
   toPosture: CharacterPosture;
@@ -41,6 +41,8 @@ commands('speak', 'ask-camp-choice discuss-uncertain-future');
 commands('read', 'read-delay-notice');
 commands('speak', 'ask-court-recess release-from-duty');
 commands('offer', 'offer-place-of-honour');
+commands('speak', 'ask-guild-question try-lamp');
+commands('interact', 'fit-worn-plate fit-restored-plate');
 commands('observe', 'reduce-resources restore-resources reinforce-protocol activate-mind-stamp seize-bonds approach-gosling go-to-wilderness');
 // move-away animates only its authoritative movement, never a second inferred action.
 const actionClips: Record<string, MotionClip> = {};
@@ -105,6 +107,13 @@ export function deriveSceneMotions(before: WorldState | null, after: WorldState,
       const node = after.characters[character_id]?.mind_graph.nodes[instance_id] ?? before.characters[character_id]?.mind_graph.nodes[instance_id];
       const episode = after.characters[character_id]?.mind_graph.action_episodes?.find(candidate => candidate.action_id === instance_id && candidate.executed_at === event.ActionExecuted.executed_at);
       const outcome = episode?.physical_outcome;
+      if (after.level_id === 'ideology' && episode?.stimulus?.emitter_id === 'ideologue' && outcome?.type === 'Choice' && episode.choice_arrival) {
+        const { item_id } = episode.choice_arrival;
+        if (episode.action_schema_id === 'it:concept/repeat-lineage-rule' && item_id === 'guild-lectern') emit(character_id, 'speak', 'ideologue', 4);
+        if (episode.action_schema_id === 'it:concept/check-notebook' && item_id === 'raw-notebook') emit(character_id, 'read', null, 4);
+        if (episode.action_schema_id === 'it:concept/test-lamp' && item_id === 'lamp-bench' && episode.lamp_trial_id != null) emit(character_id, 'interact', null, 4);
+        continue;
+      }
       if (after.level_id === 'face-saving' && character_id === 'minister' && courtAnswer(episode)) {
         emit(character_id, episode?.action_schema_id === 'it:concept/keep-ceremony' ? 'hand-to-heart' : 'shade-rest', 'king', 4);
         continue;
@@ -167,7 +176,8 @@ export function deriveSceneMotions(before: WorldState | null, after: WorldState,
         const court = after.level_id === 'face-saving' && id === 'minister';
         const answer = batchPriorities[id] === 4 ? result[id]?.clip : undefined;
         emit(id, 'walk', null, 5);
-        if (court) result[id].courtTravel = { arrival: answer === 'hand-to-heart' || answer === 'shade-rest' ? answer : undefined };
+        if (court) result[id].destinationTravel = { arrival: answer === 'hand-to-heart' || answer === 'shade-rest' ? answer : undefined };
+        else if (after.level_id === 'ideology' && (answer === 'speak' || answer === 'interact' || answer === 'read')) result[id].destinationTravel = { arrival: answer };
       }
       else delete result[id];
     } else if ((before.character_postures?.[id] ?? 'standing') !== (after.character_postures?.[id] ?? 'standing')) emit(id, after.character_postures?.[id] === 'sitting' ? 'sit-down' : 'stand-up', null, 4);

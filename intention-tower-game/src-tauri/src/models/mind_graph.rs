@@ -29,6 +29,8 @@ pub struct MindGraph {
 /// Durable evidence of one motor response, not of persistent selection.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ActionEpisode {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub lamp_trial_id: Option<u64>,
     /// Real grounded position and pose at the moment the answer completed.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub choice_arrival: Option<ChoiceArrival>,

@@ -1,4 +1,9 @@
 // Existing GPT Image 2 parts only. Shared by registration and both atlas rebuilds.
+export const guildIdentities = {
+  ideologue: ['scientist', 'teacher'],
+  believer: ['student-boy', 'teal'],
+  skeptic: ['student-girl', 'scientist'],
+};
 export const crowdIdentities = {
   'citizen-1': ['student-boy', 'student'],
   'citizen-2': ['student-girl', 'teal'],
@@ -16,7 +21,7 @@ export function applyCrowdIdentities(manifest) {
   manifest.backgrounds.crowd_riverside = manifest.backgrounds['postmodern-vagrant'];
   manifest.backgroundsMetadata.crowd_riverside = { ...manifest.backgroundsMetadata['postmodern-vagrant'] };
   const fallback = { 'student-boy': 'student-male', 'student-girl': 'student-female', teacher: 'teacher', scientist: 'researcher' };
-  for (const [id, [headId, outfitId]] of Object.entries(crowdIdentities)) {
+  for (const [id, [headId, outfitId]] of Object.entries({...crowdIdentities,...guildIdentities})) {
     for (const alias of [id, `it:entity/${id}`]) {
       manifest.paperDoll.characters[alias] = { headId, outfitId, height: 150 };
       manifest.portraitsByCharacter[alias] = manifest.paperDoll.heads[headId];

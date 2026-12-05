@@ -23,6 +23,37 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.useRealTimers(); });
 
 describe('continuous multi-room scene', () => {
+  it('grounds guild equipment at authored markers and changes only the authoritative fitted plate', () => {
+    const world=makeWorld(); world.level_id='ideology';
+    world.lamp_lab={plate:'worn',trials:[]} as unknown as WorldState['lamp_lab'];
+    world.items=Object.fromEntries([['guild-lectern',220],['lamp-bench',435],['raw-notebook',650]].map(([id,x])=>[id,{id,position:{x,y:267}}])) as WorldState['items'];
+    gameStore.setState({worldState:world,currentLevelId:'ideology'});
+    render(<GameScene width={1000} height={800}/>);
+    const lamp=screen.getByTestId('scene-guild-lamp-bench');
+    expect(lamp.getAttribute('data-world-x')).toBe('435');
+    expect(lamp.getAttribute('data-world-y')).toBe('300');
+    expect(lamp.style.pointerEvents).toBe('none');
+    expect(lamp.getAttribute('src')).toContain('guild-lamp-worn.png');
+    expect(screen.queryByTestId('scene-guild-reading')).toBeNull();
+    const trial={id:1,tick:42,caster_id:'boy',station_id:'lamp-bench',plate:'worn' as const,marks:2,observer_ids:[]};
+    const measured={...world,lamp_lab:{...world.lamp_lab!,trials:[trial],reading_id:1}};
+    act(()=>gameStore.setState({worldState:measured}));
+    expect(screen.getByTestId('scene-guild-reading').children).toHaveLength(2);
+    act(()=>gameStore.setState({worldState:{...measured,tick:45}}));
+    expect(screen.queryByTestId('scene-guild-reading')).toBeNull();
+    const swapped={...measured,lamp_lab:{...measured.lamp_lab,plate:'restored' as const,reading_id:undefined}};
+    act(()=>gameStore.setState({worldState:swapped}));
+    expect(screen.queryByTestId('scene-guild-reading')).toBeNull();
+    act(()=>gameStore.setState({worldState:{...swapped,lamp_lab:{...swapped.lamp_lab,plate:'worn'}}}));
+    expect(screen.queryByTestId('scene-guild-reading')).toBeNull();
+    act(()=>gameStore.setState({worldState:{...swapped,tick:43,lamp_lab:{...swapped.lamp_lab,reading_id:2,trials:[trial,{...trial,id:2,tick:43,plate:'restored',marks:4}]}}}));
+    expect(screen.getByTestId('scene-guild-reading').children).toHaveLength(4);
+    act(()=>gameStore.setState({worldState:{...world,lamp_lab:{...world.lamp_lab!,plate:'restored'}}}));
+    expect(lamp.getAttribute('src')).toContain('guild-lamp-restored.png');
+    expect(screen.getByTestId('scene-guild-raw-notebook').getAttribute('data-world-x')).toBe('650');
+    act(()=>gameStore.setState({worldState:{...world,level_id:'pavlov'}}));
+    expect(screen.queryByTestId('scene-guild-lamp-bench')).toBeNull();
+  });
   it('keeps the court rest bench on the shade marker floor, independent of the minister', () => {
     const world=makeWorld(); world.level_id='face-saving';
     world.characters={king:person('king',100),minister:person('minister',335)};

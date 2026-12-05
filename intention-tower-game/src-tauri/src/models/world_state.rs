@@ -48,6 +48,8 @@ pub struct WorldCharacter {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct WorldState {
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub lamp_lab: Option<super::lamp_lab::LampLab>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub legacy_camp: Option<crate::save_slots::LegacyCamp>,
     /// Closed legacy product book; never part of the live factory's balance sheet.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -154,6 +156,7 @@ impl WorldState {
 
     pub fn new(seed: u64) -> Self {
         Self {
+            lamp_lab: None,
             legacy_camp: None,
             legacy_crowd_book: None,
             layered_world_migration: None,
