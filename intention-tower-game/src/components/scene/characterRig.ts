@@ -91,6 +91,16 @@ export function sampleCharacterPose(clip: MotionClip, progress: number, phase: n
       pose.leftArm.upper -= 110 * pulse; pose.leftArm.lower -= 95 * pulse;
       break;
     }
+    case 'write': {
+      const hold = ease(progress / .2) * ease((1 - progress) / .2);
+      const stroke = Math.sin(progress * Math.PI * 8);
+      pose.torso = 8 * hold; pose.head = 16 * hold;
+      pose.leftArm.upper += (-45 - pose.leftArm.upper) * hold;
+      pose.leftArm.lower += (-55 + stroke * 11 - pose.leftArm.lower) * hold;
+      pose.rightArm.upper += (-24 - pose.rightArm.upper) * hold;
+      pose.rightArm.lower += (-70 - pose.rightArm.lower) * hold;
+      break;
+    }
     case 'camp-decline': {
       // Lean away from the caller, one forearm lifted in refusal; feet stay planted.
       const hold = ease(progress / .25) * ease((1 - progress) / .25);

@@ -16,6 +16,7 @@ import { BakeryBook } from './BakeryBook';
 import { CampRoll } from './CampRoll';
 import { CourtNote } from './CourtNote';
 import { GuildNote } from './GuildNote';
+import { InkBook } from './InkBook';
 
 function luminance(channels: number[]) {
   return channels.map(value => value / 255).map(value => value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4)
@@ -25,6 +26,19 @@ function luminance(channels: number[]) {
 afterEach(async () => { cleanup(); await i18n.changeLanguage('zh-CN'); });
 
 describe('Light objective card', () => {
+  it('keeps reopening a stocked ink counter separate from a customer paying for a refill', async () => {
+    await i18n.changeLanguage('en');
+    const id = 'magic-product';
+    const w = { progress: { objectives: [] }, characters: { 'citizen-1': { label: 'Lan', mind_graph: { nodes: {}, edges: {}, action_episodes: [] } } },
+      economy: { assets: { [id]: { owner_id: 'maker', supply: 2, unit_price: 12 } }, markets: { [id]: {
+        units_produced: 4, costs_incurred: 8, refill: { shuttered_at: 15, last_opening: { tick: 22, available_units: 2, observer_ids: ['citizen-1'] } } } },
+        accounts: { maker: 24, 'citizen-1': 16 }, holdings: {}, transactions: [] } } as unknown as WorldState;
+    render(<InkBook world={w} closing />);
+    expect(screen.getByTestId('ink-opening').textContent).toContain('2 bottles available. Seen by: Lan');
+    expect(screen.getByTestId('ink-customer-citizen-1').textContent).toContain('16 coins · 0 bottles');
+    expect(screen.queryByTestId('ink-sale')).toBeNull();
+    expect(screen.queryByTestId('ink-use')).toBeNull();
+  });
   it('records raw lamp readings without turning a plate mismatch into a witnessed comparison', async () => {
     await i18n.changeLanguage('en');
     const rows = [{ id: 1, caster_id: 'believer', tick: 8, plate: 'restored', marks: 4, observer_ids: ['believer'] },

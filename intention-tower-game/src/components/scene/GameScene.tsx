@@ -30,9 +30,8 @@ export const GameScene: React.FC<{ width: number; height: number }> = ({ width, 
   const layout = useResponsiveLayout();
   const [targetSelection, setTargetSelection] = useState(false);
   const [watchLower, setWatchLower] = useState(false);
-  const [courtRenderX, setCourtRenderX] = useState<number>();
-  const [cenX, setCenX] = useState<number>();
-  const [ruiX, setRuiX] = useState<number>();
+  const [tracked, setTracked] = useState<{id: string; x: number}>();
+  const selectedSince = React.useMemo(() => performance.now(), [actorId, targetId, levelId]);
   const [dialoguePixels, setDialoguePixels] = useState<number | null>(null);
   const dockRef = useRef<HTMLDivElement>(null);
   const [dockPixels, setDockPixels] = useState(0);
@@ -109,16 +108,27 @@ export const GameScene: React.FC<{ width: number; height: number }> = ({ width, 
   const worldScale = hasLayers ? layerWorldScale : scaleRooms.length ? Math.max(...scaleRooms.map(r => sceneCameraGeometry(width, ground, r.x_max - r.x_min, manifest?.backgroundsMetadata?.[r.background_key ?? levelId ?? '']).worldScale)) : legacyScale;
   // Notebook/dialogue visibility must not resize the same physical paperdoll.
   const scale = hasLayers ? layerArtScale : characterArtScale(worldScale, ground, 150);
-  // Frame the conversation while the king is interviewing. At very tight zoom
-  // the minister's answer is the evidence to keep on screen, without switching actors.
-  const minister = world?.level_id === 'face-saving' && actorId === 'king' && targetId === 'minister' ? world.characters.minister : undefined;
-  const ministerX = courtRenderX ?? minister?.position.x ?? 0;
-  const cameraMargin = Math.max(0, (width / 2 - 84) / worldScale);
-  const focusX = minister && viewActor ? Math.max(ministerX - cameraMargin, Math.min(ministerX + cameraMargin,
-    (ministerX + viewActor.position.x) / 2)) : viewActor?.position.x ?? 400;
-  const pupil = world?.level_id === 'ideology' && actorId === 'ideologue' && (targetId === 'believer' || targetId === 'skeptic') ? targetId : null;
-  const pupilX = pupil ? (pupil === 'believer' ? cenX : ruiX) ?? world?.characters[pupil]?.position.x : undefined;
-  const cameraX = clampCameraX(width, pupilX ?? focusX, worldScale, worldMin, worldMax);
+  const courtInterview = world?.level_id === 'face-saving' && actorId === 'king' && targetId === 'minister';
+  let following: string | null = null;
+  if (courtInterview) following = targetId;
+  else if (world?.level_id === 'ideology' && actorId === 'ideologue' && (targetId === 'believer' || targetId === 'skeptic')) following = targetId;
+  else if (world?.level_id === 'consumerism-magic' && actorId === 'magic-merchant') {
+    const latest = Object.entries(sceneMotions)
+      .filter(([id, m]) => id.startsWith('citizen-') && m.startedAt >= selectedSince && ['walk', 'write', 'interact'].includes(m.clip))
+      .sort(([a, ma], [b, mb]) => mb.startedAt - ma.startedAt || Number(b === targetId) - Number(a === targetId))[0];
+    following = latest?.[0] ?? targetId;
+  }
+  const onRenderX = React.useCallback((x: number) => {
+    if (following) setTracked(previous => previous?.id === following && previous.x === x ? previous : {id: following, x});
+  }, [following]);
+  let focusX = viewActor?.position.x ?? 400;
+  if (following && world?.characters[following]) {
+    const x = tracked?.id === following ? tracked.x : world.characters[following].position.x;
+    // Keep both speakers framed when possible without losing the answering minister.
+    const margin = Math.max(0, (width / 2 - 84) / worldScale);
+    focusX = courtInterview ? Math.max(x - margin, Math.min(x + margin, (x + focusX) / 2)) : x;
+  }
+  const cameraX = clampCameraX(width, focusX, worldScale, worldMin, worldMax);
   const projectY = (y: number) => projectPlatformY(y, ground, worldScale);
   const shadeMarker = world?.level_id === 'face-saving' && (!room || entityInRoom(room.id, world.item_rooms, 'shaded-walk', fallbackRoom)) ? world.items['shaded-walk'] : undefined;
   const shadeFloor = shadeMarker ? platforms.filter(p => shadeMarker.position.x >= p.x_min && shadeMarker.position.x <= p.x_max && p.y >= shadeMarker.position.y).sort((a,b) => a.y-b.y)[0] : undefined;
@@ -286,7 +296,7 @@ export const GameScene: React.FC<{ width: number; height: number }> = ({ width, 
           x={boardBody.position.x * worldScale + cameraX} ground={projectY(boardBody.position.y)} scale={scale} />}
         {characters.map(character => <div key={`${levelId}:${character.id}`} style={{ position: 'absolute', inset: 0, pointerEvents: 'none', filter: presentationFor(world?.character_rooms?.[character.id] ?? fallbackRoom)?.filter, opacity: presentationFor(world?.character_rooms?.[character.id] ?? fallbackRoom)?.opacity }}><WorldCharacterSprite character={character} readOnly={observingLower} asset={resolveCharacterSprite(manifest, character.id, selectedOutfits[character.id])} revision={revision} posture={world?.character_postures?.[character.id] ?? 'standing'}
           x={character.position.x * worldScale + cameraX} ground={projectY(character.position.y)} scale={scale} worldScale={worldScale} motion={sceneMotions[character.id]} selected={character.id === actorId} targeted={character.id === targetId}
-          onRenderX={minister?.id === character.id ? setCourtRenderX : pupil === character.id ? (pupil === 'believer' ? setCenX : setRuiX) : undefined}
+          onRenderX={following === character.id ? onRenderX : undefined}
           onSelect={e => { walkRun.current++; const state = gameStore.getState(); if (e.shiftKey || targetSelection) state.selectTarget(character.id); else state.selectActor(character.id); state.inspectCharacter(character.id); setTargetSelection(false); }} /></div>)}
         {itemsVisible && itemGroups.map(group => {
           const item = group[0];

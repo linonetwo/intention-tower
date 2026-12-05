@@ -9,9 +9,16 @@ use crate::models::{
     world_state::WorldState,
 };
 
-fn terms<'a>(s: &'a WorldState, item: &str) -> Option<(&'a FactoryMarket, &'a RefillStall, &'a str)> {
+fn terms<'a>(
+    s: &'a WorldState,
+    item: &str,
+) -> Option<(&'a FactoryMarket, &'a RefillStall, &'a str)> {
     let m = s.economy.markets.get(item)?;
-    Some((m, m.refill.as_ref()?, s.economy.assets.get(item)?.owner_id.as_deref()?))
+    Some((
+        m,
+        m.refill.as_ref()?,
+        s.economy.assets.get(item)?.owner_id.as_deref()?,
+    ))
 }
 
 fn customer(s: &WorldState, who: &str, item: &str) -> bool {
@@ -20,7 +27,12 @@ fn customer(s: &WorldState, who: &str, item: &str) -> bool {
 }
 
 // Both halves of a purchase must agree: a single-person motor and a real transfer.
-fn purchase<'a>(s: &'a WorldState, who: &str, item: &str, cause: &str) -> Option<&'a ActionEpisode> {
+fn purchase<'a>(
+    s: &'a WorldState,
+    who: &str,
+    item: &str,
+    cause: &str,
+) -> Option<&'a ActionEpisode> {
     s.characters.get(who)?.mind_graph.action_episodes.iter().find(|e|
         matches!(e.physical_outcome.as_ref(), Some(Outcome::PurchaseProduct{desire_schema_id,..}) if desire_schema_id == cause)
             && super::economy::confirmed_sale(s,item,who,e).is_some())
@@ -71,20 +83,31 @@ fn identity<'a>(s: &'a WorldState, who: &str, item: &str) -> Option<(&'a MindNod
     Some((n, edge.weight))
 }
 
-fn visual<'a>(s: &'a WorldState, who: &str, schema: &str, sign: &str, seller: &str) -> Option<&'a MindNode> {
-    s.characters.get(who)?.mind_graph.find_by_schema(schema).filter(|n| {
-        n.active
-            && n.value > 0.
-            && n.ttl.is_some_and(|ttl| s.tick.saturating_sub(n.created_at) < ttl)
-            && n.observation.as_ref().is_some_and(|o| {
-                o.presentation_count > 0
-                    && o.modality == Some(Modality::Visual)
-                    && o.about
-                        .as_deref()
-                        .is_some_and(|a| a.strip_prefix("it:entity/").unwrap_or(a) == sign)
-                    && o.emitter_id.as_deref() == Some(seller)
-            })
-    })
+fn visual<'a>(
+    s: &'a WorldState,
+    who: &str,
+    schema: &str,
+    sign: &str,
+    seller: &str,
+) -> Option<&'a MindNode> {
+    s.characters
+        .get(who)?
+        .mind_graph
+        .find_by_schema(schema)
+        .filter(|n| {
+            n.active
+                && n.value > 0.
+                && n.ttl
+                    .is_some_and(|ttl| s.tick.saturating_sub(n.created_at) < ttl)
+                && n.observation.as_ref().is_some_and(|o| {
+                    o.presentation_count > 0
+                        && o.modality == Some(Modality::Visual)
+                        && o.about
+                            .as_deref()
+                            .is_some_and(|a| a.strip_prefix("it:entity/").unwrap_or(a) == sign)
+                        && o.emitter_id.as_deref() == Some(seller)
+                })
+        })
 }
 
 fn live_ad<'a>(s: &'a WorldState, who: &str, item: &str) -> Option<&'a MindNode> {
@@ -101,7 +124,10 @@ pub(super) fn motive(
     attentive: bool,
 ) -> Option<(f64, String, ActionStimulus)> {
     let (m, r, seller) = terms(s, item)?;
-    if !customer(s, who, item) || !s.same_room(who, &r.sign_id) || super::economy::holding(s, who, item) != 0. {
+    if !customer(s, who, item)
+        || !s.same_room(who, &r.sign_id)
+        || super::economy::holding(s, who, item) != 0.
+    {
         return None;
     }
     let (drive, cause, percept) = if first(s, who, item).is_none() {
@@ -137,23 +163,36 @@ pub(super) fn motive(
     Some((drive, cause.clone(), ActionStimulus::from_node(percept)?))
 }
 
-pub(crate) fn command_allowed(s: &WorldState, actor: &str, target: Option<&str>, effect: &CommandEffect) -> bool {
+pub(crate) fn command_allowed(
+    s: &WorldState,
+    actor: &str,
+    target: Option<&str>,
+    effect: &CommandEffect,
+) -> bool {
     for (item, m) in &s.economy.markets {
         let Some(r) = m.refill.as_ref() else { continue };
         let owns = s.economy.assets[item].owner_id.as_deref() == Some(actor)
             && s.same_room(actor, item)
             && s.same_room(actor, &r.sign_id);
         match effect {
-            CommandEffect::SpawnObservation { schema_id, .. } if *schema_id == m.desire_schema_id => {
-                return owns && target.is_some_and(|id| customer(s, id, item) && first(s, id, item).is_none());
+            CommandEffect::SpawnObservation { schema_id, .. }
+                if *schema_id == m.desire_schema_id =>
+            {
+                return owns
+                    && target
+                        .is_some_and(|id| customer(s, id, item) && first(s, id, item).is_none());
             }
-            CommandEffect::InjectMeme { meme_schema_id, .. } if *meme_schema_id == r.brand_schema_id => {
+            CommandEffect::InjectMeme { meme_schema_id, .. }
+                if *meme_schema_id == r.brand_schema_id =>
+            {
                 return owns
                     && target.is_some_and(|id| {
                         used(s, id, item).is_some()
                             && can_pay(s, id, item)
                             && s.characters.keys().any(|other| {
-                                other != id && can_pay(s, other, item) && used(s, other, item).is_some()
+                                other != id
+                                    && can_pay(s, other, item)
+                                    && used(s, other, item).is_some()
                             })
                     })
                     && !s.characters.values().any(|c| {
@@ -164,7 +203,8 @@ pub(crate) fn command_allowed(s: &WorldState, actor: &str, target: Option<&str>,
             }
             CommandEffect::ShutterAd { item_id } if item_id == item => {
                 return owns
-                    && (r.shuttered_at.is_none() || s.characters.keys().any(|id| live_ad(s, id, item).is_some()));
+                    && (r.shuttered_at.is_none()
+                        || s.characters.keys().any(|id| live_ad(s, id, item).is_some()));
             }
             CommandEffect::OpenRefillCounter { item_id } if item_id == item => {
                 return owns && !s.characters.keys().any(|id| live_ad(s, id, item).is_some());
@@ -175,7 +215,12 @@ pub(crate) fn command_allowed(s: &WorldState, actor: &str, target: Option<&str>,
     true
 }
 
-pub(super) fn sign(s: &mut WorldState, cmd: &CommandDTO, item: &str, shutter: bool) -> EffectOutcome {
+pub(super) fn sign(
+    s: &mut WorldState,
+    cmd: &CommandDTO,
+    item: &str,
+    shutter: bool,
+) -> EffectOutcome {
     let Some((m, r, _)) = terms(s, item) else {
         return EffectOutcome::Rejected("refill_stall_missing");
     };
@@ -212,7 +257,10 @@ pub(super) fn sign(s: &mut WorldState, cmd: &CommandDTO, item: &str, shutter: bo
             .filter(|id| {
                 customer(s, id, item)
                     && s.same_room(id, &r.sign_id)
-                    && s.characters[*id].mind_graph.resource_value("it:concept/attention") > 0.
+                    && s.characters[*id]
+                        .mind_graph
+                        .resource_value("it:concept/attention")
+                        > 0.
             })
             .cloned()
             .collect();
@@ -238,9 +286,10 @@ pub(super) fn sign(s: &mut WorldState, cmd: &CommandDTO, item: &str, shutter: bo
         if observers.is_empty() {
             return EffectOutcome::Rejected("no_local_audience");
         }
-        let available_units = s.economy.assets[item]
-            .supply
-            .min(super::economy::holding(s, &cmd.actor_id, item));
+        let available_units =
+            s.economy.assets[item]
+                .supply
+                .min(super::economy::holding(s, &cmd.actor_id, item));
         s.economy
             .markets
             .get_mut(item)
@@ -258,23 +307,41 @@ pub(super) fn sign(s: &mut WorldState, cmd: &CommandDTO, item: &str, shutter: bo
 }
 
 pub fn evidence(s: &WorldState, item: &str, stage: RefillStage) -> bool {
-    let Some((_, r, _)) = terms(s, item) else { return false };
+    let Some((_, r, _)) = terms(s, item) else {
+        return false;
+    };
     match stage {
-        RefillStage::Trials => s.characters.keys().filter(|id| first(s, id, item).is_some()).count() >= 2,
-        RefillStage::Used => s.characters.keys().filter(|id| used(s, id, item).is_some()).count() >= 2,
+        RefillStage::Trials => {
+            s.characters
+                .keys()
+                .filter(|id| first(s, id, item).is_some())
+                .count()
+                >= 2
+        }
+        RefillStage::Used => {
+            s.characters
+                .keys()
+                .filter(|id| used(s, id, item).is_some())
+                .count()
+                >= 2
+        }
         RefillStage::Return => {
-            let Some(open) = &r.last_opening else { return false };
+            let Some(open) = &r.last_opening else {
+                return false;
+            };
             s.characters.keys().any(|id| {
                 let Some((brand, _)) = identity(s, id, item) else {
                     return false;
                 };
-                used(s, id, item).is_some_and(|u| u.executed_at < brand.created_at && brand.created_at < open.tick)
-                    && open.available_units >= 1.
+                used(s, id, item).is_some_and(|u| {
+                    u.executed_at < brand.created_at && brand.created_at < open.tick
+                }) && open.available_units >= 1.
                     && open.observer_ids.contains(id)
                     && r.shuttered_at.is_some_and(|shut| shut < open.tick)
                     && purchase(s, id, item, &r.brand_schema_id).is_some_and(|e| {
                         e.stimulus.as_ref().is_some_and(|o| {
-                            o.observation_schema_id == r.opening_schema_id && o.presented_at == open.tick
+                            o.observation_schema_id == r.opening_schema_id
+                                && o.presented_at == open.tick
                         })
                     })
                     && open.observer_ids.iter().any(|other| {

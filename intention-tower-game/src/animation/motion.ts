@@ -2,7 +2,7 @@ import type { CharacterPosture, WorldEvent, WorldState } from '../types/backend'
 import { campAnswer } from './campChoice';
 import { courtAnswer } from './courtChoice';
 
-export type MotionClip = 'idle' | 'walk' | 'sit-down' | 'stand-up' | 'stairs' | 'climb' | 'observe' | 'interact' | 'read' | 'game' | 'speak' | 'offer' | 'eat' | 'drink' | 'vomit' | 'work' | 'celebrate' | 'recoil' | 'hand-to-heart' | 'camp-decline' | 'shade-rest';
+export type MotionClip = 'idle' | 'walk' | 'sit-down' | 'stand-up' | 'stairs' | 'climb' | 'observe' | 'interact' | 'read' | 'write' | 'game' | 'speak' | 'offer' | 'eat' | 'drink' | 'vomit' | 'work' | 'celebrate' | 'recoil' | 'hand-to-heart' | 'camp-decline' | 'shade-rest';
 export interface MotionPoint { x: number; y: number }
 export interface SceneMotion {
   sequence: number;
@@ -11,7 +11,7 @@ export interface SceneMotion {
   durationMs: number;
   from: MotionPoint;
   via?: MotionPoint;
-  destinationTravel?: { arrival?: 'hand-to-heart' | 'shade-rest' | 'speak' | 'read' | 'interact' };
+  destinationTravel?: { arrival?: 'hand-to-heart' | 'shade-rest' | 'speak' | 'read' | 'interact' | 'write' };
   to: MotionPoint;
   fromPosture: CharacterPosture;
   toPosture: CharacterPosture;
@@ -62,7 +62,7 @@ actions('recoil', 'give-up break-free suicide-attempt vomit refuse-water');
 actions('eat', 'eat eat-dry-food');
 actions('drink', 'drink');
 
-const durations: Partial<Record<MotionClip, number>> = { 'sit-down': 350, 'stand-up': 350, observe: 700, interact: 650, read: 1150, game: 950, speak: 800, offer: 800, eat: 900, drink: 900, vomit: 1400, work: 1000, celebrate: 650, recoil: 500, 'hand-to-heart': 1350, 'camp-decline': 1200, 'shade-rest': 1250 };
+const durations: Partial<Record<MotionClip, number>> = { 'sit-down': 350, 'stand-up': 350, observe: 700, interact: 650, read: 1150, write: 1150, game: 950, speak: 800, offer: 800, eat: 900, drink: 900, vomit: 1400, work: 1000, celebrate: 650, recoil: 500, 'hand-to-heart': 1350, 'camp-decline': 1200, 'shade-rest': 1250 };
 
 /** Pure presentation reduction: snapshots remain authoritative; only this response's events execute. */
 export function deriveSceneMotions(before: WorldState | null, after: WorldState, events: WorldEvent[], previous: Record<string, SceneMotion>, now: number, options: AcceptWorldOptions = {}): Record<string, SceneMotion> {
@@ -107,6 +107,11 @@ export function deriveSceneMotions(before: WorldState | null, after: WorldState,
       const node = after.characters[character_id]?.mind_graph.nodes[instance_id] ?? before.characters[character_id]?.mind_graph.nodes[instance_id];
       const episode = after.characters[character_id]?.mind_graph.action_episodes?.find(candidate => candidate.action_id === instance_id && candidate.executed_at === event.ActionExecuted.executed_at);
       const outcome = episode?.physical_outcome;
+      if (after.level_id === 'consumerism-magic' && (node?.schema_id === 'it:concept/buy-magic-product' || node?.schema_id === 'it:concept/use-ink')) {
+        if (outcome?.type === 'UsedProduct' && outcome.item_id === 'magic-product' && episode?.choice_arrival?.item_id === 'meme-workbench') emit(character_id, 'write', null, 4);
+        if (outcome?.type === 'PurchaseProduct' && outcome.item_id === 'magic-product' && episode?.choice_arrival?.item_id === outcome.item_id) emit(character_id, 'interact', null, 4);
+        continue;
+      }
       if (after.level_id === 'ideology' && episode?.stimulus?.emitter_id === 'ideologue' && outcome?.type === 'Choice' && episode.choice_arrival) {
         const { item_id } = episode.choice_arrival;
         if (episode.action_schema_id === 'it:concept/repeat-lineage-rule' && item_id === 'guild-lectern') emit(character_id, 'speak', 'ideologue', 4);
@@ -177,6 +182,7 @@ export function deriveSceneMotions(before: WorldState | null, after: WorldState,
         const answer = batchPriorities[id] === 4 ? result[id]?.clip : undefined;
         emit(id, 'walk', null, 5);
         if (court) result[id].destinationTravel = { arrival: answer === 'hand-to-heart' || answer === 'shade-rest' ? answer : undefined };
+        else if (after.level_id === 'consumerism-magic' && id.startsWith('citizen-')) result[id].destinationTravel = { arrival: answer === 'write' || answer === 'interact' ? answer : undefined };
         else if (after.level_id === 'ideology' && (answer === 'speak' || answer === 'interact' || answer === 'read')) result[id].destinationTravel = { arrival: answer };
       }
       else delete result[id];
