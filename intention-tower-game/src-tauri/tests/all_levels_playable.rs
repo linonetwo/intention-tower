@@ -387,25 +387,48 @@ fn play_scenario(level_id: &str, world: &mut WorldState, runner: &SimulationRunn
             }
         }
         "postmodern-vagrant" => {
-            act(
-                world,
-                runner,
-                "protagonist",
-                Some("protagonist"),
-                "deconstruct-narrative",
-                2,
-            );
-            act(world, runner, "protagonist", None, "go-to-wilderness", 1);
-            act(world, runner, "protagonist", None, "help-with-work", 2);
-            act(world, runner, "protagonist", None, "reflect-on-meaning", 2);
-            act(
-                world,
-                runner,
-                "protagonist",
-                None,
-                "accept-new-narrative",
-                1,
-            );
+            let traveler = "protagonist";
+            let host = "vagrant-leader";
+            let settle = |world: &mut WorldState, actor: &str, action: &str, x: f64| {
+                for _ in 0..42 {
+                    let person = &world.characters[actor];
+                    if person.mind_graph.action_episodes.iter().any(|e| e.action_schema_id == action) {
+                        assert_eq!((person.position.x, person.position.y), (x, 300.0));
+                        return;
+                    }
+                    runner.tick(world, 0.5);
+                }
+                panic!("wayside: {actor} never completed {action}: {:?}", world.characters[actor].mind_graph.action_episodes);
+            };
+            act(world, runner, "friend", Some(traveler), "trace-poster-source", 1);
+            settle(world, traveler, "it:concept/read-poster-source", 410.0);
+            let town_hunger = world.characters[traveler].mind_graph.nodes["pro-hunger"].value;
+            for _ in 0..40 {
+                let dx = 1730.0 - world.characters[traveler].position.x;
+                if dx.abs() < 0.001 { break; }
+                intention_tower_game_lib::movement::move_character(world, traveler, dx.clamp(-40.0, 40.0), 0.0).unwrap();
+                runner.tick(world, 0.5);
+            }
+            assert_eq!(world.entity_room(traveler), Some("camp"));
+            let trail_hunger = world.characters[traveler].mind_graph.nodes["pro-hunger"].value;
+            assert!(trail_hunger > town_hunger);
+            act(world, runner, traveler, None, "catch-your-breath", 1);
+            act(world, runner, host, Some(traveler), "offer-camp-stew", 1);
+            settle(world, traveler, "it:concept/save-bowl-for-later", 1815.0);
+            assert_eq!(world.items["camp-stew"].quantity, 1.0);
+            assert_eq!(world.characters[traveler].mind_graph.nodes["pro-hunger"].value, trail_hunger);
+            for _ in 0..26 { runner.tick(world, 0.5); }
+            act(world, runner, host, Some(traveler), "offer-camp-stew", 1);
+            settle(world, traveler, "it:concept/eat-camp-stew", 1815.0);
+            assert_eq!(world.items["camp-stew"].quantity, 0.0);
+            assert!(world.characters[traveler].mind_graph.nodes["pro-hunger"].value < trail_hunger);
+            act(world, runner, host, Some(traveler), "invite-at-shelter", 1);
+            settle(world, traveler, "it:concept/rest-at-camp", 1965.0);
+            act(world, runner, host, Some("vagrant-1"), "offer-spare-patch", 1);
+            settle(world, "vagrant-1", "it:concept/fit-first-patch", 2135.0);
+            assert_eq!(world.progress.status, LevelStatus::InProgress);
+            act(world, runner, host, Some(traveler), "invite-at-shelter", 1);
+            settle(world, traveler, "it:concept/repair-rain-shelter", 2225.0);
         }
         "smart-cat" => {
             act(

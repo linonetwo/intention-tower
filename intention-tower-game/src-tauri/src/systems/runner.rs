@@ -79,6 +79,7 @@ impl SimulationRunner {
         }
 
         state.tick += 1;
+        crate::models::wayside::exposure(state);
         crate::room_memory::tick(state);
 
         for system in &self.systems {

@@ -1,0 +1,14 @@
+{
+  "@context":{"@import":"../../schema/context.jsonld"}, "@id":"it:level/postmodern-vagrant/helper-mind",
+  "@type":"it:MindGraph", "belongsToCharacter":"it:entity/vagrant-1",
+  "nodes":[
+    {"instanceId":"vag-mutual-aid","schemaId":"it:concept/mutual-aid","nodeType":"Meme","value":0.7,"strength":0.7,"active":true,"it:meme":{"isBelief":true}},
+    {"instanceId":"tao-first-patch","schemaId":"it:concept/fit-first-patch","nodeType":"Action","value":0,"strength":0.9,"active":false,
+      "it:action":{"graphDriven":true,"waysideAct":"showPatch","atItem":{"itemId":"rain-shelter","offsetX":-90,"posture":"standing"},
+        "instructionCue":{"observationSchemaIds":["it:concept/prepare-patch"],"emitterId":"vagrant-leader","maxAgeTicks":40,"minValue":0.1}}},
+    {"instanceId":"vag-attention","schemaId":"it:concept/attention","nodeType":"PriorInstinct","value":1,"valueVelocity":0.05,"strength":1,"active":true,"it:priorInstinct":{"setPoint":1,"brainRegion":"PFC","isResource":true}},
+    {"instanceId":"vag-dopamine","schemaId":"it:concept/dopamine","nodeType":"PriorInstinct","value":0.8,"valueVelocity":0.02,"strength":0.8,"active":true,"it:priorInstinct":{"setPoint":1,"brainRegion":"Limbic","isResource":true}},
+    {"instanceId":"vag-health","schemaId":"it:concept/health","nodeType":"PriorInstinct","value":1,"valueVelocity":0.01,"strength":1,"active":true,"it:priorInstinct":{"setPoint":1,"brainRegion":"Brainstem","isResource":true}}
+  ],
+  "edges":[{"edgeId":"tao-lends-a-hand","sourceInstanceId":"vag-mutual-aid","targetInstanceId":"tao-first-patch","polarity":"Excitatory","weight":0.6}]
+}

@@ -46,6 +46,13 @@ export interface SceneDefinition { platforms: ScenePlatform[]; connectors: Scene
 // ── World State ──
 
 export type LampPlate = 'worn' | 'restored';
+export interface Wayside {
+  config: { traveler_id: string; friend_id: string; host_id: string; helper_id: string; wild_room: string; meal_id: string; shelter_id: string; old_story_schema_id: string; hunger_schema_id: string; participation_schema_id: string; meaning_edge_id: string };
+  source?: { tick: number; before: number; after: number };
+  exposure?: { first_tick: number; last_tick: number; before: number; after: number };
+  example?: { tick: number; helper_id: string; observer_ids: string[] };
+  repair?: { tick: number; actor_id: string; invited_at: number; example_at: number; participation_before: number; participation_after: number; meaning_edge_before: number; meaning_edge_after: number };
+}
 export interface LampLab {
   config: {
     station_id: string; legacy_id: string; first_generation_id: string; observer_id: string; tutor_id: string;
@@ -58,6 +65,7 @@ export interface LampLab {
 }
 
 export interface WorldState {
+  wayside?: Wayside;
   lamp_lab?: LampLab;
   tick: number;
   time_speed: number;
@@ -160,6 +168,7 @@ export interface FailureRule {
 }
 
 export type LevelCondition =
+  | { type: 'waysideEvidence'; stage: 'source' | 'meal' | 'repair' }
   | { type: 'refillEvidence'; itemId: string; stage: 'trials' | 'used' | 'return' }
   | { type: 'lampEvidence'; stage: 'initial' | 'comparison' | 'revised' }
   | { type: 'informedChoice'; stage: 'initial' | 'informed' | 'changed' | 'reconsidered'; characterId: string; stimulusSchemaId: string; emitterId: string; initialActionSchemaId: string; chosenActionSchemaId: string; considerations: { schemaId: string; emitterId: string }[] }
@@ -480,6 +489,7 @@ export interface ActionData {
   exits_layer?: boolean;
   graph_driven?: boolean;
   lamp_trial?: boolean;
+  wayside_act?: 'readSource' | 'showPatch' | 'rest' | 'repair';
   at_item?: { item_id: string; posture: CharacterPosture; offset_x?: number } | null;
   need_directed?: boolean;
   instruction_cue?: InstructionCue | null;
