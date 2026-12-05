@@ -20,6 +20,8 @@ impl System for ActionSelectionSystem {
             .flat_map(|item| state.characters.keys().map(move |id| (id.clone(), item.clone())))
             .map(|(id,item)| { let drive = super::economy::purchase_drive(state, &id, &item); ((id,item), drive) })
             .collect();
+        let usable: std::collections::HashSet<_> = purchase_drives.keys().filter(|(who,item)|
+            super::refill::ready_to_use(state,who,item).is_some()).cloned().collect();
         let exclusion_cues: std::collections::BTreeMap<_, _> = state.characters.iter().flat_map(|(id, c)| c.mind_graph.nodes.values().filter(|n| n.action.as_ref().is_some_and(|a| matches!(a.physical_effect, Some(crate::models::mind_node::ActionPhysicalEffect::SocialExclusion { .. })))).map(|n| ((id.clone(), n.instance_id.clone()), crate::models::social::exclusion_stimulus(state, id, &n.instance_id))).collect::<Vec<_>>()).collect();
         let items = &state.items;
         let depths: std::collections::BTreeMap<_, _> = state.characters.keys()
@@ -43,6 +45,9 @@ impl System for ActionSelectionSystem {
                     let action = node.action.as_ref()?;
                     if let Some(ActionPhysicalEffect::PurchaseProduct { item_id }) = &action.physical_effect {
                         return Some((node.instance_id.clone(), purchase_drives.get(&(character_id.clone(), item_id.clone())).copied().unwrap_or_default()));
+                    }
+                    if let Some(ActionPhysicalEffect::UseProduct {item_id}) = &action.physical_effect {
+                        return Some((node.instance_id.clone(), if usable.contains(&(character_id.clone(),item_id.clone())) {1.} else {0.}));
                     }
                     if action.instruction_cue.as_ref().and_then(|cue| cue.group_context.as_ref())
                         .is_some_and(|id| state.dismissed_groups.contains_key(id)) {
@@ -262,7 +267,7 @@ impl System for ActionSelectionSystem {
                 } else if graph.nodes[action_id].action.as_ref().is_some_and(|action| {
                     // A different resident may have taken the last unit yesterday.
                     // Retry whenever the shelf refills; successful buyers leave demand.
-                    matches!(action.physical_effect, Some(ActionPhysicalEffect::PurchaseProduct { .. }))
+                    matches!(action.physical_effect, Some(ActionPhysicalEffect::PurchaseProduct { .. } | ActionPhysicalEffect::UseProduct { .. }))
                         || (!action.selected && action.physical_effect.is_some()
                             && (matches!(action.physical_effect, Some(ActionPhysicalEffect::KeepGroupGesture { .. }))
                                 || graph.learned_action_drive(action_id) >= 0.3

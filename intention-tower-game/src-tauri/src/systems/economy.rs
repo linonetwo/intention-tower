@@ -9,7 +9,7 @@ use crate::models::{
 };
 use std::collections::HashSet;
 
-fn holding(state: &WorldState, owner: &str, item: &str) -> f64 {
+pub(super) fn holding(state: &WorldState, owner: &str, item: &str) -> f64 {
     state
         .economy
         .holdings
@@ -53,6 +53,9 @@ fn desire(state: &WorldState, id: &str, item: &str, needs_attention: bool) -> f6
     let Some(market) = state.economy.markets.get(item) else {
         return 0.0;
     };
+    if market.refill.is_some() {
+        return super::refill::motive(state,id,item,needs_attention).map_or(0., |(drive,_,_)| drive);
+    }
     if !potential_customer(state, id, item) {
         return 0.0;
     }
@@ -151,13 +154,13 @@ pub(crate) fn market_command_check(
                 return Err("factory_not_open");
             }
             // Never charge for a surplus batch which this finite audience cannot absorb.
-            let remaining = state
-                .characters
-                .keys()
-                .filter(|id| potential_customer(state, id, item))
-                .count();
-            if asset.supply + f64::from(market.batch_size) > remaining as f64 {
-                return Err("batch_exceeds_market");
+            if market.refill.is_some() {
+                if asset.supply > 0. { return Err("shelf_still_stocked"); }
+            } else {
+                let remaining = state.characters.keys().filter(|id| potential_customer(state, id, item)).count();
+                if asset.supply + f64::from(market.batch_size) > remaining as f64 {
+                    return Err("batch_exceeds_market");
+                }
             }
             market.batch_cost
         }
@@ -297,6 +300,24 @@ pub(super) fn settle(
     Ok(price)
 }
 
+/// Every customer motor must join its same-person transfer, including returns.
+pub(super) fn confirmed_sale<'a>(state: &'a WorldState, item: &str, buyer: &str,
+    episode: &crate::models::mind_graph::ActionEpisode) -> Option<&'a EconomyTransaction> {
+    let market = state.economy.markets.get(item)?;
+    let seller = state.economy.assets.get(item)?.owner_id.as_deref()?;
+    let ActionPhysicalOutcome::PurchaseProduct {item_id,seller_id,total_price,desire_schema_id} = episode.physical_outcome.as_ref()? else {return None};
+    if !episode.autonomous || item_id != item || seller_id != seller { return None; }
+    if let Some(stall) = &market.refill {
+        let cue = episode.stimulus.as_ref()?;
+        let source = if *desire_schema_id == market.desire_schema_id { &market.desire_schema_id }
+            else if *desire_schema_id == stall.brand_schema_id { &stall.opening_schema_id } else { return None };
+        if cue.emitter_id.as_deref() != Some(seller) || cue.observation_schema_id != *source
+            || !episode.choice_arrival.as_ref().is_some_and(|a| a.item_id == item) {return None;}
+    } else if episode.stimulus.is_some() || *desire_schema_id != market.desire_schema_id { return None; }
+    state.economy.transactions.iter().find(|t| t.tick == episode.executed_at && t.buyer_id == buyer
+        && t.seller_id == seller && t.item_id == item && t.quantity == 1. && t.total_price == *total_price)
+}
+
 pub fn profit_evidence(state: &WorldState, item: &str, distinct: u32, minimum: f64) -> bool {
     let Some(market) = state
         .economy
@@ -306,29 +327,11 @@ pub fn profit_evidence(state: &WorldState, item: &str, distinct: u32, minimum: f
     else {
         return false;
     };
-    let Some(seller) = state
-        .economy
-        .assets
-        .get(item)
-        .and_then(|a| a.owner_id.as_deref())
-    else {
-        return false;
-    };
-    let mut buyers = HashSet::new();
     let mut sales = 0.0;
-    for trade in state
-        .economy
-        .transactions
-        .iter()
-        .filter(|t| t.item_id == item && t.seller_id == seller)
-    {
-        if trade.quantity != 1.0 || !state.characters.get(&trade.buyer_id).is_some_and(|c|
-            c.mind_graph.action_episodes.iter().any(|e| e.executed_at == trade.tick && e.autonomous && e.stimulus.is_none()
-                && matches!(&e.physical_outcome, Some(ActionPhysicalOutcome::PurchaseProduct {
-                    item_id, seller_id, total_price, desire_schema_id
-                }) if item_id == item && seller_id == seller && *total_price == trade.total_price && *desire_schema_id == market.desire_schema_id)))
-        { continue; }
-        if buyers.insert(&trade.buyer_id) {
+    let mut buyers = HashSet::new();
+    for (id,c) in &state.characters {
+        for trade in c.mind_graph.action_episodes.iter().filter_map(|e| confirmed_sale(state,item,id,e)) {
+            buyers.insert(id);
             sales += trade.total_price;
         }
     }

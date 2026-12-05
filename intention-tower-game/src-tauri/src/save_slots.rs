@@ -113,7 +113,7 @@ fn migrate_camp(
 /// bf92a40's map quantity stayed at 100 even when the asset's supply fell.
 /// Keep both historical facts; neither is proof the new factory produced stock.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
-pub struct LegacyCrowdBook {
+pub struct LegacyProductBook {
     pub migrated_at_tick: u64,
     pub item: crate::models::world_state::WorldItem,
     pub asset: crate::models::economy::EconomyAsset,
@@ -123,8 +123,116 @@ pub struct LegacyCrowdBook {
     pub progress: crate::models::progress::LevelProgress,
 }
 
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct LegacyConsumerBook {
+    #[serde(flatten)]
+    pub book: LegacyProductBook,
+    /// The old commanded brand and long-lived ads share today's schema IDs,
+    /// but neither is an earned seal or a presentation at the reopened shop.
+    pub signals: std::collections::BTreeMap<String, Vec<crate::models::mind_node::MindNode>>,
+    pub bindings: std::collections::BTreeMap<String, Vec<crate::models::mind_node::AssociationEdge>>,
+    pub brand_group: Option<crate::models::social::SocialGroupState>,
+}
+
+fn replace_product_book(
+    saved: &mut crate::models::world_state::WorldState,
+    fresh: &crate::models::economy::EconomyState,
+    product: &str,
+    accounts: std::collections::HashMap<String, f64>,
+    restart: fn() -> String,
+) -> Result<LegacyProductBook, String> {
+    let mut holdings = std::collections::HashMap::new();
+    for (owner, inventory) in &mut saved.economy.holdings {
+        if let Some(units) = inventory.remove(product) {
+            holdings.insert(owner.clone(), units);
+        }
+    }
+    for (owner, inventory) in &fresh.holdings {
+        if let Some(units) = inventory.get(product) {
+            saved.economy.holdings.entry(owner.clone()).or_default().insert(product.into(), *units);
+        }
+    }
+    let (transactions, other) = std::mem::take(&mut saved.economy.transactions).into_iter().partition(|t| t.item_id == product);
+    saved.economy.transactions = other;
+    let item = saved.items.remove(product).ok_or_else(restart)?;
+    let asset = saved.economy.assets.insert(product.into(), fresh.assets.get(product).ok_or_else(restart)?.clone()).ok_or_else(restart)?;
+    Ok(LegacyProductBook { migrated_at_tick: saved.tick, item, asset, accounts, holdings, transactions, progress: saved.progress.clone() })
+}
+
 fn crowd_restart() -> String {
     "This Crowd save cannot open a new factory book; please restart the level. The original save was not changed.".into()
+}
+
+const INK_PRODUCT: &str = "magic-product";
+fn ink_restart() -> String {
+    "This ink-shop save cannot open a new refill book; please restart the level. The original save was not changed.".into()
+}
+
+fn migrate_ink_shop(
+    mut saved: crate::models::world_state::WorldState,
+    fresh: crate::models::world_state::WorldState,
+) -> Result<crate::models::world_state::WorldState, String> {
+    let market = fresh.economy.markets.get(INK_PRODUCT).ok_or_else(ink_restart)?;
+    let refill = market.refill.as_ref().ok_or_else(ink_restart)?;
+    if saved.legacy_consumer_book.is_some() || !saved.progress.objectives.iter().any(|o| o.objective_id == "sustain-demand") {
+        return Err(ink_restart());
+    }
+    let accounts = fresh.economy.accounts.keys().map(|id|
+        Ok((id.clone(), *saved.economy.accounts.get(id).ok_or_else(ink_restart)?)))
+        .collect::<Result<std::collections::HashMap<_, _>, String>>()?;
+    let price = fresh.economy.assets.get(INK_PRODUCT).ok_or_else(ink_restart)?.unit_price;
+    // The unbranded comparison shopper must also be able to buy at reopening:
+    // otherwise their non-purchase could simply be an empty wallet.
+    if accounts.iter().filter(|(id, cash)| id.as_str() != "magic-merchant" && **cash >= 2.0 * price).count() < 2 {
+        return Err("Two shoppers must each be able to afford a first bottle and a refill for this comparison. Please restart this level; the original save was not changed.".into());
+    }
+    if accounts.get("magic-merchant").is_none_or(|v| *v < market.batch_cost) {
+        return Err("The merchant's saved wallet cannot fund the first ink batch. Please restart this level; the original save was not changed.".into());
+    }
+    // Unlike the older Crowd economy, keep each wallet exactly as it stood at
+    // closure. Only SKU-specific stock and receipts move into the old book.
+    let mut archive = LegacyConsumerBook {
+        book: replace_product_book(&mut saved, &fresh.economy, INK_PRODUCT, accounts, ink_restart)?,
+        signals: Default::default(), bindings: Default::default(), brand_group: saved.social_groups.remove("magic-brand"),
+    };
+    for (id, spawn_x) in [("magic-merchant", 260.0), ("citizen-1", 200.0), ("citizen-2", 300.0), ("citizen-3", 400.0)] {
+        let old = saved.characters.get_mut(id).ok_or_else(ink_restart)?;
+        let new = fresh.characters.get(id).ok_or_else(ink_restart)?;
+        if old.position.x == spawn_x { old.position = new.position.clone(); }
+        let graph = &mut old.mind_graph;
+        let keys: std::collections::HashSet<_> = graph.nodes.iter().filter(|(_, n)|
+            (n.schema_id == market.desire_schema_id && n.observation.is_some())
+                || (n.schema_id == refill.brand_schema_id && n.meme.is_some()))
+            .map(|(key, _)| key.clone()).collect();
+        if !keys.is_empty() {
+            let mut retired = Vec::new();
+            graph.nodes.retain(|key, node| {
+                if !keys.contains(key) { return true; }
+                retired.push(node.clone());
+                false
+            });
+            archive.signals.insert(id.into(), retired);
+            let mut retired_edges = Vec::new();
+            graph.edges.retain(|_, edge| {
+                if !keys.contains(&edge.source_instance_id) && !keys.contains(&edge.target_instance_id) { return true; }
+                retired_edges.push(edge.clone());
+                false
+            });
+            archive.bindings.insert(id.into(), retired_edges);
+        }
+        if id != "magic-merchant" {
+            let buy = graph.nodes.get_mut("cit-buy-magic-product").ok_or_else(ink_restart)?;
+            let configured = new.mind_graph.nodes.get("cit-buy-magic-product").ok_or_else(ink_restart)?;
+            let action = buy.action.as_mut().ok_or_else(ink_restart)?;
+            let authored = configured.action.as_ref().ok_or_else(ink_restart)?;
+            buy.strength = configured.strength;
+            action.physical_effect = authored.physical_effect.clone();
+            action.at_item = authored.at_item.clone();
+        }
+    }
+    saved.legacy_consumer_book = Some(archive);
+    saved.economy.markets.insert(INK_PRODUCT.into(), market.clone());
+    add_authored_choice_scene(saved, fresh, ink_restart)
 }
 
 const COURT_FIRST_RECESS: &str = "court-first-recess";
@@ -235,26 +343,8 @@ fn migrate_crowd_book(
             saved.characters.insert(id, actor);
         }
     }
-    let mut holdings = std::collections::HashMap::new();
-    for (owner, inventory) in &mut saved.economy.holdings {
-        if let Some(units) = inventory.remove(PRODUCT) {
-            holdings.insert(owner.clone(), units);
-        }
-    }
-    for (owner, inventory) in fresh.economy.holdings {
-        if let Some(units) = inventory.get(PRODUCT) {
-            saved.economy.holdings.entry(owner).or_default().insert(PRODUCT.into(), *units);
-        }
-    }
-    let (legacy_trades, other_trades) = saved.economy.transactions.into_iter().partition(|t| t.item_id == PRODUCT);
-    saved.economy.transactions = other_trades;
-    let item = saved.items.remove(PRODUCT).ok_or_else(crowd_restart)?;
-    let asset = saved.economy.assets.insert(PRODUCT.into(),
-        fresh.economy.assets.get(PRODUCT).ok_or_else(crowd_restart)?.clone()).ok_or_else(crowd_restart)?;
-    saved.legacy_crowd_book = Some(LegacyCrowdBook {
-        migrated_at_tick: saved.tick, item, asset, accounts, holdings, transactions: legacy_trades,
-        progress: std::mem::replace(&mut saved.progress, fresh.progress),
-    });
+    saved.legacy_crowd_book = Some(replace_product_book(&mut saved, &fresh.economy, PRODUCT, accounts, crowd_restart)?);
+    saved.progress = fresh.progress;
     saved.economy.markets.extend(fresh.economy.markets);
     saved.scene = fresh.scene;
     saved.character_rooms.extend(fresh.character_rooms);
@@ -304,6 +394,9 @@ pub fn prepare_restored_world_with_authoring(
     validate_level_id(&saved.level_id)?;
     if fresh.level_id != saved.level_id {
         return Err("saved level differs from authored lookup".into());
+    }
+    if saved.level_id == "consumerism-magic" && !saved.economy.markets.contains_key(INK_PRODUCT) {
+        return migrate_ink_shop(saved, fresh);
     }
     if saved.level_id == "ideology" && saved.lamp_lab.is_none() {
         if !saved.progress.objectives.iter().any(|o| o.objective_id == "test-belief") {
@@ -725,6 +818,9 @@ pub fn prepare_restored_world_with_authoring(
 pub fn prepare_restored_world(
     mut world: crate::models::world_state::WorldState,
 ) -> Result<crate::models::world_state::WorldState, String> {
+    if world.level_id == "consumerism-magic" && world.economy.markets.get(INK_PRODUCT).is_none_or(|m| m.refill.is_none()) {
+        return Err(ink_restart());
+    }
     if world.level_id == "ideology" && world.lamp_lab.is_none() {
         return Err(guild_restart());
     }
@@ -783,6 +879,101 @@ pub fn validate_save_slot(slot: &str) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::validate_save_slot;
+
+    #[test]
+    fn ink_old_shoppers_keep_wallets_but_must_try_use_and_return_in_the_new_book() {
+        use crate::models::{commands::CommandDTO, mind_graph::ActionPhysicalOutcome, progress::LevelStatus, world_state::WorldState};
+        const ITEM: &str = "magic-product";
+        const MERCHANT: &str = "magic-merchant";
+        // 602d61f's actual T9 victory via ads, commanded seals and forced sales. Only event_log was cleared.
+        let old: WorldState = serde_json::from_str(include_str!("../tests/fixtures/consumerism-602d61f-won.json")).unwrap();
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../assets/levels/consumerism-magic");
+        let fresh = crate::level_loader::load_level_from_path(&path).unwrap();
+        let restore = |w| super::prepare_restored_world_with_authoring(w, Some(fresh.clone())).unwrap();
+        let resume = |w: &WorldState| restore(serde_json::from_slice(&serde_json::to_vec(w).unwrap()).unwrap());
+        let mut world = restore(old.clone());
+        let archive = world.legacy_consumer_book.as_ref().unwrap();
+        assert_eq!(archive.book.progress.status, LevelStatus::Won);
+        assert_eq!(archive.book.transactions.len(), 3);
+        assert_eq!((archive.book.item.quantity, archive.book.asset.supply, archive.book.holdings[MERCHANT]), (97.0, 97.0, 97.0));
+        assert_eq!(archive.book.accounts, old.economy.accounts);
+        assert_eq!(world.economy.accounts, old.economy.accounts);
+        assert_eq!(world.economy.assets[ITEM].supply, 0.0);
+        assert!(world.economy.transactions.is_empty() && !world.social_groups.contains_key("magic-brand"));
+        assert_eq!(archive.brand_group.as_ref().unwrap().members.len(), 3);
+        for id in ["citizen-1", "citizen-2", "citizen-3"] {
+            assert_eq!(archive.book.holdings[id], 1.0);
+            assert_eq!(archive.signals[id].len(), 2);
+            let graph = &world.characters[id].mind_graph;
+            assert!(graph.find_by_schema("it:concept/brand-identity").is_none());
+            assert!(graph.find_by_schema("it:concept/see-magic-ad").is_none());
+            for (key, n) in &old.characters[id].mind_graph.nodes {
+                if !archive.signals[id].iter().any(|a| a.instance_id == *key) { assert_eq!(graph.nodes[key].value, n.value); }
+            }
+            for (key, e) in &old.characters[id].mind_graph.edges {
+                if !archive.bindings[id].iter().any(|a| a.edge_id == *key) { assert_eq!(graph.edges[key].weight, e.weight); }
+            }
+        }
+        // Two can afford a first bottle, but after paying 12 the second has only
+        // 4: their non-return cannot be an independent, affordable comparison.
+        let mut tight = old;
+        for (id, cash) in [("citizen-1", 28.0), ("citizen-2", 16.0), ("citizen-3", 4.0)] {
+            tight.economy.accounts.insert(id.into(), cash);
+        }
+        assert!(super::prepare_restored_world_with_authoring(tight.clone(), Some(fresh.clone())).unwrap_err().contains("restart"));
+        // Exactly two at the 24 threshold suffice; no top-up for the third.
+        tight.economy.accounts.insert("citizen-1".into(), 24.0);
+        tight.economy.accounts.insert("citizen-2".into(), 24.0);
+        assert_eq!(restore(tight.clone()).economy.accounts, tight.economy.accounts);
+        assert!(world.progress.objectives.iter().all(|o| !o.completed && !o.condition.evaluate(&world)));
+        let runner = crate::systems::runner::SimulationRunner::new();
+        let act = |w: &mut WorldState, id: &str, target: Option<&str>| {
+            let def = w.command_defs.iter().find(|c| c.command_id == id).unwrap();
+            assert!(crate::command_rules::command_available(def, MERCHANT, target, w), "{id} unavailable");
+            w.pending_commands.push(CommandDTO { command_id: id.into(), actor_id: MERCHANT.into(), target_id: target.map(str::to_owned), effects: def.effect_templates.clone() });
+            runner.tick(w, 0.5);
+        };
+        act(&mut world, "craft-product", None);
+        for _ in 0..4 { runner.tick(&mut world, 0.5); }
+        assert!(world.economy.transactions.is_empty(), "old ad and seal must not sell fresh stock");
+        act(&mut world, "cast-magic-ad", Some("citizen-1"));
+        let uses = |w: &WorldState| w.characters.values().flat_map(|c| &c.mind_graph.action_episodes)
+            .filter(|e| matches!(&e.physical_outcome, Some(ActionPhysicalOutcome::UsedProduct { item_id, .. }) if item_id == ITEM)).count();
+        for _ in 0..32 {
+            if uses(&world) == 1 { break; }
+            runner.tick(&mut world, 0.5);
+        }
+        assert_eq!(uses(&world), 1);
+        let after_use = serde_json::to_value(&world.economy).unwrap();
+        world = resume(&world);
+        assert_eq!(serde_json::to_value(&world.economy).unwrap(), after_use);
+        act(&mut world, "cast-magic-ad", Some("citizen-2"));
+        for _ in 0..32 {
+            if world.progress.objectives[1].completed { break; }
+            runner.tick(&mut world, 0.5);
+        }
+        assert_eq!(uses(&world), 2);
+        act(&mut world, "enhance-brand", Some("citizen-1"));
+        act(&mut world, "shutter-ad", None);
+        act(&mut world, "craft-product", None);
+        act(&mut world, "open-refill-counter", None);
+        for _ in 0..32 {
+            if world.progress.status == LevelStatus::Won { break; }
+            runner.tick(&mut world, 0.5);
+        }
+        assert_eq!(world.progress.status, LevelStatus::Won);
+        let final_book = serde_json::to_value(&world.economy).unwrap();
+        world = resume(&world);
+        for _ in 0..4 { runner.tick(&mut world, 0.5); }
+        assert_eq!(world.economy.transactions.len(), 3);
+        assert_eq!(world.economy.transactions.iter().filter(|t| t.buyer_id == "citizen-1").count(), 2);
+        assert_eq!(world.economy.accounts["citizen-1"], 64.0);
+        assert_eq!(world.economy.accounts["citizen-2"], 76.0);
+        assert_eq!(world.economy.accounts["citizen-3"], 88.0);
+        assert_eq!(world.economy.accounts[MERCHANT], 164.0);
+        assert_eq!(serde_json::to_value(&world.economy.transactions).unwrap(), final_book["transactions"]);
+        assert_eq!(world.legacy_consumer_book.unwrap().book.transactions.len(), 3);
+    }
 
     #[test]
     fn guild_old_win_requires_real_matched_trials_and_does_not_relearn_on_restore() {

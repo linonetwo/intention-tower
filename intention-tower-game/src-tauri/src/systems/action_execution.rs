@@ -47,15 +47,36 @@ impl System for ActionExecutionSystem {
                 continue;
             };
             let effect = action.action.as_ref().unwrap().physical_effect.clone();
+            let destination = action.action.as_ref().unwrap().at_item.clone();
             if let Some(ActionPhysicalEffect::PurchaseProduct { item_id }) = &effect {
                 if stimulus.is_some() || state.progress.status != crate::models::progress::LevelStatus::InProgress
                     || super::economy::purchase_drive(state, &char_id, item_id) <= 0.0 { continue; }
+                let (source, cue) = if state.economy.markets[item_id].refill.is_some() {
+                    let Some((_,source,cue)) = super::refill::motive(state,&char_id,item_id,true) else { continue };
+                    (source,Some(cue))
+                } else { (state.economy.markets[item_id].desire_schema_id.clone(),None) };
+                let arrival = if let Some(dest) = &destination {
+                    let Some(arrival) = crate::movement::approach_choice_item(state,&char_id,dest) else { continue };
+                    Some(arrival)
+                } else {None};
                 let seller = state.economy.assets[item_id].owner_id.clone().unwrap();
                 let Ok(price) = super::economy::settle(state, item_id, &char_id, &seller, 1.0) else { continue };
-                motor_results.insert(char_id, (request.action_id, None, ActionPhysicalOutcome::PurchaseProduct {
+                executed_choices.insert(char_id.clone(), (vec![],None,arrival,None));
+                motor_results.insert(char_id, (request.action_id, cue, ActionPhysicalOutcome::PurchaseProduct {
                     item_id: item_id.clone(), seller_id: seller, total_price: price,
-                    desire_schema_id: state.economy.markets[item_id].desire_schema_id.clone(),
+                    desire_schema_id: source,
                 }));
+                continue;
+            }
+            if let Some(ActionPhysicalEffect::UseProduct {item_id}) = &effect {
+                let Some(at) = super::refill::ready_to_use(state,&char_id,item_id) else { continue };
+                let Some(arrival) = destination.as_ref().and_then(|dest| crate::movement::approach_choice_item(state,&char_id,dest)) else {continue};
+                let held = state.economy.holdings.get_mut(&char_id).unwrap().get_mut(item_id).unwrap();
+                let before = *held;
+                *held -= 1.;
+                executed_choices.insert(char_id.clone(), (vec![],None,Some(arrival),None));
+                motor_results.insert(char_id, (request.action_id,None, ActionPhysicalOutcome::UsedProduct {item_id:item_id.clone(),
+                    purchased_at:at, quantity_before:before,quantity_after:*held}));
                 continue;
             }
             if let Some(effect @ ActionPhysicalEffect::KeepGroupGesture { group_id, .. }) = &effect {
@@ -124,7 +145,6 @@ impl System for ActionExecutionSystem {
                 .as_ref()
                 .and_then(|e| crate::models::social::identity_learning(graph, e));
             let cost = if graph_driven { action.costs.first().cloned() } else { None };
-            let destination = action.action.as_ref().unwrap().at_item.clone();
             let lamp_trial = action.action.as_ref().unwrap().lamp_trial;
             let arrival = if let Some(destination) = &destination {
                 if stimulus.is_none() || cost.as_ref().is_some_and(|c|
@@ -478,10 +498,11 @@ impl System for ActionExecutionSystem {
                     })
                 });
                 let autonomous = (learned_need && !recent_prompt) || matches!(motor_result,
-                    Some((_, None, ActionPhysicalOutcome::KeptGroupGesture { .. } | ActionPhysicalOutcome::PurchaseProduct { .. })));
+                    Some((_, None, ActionPhysicalOutcome::KeptGroupGesture { .. })) |
+                    Some((_, _, ActionPhysicalOutcome::PurchaseProduct { .. } | ActionPhysicalOutcome::UsedProduct { .. })));
                 let need_choice = graph.action_need_choice(&action_id);
-                let (choice_inputs, choice_cost, choice_arrival, lamp_trial_id) = if matches!(motor_result, Some((_, _, ActionPhysicalOutcome::Choice))) {
-                    executed_choices.remove(&char_id).unwrap()
+                let (choice_inputs, choice_cost, choice_arrival, lamp_trial_id) = if motor_result.is_some() {
+                    executed_choices.remove(&char_id).unwrap_or_default()
                 } else { (vec![], None, None, None) };
                 graph.action_episodes.push(ActionEpisode {
                     lamp_trial_id,

@@ -1,0 +1,17 @@
+{
+  "@context": { "@import": "../../schema/context.jsonld" },
+  "@id": "it:level/consumerism-magic/scribe-mind", "@type": "it:MindGraph", "belongsToCharacter": "it:entity/citizen-3",
+  "nodes": [
+    { "instanceId": "cit-buy-magic-product", "schemaId": "it:concept/buy-magic-product", "nodeType": "Action", "value": 0, "strength": 0.85, "active": false,
+      "it:action": { "innate": false, "goap": false, "proficiencyLevel": 0.5, "atItem": { "itemId": "magic-product", "offsetX": 0, "posture": "standing" }, "physicalEffect": { "type": "PurchaseProduct", "itemId": "magic-product" } } },
+    { "instanceId": "cit-use-ink", "schemaId": "it:concept/use-ink", "nodeType": "Action", "value": 0, "strength": 0.85, "active": false,
+      "it:action": { "innate": false, "goap": false, "proficiencyLevel": 0.5, "atItem": { "itemId": "meme-workbench", "offsetX": 0, "posture": "sitting" }, "physicalEffect": { "type": "UseProduct", "itemId": "magic-product" } } },
+    { "instanceId": "cit-attention", "schemaId": "it:concept/attention", "nodeType": "PriorInstinct", "value": 1, "valueVelocity": 0.05, "strength": 1, "active": true,
+      "it:priorInstinct": { "setPoint": 1, "brainRegion": "PFC", "isResource": true, "isMood": false, "overridableByMeme": false, "satisfiedByAbout": [] } },
+    { "instanceId": "cit-dopamine", "schemaId": "it:concept/dopamine", "nodeType": "PriorInstinct", "value": 0.8, "valueVelocity": 0.02, "strength": 0.8, "active": true,
+      "it:priorInstinct": { "setPoint": 1, "brainRegion": "Limbic", "isResource": true, "isMood": false, "overridableByMeme": false, "satisfiedByAbout": [] } },
+    { "instanceId": "cit-health", "schemaId": "it:concept/health", "nodeType": "PriorInstinct", "value": 1, "valueVelocity": 0.01, "strength": 1, "active": true,
+      "it:priorInstinct": { "setPoint": 1, "brainRegion": "Brainstem", "isResource": true, "isMood": false, "overridableByMeme": false, "satisfiedByAbout": [] } }
+  ],
+  "edges": []
+}

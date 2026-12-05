@@ -285,6 +285,152 @@ fn comparisons_require_two_personally_observed_motors_and_settle_once_per_plate(
 }
 
 #[test]
+fn refill_needs_a_live_funded_opportunity_and_personal_binding_at_arrival() {
+    use intention_tower_game_lib::models::mind_node::Polarity;
+    const ITEM: &str = "magic-product";
+    let mut w = load("consumerism-magic");
+    let runner = SimulationRunner::new();
+    let act = |w: &mut WorldState, cmd, target| execute_as(w, "magic-merchant", cmd, target);
+    let wait = |w: &mut WorldState, ticks| {
+        for _ in 0..ticks {
+            runner.tick(w, 0.5);
+        }
+    };
+    let stall = |w: &WorldState| w.economy.markets[ITEM].units_produced;
+    let wallet = w.economy.accounts["citizen-3"];
+    act(&mut w, "craft-product", "");
+    assert_eq!(stall(&w), 2);
+    w.economy.accounts.insert("citizen-3".into(), 11.);
+    act(&mut w, "cast-magic-ad", "citizen-3");
+    wait(&mut w, 32); // Can't afford the advertised 12; funds arrive after it expires.
+    w.economy.accounts.insert("citizen-3".into(), wallet);
+    wait(&mut w, 3);
+    assert!(w.economy.transactions.is_empty());
+    act(&mut w, "cast-magic-ad", "citizen-3");
+    for _ in 0..5 {
+        if w.characters["citizen-3"].position.x != 235. {
+            break;
+        }
+        runner.tick(&mut w, 0.5);
+    }
+    let halfway = w.characters["citizen-3"].position.x;
+    assert!(halfway > 235. && halfway < 410., "walker at {halfway}");
+    act(&mut w, "shutter-ad", "");
+    wait(&mut w, 8);
+    assert_eq!(w.characters["citizen-3"].position.x, halfway);
+    assert_eq!(w.economy.accounts["citizen-3"], wallet);
+    assert!(w.economy.transactions.is_empty());
+
+    // A valid uneven legacy wallet book: the first two trialists need not
+    // be the two people who can actually compare a second checkout.
+    let mut uneven = w.clone();
+    for (id, cash) in [("citizen-1", 23.), ("citizen-2", 24.), ("citizen-3", 24.)] {
+        uneven.economy.accounts.insert(id.into(), cash);
+    }
+    for shop in [&mut w, &mut uneven] {
+        for id in ["citizen-3", "citizen-1"] {
+            act(shop, "cast-magic-ad", id);
+            wait(shop, 16);
+        }
+    }
+    let seal = uneven
+        .command_defs
+        .iter()
+        .find(|d| d.command_id == "enhance-brand")
+        .unwrap()
+        .clone();
+    let offer = |shop: &WorldState, id| command_available(&seal, "magic-merchant", Some(id), shop);
+    for id in ["citizen-1", "citizen-3"] {
+        assert!(!offer(&uneven, id)); // one cannot pay; the other has no solvent control yet
+        assert!(act(&mut uneven, "enhance-brand", id)
+            .iter()
+            .any(|e| matches!(e, WorldEvent::CommandRejected { .. })));
+    }
+    act(&mut uneven, "craft-product", "");
+    act(&mut uneven, "cast-magic-ad", "citizen-2");
+    wait(&mut uneven, 16);
+    assert!(!offer(&uneven, "citizen-1"));
+    assert!(offer(&uneven, "citizen-2") && offer(&uneven, "citizen-3"));
+    act(&mut uneven, "enhance-brand", "citizen-2");
+    act(&mut uneven, "shutter-ad", "");
+    act(&mut uneven, "open-refill-counter", "");
+    wait(&mut uneven, 16);
+    assert!(uneven.progress.objectives.iter().all(|o| o.completed));
+    assert_eq!(uneven.economy.accounts["citizen-1"], 11.);
+    assert_eq!(uneven.economy.accounts["citizen-2"], 0.);
+    assert_eq!(uneven.economy.accounts["citizen-3"], 12.);
+    assert_eq!(w.economy.transactions.len(), 2);
+    act(&mut w, "enhance-brand", "citizen-3");
+    act(&mut w, "shutter-ad", "");
+    act(&mut w, "open-refill-counter", "");
+    assert_eq!(
+        w.economy.markets[ITEM]
+            .refill
+            .as_ref()
+            .unwrap()
+            .last_opening
+            .as_ref()
+            .unwrap()
+            .available_units,
+        0.
+    );
+    act(&mut w, "craft-product", "");
+    wait(&mut w, 10);
+    assert_eq!(
+        w.economy.transactions.len(),
+        2,
+        "stocking is not a fresh opportunity"
+    );
+    // The third solvent customer may still try a refill at the advertised price.
+    act(&mut w, "cast-magic-ad", "citizen-2");
+    wait(&mut w, 16);
+    assert_eq!(w.economy.transactions.len(), 3);
+    assert_eq!(w.economy.assets[ITEM].supply, 1.);
+
+    let g = &mut w.characters.get_mut("citizen-3").unwrap().mind_graph;
+    let brand = g
+        .find_by_schema("it:concept/brand-identity")
+        .unwrap()
+        .instance_id
+        .clone();
+    let binding = g
+        .outgoing_edges(&brand)
+        .into_iter()
+        .find(|e| g.nodes[&e.target_instance_id].schema_id == "it:concept/buy-magic-product")
+        .unwrap()
+        .edge_id
+        .clone();
+    g.edges.get_mut(&binding).unwrap().polarity = Polarity::Inhibitory;
+    act(&mut w, "shutter-ad", "");
+    act(&mut w, "open-refill-counter", "");
+    wait(&mut w, 35);
+    assert_eq!(
+        w.economy.transactions.len(),
+        3,
+        "an identity label without its positive buy binding is not a motive"
+    );
+    w.characters
+        .get_mut("citizen-3")
+        .unwrap()
+        .mind_graph
+        .edges
+        .get_mut(&binding)
+        .unwrap()
+        .polarity = Polarity::Excitatory;
+    act(&mut w, "open-refill-counter", "");
+    wait(&mut w, 12);
+    assert_eq!(w.economy.transactions.len(), 4);
+    assert_eq!(w.economy.transactions.last().unwrap().buyer_id, "citizen-3");
+    assert_eq!(w.economy.assets[ITEM].supply, 0.);
+    assert_eq!(w.economy.holdings["citizen-3"][ITEM], 1.);
+    assert!(w.progress.objectives.iter().all(|o| o.completed));
+    assert!(intention_tower_game_lib::systems::economy::profit_evidence(
+        &w, ITEM, 3, 40.
+    ));
+    assert!(!intention_tower_game_lib::systems::economy::profit_evidence(&w, ITEM, 3, 41.));
+}
+
+#[test]
 fn persuasion_only_targets_luddites_without_overconstraining_bci() {
     let world = load("destroy-hive-mind");
     let persuade = world

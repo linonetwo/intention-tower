@@ -207,6 +207,9 @@ pub(crate) fn apply_effect(
     let event_count = state.pending_events.len();
     let mut outcome = EffectOutcome::NoOp;
     match effect {
+        CommandEffect::ShutterAd { item_id } | CommandEffect::OpenRefillCounter { item_id } => {
+            return super::refill::sign(state,cmd,item_id,matches!(effect,CommandEffect::ShutterAd { .. }));
+        }
         CommandEffect::SetLampPlate { plate } => {
             if !crate::models::lamp_lab::can_fit(state, &cmd.actor_id, *plate) {
                 return EffectOutcome::Rejected("cannot_fit_lamp_plate");

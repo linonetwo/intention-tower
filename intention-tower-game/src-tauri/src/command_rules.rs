@@ -124,7 +124,8 @@ pub fn command_available(
         return false;
     }
     if command.effect_templates.iter().any(|effect|
-        crate::systems::economy::market_command_check(world, actor_id, effect).is_err()) {
+        crate::systems::economy::market_command_check(world, actor_id, effect).is_err()
+        || !crate::systems::refill::command_allowed(world, actor_id, target_id, effect)) {
         return false;
     }
     if command.effect_templates.iter().any(|e| matches!(e, CommandEffect::SetLampPlate { plate }
