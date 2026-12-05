@@ -48,6 +48,8 @@ pub struct WorldCharacter {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct WorldState {
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub wayside: Option<super::wayside::Wayside>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub lamp_lab: Option<super::lamp_lab::LampLab>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub legacy_camp: Option<crate::save_slots::LegacyCamp>,
@@ -159,6 +161,7 @@ impl WorldState {
     pub fn new(seed: u64) -> Self {
         Self {
             lamp_lab: None,
+            wayside: None,
             legacy_camp: None,
             legacy_crowd_book: None,
             legacy_consumer_book: None,

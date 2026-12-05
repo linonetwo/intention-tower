@@ -31,6 +31,13 @@ pub fn load_scene_from_path(
         return Err(LoadError::NotFound("non-blocking character missing".into()));
     }
     scene::normalize_positions(world);
+    if let Some(w) = &world.wayside {
+        let c=&w.config;
+        if !world.scene.rooms.iter().any(|r| r.id==c.wild_room) || !world.same_room(&c.meal_id,&c.shelter_id)
+            || world.entity_room(&c.shelter_id)==Some(c.wild_room.as_str()) {
+            return Err(LoadError::InvalidAction("wayside needs a wilderness room and a separate camp for the meal and shelter".into()));
+        }
+    }
     for dest in world.characters.values().flat_map(|c| c.mind_graph.nodes.values())
         .filter_map(|n| n.action.as_ref()?.at_item.as_ref()) {
         if !crate::movement::floor_under_item(world, &dest.item_id).is_some_and(|floor|

@@ -239,6 +239,8 @@ pub struct ImprintingEvidence {
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct ActionData {
+    #[serde(default, skip_serializing_if = "Option::is_none", alias="waysideAct")]
+    pub wayside_act: Option<super::wayside::Act>,
     #[serde(default, alias = "lampTrial")]
     pub lamp_trial: bool,
     #[serde(default, skip_serializing_if = "Option::is_none", alias = "atItem")]
