@@ -1,0 +1,673 @@
+{
+  "expectedLevels": 21,
+  "results": [
+    {
+      "levelId": "antimeme-division",
+      "tick": 16,
+      "status": "Won"
+    },
+    {
+      "levelId": "chen-sheng-uprising",
+      "tick": 12,
+      "status": "Won"
+    },
+    {
+      "levelId": "collapse",
+      "tick": 5,
+      "status": "Won"
+    },
+    {
+      "levelId": "consumerism-magic",
+      "tick": 41,
+      "status": "Won",
+      "stages": [
+        {
+          "name": "empty-workshop",
+          "tick": 0,
+          "stock": 0,
+          "produced": 0,
+          "costs": 0,
+          "units": [
+            0,
+            0,
+            0
+          ],
+          "wallets": [
+            8,
+            28,
+            30,
+            26
+          ],
+          "sales": 0,
+          "sealed": [],
+          "status": "InProgress"
+        },
+        {
+          "name": "first-batch",
+          "tick": 1,
+          "stock": 2,
+          "produced": 2,
+          "costs": 4,
+          "units": [
+            0,
+            0,
+            0
+          ],
+          "wallets": [
+            4,
+            28,
+            30,
+            26
+          ],
+          "sales": 0,
+          "sealed": [],
+          "status": "InProgress"
+        },
+        {
+          "name": "invited-not-charged",
+          "tick": 3,
+          "stock": 2,
+          "produced": 2,
+          "costs": 4,
+          "units": [
+            0,
+            0,
+            0
+          ],
+          "wallets": [
+            4,
+            28,
+            30,
+            26
+          ],
+          "sales": 0,
+          "sealed": [],
+          "status": "InProgress"
+        },
+        {
+          "name": "sold-out",
+          "tick": 10,
+          "stock": 0,
+          "produced": 2,
+          "costs": 4,
+          "units": [
+            1,
+            1,
+            0
+          ],
+          "wallets": [
+            28,
+            16,
+            18,
+            26
+          ],
+          "sales": 2,
+          "sealed": [],
+          "status": "InProgress"
+        },
+        {
+          "name": "first-bottles-used",
+          "tick": 17,
+          "stock": 0,
+          "produced": 2,
+          "costs": 4,
+          "units": [
+            0,
+            0,
+            0
+          ],
+          "wallets": [
+            28,
+            16,
+            18,
+            26
+          ],
+          "sales": 2,
+          "sealed": [],
+          "status": "InProgress"
+        },
+        {
+          "name": "restocked-no-ad",
+          "tick": 19,
+          "stock": 2,
+          "produced": 4,
+          "costs": 8,
+          "units": [
+            0,
+            0,
+            0
+          ],
+          "wallets": [
+            24,
+            16,
+            18,
+            26
+          ],
+          "sales": 2,
+          "sealed": [],
+          "status": "InProgress"
+        },
+        {
+          "name": "unsealed-opening-no-sales",
+          "tick": 30,
+          "stock": 2,
+          "produced": 4,
+          "costs": 8,
+          "units": [
+            0,
+            0,
+            0
+          ],
+          "wallets": [
+            24,
+            16,
+            18,
+            26
+          ],
+          "sales": 2,
+          "sealed": [],
+          "status": "InProgress"
+        },
+        {
+          "name": "sealed-without-fresh-opening",
+          "tick": 34,
+          "stock": 2,
+          "produced": 4,
+          "costs": 8,
+          "units": [
+            0,
+            0,
+            0
+          ],
+          "wallets": [
+            24,
+            16,
+            18,
+            26
+          ],
+          "sales": 2,
+          "sealed": [
+            "citizen-1"
+          ],
+          "status": "InProgress"
+        },
+        {
+          "name": "new-opening",
+          "tick": 35,
+          "stock": 2,
+          "produced": 4,
+          "costs": 8,
+          "units": [
+            0,
+            0,
+            0
+          ],
+          "wallets": [
+            24,
+            16,
+            18,
+            26
+          ],
+          "sales": 2,
+          "sealed": [
+            "citizen-1"
+          ],
+          "status": "InProgress"
+        },
+        {
+          "name": "returning-to-shelf",
+          "tick": 39,
+          "stock": 2,
+          "produced": 4,
+          "costs": 8,
+          "units": [
+            0,
+            0,
+            0
+          ],
+          "wallets": [
+            24,
+            16,
+            18,
+            26
+          ],
+          "sales": 2,
+          "sealed": [
+            "citizen-1"
+          ],
+          "status": "InProgress"
+        },
+        {
+          "name": "refilled",
+          "tick": 41,
+          "stock": 1,
+          "produced": 4,
+          "costs": 8,
+          "units": [
+            1,
+            0,
+            0
+          ],
+          "wallets": [
+            36,
+            4,
+            18,
+            26
+          ],
+          "sales": 3,
+          "sealed": [
+            "citizen-1"
+          ],
+          "status": "Won"
+        }
+      ],
+      "openings": [
+        {
+          "available_units": 2,
+          "observer_ids": [
+            "citizen-1",
+            "citizen-2",
+            "citizen-3"
+          ],
+          "tick": 20
+        },
+        {
+          "available_units": 2,
+          "observer_ids": [
+            "citizen-1",
+            "citizen-2",
+            "citizen-3"
+          ],
+          "tick": 35
+        }
+      ],
+      "transactions": [
+        {
+          "buyer_id": "citizen-1",
+          "item_id": "magic-product",
+          "quantity": 1,
+          "seller_id": "magic-merchant",
+          "tick": 7,
+          "total_price": 12
+        },
+        {
+          "buyer_id": "citizen-2",
+          "item_id": "magic-product",
+          "quantity": 1,
+          "seller_id": "magic-merchant",
+          "tick": 10,
+          "total_price": 12
+        },
+        {
+          "buyer_id": "citizen-1",
+          "item_id": "magic-product",
+          "quantity": 1,
+          "seller_id": "magic-merchant",
+          "tick": 41,
+          "total_price": 12
+        }
+      ],
+      "arrivals": [
+        {
+          "id": "citizen-1",
+          "tick": 7,
+          "action": "it:concept/buy-magic-product",
+          "autonomous": true,
+          "arrival": {
+            "item_id": "magic-product",
+            "posture": "standing",
+            "x": 355,
+            "y": 300
+          },
+          "physicalOutcome": {
+            "desire_schema_id": "it:concept/see-magic-ad",
+            "item_id": "magic-product",
+            "seller_id": "magic-merchant",
+            "total_price": 12,
+            "type": "PurchaseProduct"
+          },
+          "stimulus": {
+            "emitter_id": "magic-merchant",
+            "group_context": null,
+            "observation_instance_id": "obs_it_concept_see-magic-ad",
+            "observation_schema_id": "it:concept/see-magic-ad",
+            "presentation_count": 1,
+            "presented_at": 2
+          }
+        },
+        {
+          "id": "citizen-2",
+          "tick": 10,
+          "action": "it:concept/buy-magic-product",
+          "autonomous": true,
+          "arrival": {
+            "item_id": "magic-product",
+            "posture": "standing",
+            "x": 465,
+            "y": 300
+          },
+          "physicalOutcome": {
+            "desire_schema_id": "it:concept/see-magic-ad",
+            "item_id": "magic-product",
+            "seller_id": "magic-merchant",
+            "total_price": 12,
+            "type": "PurchaseProduct"
+          },
+          "stimulus": {
+            "emitter_id": "magic-merchant",
+            "group_context": null,
+            "observation_instance_id": "obs_it_concept_see-magic-ad",
+            "observation_schema_id": "it:concept/see-magic-ad",
+            "presentation_count": 1,
+            "presented_at": 3
+          }
+        },
+        {
+          "id": "citizen-1",
+          "tick": 14,
+          "action": "it:concept/use-ink",
+          "autonomous": true,
+          "arrival": {
+            "item_id": "meme-workbench",
+            "posture": "sitting",
+            "x": 595,
+            "y": 300
+          },
+          "physicalOutcome": {
+            "item_id": "magic-product",
+            "purchased_at": 7,
+            "quantity_after": 0,
+            "quantity_before": 1,
+            "type": "UsedProduct"
+          },
+          "stimulus": null
+        },
+        {
+          "id": "citizen-2",
+          "tick": 17,
+          "action": "it:concept/use-ink",
+          "autonomous": true,
+          "arrival": {
+            "item_id": "meme-workbench",
+            "posture": "sitting",
+            "x": 705,
+            "y": 300
+          },
+          "physicalOutcome": {
+            "item_id": "magic-product",
+            "purchased_at": 10,
+            "quantity_after": 0,
+            "quantity_before": 1,
+            "type": "UsedProduct"
+          },
+          "stimulus": null
+        },
+        {
+          "id": "citizen-1",
+          "tick": 41,
+          "action": "it:concept/buy-magic-product",
+          "autonomous": true,
+          "arrival": {
+            "item_id": "magic-product",
+            "posture": "standing",
+            "x": 355,
+            "y": 300
+          },
+          "physicalOutcome": {
+            "desire_schema_id": "it:concept/brand-identity",
+            "item_id": "magic-product",
+            "seller_id": "magic-merchant",
+            "total_price": 12,
+            "type": "PurchaseProduct"
+          },
+          "stimulus": {
+            "emitter_id": "magic-merchant",
+            "group_context": null,
+            "observation_instance_id": "obs_it_concept_market-opening",
+            "observation_schema_id": "it:concept/market-opening",
+            "presentation_count": 2,
+            "presented_at": 35
+          }
+        }
+      ],
+      "path": [
+        {
+          "id": "citizen-1",
+          "tick": 3,
+          "x": 480
+        },
+        {
+          "id": "citizen-1",
+          "tick": 4,
+          "x": 440
+        },
+        {
+          "id": "citizen-2",
+          "tick": 4,
+          "x": 705
+        },
+        {
+          "id": "citizen-1",
+          "tick": 5,
+          "x": 400
+        },
+        {
+          "id": "citizen-2",
+          "tick": 5,
+          "x": 665
+        },
+        {
+          "id": "citizen-1",
+          "tick": 6,
+          "x": 360
+        },
+        {
+          "id": "citizen-2",
+          "tick": 6,
+          "x": 625
+        },
+        {
+          "id": "citizen-1",
+          "tick": 7,
+          "x": 355
+        },
+        {
+          "id": "citizen-2",
+          "tick": 7,
+          "x": 585
+        },
+        {
+          "id": "citizen-2",
+          "tick": 8,
+          "x": 545
+        },
+        {
+          "id": "citizen-1",
+          "tick": 9,
+          "x": 395
+        },
+        {
+          "id": "citizen-2",
+          "tick": 9,
+          "x": 505
+        },
+        {
+          "id": "citizen-1",
+          "tick": 10,
+          "x": 435
+        },
+        {
+          "id": "citizen-2",
+          "tick": 10,
+          "x": 465
+        },
+        {
+          "id": "citizen-1",
+          "tick": 11,
+          "x": 475
+        },
+        {
+          "id": "citizen-1",
+          "tick": 12,
+          "x": 515
+        },
+        {
+          "id": "citizen-2",
+          "tick": 12,
+          "x": 505
+        },
+        {
+          "id": "citizen-1",
+          "tick": 13,
+          "x": 555
+        },
+        {
+          "id": "citizen-2",
+          "tick": 13,
+          "x": 545
+        },
+        {
+          "id": "citizen-1",
+          "tick": 14,
+          "x": 595
+        },
+        {
+          "id": "citizen-2",
+          "tick": 14,
+          "x": 585
+        },
+        {
+          "id": "citizen-2",
+          "tick": 15,
+          "x": 625
+        },
+        {
+          "id": "citizen-2",
+          "tick": 16,
+          "x": 665
+        },
+        {
+          "id": "citizen-2",
+          "tick": 17,
+          "x": 705
+        },
+        {
+          "id": "citizen-1",
+          "tick": 36,
+          "x": 555
+        },
+        {
+          "id": "citizen-1",
+          "tick": 37,
+          "x": 515
+        },
+        {
+          "id": "citizen-1",
+          "tick": 38,
+          "x": 475
+        },
+        {
+          "id": "citizen-1",
+          "tick": 39,
+          "x": 435
+        },
+        {
+          "id": "citizen-1",
+          "tick": 40,
+          "x": 395
+        },
+        {
+          "id": "citizen-1",
+          "tick": 41,
+          "x": 355
+        }
+      ]
+    },
+    {
+      "levelId": "crowd",
+      "tick": 5,
+      "status": "Won"
+    },
+    {
+      "levelId": "cthulhu",
+      "tick": 3,
+      "status": "Won"
+    },
+    {
+      "levelId": "cyber-dream",
+      "tick": 11,
+      "status": "Won"
+    },
+    {
+      "levelId": "destroy-hive-mind",
+      "tick": 9,
+      "status": "Won"
+    },
+    {
+      "levelId": "face-saving",
+      "tick": 27,
+      "status": "Won"
+    },
+    {
+      "levelId": "gosling",
+      "tick": 14,
+      "status": "Won"
+    },
+    {
+      "levelId": "hive-self",
+      "tick": 7,
+      "status": "Won"
+    },
+    {
+      "levelId": "ideology",
+      "tick": 30,
+      "status": "Won"
+    },
+    {
+      "levelId": "illusion-trap",
+      "tick": 6,
+      "status": "Won"
+    },
+    {
+      "levelId": "internet-addict",
+      "tick": 11,
+      "status": "Won"
+    },
+    {
+      "levelId": "meme-magic",
+      "tick": 6,
+      "status": "Won"
+    },
+    {
+      "levelId": "pavlov",
+      "tick": 117,
+      "status": "Won"
+    },
+    {
+      "levelId": "postmodern-vagrant",
+      "tick": 8,
+      "status": "Won"
+    },
+    {
+      "levelId": "smart-cat",
+      "tick": 293,
+      "status": "Won"
+    },
+    {
+      "levelId": "the-wave",
+      "tick": 48,
+      "status": "Won"
+    },
+    {
+      "levelId": "trigger-addiction",
+      "tick": 6,
+      "status": "Won"
+    },
+    {
+      "levelId": "water-is-poison",
+      "tick": 22,
+      "status": "Won"
+    }
+  ],
+  "failures": []
+}

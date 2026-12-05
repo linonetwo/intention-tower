@@ -2,41 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { courtRecessRoute } from './court-recess-route.mjs';
 import { courtIdentities } from './lib/camp-identities.mjs';
-
-// Read the decoded art at its live DOM projection. Transparent padding in a
-// rotated thigh sprite and in the bench must not count as contact.
-function paintedSeatContact() {
-  const bench=document.querySelector('[data-testid="scene-court-rest-bench"]'), b=bench.getBoundingClientRect();
-  const actor=document.querySelector('[data-testid="scene-character-minister"]');
-  const hip=actor.querySelector('[data-rig-joint="hip"]').getBoundingClientRect();
-  const raster=images=>{
-    const canvas=document.createElement('canvas'); canvas.width=innerWidth; canvas.height=innerHeight;
-    const c=canvas.getContext('2d');
-    for (const img of images) {
-      let linear=new DOMMatrix();
-      for (let el=img;el;el=el.parentElement) {
-        const t=getComputedStyle(el).transform;
-        if (t!=='none') linear=new DOMMatrix(t).multiply(linear);
-      }
-      const r=img.getBoundingClientRect(), w=parseFloat(getComputedStyle(img).width), h=parseFloat(getComputedStyle(img).height);
-      c.setTransform(linear.a,linear.b,linear.c,linear.d,r.x+r.width/2,r.y+r.height/2);
-      c.drawImage(img,-w/2,-h/2,w,h);
-    }
-    return c.getImageData(0,0,canvas.width,canvas.height).data;
-  };
-  const thighs=raster(actor.querySelectorAll('[data-rig-part$="-leg-upper"]')), seat=raster([bench]), gaps=[];
-  for (let x=Math.ceil(Math.max(0,hip.x-b.width*.16));x<=Math.floor(Math.min(innerWidth-1,hip.x+b.width*.16));x++) {
-    let legBottom=-1, seatTop=-1;
-    for (let y=Math.max(0,Math.floor(hip.y-b.height));y<Math.min(innerHeight,b.bottom);y++) {
-      const i=4*(y*innerWidth+x)+3;
-      if (thighs[i]>=128) legBottom=y;
-      if (seatTop<0 && seat[i]>=128) seatTop=y;
-    }
-    if (legBottom>=0 && seatTop>=0) gaps.push(seatTop-legBottom-1);
-  }
-  gaps.sort((a,b)=>a-b);
-  return {columns:gaps.length,withinTwoPixels:gaps.filter(g=>Math.abs(g)<=2).length,medianGap:gaps[Math.floor(gaps.length/2)]};
-}
+import { paintedSeatContact } from './lib/painted-seat-contact.mjs';
 
 export async function courtBrowser({ call, evaluate, waitScene, closeNotebook, clickCommand, advance, shot, settle, language }) {
   const cn = language === 'zh-CN', click = testId => call('click', { selector:`[data-testid="${testId}"]` });
@@ -118,7 +84,7 @@ export async function courtBrowser({ call, evaluate, waitScene, closeNotebook, c
           if (stage!=='stayed') {
             const m=view.actors.minister;
             assert.ok(m.hipX>view.bench.left && m.hipX<view.bench.right);
-            const contact=await evaluate(`(${paintedSeatContact.toString()})()`);
+            const contact=await evaluate(`(${paintedSeatContact.toString()})('scene-court-rest-bench','minister')`);
             view.bench.contact=contact;
             assert.ok(contact.withinTwoPixels>=6 && Math.abs(contact.medianGap)<=3, `Opaque garment/bench separation in CSS pixels: ${JSON.stringify(contact)}`);
           }

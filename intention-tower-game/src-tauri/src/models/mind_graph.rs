@@ -103,7 +103,7 @@ pub struct ActionStimulus {
 }
 
 impl ActionStimulus {
-    fn from_node(node: &MindNode) -> Option<Self> {
+    pub(crate) fn from_node(node: &MindNode) -> Option<Self> {
         let observation = node.observation.as_ref()?;
         Some(Self {
             observation_instance_id: node.instance_id.clone(),
@@ -143,6 +143,7 @@ pub struct ActionExecutionRequest {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(tag = "type")]
 pub enum ActionPhysicalOutcome {
+    UsedProduct { item_id: String, purchased_at: u64, quantity_before: f64, quantity_after: f64 },
     PurchaseProduct {
         item_id: String,
         seller_id: String,

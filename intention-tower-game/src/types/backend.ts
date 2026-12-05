@@ -87,7 +87,8 @@ export interface WorldState {
   social_groups: Record<string, SocialGroupState>;
   dismissed_groups?: Record<string, number>;
   economy: EconomyState;
-  legacy_crowd_book?: { migrated_at_tick: number; item: WorldItem; asset: EconomyAsset; accounts: Record<string, number>; holdings: Record<string, number>; transactions: EconomyTransaction[]; progress: LevelProgress };
+  legacy_crowd_book?: LegacyProductBook;
+  legacy_consumer_book?: LegacyProductBook & { signals: Record<string, MindNode[]>; bindings: Record<string, AssociationEdge[]>; brand_group: SocialGroupState | null };
   progress: LevelProgress;
 }
 
@@ -115,8 +116,15 @@ export interface EconomyTransaction {
   total_price: number;
 }
 
+export interface LegacyProductBook {
+  migrated_at_tick: number; item: WorldItem; asset: EconomyAsset; accounts: Record<string, number>; holdings: Record<string, number>; transactions: EconomyTransaction[]; progress: LevelProgress;
+}
+export interface RefillStall {
+  sign_id: string; brand_schema_id: string; opening_schema_id: string; shuttered_at?: number; ad_lit_until?: number;
+  last_opening?: { tick: number; available_units: number; observer_ids: string[] };
+}
 export interface EconomyState {
-  markets?: Record<string, { factory_id: string; desire_schema_id: string; min_demanders: number; opening_cost: number; batch_cost: number; batch_size: number; opened: boolean; units_produced: number; costs_incurred: number }>;
+  markets?: Record<string, { factory_id: string; desire_schema_id: string; min_demanders: number; opening_cost: number; batch_cost: number; batch_size: number; opened: boolean; units_produced: number; costs_incurred: number; refill?: RefillStall }>;
   accounts: Record<string, number>;
   holdings: Record<string, Record<string, number>>;
   assets: Record<string, EconomyAsset>;
@@ -152,6 +160,7 @@ export interface FailureRule {
 }
 
 export type LevelCondition =
+  | { type: 'refillEvidence'; itemId: string; stage: 'trials' | 'used' | 'return' }
   | { type: 'lampEvidence'; stage: 'initial' | 'comparison' | 'revised' }
   | { type: 'informedChoice'; stage: 'initial' | 'informed' | 'changed' | 'reconsidered'; characterId: string; stimulusSchemaId: string; emitterId: string; initialActionSchemaId: string; chosenActionSchemaId: string; considerations: { schemaId: string; emitterId: string }[] }
   | { type: 'marketDemand'; itemId: string; minBuyers: number }
@@ -313,6 +322,7 @@ export interface ActionCreditPin {
 export type OfferedItemDecision = 'Consume' | 'Decline';
 export type ActionPhysicalOutcome =
   | { type: 'PurchaseProduct'; item_id: string; seller_id: string; total_price: number; desire_schema_id: string }
+  | { type: 'UsedProduct'; item_id: string; purchased_at: number; quantity_before: number; quantity_after: number }
   | { type: 'KeptGroupGesture'; group_id: string; dismissed_at: number; learned_identity_instance_id: string; social_edge_id: string; social_dopamine_spent: number }
   | { type: 'Choice' }
   | { type: 'OfferedItem'; decision: OfferedItemDecision; item_id: string; need_schema_id: string; quantity_before: number; quantity_after: number; need_before: number; need_after: number }
@@ -320,6 +330,7 @@ export type ActionPhysicalOutcome =
   | { type: 'ActorPosture'; from: CharacterPosture; to: CharacterPosture }
   | { type: 'SocialExclusion'; target_character_id: string; group_id: string; target_need_schema_id: string; from: number; to: number; learned_identity_instance_id: string; social_edge_id: string; social_dopamine_spent: number };
 export type ActionPhysicalEffect =
+  | { type: 'UseProduct'; item_id: string }
   | { type: 'PurchaseProduct'; item_id: string }
   | { type: 'KeepGroupGesture'; group_id: string; identity_schema_id: string; minimum_social_weight: number; minimum_need_value: number }
   | { type: 'OfferedItem'; item_id: string; decision: OfferedItemDecision; need_schema_id: string; relief: number; allow_self_visual?: boolean }

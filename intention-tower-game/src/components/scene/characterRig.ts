@@ -91,6 +91,18 @@ export function sampleCharacterPose(clip: MotionClip, progress: number, phase: n
       pose.leftArm.upper -= 110 * pulse; pose.leftArm.lower -= 95 * pulse;
       break;
     }
+    case 'write': {
+      const hold = ease(progress / .2) * ease((1 - progress) / .2);
+      const stroke = Math.sin(progress * Math.PI * 8);
+      // Lift the elbow above the page. The forearm slopes down to the nib,
+      // which travels along the page instead of sweeping through the desk.
+      pose.torso = 4 * hold; pose.head = 16 * hold;
+      pose.leftArm.upper += (-108 - pose.leftArm.upper) * hold;
+      pose.leftArm.lower += (82 + stroke * 7 - pose.leftArm.lower) * hold;
+      pose.rightArm.upper += (-82 - pose.rightArm.upper) * hold;
+      pose.rightArm.lower += (18 - pose.rightArm.lower) * hold;
+      break;
+    }
     case 'camp-decline': {
       // Lean away from the caller, one forearm lifted in refusal; feet stay planted.
       const hold = ease(progress / .25) * ease((1 - progress) / .25);

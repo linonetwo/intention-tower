@@ -35,6 +35,8 @@ pub struct EconomyState {
 /// are recorded solely in the ordinary trade ledger, never credited here.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct FactoryMarket {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub refill: Option<RefillStall>,
     pub factory_id: String,
     pub desire_schema_id: String,
     pub min_demanders: u32,
@@ -45,3 +47,31 @@ pub struct FactoryMarket {
     pub units_produced: u32,
     pub costs_incurred: f64,
 }
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct RefillStall {
+    #[serde(alias = "signId")] pub sign_id: String,
+    #[serde(alias = "brandSchemaId")] pub brand_schema_id: String,
+    #[serde(alias = "openingSchemaId")] pub opening_schema_id: String,
+    /// Exclusive expiry of the physical light, independent of anyone's memory.
+    #[serde(default, skip_serializing_if = "Option::is_none")] pub ad_lit_until: Option<u64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")] pub shuttered_at: Option<u64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")] pub last_opening: Option<RefillOpening>,
+}
+
+impl RefillStall {
+    pub fn ad_is_lit(&self, tick: u64) -> bool {
+        self.ad_lit_until.is_some_and(|until| tick < until)
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct RefillOpening {
+    pub tick: u64,
+    pub available_units: f64,
+    pub observer_ids: Vec<String>,
+}
+
+#[derive(Debug, Copy, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum RefillStage { Trials, Used, Return }

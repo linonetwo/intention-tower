@@ -1,5 +1,6 @@
 // Existing GPT Image 2 parts only. Shared by registration and both atlas rebuilds.
 export const guildIdentities = {
+  'magic-merchant': ['scientist', 'teal'],
   ideologue: ['scientist', 'teacher'],
   believer: ['student-boy', 'teal'],
   skeptic: ['student-girl', 'scientist'],

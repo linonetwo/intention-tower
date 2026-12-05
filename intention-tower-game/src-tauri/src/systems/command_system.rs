@@ -207,6 +207,9 @@ pub(crate) fn apply_effect(
     let event_count = state.pending_events.len();
     let mut outcome = EffectOutcome::NoOp;
     match effect {
+        CommandEffect::ShutterAd { item_id } | CommandEffect::OpenRefillCounter { item_id } => {
+            return super::refill::sign(state,cmd,item_id,matches!(effect,CommandEffect::ShutterAd { .. }));
+        }
         CommandEffect::SetLampPlate { plate } => {
             if !crate::models::lamp_lab::can_fit(state, &cmd.actor_id, *plate) {
                 return EffectOutcome::Rejected("cannot_fit_lamp_plate");
@@ -497,6 +500,17 @@ pub(crate) fn apply_effect(
                     };
                     outcome = EffectOutcome::Applied;
                     character.mind_graph.add_node(node);
+                    // Illuminate only after the merchant actually delivered
+                    // this advert; the viewer forgetting it won't dim the sign.
+                    if *modality == Modality::Visual && cmd.target_id.as_deref() == Some(char_id) {
+                        for (item, market) in &mut state.economy.markets {
+                            if market.desire_schema_id == *schema_id && state.economy.assets[item].owner_id.as_ref() == Some(&cmd.actor_id) {
+                                if let Some(stall) = market.refill.as_mut().filter(|r| about.strip_prefix("it:entity/").unwrap_or(about) == r.sign_id) {
+                                    stall.ad_lit_until = Some(state.tick.saturating_add(*ttl));
+                                }
+                            }
+                        }
+                    }
                     if already_exists {
                         // Refreshed an existing obs node
                         state.pending_events.push(WorldEvent::NodeValueChanged {

@@ -62,6 +62,7 @@ struct LevelJson {
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 struct MarketProductJson {
+    refill: Option<crate::models::economy::RefillStall>,
     item_id: String,
     factory_id: String,
     desire_schema_id: String,
@@ -825,11 +826,16 @@ fn initialize_economy(world: &mut WorldState, level: &LevelJson) -> Result<(), L
     }
     for config in &level.market_products {
         let authored = level.items.iter().flatten().find(|i| extract_local_id(&i.id) == config.item_id);
+        let valid_opening = if let Some(stall) = &config.refill {
+            config.min_demanders == 0 && config.opening_cost == 0. && world.items.contains_key(&stall.sign_id)
+                && !stall.brand_schema_id.is_empty() && !stall.opening_schema_id.is_empty() && stall.opening_schema_id != config.desire_schema_id
+                && stall.shuttered_at.is_none() && stall.last_opening.is_none() && stall.ad_lit_until.is_none()
+        } else { config.min_demanders >= 2 && config.opening_cost.is_finite() && config.opening_cost > 0. };
         if !authored.is_some_and(|i| i.quantity == Some(0.0) && i.unit_price.is_some_and(|p| p.is_finite() && p > 0.0))
             || !world.items.get(&config.item_id).and_then(|i| i.owner_id.as_ref()).is_some_and(|id| world.characters.contains_key(id))
             || config.factory_id == config.item_id || !world.items.contains_key(&config.factory_id)
-            || config.desire_schema_id.trim().is_empty() || config.min_demanders < 2
-            || config.batch_size == 0 || [config.opening_cost, config.batch_cost].iter().any(|n| !n.is_finite() || *n <= 0.0)
+            || config.desire_schema_id.trim().is_empty() || !valid_opening
+            || config.batch_size == 0 || !(config.batch_cost.is_finite() && config.batch_cost > 0.)
             || economy.markets.contains_key(&config.item_id)
         {
             return Err(LoadError::InvalidMarket(format!("{} needs an owned zero-stock product, posted price, factory, and positive production terms", config.item_id)));
@@ -838,16 +844,18 @@ fn initialize_economy(world: &mut WorldState, level: &LevelJson) -> Result<(), L
             factory_id: config.factory_id.clone(), desire_schema_id: config.desire_schema_id.clone(),
             min_demanders: config.min_demanders, opening_cost: config.opening_cost,
             batch_size: config.batch_size, batch_cost: config.batch_cost,
-            opened: false, units_produced: 0, costs_incurred: 0.0,
+            refill: config.refill.clone(), opened: config.refill.is_some(), units_produced: 0, costs_incurred: 0.0,
         });
     }
     for character in world.characters.values() {
         for node in character.mind_graph.nodes.values() {
             let Some(action) = &node.action else { continue; };
-            if let Some(ActionPhysicalEffect::PurchaseProduct { item_id }) = &action.physical_effect {
-                if !economy.markets.contains_key(item_id) || node.node_type != NodeType::Action
-                    || action.innate || action.instruction_cue.is_some() {
-                    return Err(LoadError::InvalidAction(format!("{} requires an uncued voluntary action for a configured market product", node.instance_id)));
+            if let Some(ActionPhysicalEffect::UseProduct {item_id} | ActionPhysicalEffect::PurchaseProduct {item_id}) = &action.physical_effect {
+                let first_use = matches!(action.physical_effect, Some(ActionPhysicalEffect::UseProduct {..}));
+                let refill = economy.markets.get(item_id).is_some_and(|m| m.refill.is_some());
+                if !economy.markets.contains_key(item_id) || node.node_type != NodeType::Action || action.innate || action.instruction_cue.is_some()
+                    || (first_use && !refill) || (refill && !action.at_item.as_ref().is_some_and(|d| first_use || d.item_id == *item_id)) {
+                    return Err(LoadError::InvalidAction(format!("{} needs a voluntary uncued market motor (grounded for refills)", node.instance_id)));
                 }
             }
         }
@@ -855,6 +863,8 @@ fn initialize_economy(world: &mut WorldState, level: &LevelJson) -> Result<(), L
     for command in &world.command_defs {
         for effect in &command.effect_templates {
             let valid = match effect {
+                CommandEffect::OpenRefillCounter {item_id} | CommandEffect::ShutterAd {item_id} =>
+                    command.targeting == TargetingMode::NoTarget && economy.markets.get(item_id).is_some_and(|m| m.refill.is_some()),
                 CommandEffect::AdvertiseProduct { item_id, .. } | CommandEffect::OpenFactory { item_id }
                 | CommandEffect::ProduceBatch { item_id } => economy.markets.contains_key(item_id) && command.targeting == TargetingMode::NoTarget,
                 CommandEffect::TradeAsset { item_id, .. } => !economy.markets.contains_key(item_id),
@@ -1208,7 +1218,8 @@ fn parse_mind_graph(char_id: &str, mg: &MindGraphJson) -> Result<MindGraph, Load
 
     for node in graph.nodes.values() {
         if node.action.as_ref().is_some_and(|a| a.at_item.is_some()
-            && (node.node_type != NodeType::Action || !a.graph_driven || a.enters_layer || a.exits_layer)) {
+            && (node.node_type != NodeType::Action || (!a.graph_driven && !matches!(a.physical_effect,
+                Some(ActionPhysicalEffect::PurchaseProduct {..} | ActionPhysicalEffect::UseProduct {..}))) || a.enters_layer || a.exits_layer)) {
             return Err(LoadError::InvalidAction(format!("character '{char_id}', node '{}': atItem needs a non-transition graph-driven choice", node.instance_id)));
         }
         if !node.costs.is_empty() && !(node.node_type == NodeType::Action
@@ -1391,6 +1402,8 @@ fn parse_effect(e: &EffectJson) -> Option<CommandEffect> {
             group_id: e.group_id.clone().filter(|id| !id.trim().is_empty())?,
         }),
         "SetLampPlate" => Some(CommandEffect::SetLampPlate { plate: e.plate? }),
+        "ShutterAd" => Some(CommandEffect::ShutterAd { item_id: extract_local_id(e.item_id.as_deref()?) }),
+        "OpenRefillCounter" => Some(CommandEffect::OpenRefillCounter { item_id: extract_local_id(e.item_id.as_deref()?) }),
         "EraseBoardPiece" => Some(CommandEffect::EraseBoardPiece { action_schema_id: e.schema_id.clone()? }),
         "EnterLayer" => Some(CommandEffect::EnterLayer),
         "ExitLayer" => Some(CommandEffect::ExitLayer),

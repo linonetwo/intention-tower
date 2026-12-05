@@ -53,7 +53,9 @@ pub struct WorldState {
     pub legacy_camp: Option<crate::save_slots::LegacyCamp>,
     /// Closed legacy product book; never part of the live factory's balance sheet.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub legacy_crowd_book: Option<crate::save_slots::LegacyCrowdBook>,
+    pub legacy_crowd_book: Option<crate::save_slots::LegacyProductBook>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub legacy_consumer_book: Option<crate::save_slots::LegacyConsumerBook>,
     #[serde(default)]
     pub layered_world_migration: Option<crate::save_slots::LayeredMigrationReceipt>,
     #[serde(default)]
@@ -159,6 +161,7 @@ impl WorldState {
             lamp_lab: None,
             legacy_camp: None,
             legacy_crowd_book: None,
+            legacy_consumer_book: None,
             layered_world_migration: None,
             layered_world: HashMap::new(),
             room_memory: HashMap::new(),

@@ -8,6 +8,7 @@ pub mod classical_conditioning;
 pub mod cleanup;
 pub mod command_system;
 pub mod economy;
+pub mod refill;
 pub mod environment_event;
 pub mod event_emission;
 pub mod follow_target;

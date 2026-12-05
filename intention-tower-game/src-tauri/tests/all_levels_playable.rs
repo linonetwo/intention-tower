@@ -188,34 +188,7 @@ fn play_scenario(level_id: &str, world: &mut WorldState, runner: &SimulationRunn
                 2,
             );
         }
-        "consumerism-magic" => {
-            for target in ["citizen-1", "citizen-2", "citizen-3"] {
-                act(
-                    world,
-                    runner,
-                    "magic-merchant",
-                    Some(target),
-                    "cast-magic-ad",
-                    1,
-                );
-                act(
-                    world,
-                    runner,
-                    "magic-merchant",
-                    Some(target),
-                    "enhance-brand",
-                    1,
-                );
-                act(
-                    world,
-                    runner,
-                    "magic-merchant",
-                    Some(target),
-                    "set-up-shop",
-                    1,
-                );
-            }
-        }
+        "consumerism-magic" => ink_refill_route(world, runner),
         "crowd" => crowd_market_route(world, runner),
         "cthulhu" => {
             act(
@@ -783,6 +756,66 @@ fn play_scenario(level_id: &str, world: &mut WorldState, runner: &SimulationRunn
         }
         unknown => panic!("no play scenario for {unknown}"),
     }
+}
+
+fn ink_refill_route(world: &mut WorldState, runner: &SimulationRunner) {
+    use intention_tower_game_lib::models::{mind_graph::ActionPhysicalOutcome, scene::CharacterPosture};
+    const MAKER: &str = "magic-merchant";
+    const INK: &str = "magic-product";
+    let stock = |w: &WorldState| w.economy.assets[INK].supply;
+    let held = |w: &WorldState, who: &str| w.economy.holdings[who].get(INK).copied().unwrap_or(0.0);
+    let objective = |w: &WorldState, id: &str| w.progress.objectives.iter().any(|o| o.objective_id == id && o.completed);
+    assert_eq!((stock(world), world.economy.accounts[MAKER]), (0.0, 8.0));
+    act(world, runner, MAKER, None, "craft-product", 1);
+    assert_eq!((stock(world), world.economy.accounts[MAKER]), (2.0, 4.0));
+    // A neutral notice, two bottles and enough money are not reasons to buy.
+    act(world, runner, MAKER, None, "open-refill-counter", 1);
+    for _ in 0..4 { runner.tick(world, 0.5); }
+    assert!(world.economy.transactions.is_empty());
+    for buyer in ["citizen-1", "citizen-2"] {
+        act(world, runner, MAKER, Some(buyer), "cast-magic-ad", 1);
+    }
+    for _ in 0..48 {
+        if objective(world, "ink-first-use") { break; }
+        runner.tick(world, 0.5);
+    }
+    assert!(objective(world, "ink-first-use"));
+    assert_eq!((stock(world), world.economy.transactions.len(), world.economy.accounts[MAKER]), (0.0, 2, 28.0));
+    for (buyer, shelf_x, desk_x) in [("citizen-1", 355.0, 595.0), ("citizen-2", 465.0, 705.0)] {
+        let person = &world.characters[buyer];
+        let history = &person.mind_graph.action_episodes;
+        let paid = history.iter().find(|e| matches!(&e.physical_outcome,
+            Some(ActionPhysicalOutcome::PurchaseProduct { item_id, total_price, .. }) if item_id == INK && *total_price == 12.0)).unwrap();
+        let used = history.iter().find(|e| matches!(&e.physical_outcome,
+            Some(ActionPhysicalOutcome::UsedProduct { item_id, purchased_at, quantity_before, quantity_after })
+                if item_id == INK && *purchased_at == paid.executed_at && *quantity_before == 1.0 && *quantity_after == 0.0)).unwrap();
+        assert!(paid.executed_at < used.executed_at);
+        assert_eq!(paid.choice_arrival.as_ref().unwrap().x, shelf_x);
+        assert_eq!(used.choice_arrival.as_ref().unwrap().x, desk_x);
+        assert_eq!(world.character_postures[buyer], CharacterPosture::Sitting);
+        assert_eq!(held(world, buyer), 0.0);
+    }
+    act(world, runner, MAKER, Some("citizen-1"), "enhance-brand", 1);
+    act(world, runner, MAKER, None, "shutter-ad", 1);
+    act(world, runner, MAKER, None, "craft-product", 1);
+    for _ in 0..4 { runner.tick(world, 0.5); }
+    assert_eq!(world.economy.transactions.len(), 2, "a seal and restock alone are not a refill");
+    act(world, runner, MAKER, None, "open-refill-counter", 1);
+    for _ in 0..40 {
+        if world.progress.status != LevelStatus::InProgress { break; }
+        runner.tick(world, 0.5);
+    }
+    assert_eq!(world.progress.status, LevelStatus::Won);
+    let a = &world.economy.accounts;
+    assert_eq!((a[MAKER], a["citizen-1"], a["citizen-2"], a["citizen-3"]), (36.0, 4.0, 18.0, 26.0));
+    assert_eq!((stock(world), held(world, "citizen-1"), held(world, "citizen-2"), held(world, "citizen-3")),
+        (1.0, 1.0, 0.0, 0.0));
+    let trades = &world.economy.transactions;
+    assert_eq!(trades.len(), 3);
+    assert_eq!(trades[2].buyer_id, "citizen-1");
+    assert_eq!(world.characters["citizen-1"].position.x, 355.0);
+    assert_eq!(world.characters["citizen-2"].position.x, 705.0, "the solvent unbranded customer stays at the desk");
+    assert_eq!(world.characters["citizen-3"].position.x, 235.0);
 }
 
 fn lantern_guild_route(world: &mut WorldState, runner: &SimulationRunner) {

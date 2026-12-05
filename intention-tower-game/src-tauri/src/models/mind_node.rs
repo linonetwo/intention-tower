@@ -304,6 +304,10 @@ pub struct InstructionCue {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(tag = "type")]
 pub enum ActionPhysicalEffect {
+    UseProduct {
+        #[serde(alias = "itemId")]
+        item_id: String,
+    },
     PurchaseProduct {
         #[serde(alias = "itemId")]
         item_id: String,
