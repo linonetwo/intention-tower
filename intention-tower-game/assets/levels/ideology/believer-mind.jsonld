@@ -5,6 +5,37 @@
   "belongsToCharacter": "it:entity/believer",
   "nodes": [
     {
+      "instanceId": "observer-rule", "schemaId": "it:concept/lineage-rule", "nodeType": "Meme",
+      "value": 0.95, "strength": 0.96, "active": true,
+      "it:meme": { "isBelief": true, "isIdentity": true, "groupId": "lantern-guild", "bindingSites": [] }
+    },
+    {
+      "instanceId": "observer-notebook-interest", "schemaId": "it:concept/notebook-interest", "nodeType": "Motivation",
+      "value": 0.78, "strength": 0.92, "active": true,
+      "it:motivation": { "goal": "inspect-original-readings", "lookbackWindowSec": 15 }
+    },
+    {
+      "instanceId": "observer-repeat", "schemaId": "it:concept/repeat-lineage-rule", "nodeType": "Action",
+      "value": 0, "strength": 0.98, "active": false,
+      "it:action": { "innate": false, "goap": false, "proficiencyLevel": 0.5, "graphDriven": true,
+        "atItem": { "itemId": "guild-lectern", "posture": "standing" },
+        "instructionCue": { "observationSchemaIds": ["it:concept/guild-question"], "emitterId": "ideologue", "maxAgeTicks": 32, "minValue": 0.1 } }
+    },
+    {
+      "instanceId": "observer-check", "schemaId": "it:concept/check-notebook", "nodeType": "Action",
+      "value": 0, "strength": 0.98, "active": false,
+      "it:action": { "innate": false, "goap": false, "proficiencyLevel": 0.5, "graphDriven": true,
+        "atItem": { "itemId": "raw-notebook", "posture": "standing" },
+        "instructionCue": { "observationSchemaIds": ["it:concept/guild-question"], "emitterId": "ideologue", "maxAgeTicks": 32, "minValue": 0.1 } }
+    },
+    {
+      "instanceId": "observer-test-lamp", "schemaId": "it:concept/test-lamp", "nodeType": "Action",
+      "value": 0, "strength": 0.98, "active": false,
+      "it:action": { "innate": false, "goap": false, "proficiencyLevel": 0.5, "graphDriven": true, "lampTrial": true,
+        "atItem": { "itemId": "lamp-bench", "offsetX": -45, "posture": "standing" },
+        "instructionCue": { "observationSchemaIds": ["it:concept/try-lamp"], "emitterId": "ideologue", "maxAgeTicks": 32, "minValue": 0.1 } }
+    },
+    {
       "instanceId": "bel-ideology",
       "schemaId": "it:concept/ideology",
       "nodeType": "Meme",
@@ -93,6 +124,9 @@
     }
   ],
   "edges": [
+    { "edgeId": "lineage-to-repeat", "sourceInstanceId": "observer-rule", "targetInstanceId": "observer-repeat", "polarity": "Excitatory", "weight": 0.90 },
+    { "edgeId": "interest-to-check", "sourceInstanceId": "observer-notebook-interest", "targetInstanceId": "observer-check", "polarity": "Excitatory", "weight": 0.8 },
+    { "edgeId": "interest-to-trial", "sourceInstanceId": "observer-notebook-interest", "targetInstanceId": "observer-test-lamp", "polarity": "Excitatory", "weight": 0.9 },
     {
       "edgeId": "ideology-to-struggle-action",
       "sourceInstanceId": "bel-ideology",

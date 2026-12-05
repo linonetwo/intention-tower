@@ -127,6 +127,8 @@ pub fn command_available(
         crate::systems::economy::market_command_check(world, actor_id, effect).is_err()) {
         return false;
     }
+    if command.effect_templates.iter().any(|e| matches!(e, CommandEffect::SetLampPlate { plate }
+        if !crate::models::lamp_lab::can_fit(world, actor_id, *plate))) { return false; }
     if command.effect_templates.iter().any(|effect| {
         matches!(
             effect,

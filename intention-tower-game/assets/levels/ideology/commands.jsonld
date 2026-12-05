@@ -3,82 +3,45 @@
   "@id": "it:level/ideology/commands",
   "commands": [
     {
-      "commandId": "preach",
-      "label": "command.preach.label",
-      "hotkey": "1",
-      "targeting": "RequiresTarget",
+      "commandId": "ask-guild-question", "label": "command.ask-guild-question.label", "hotkey": "1", "targeting": "RequiresTarget",
       "preconditions": [
-        { "type": "ActorIs", "characterIds": ["ideologue"] },
-        { "type": "TargetIs", "characterIds": ["believer", "skeptic"] },
-        { "type": "TargetIsNotActor" }
+        { "type": "ActorIs", "characterIds": ["ideologue"] }, { "type": "TargetIs", "characterIds": ["believer"] }
       ],
-      "effects": [
-        {
-          "type": "InjectMeme",
-          "memeSchemaId": "it:concept/ideology",
-          "targetCharacterId": "__target",
-          "meme": { "bindingSites": ["it:concept/doubt", "it:concept/struggle-action"], "isBelief": true, "isIdentity": true, "groupId": "movement", "conflictResolution": "StressDependent", "resilience": 0.78 }
-        }
-      ]
+      "effects": [{
+        "type": "SpawnObservation", "schemaId": "it:concept/guild-question", "modality": "Social",
+        "about": "it:entity/guild-lectern", "ttl": 34, "strength": 1, "targetCharacterId": "__target"
+      }]
     },
     {
-      "commandId": "reinforce-faith",
-      "label": "command.reinforce-faith.label",
-      "hotkey": "2",
-      "targeting": "RequiresTarget",
+      "commandId": "try-lamp", "label": "command.try-lamp.label", "hotkey": "2", "targeting": "RequiresTarget",
       "preconditions": [
-        { "type": "ActorIs", "characterIds": ["ideologue"] },
-        { "type": "TargetIs", "characterIds": ["believer", "skeptic"] },
-        { "type": "TargetIsNotActor" }
+        { "type": "ActorIs", "characterIds": ["ideologue"] }, { "type": "TargetIs", "characterIds": ["believer", "skeptic"] },
+        { "type": "ObjectiveComplete", "objectiveId": "guild-first-answer" }
       ],
-      "effects": [
-        {
-          "type": "ReinforceEdge",
-          "sourceSchemaId": "it:concept/ideology",
-          "targetSchemaId": "it:concept/struggle-action",
-          "delta": 0.3,
-          "characterId": "__target"
-        }
-      ]
+      "effects": [{
+        "type": "SpawnObservation", "schemaId": "it:concept/try-lamp", "modality": "Social",
+        "about": "it:entity/lamp-bench", "ttl": 34, "strength": 1, "targetCharacterId": "__target"
+      }]
     },
     {
-      "commandId": "challenge-belief",
-      "label": "command.challenge-belief.label",
-      "hotkey": "3",
-      "targeting": "RequiresTarget",
-      "preconditions": [
-        { "type": "ActorIs", "characterIds": ["ideologue"] },
-        { "type": "TargetIs", "characterIds": ["believer", "skeptic"] },
-        { "type": "TargetIsNotActor" }
-      ],
-      "effects": [
-        {
-          "type": "ModifyNodeValue",
-          "schemaId": "it:concept/doubt",
-          "delta": 0.4,
-          "targetCharacterId": "__target"
-        }
-      ]
+      "commandId": "fit-worn-plate", "label": "command.fit-worn-plate.label", "hotkey": "3", "targeting": "NoTarget",
+      "preconditions": [{ "type": "ActorIs", "characterIds": ["ideologue"] }],
+      "effects": [{ "type": "SetLampPlate", "plate": "worn" }]
     },
     {
-      "commandId": "show-evidence",
-      "label": "command.show-evidence.label",
-      "hotkey": "4",
-      "targeting": "RequiresTarget",
+      "commandId": "fit-restored-plate", "label": "command.fit-restored-plate.label", "hotkey": "4", "targeting": "NoTarget",
+      "preconditions": [{ "type": "ActorIs", "characterIds": ["ideologue"] }],
+      "effects": [{ "type": "SetLampPlate", "plate": "restored" }]
+    },
+    {
+      "commandId": "preach", "label": "command.preach.label", "hotkey": "5", "targeting": "RequiresTarget",
       "preconditions": [
-        { "type": "ActorIs", "characterIds": ["ideologue"] },
-        { "type": "TargetIs", "characterIds": ["believer", "skeptic"] },
-        { "type": "TargetIsNotActor" }
+        { "type": "ActorIs", "characterIds": ["ideologue"] }, { "type": "TargetIs", "characterIds": ["believer", "skeptic"] }
       ],
-      "effects": [
-        {
-          "type": "WeakenEdge",
-          "sourceSchemaId": "it:concept/ideology",
-          "targetSchemaId": "it:concept/struggle-action",
-          "delta": -0.2,
-          "characterId": "__target"
-        }
-      ]
+      "effects": [{
+        "type": "InjectMeme", "memeSchemaId": "it:concept/ideology", "targetCharacterId": "__target",
+        "meme": { "bindingSites": ["it:concept/doubt", "it:concept/struggle-action"], "isBelief": true, "isIdentity": true, "groupId": "movement", "conflictResolution": "StressDependent", "resilience": 0.78 }
+      }]
     }
   ]
 }

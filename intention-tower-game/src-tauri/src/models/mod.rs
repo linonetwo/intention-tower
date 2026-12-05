@@ -1,6 +1,7 @@
 pub mod commands;
 pub mod economy;
 pub mod informed_choice;
+pub mod lamp_lab;
 pub mod events;
 pub mod mind_graph;
 pub mod mind_node;

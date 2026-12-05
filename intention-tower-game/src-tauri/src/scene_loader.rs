@@ -33,8 +33,9 @@ pub fn load_scene_from_path(
     scene::normalize_positions(world);
     for dest in world.characters.values().flat_map(|c| c.mind_graph.nodes.values())
         .filter_map(|n| n.action.as_ref()?.at_item.as_ref()) {
-        if crate::movement::floor_under_item(world, &dest.item_id).is_none() {
-            return Err(LoadError::InvalidAction(format!("atItem '{}' requires a marker with a floor beneath it", dest.item_id)));
+        if !crate::movement::floor_under_item(world, &dest.item_id).is_some_and(|floor|
+            (floor.x_min..=floor.x_max).contains(&(world.items[&dest.item_id].position.x + dest.offset_x))) {
+            return Err(LoadError::InvalidAction(format!("atItem '{}' requires a marker and offset on its floor", dest.item_id)));
         }
     }
     scene::resolve_spawn_overlaps(world);

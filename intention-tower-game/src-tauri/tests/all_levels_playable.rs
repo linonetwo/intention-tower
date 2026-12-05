@@ -341,37 +341,7 @@ fn play_scenario(level_id: &str, world: &mut WorldState, runner: &SimulationRunn
                 );
             }
         }
-        "ideology" => {
-            for target in ["believer", "skeptic"] {
-                act(world, runner, "ideologue", Some(target), "preach", 1);
-            }
-            for target in ["believer", "skeptic"] {
-                act(
-                    world,
-                    runner,
-                    "ideologue",
-                    Some(target),
-                    "reinforce-faith",
-                    1,
-                );
-            }
-            act(
-                world,
-                runner,
-                "ideologue",
-                Some("believer"),
-                "challenge-belief",
-                1,
-            );
-            act(
-                world,
-                runner,
-                "ideologue",
-                Some("believer"),
-                "show-evidence",
-                2,
-            );
-        }
+        "ideology" => lantern_guild_route(world, runner),
         "illusion-trap" => {
             act(world, runner, "illusionist", Some("trapped-person"), "call-name", 1);
             runner.tick(world, 0.5);
@@ -813,6 +783,57 @@ fn play_scenario(level_id: &str, world: &mut WorldState, runner: &SimulationRunn
         }
         unknown => panic!("no play scenario for {unknown}"),
     }
+}
+
+fn lantern_guild_route(world: &mut WorldState, runner: &SimulationRunner) {
+    let respond = |w: &mut WorldState, pupil: &str, command: &str, expected: &str, marker: &str, x: f64| {
+        let before = w.characters[pupil].mind_graph.action_episodes.len();
+        act(w, runner, "ideologue", Some(pupil), command, 1);
+        for _ in 0..32 {
+            if w.characters[pupil].mind_graph.action_episodes.len() > before { break; }
+            runner.tick(w, 0.5);
+        }
+        let who = &w.characters[pupil];
+        let episodes = &who.mind_graph.action_episodes;
+        assert_eq!(episodes.len(), before + 1, "{pupil} did not settle {command} once");
+        let answer = episodes.last().unwrap();
+        assert_eq!(answer.action_schema_id, expected, "unexpected answer from {pupil}");
+        let arrival = answer.choice_arrival.as_ref().expect("pupil should reach the actual station");
+        assert_eq!(arrival.item_id, marker);
+        assert_eq!((arrival.x, arrival.y), (x, 300.0));
+        assert_eq!((who.position.x, who.position.y), (x, 300.0));
+        assert_eq!(answer.lamp_trial_id.is_some(), command == "try-lamp");
+    };
+    let ask = |w: &mut WorldState, check_book: bool| {
+        let (answer, station, x) = if check_book { ("it:concept/check-notebook", "raw-notebook", 650.0) }
+            else { ("it:concept/repeat-lineage-rule", "guild-lectern", 220.0) };
+        respond(w, "believer", "ask-guild-question", answer, station, x);
+    };
+    let test = |w: &mut WorldState, pupil: &str, x: f64| {
+        respond(w, pupil, "try-lamp", "it:concept/test-lamp", "lamp-bench", x);
+    };
+    let rule_weight = |w: &WorldState| w.characters["believer"].mind_graph.edges["lineage-to-repeat"].weight;
+    act(world, runner, "ideologue", Some("skeptic"), "preach", 1);
+    assert!(world.lamp_lab.as_ref().unwrap().trials.is_empty(), "a creed is not evidence");
+    ask(world, false);
+    let before = rule_weight(world);
+    act(world, runner, "ideologue", None, "fit-restored-plate", 1);
+    test(world, "believer", 390.0);
+    act(world, runner, "ideologue", None, "fit-worn-plate", 1);
+    test(world, "skeptic", 480.0);
+    let lab = world.lamp_lab.as_ref().unwrap();
+    assert_eq!(lab.trials.iter().map(|r| r.marks).collect::<Vec<_>>(), [4, 2]);
+    assert!(lab.comparisons.is_empty(), "different plates cannot establish a lineage comparison");
+    assert_eq!(rule_weight(world), before);
+    ask(world, false);
+    test(world, "believer", 390.0);
+    let lab = world.lamp_lab.as_ref().unwrap();
+    assert_eq!(lab.trials.iter().map(|r| r.marks).collect::<Vec<_>>(), [4, 2, 2]);
+    assert_eq!(lab.comparisons.len(), 1);
+    assert!((before - rule_weight(world) - 0.55).abs() < 1e-9);
+    assert_eq!(world.progress.status, LevelStatus::InProgress, "recording a counterexample is not an answer");
+    ask(world, true);
+    assert_eq!(world.progress.status, LevelStatus::Won);
 }
 
 fn court_recess_route(world: &mut WorldState, runner: &SimulationRunner) {

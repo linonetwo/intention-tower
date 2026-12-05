@@ -149,8 +149,26 @@ fn migrate_court(
         if old.position.x == old_spawn_x || (raw_pair && id == "minister" && old.position.x == 300.0) {
             old.position = current.position.clone();
         }
-        // Old status/submit/defy have distinct identities. They remain historical
-        // facts without becoming a recess cue, public honour, or paid attendance.
+    }
+    let mut saved = add_authored_choice_scene(saved, fresh, court_restart)?;
+    crate::models::scene::resolve_spawn_overlaps(&mut saved);
+    Ok(saved)
+}
+
+fn guild_restart() -> String {
+    "This guild save needs the current lamp experiment; please restart the level. The original save was not changed.".into()
+}
+
+/// Both the guild and court replace command-count goals with disjoint new
+/// actions. Keep every previously learned node and edge, even when it didn't
+/// advance this experiment. Old command counts are history, never new receipts.
+fn add_authored_choice_scene(
+    mut saved: crate::models::world_state::WorldState,
+    fresh: crate::models::world_state::WorldState,
+    restart: fn() -> String,
+) -> Result<crate::models::world_state::WorldState, String> {
+    for (id, current) in &fresh.characters {
+        let old = saved.characters.get_mut(id).ok_or_else(restart)?;
         for (key, node) in &current.mind_graph.nodes {
             old.mind_graph.nodes.entry(key.clone()).or_insert_with(|| node.clone());
         }
@@ -174,9 +192,7 @@ fn migrate_court(
     let old_progress = std::mem::replace(&mut saved.progress, fresh.progress);
     saved.progress.command_counts = old_progress.command_counts;
     saved.progress.command_targets = old_progress.command_targets;
-    let mut saved = prepare_restored_world(saved)?;
-    crate::models::scene::resolve_spawn_overlaps(&mut saved);
-    Ok(saved)
+    prepare_restored_world(saved)
 }
 
 fn migrate_crowd_book(
@@ -288,6 +304,13 @@ pub fn prepare_restored_world_with_authoring(
     validate_level_id(&saved.level_id)?;
     if fresh.level_id != saved.level_id {
         return Err("saved level differs from authored lookup".into());
+    }
+    if saved.level_id == "ideology" && saved.lamp_lab.is_none() {
+        if !saved.progress.objectives.iter().any(|o| o.objective_id == "test-belief") {
+            return Err(guild_restart()); // A damaged current book must not be reseeded.
+        }
+        saved.lamp_lab = Some(fresh.lamp_lab.take().ok_or_else(guild_restart)?);
+        return add_authored_choice_scene(saved, fresh, guild_restart);
     }
     if saved.level_id == "face-saving" && !saved.progress.objectives.iter().any(|o| o.objective_id == COURT_FIRST_RECESS) {
         return migrate_court(saved, fresh);
@@ -702,6 +725,9 @@ pub fn prepare_restored_world_with_authoring(
 pub fn prepare_restored_world(
     mut world: crate::models::world_state::WorldState,
 ) -> Result<crate::models::world_state::WorldState, String> {
+    if world.level_id == "ideology" && world.lamp_lab.is_none() {
+        return Err(guild_restart());
+    }
     if world.level_id == "face-saving" && !world.progress.objectives.iter().any(|o| o.objective_id == COURT_FIRST_RECESS) {
         return Err(court_restart());
     }
@@ -757,6 +783,69 @@ pub fn validate_save_slot(slot: &str) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::validate_save_slot;
+
+    #[test]
+    fn guild_old_win_requires_real_matched_trials_and_does_not_relearn_on_restore() {
+        use crate::models::{commands::CommandDTO, progress::LevelStatus, world_state::WorldState};
+        // 7a816b4's seven-command victory, serialized with only event_log cleared.
+        let prior: WorldState = serde_json::from_str(include_str!("../tests/fixtures/ideology-7a816b4-won.json")).unwrap();
+        assert_eq!(prior.progress.status, LevelStatus::Won);
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../assets/levels/ideology");
+        let authored = crate::level_loader::load_level_from_path(&path).unwrap();
+        let restore = |w| super::prepare_restored_world_with_authoring(w, Some(authored.clone())).unwrap();
+        let roundtrip = |w: &WorldState| restore(serde_json::from_slice(&serde_json::to_vec(w).unwrap()).unwrap());
+        let rule = |w: &WorldState| w.characters["believer"].mind_graph.edges["lineage-to-repeat"].weight;
+        let mut world = restore(prior.clone());
+        assert_eq!(world.progress.status, LevelStatus::InProgress);
+        assert_eq!(world.progress.command_counts, prior.progress.command_counts);
+        assert!(world.progress.objectives.iter().all(|o| !o.completed && !o.condition.evaluate(&world)));
+        assert_eq!(serde_json::to_value(&world.lamp_lab).unwrap(), serde_json::to_value(&authored.lamp_lab).unwrap());
+        for (id, old) in &prior.characters {
+            let cur = &world.characters[id];
+            assert_eq!((cur.position.x, cur.position.y), (old.position.x, old.position.y));
+            for (key, node) in &old.mind_graph.nodes {
+                assert_eq!(serde_json::to_value(node).unwrap(), serde_json::to_value(&cur.mind_graph.nodes[key]).unwrap());
+            }
+            for (key, edge) in &old.mind_graph.edges {
+                assert_eq!(serde_json::to_value(edge).unwrap(), serde_json::to_value(&cur.mind_graph.edges[key]).unwrap());
+            }
+        }
+        let runner = crate::systems::runner::SimulationRunner::new();
+        let motor = |w: &mut WorldState, id: &str, who: &str, expected: &str| {
+            let def = w.command_defs.iter().find(|c| c.command_id == id).unwrap();
+            assert!(crate::command_rules::command_available(def, "ideologue", Some(who), w), "{id} unavailable");
+            let start = w.tick;
+            w.pending_commands.push(CommandDTO { command_id: id.into(), actor_id: "ideologue".into(), target_id: Some(who.into()), effects: def.effect_templates.clone() });
+            for _ in 0..32 {
+                runner.tick(w, 0.5);
+                if w.characters[who].mind_graph.action_episodes.iter().any(|e|
+                    e.executed_at > start && e.action_schema_id == expected && e.choice_arrival.is_some()) { return; }
+            }
+            panic!("{who} never completed {expected}");
+        };
+        motor(&mut world, "ask-guild-question", "believer", "it:concept/repeat-lineage-rule");
+        motor(&mut world, "try-lamp", "believer", "it:concept/test-lamp");
+        world = roundtrip(&world); // One real trial is not comparative evidence.
+        let lab = world.lamp_lab.as_ref().unwrap();
+        assert_eq!(lab.trials.len(), 1);
+        assert!(lab.comparisons.is_empty());
+        assert_eq!(rule(&world), rule(&authored));
+        motor(&mut world, "try-lamp", "skeptic", "it:concept/test-lamp");
+        let book = serde_json::to_value(&world.lamp_lab).unwrap();
+        let learned = rule(&world);
+        assert!(learned < rule(&authored));
+        assert_eq!(world.lamp_lab.as_ref().unwrap().comparisons.len(), 1);
+        assert_eq!(world.progress.status, LevelStatus::InProgress);
+        let mut missing_book = world.clone();
+        missing_book.lamp_lab = None;
+        assert!(super::prepare_restored_world_with_authoring(missing_book, Some(authored.clone())).unwrap_err().contains("restart"));
+        world = roundtrip(&world);
+        for _ in 0..4 { runner.tick(&mut world, 0.5); }
+        assert_eq!(serde_json::to_value(&world.lamp_lab).unwrap(), book);
+        assert_eq!(rule(&world), learned, "reading the old trial pair must not weaken the edge again");
+        motor(&mut world, "ask-guild-question", "believer", "it:concept/check-notebook");
+        assert_eq!(world.progress.status, LevelStatus::Won);
+    }
 
     #[test]
     fn court_prior_win_keeps_personal_history_but_only_a_new_stay_costs_stamina() {

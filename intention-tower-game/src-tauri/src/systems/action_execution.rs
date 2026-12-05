@@ -125,6 +125,7 @@ impl System for ActionExecutionSystem {
                 .and_then(|e| crate::models::social::identity_learning(graph, e));
             let cost = if graph_driven { action.costs.first().cloned() } else { None };
             let destination = action.action.as_ref().unwrap().at_item.clone();
+            let lamp_trial = action.action.as_ref().unwrap().lamp_trial;
             let arrival = if let Some(destination) = &destination {
                 if stimulus.is_none() || cost.as_ref().is_some_and(|c|
                     graph.resource_value(&c.resource_schema_id) < c.amount) { continue; }
@@ -149,6 +150,10 @@ impl System for ActionExecutionSystem {
                     resource_schema_id: cost.resource_schema_id.clone(), amount: cost.amount, remaining: after });
                 Some(crate::models::mind_graph::ChoiceCostReceipt { resource_schema_id: cost.resource_schema_id, before, after })
             } else { None };
+            let lamp_trial_id = if lamp_trial {
+                let Some(id) = crate::models::lamp_lab::perform_trial(state, &char_id) else { continue };
+                Some(id)
+            } else { None };
             // Every validated attempt, even an already-satisfied posture, consumes this presentation.
             if let Some(stimulus) = stimulus.as_ref() {
                 state
@@ -165,7 +170,7 @@ impl System for ActionExecutionSystem {
             if graph_driven {
                 // Preserve exactly what fed selection, not what remains active
                 // after the other characters' same-tick motor effects.
-                executed_choices.insert(char_id.clone(), (request.choice_inputs, choice_cost, arrival));
+                executed_choices.insert(char_id.clone(), (request.choice_inputs, choice_cost, arrival, lamp_trial_id));
                 motor_results.insert(char_id, (request.action_id, stimulus, ActionPhysicalOutcome::Choice));
                 continue;
             }
@@ -475,10 +480,11 @@ impl System for ActionExecutionSystem {
                 let autonomous = (learned_need && !recent_prompt) || matches!(motor_result,
                     Some((_, None, ActionPhysicalOutcome::KeptGroupGesture { .. } | ActionPhysicalOutcome::PurchaseProduct { .. })));
                 let need_choice = graph.action_need_choice(&action_id);
-                let (choice_inputs, choice_cost, choice_arrival) = if matches!(motor_result, Some((_, _, ActionPhysicalOutcome::Choice))) {
+                let (choice_inputs, choice_cost, choice_arrival, lamp_trial_id) = if matches!(motor_result, Some((_, _, ActionPhysicalOutcome::Choice))) {
                     executed_choices.remove(&char_id).unwrap()
-                } else { (vec![], None, None) };
+                } else { (vec![], None, None, None) };
                 graph.action_episodes.push(ActionEpisode {
+                    lamp_trial_id,
                     choice_arrival,
                     choice_cost,
                     choice_inputs,

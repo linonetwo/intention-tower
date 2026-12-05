@@ -207,6 +207,13 @@ pub(crate) fn apply_effect(
     let event_count = state.pending_events.len();
     let mut outcome = EffectOutcome::NoOp;
     match effect {
+        CommandEffect::SetLampPlate { plate } => {
+            if !crate::models::lamp_lab::can_fit(state, &cmd.actor_id, *plate) {
+                return EffectOutcome::Rejected("cannot_fit_lamp_plate");
+            }
+            state.lamp_lab.as_mut().unwrap().plate = *plate;
+            return EffectOutcome::Applied;
+        }
         CommandEffect::AdvertiseProduct { item_id, meme } => {
             if let Err(reason) = super::economy::market_command_check(state, &cmd.actor_id, effect) {
                 return EffectOutcome::Rejected(reason);

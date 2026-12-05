@@ -239,6 +239,8 @@ pub struct ImprintingEvidence {
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct ActionData {
+    #[serde(default, alias = "lampTrial")]
+    pub lamp_trial: bool,
     #[serde(default, skip_serializing_if = "Option::is_none", alias = "atItem")]
     pub at_item: Option<ChoiceDestination>,
     /// A cue opens a choice, but current incoming graph relations determine
@@ -278,6 +280,8 @@ pub struct ActionData {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ChoiceDestination {
+    #[serde(default, alias = "offsetX")]
+    pub offset_x: f64,
     #[serde(alias = "itemId")]
     pub item_id: String,
     pub posture: super::scene::CharacterPosture,

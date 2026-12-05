@@ -45,7 +45,19 @@ export interface SceneDefinition { platforms: ScenePlatform[]; connectors: Scene
 
 // ── World State ──
 
+export type LampPlate = 'worn' | 'restored';
+export interface LampLab {
+  config: {
+    station_id: string; legacy_id: string; first_generation_id: string; observer_id: string; tutor_id: string;
+    rule_edge_id: string; question_schema_id: string; initial_action_schema_id: string; chosen_action_schema_id: string; weakening: number;
+  };
+  plate: LampPlate;
+  trials: { id: number; tick: number; caster_id: string; station_id: string; plate: LampPlate; marks: number; observer_ids: string[] }[];
+  comparisons: { plate: LampPlate; observer_id: string; legacy_trial_id: number; first_generation_trial_id: number; tick: number; edge_id: string; before: number; after: number }[];
+}
+
 export interface WorldState {
+  lamp_lab?: LampLab;
   tick: number;
   time_speed: number;
   paused: boolean;
@@ -139,6 +151,7 @@ export interface FailureRule {
 }
 
 export type LevelCondition =
+  | { type: 'lampEvidence'; stage: 'initial' | 'comparison' | 'revised' }
   | { type: 'informedChoice'; stage: 'initial' | 'informed' | 'changed' | 'reconsidered'; characterId: string; stimulusSchemaId: string; emitterId: string; initialActionSchemaId: string; chosenActionSchemaId: string; considerations: { schemaId: string; emitterId: string }[] }
   | { type: 'marketDemand'; itemId: string; minBuyers: number }
   | { type: 'factoryProduction'; itemId: string; minUnits: number }
@@ -229,6 +242,7 @@ export interface MindGraph {
 }
 
 export interface ActionEpisode {
+  lamp_trial_id?: number;
   choice_arrival?: { item_id: string; x: number; y: number; posture: CharacterPosture } | null;
   choice_cost?: { resource_schema_id: string; before: number; after: number } | null;
   choice_inputs?: ActionStimulus[];
@@ -453,7 +467,8 @@ export interface ActionData {
   enters_layer?: boolean;
   exits_layer?: boolean;
   graph_driven?: boolean;
-  at_item?: { item_id: string; posture: CharacterPosture } | null;
+  lamp_trial?: boolean;
+  at_item?: { item_id: string; posture: CharacterPosture; offset_x?: number } | null;
   need_directed?: boolean;
   instruction_cue?: InstructionCue | null;
   physical_effect?: ActionPhysicalEffect | null;

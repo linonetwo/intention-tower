@@ -5,6 +5,13 @@
   "belongsToCharacter": "it:entity/skeptic",
   "nodes": [
     {
+      "instanceId": "first-test-lamp", "schemaId": "it:concept/test-lamp", "nodeType": "Action",
+      "value": 0, "strength": 0.98, "active": false,
+      "it:action": { "innate": false, "goap": false, "proficiencyLevel": 0.5, "graphDriven": true, "lampTrial": true,
+        "atItem": { "itemId": "lamp-bench", "offsetX": 45, "posture": "standing" },
+        "instructionCue": { "observationSchemaIds": ["it:concept/try-lamp"], "emitterId": "ideologue", "maxAgeTicks": 32, "minValue": 0.1 } }
+    },
+    {
       "instanceId": "skp-struggle-action",
       "schemaId": "it:concept/struggle-action",
       "nodeType": "Action",
@@ -74,6 +81,7 @@
     }
   ],
   "edges": [
+    { "edgeId": "inquiry-to-trial", "sourceInstanceId": "skp-critical-thinking", "targetInstanceId": "first-test-lamp", "polarity": "Excitatory", "weight": 0.9 },
     {
       "edgeId": "critical-thinking-to-doubt",
       "sourceInstanceId": "skp-critical-thinking",
