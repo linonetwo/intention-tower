@@ -89,12 +89,12 @@ describe('shared humanoid-v1 authored rig', () => {
   it('rises in place before a court walk and settles only at the reached chair', () => {
     const from = { x: 335, y: 300 }, to = { x: 399, y: 300 };
     const player = createPlayback(from, true, 'right', 0);
-    const walk: SceneMotion = { sequence: 1, clip: 'walk', startedAt: 0, durationMs: 256, from, to, fromPosture: 'sitting', toPosture: 'standing', facing: 'right', courtTravel: {} };
+    const walk: SceneMotion = { sequence: 1, clip: 'walk', startedAt: 0, durationMs: 256, from, to, fromPosture: 'sitting', toPosture: 'standing', facing: 'right', destinationTravel: {} };
     acceptMotion(player, walk, to, false, 0);
     expect(samplePlayback(player, 90)).toMatchObject({ clip: 'stand-up', position: from });
     expect(samplePlayback(player, 270)).toMatchObject({ clip: 'walk', sitting: 0 });
     expect(samplePlayback(player, 450).position).toEqual(to);
-    const back: SceneMotion = { ...walk, from: to, to: from, startedAt: 500, sequence: 2, fromPosture: 'standing', toPosture: 'sitting', courtTravel: { arrival: 'shade-rest' } };
+    const back: SceneMotion = { ...walk, from: to, to: from, startedAt: 500, sequence: 2, fromPosture: 'standing', toPosture: 'sitting', destinationTravel: { arrival: 'shade-rest' } };
     acceptMotion(player, back, from, true, 500);
     expect(samplePlayback(player, 499)).toMatchObject({ clip: 'walk', sitting: 0, position: to });
     expect(samplePlayback(player, 650)).toMatchObject({ clip: 'walk', sitting: 0 });

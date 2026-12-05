@@ -83,6 +83,9 @@ pub struct Comparison {
 pub struct LampLab {
     pub config: LabConfig,
     pub plate: Plate,
+    /// The row currently shown on the physical meter. Refitting clears it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reading_id: Option<u64>,
     pub trials: Vec<Trial>,
     pub comparisons: Vec<Comparison>,
 }
@@ -175,6 +178,7 @@ pub(crate) fn initialize(world: &mut WorldState, config: Option<&LabConfig>) -> 
     world.lamp_lab = Some(LampLab {
         config: c.clone(),
         plate: Plate::Worn,
+        reading_id: None,
         trials: vec![],
         comparisons: vec![],
     });
@@ -290,6 +294,7 @@ pub(crate) fn perform_trial(world: &mut WorldState, caster: &str) -> Option<u64>
         }
     }
     lab.trials.push(row);
+    lab.reading_id = Some(id);
     Some(id)
 }
 

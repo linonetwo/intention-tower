@@ -174,6 +174,7 @@ fn comparisons_require_two_personally_observed_motors_and_settle_once_per_plate(
     use intention_tower_game_lib::models::lamp_lab::{Plate, Stage};
     let mut world = load("ideology");
     let runner = SimulationRunner::new();
+    assert_eq!(world.lamp_lab.as_ref().unwrap().reading_id, None);
     let settle = |w: &mut WorldState, test: &dyn Fn(&WorldState) -> bool| {
         for _ in 0..32 {
             if test(w) {
@@ -220,6 +221,7 @@ fn comparisons_require_two_personally_observed_motors_and_settle_once_per_plate(
         !w.lamp_lab.as_ref().unwrap().trials.is_empty()
     });
     let unseen = &world.lamp_lab.as_ref().unwrap().trials[0];
+    assert_eq!(world.lamp_lab.as_ref().unwrap().reading_id, Some(unseen.id));
     assert_eq!((unseen.plate, unseen.marks), (Plate::Restored, 4));
     assert!(unseen.observer_ids.iter().any(|id| id == "skeptic"));
     assert!(!unseen.observer_ids.iter().any(|id| id == "believer"));
@@ -232,6 +234,7 @@ fn comparisons_require_two_personally_observed_motors_and_settle_once_per_plate(
     trial(&mut world, "skeptic");
     let lab = world.lamp_lab.as_ref().unwrap();
     assert_eq!(lab.comparisons.len(), 1);
+    assert_eq!(lab.reading_id, Some(5));
     let pair = &lab.comparisons[0];
     assert_eq!(
         (
@@ -248,11 +251,16 @@ fn comparisons_require_two_personally_observed_motors_and_settle_once_per_plate(
         pair.after
     );
 
+    execute(&mut world, "fit-restored-plate", ""); // already fitted: rejected, latch intact
+    assert_eq!(world.lamp_lab.as_ref().unwrap().reading_id, Some(5));
     execute(&mut world, "fit-worn-plate", "");
+    assert_eq!(world.lamp_lab.as_ref().unwrap().reading_id, None);
+    assert_eq!(world.lamp_lab.as_ref().unwrap().trials.len(), 5);
     trial(&mut world, "skeptic");
     trial(&mut world, "believer");
     let lab = world.lamp_lab.as_ref().unwrap();
     assert_eq!(lab.comparisons.len(), 2);
+    assert_eq!(lab.reading_id, Some(7));
     assert_eq!(lab.comparisons[1].plate, Plate::Worn);
     assert_eq!(
         lab.trials.iter().map(|t| t.marks).collect::<Vec<_>>(),

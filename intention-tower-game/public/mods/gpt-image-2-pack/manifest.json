@@ -73,12 +73,12 @@
     "clone-b": "/mods/gpt-image-2-pack/portraits/it-entity-clone-b.png",
     "it:entity/clone-c": "/mods/gpt-image-2-pack/portraits/it-entity-clone-c.png",
     "clone-c": "/mods/gpt-image-2-pack/portraits/it-entity-clone-c.png",
-    "it:entity/ideologue": "/mods/gpt-image-2-pack/portraits/it-entity-ideologue.png",
-    "ideologue": "/mods/gpt-image-2-pack/portraits/it-entity-ideologue.png",
-    "it:entity/believer": "/mods/gpt-image-2-pack/portraits/it-entity-believer.png",
-    "believer": "/mods/gpt-image-2-pack/portraits/it-entity-believer.png",
-    "it:entity/skeptic": "/mods/gpt-image-2-pack/portraits/it-entity-skeptic.png",
-    "skeptic": "/mods/gpt-image-2-pack/portraits/it-entity-skeptic.png",
+    "it:entity/ideologue": "/mods/gpt-image-2-pack/paper-doll/scientist.png",
+    "ideologue": "/mods/gpt-image-2-pack/paper-doll/scientist.png",
+    "it:entity/believer": "/mods/gpt-image-2-pack/paper-doll/student-boy.png",
+    "believer": "/mods/gpt-image-2-pack/paper-doll/student-boy.png",
+    "it:entity/skeptic": "/mods/gpt-image-2-pack/paper-doll/student-girl.png",
+    "skeptic": "/mods/gpt-image-2-pack/paper-doll/student-girl.png",
     "it:entity/trapped-person": "/mods/gpt-image-2-pack/portraits/it-entity-trapped-person.png",
     "trapped-person": "/mods/gpt-image-2-pack/portraits/it-entity-trapped-person.png",
     "it:entity/illusionist": "/mods/gpt-image-2-pack/portraits/it-entity-illusionist.png",
@@ -1849,60 +1849,28 @@
       "chairSrc": "/mods/gpt-image-2-pack/sideview/wood-chair.png"
     },
     "it:entity/ideologue": {
-      "src": "/mods/gpt-image-2-pack/sideview/teacher-idle.png",
+      "src": "/mods/gpt-image-2-pack/sprites/researcher.png",
       "height": 150,
       "facing": "right",
-      "groundAnchor": 0.9668508287292817,
-      "walkFrames": [
-        "/mods/gpt-image-2-pack/sideview/teacher-walk-1.png",
-        "/mods/gpt-image-2-pack/sideview/teacher-walk-2.png",
-        "/mods/gpt-image-2-pack/sideview/teacher-walk-3.png",
-        "/mods/gpt-image-2-pack/sideview/teacher-walk-4.png"
-      ],
-      "sittingSrc": "/mods/gpt-image-2-pack/sideview/teacher-sit.png",
-      "chairSrc": "/mods/gpt-image-2-pack/sideview/wood-chair.png"
+      "groundAnchor": 0.97
     },
     "ideologue": {
-      "src": "/mods/gpt-image-2-pack/sideview/teacher-idle.png",
+      "src": "/mods/gpt-image-2-pack/sprites/researcher.png",
       "height": 150,
       "facing": "right",
-      "groundAnchor": 0.9668508287292817,
-      "walkFrames": [
-        "/mods/gpt-image-2-pack/sideview/teacher-walk-1.png",
-        "/mods/gpt-image-2-pack/sideview/teacher-walk-2.png",
-        "/mods/gpt-image-2-pack/sideview/teacher-walk-3.png",
-        "/mods/gpt-image-2-pack/sideview/teacher-walk-4.png"
-      ],
-      "sittingSrc": "/mods/gpt-image-2-pack/sideview/teacher-sit.png",
-      "chairSrc": "/mods/gpt-image-2-pack/sideview/wood-chair.png"
+      "groundAnchor": 0.97
     },
     "it:entity/skeptic": {
-      "src": "/mods/gpt-image-2-pack/sideview/teacher-idle.png",
+      "src": "/mods/gpt-image-2-pack/sprites/student-female.png",
       "height": 150,
       "facing": "right",
-      "groundAnchor": 0.9668508287292817,
-      "walkFrames": [
-        "/mods/gpt-image-2-pack/sideview/teacher-walk-1.png",
-        "/mods/gpt-image-2-pack/sideview/teacher-walk-2.png",
-        "/mods/gpt-image-2-pack/sideview/teacher-walk-3.png",
-        "/mods/gpt-image-2-pack/sideview/teacher-walk-4.png"
-      ],
-      "sittingSrc": "/mods/gpt-image-2-pack/sideview/teacher-sit.png",
-      "chairSrc": "/mods/gpt-image-2-pack/sideview/wood-chair.png"
+      "groundAnchor": 0.97
     },
     "skeptic": {
-      "src": "/mods/gpt-image-2-pack/sideview/teacher-idle.png",
+      "src": "/mods/gpt-image-2-pack/sprites/student-female.png",
       "height": 150,
       "facing": "right",
-      "groundAnchor": 0.9668508287292817,
-      "walkFrames": [
-        "/mods/gpt-image-2-pack/sideview/teacher-walk-1.png",
-        "/mods/gpt-image-2-pack/sideview/teacher-walk-2.png",
-        "/mods/gpt-image-2-pack/sideview/teacher-walk-3.png",
-        "/mods/gpt-image-2-pack/sideview/teacher-walk-4.png"
-      ],
-      "sittingSrc": "/mods/gpt-image-2-pack/sideview/teacher-sit.png",
-      "chairSrc": "/mods/gpt-image-2-pack/sideview/wood-chair.png"
+      "groundAnchor": 0.97
     },
     "it:entity/magic-merchant": {
       "src": "/mods/gpt-image-2-pack/sideview/teacher-idle.png",
@@ -2041,13 +2009,13 @@
       "groundAnchor": 0.97
     },
     "it:entity/believer": {
-      "src": "/mods/gpt-image-2-pack/sprites/citizen.png",
+      "src": "/mods/gpt-image-2-pack/sprites/student-male.png",
       "height": 150,
       "facing": "right",
       "groundAnchor": 0.97
     },
     "believer": {
-      "src": "/mods/gpt-image-2-pack/sprites/citizen.png",
+      "src": "/mods/gpt-image-2-pack/sprites/student-male.png",
       "height": 150,
       "facing": "right",
       "groundAnchor": 0.97
@@ -2683,23 +2651,23 @@
         "height": 150
       },
       "it:entity/ideologue": {
-        "headId": "teacher",
+        "headId": "scientist",
         "outfitId": "teacher",
         "height": 150
       },
       "ideologue": {
-        "headId": "teacher",
+        "headId": "scientist",
         "outfitId": "teacher",
         "height": 150
       },
       "it:entity/skeptic": {
-        "headId": "teacher",
-        "outfitId": "teacher",
+        "headId": "student-girl",
+        "outfitId": "scientist",
         "height": 150
       },
       "skeptic": {
-        "headId": "teacher",
-        "outfitId": "teacher",
+        "headId": "student-girl",
+        "outfitId": "scientist",
         "height": 150
       },
       "it:entity/magic-merchant": {
@@ -2803,12 +2771,12 @@
         "height": 150
       },
       "it:entity/believer": {
-        "headId": "teacher",
+        "headId": "student-boy",
         "outfitId": "teal",
         "height": 150
       },
       "believer": {
-        "headId": "teacher",
+        "headId": "student-boy",
         "outfitId": "teal",
         "height": 150
       },

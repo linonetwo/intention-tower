@@ -729,23 +729,23 @@
       "height": 150
     },
     "it:entity/ideologue": {
-      "headId": "teacher",
+      "headId": "scientist",
       "outfitId": "teacher",
       "height": 150
     },
     "ideologue": {
-      "headId": "teacher",
+      "headId": "scientist",
       "outfitId": "teacher",
       "height": 150
     },
     "it:entity/skeptic": {
-      "headId": "teacher",
-      "outfitId": "teacher",
+      "headId": "student-girl",
+      "outfitId": "scientist",
       "height": 150
     },
     "skeptic": {
-      "headId": "teacher",
-      "outfitId": "teacher",
+      "headId": "student-girl",
+      "outfitId": "scientist",
       "height": 150
     },
     "it:entity/magic-merchant": {
@@ -849,12 +849,12 @@
       "height": 150
     },
     "it:entity/believer": {
-      "headId": "teacher",
+      "headId": "student-boy",
       "outfitId": "teal",
       "height": 150
     },
     "believer": {
-      "headId": "teacher",
+      "headId": "student-boy",
       "outfitId": "teal",
       "height": 150
     },

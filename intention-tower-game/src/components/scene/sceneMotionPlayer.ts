@@ -60,7 +60,7 @@ export function samplePlayback(player: Playback, now: number, reducedMotion = fa
   const target = motion?.to ?? player.frame.position;
   let positionProgress = motion && locomotion(motion.clip) ? progress : ease(elapsed / 100);
   let courtSitting: number | undefined;
-  if (motion?.courtTravel && !reducedMotion) {
+  if (motion?.destinationTravel && !reducedMotion) {
     const rise = 180 * player.fromSitting;
     const travelled = Math.min(1, Math.max(0, (elapsed - rise) / Math.max(1, player.duration)));
     const settled = elapsed - rise - player.duration;
@@ -74,7 +74,7 @@ export function samplePlayback(player: Playback, now: number, reducedMotion = fa
       courtSitting = sit ? ease(settled / sit) : 0;
       progress = Math.max(0, Math.min(1, (settled - sit) / 850));
       if (settled < sit) { clip = 'sit-down'; progress = settled / sit; }
-      else clip = motion.courtTravel.arrival && progress < 1 ? motion.courtTravel.arrival : 'idle';
+      else clip = motion.destinationTravel.arrival && progress < 1 ? motion.destinationTravel.arrival : 'idle';
     }
   }
   let position = motion && !reducedMotion

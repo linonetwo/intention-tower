@@ -52,6 +52,7 @@ export interface LampLab {
     rule_edge_id: string; question_schema_id: string; initial_action_schema_id: string; chosen_action_schema_id: string; weakening: number;
   };
   plate: LampPlate;
+  reading_id?: number;
   trials: { id: number; tick: number; caster_id: string; station_id: string; plate: LampPlate; marks: number; observer_ids: string[] }[];
   comparisons: { plate: LampPlate; observer_id: string; legacy_trial_id: number; first_generation_trial_id: number; tick: number; edge_id: string; before: number; after: number }[];
 }

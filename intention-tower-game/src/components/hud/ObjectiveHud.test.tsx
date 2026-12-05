@@ -15,6 +15,7 @@ import { ObjectiveHud } from './ObjectiveHud';
 import { BakeryBook } from './BakeryBook';
 import { CampRoll } from './CampRoll';
 import { CourtNote } from './CourtNote';
+import { GuildNote } from './GuildNote';
 
 function luminance(channels: number[]) {
   return channels.map(value => value / 255).map(value => value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4)
@@ -24,6 +25,18 @@ function luminance(channels: number[]) {
 afterEach(async () => { cleanup(); await i18n.changeLanguage('zh-CN'); });
 
 describe('Light objective card', () => {
+  it('records raw lamp readings without turning a plate mismatch into a witnessed comparison', async () => {
+    await i18n.changeLanguage('en');
+    const rows = [{ id: 1, caster_id: 'believer', tick: 8, plate: 'restored', marks: 4, observer_ids: ['believer'] },
+      { id: 2, caster_id: 'skeptic', tick: 17, plate: 'worn', marks: 2, observer_ids: ['believer', 'skeptic'] }];
+    const w = { characters: { believer: { mind_graph: { action_episodes: [] } } }, lamp_lab: { plate: 'worn',
+      config: { observer_id: 'believer', legacy_id: 'believer', first_generation_id: 'skeptic' }, trials: rows, comparisons: [] } } as unknown as WorldState;
+    render(<GuildNote world={w} closing />);
+    expect(screen.getAllByTestId('guild-row').map(r => r.textContent)).toEqual([
+      expect.stringContaining('Cen · restored plate · 4 marks'), expect.stringContaining('Rui · worn plate · 2 marks')]);
+    expect(screen.queryByTestId('guild-comparison')).toBeNull();
+    expect(screen.queryByTestId('guild-answer')).toBeNull();
+  });
   it('shows minister stamina and only the interval actually paid, not a cost for an early release', async () => {
     await i18n.changeLanguage('en');
     const answer = { autonomous: false, action_id: 'rest', action_schema_id: 'it:concept/rest-in-shade', executed_at: 12, physical_outcome: { type: 'Choice' },

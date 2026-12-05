@@ -211,7 +211,9 @@ pub(crate) fn apply_effect(
             if !crate::models::lamp_lab::can_fit(state, &cmd.actor_id, *plate) {
                 return EffectOutcome::Rejected("cannot_fit_lamp_plate");
             }
-            state.lamp_lab.as_mut().unwrap().plate = *plate;
+            let lab = state.lamp_lab.as_mut().unwrap();
+            lab.plate = *plate;
+            lab.reading_id = None;
             return EffectOutcome::Applied;
         }
         CommandEffect::AdvertiseProduct { item_id, meme } => {

@@ -6,6 +6,7 @@ import { waveDismissalRoute, waveObservationEndRoute } from './wave-dismissal-ro
 import { crowdRoute } from './crowd-route.mjs';
 import { campChoiceRoute } from './camp-choice-route.mjs';
 import { courtRecessRoute } from './court-recess-route.mjs';
+import { guildLampRoute } from './guild-lamp-route.mjs';
 import assert from 'node:assert/strict';
 import { readdir, mkdir, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
@@ -102,6 +103,11 @@ async function findTarget(world, commandId, actorId, distinctTargets) {
 async function playLevel(levelId) {
   await call('load_level', { level_id: levelId });
   await call('set_time_speed', { speed: 0 });
+  if (levelId === 'ideology') {
+    const journey = await guildLampRoute({snapshot:()=>call('snapshot'),step:()=>call('step_tick'),
+      execute:(command_id,target_id)=>call('execute_command',{command_id,actor_id:'ideologue',...(target_id?{target_id}:{})})});
+    results.push({levelId,...journey});return;
+  }
   if (levelId === 'face-saving') {
     const branches = [];
     for (const branch of ['stay-then-release', 'early-release']) {
@@ -351,7 +357,10 @@ const levelIds = (await readdir(levelsRoot, { withFileTypes: true }))
   .map((entry) => entry.name)
   .sort();
 if (levelIds.length !== 21) throw new Error(`expected 21 levels, found ${levelIds.length}`);
-const selectedLevels = process.argv.includes('--court-recess') ? ['face-saving'] : process.argv.includes('--camp-choice') ? ['chen-sheng-uprising'] : process.argv.includes('--crowd-market') ? ['crowd'] : process.argv.includes('--wave-dismissal') ? ['the-wave'] : process.argv.includes('--illusion-awakening') ? ['illusion-trap'] : process.argv.includes('--trigger-narrative-duel') ? ['trigger-addiction'] : process.argv.includes('--teen-reality-choice') ? ['internet-addict'] : process.argv.includes('--billi-choice') ? ['smart-cat'] : process.argv.includes('--water-bread') || process.argv.includes('--hines-self-experiment') ? ['water-is-poison'] : levelIds;
+const selectedLevels = process.argv.includes('--guild-lamp') ? ['ideology'] : process.argv.includes('--court-recess') ? ['face-saving'] : process.argv.includes('--camp-choice') ? ['chen-sheng-uprising'] : process.argv.includes('--crowd-market') ? ['crowd'] : process.argv.includes('--wave-dismissal') ? ['the-wave'] : process.argv.includes('--illusion-awakening') ? ['illusion-trap'] : process.argv.includes('--trigger-narrative-duel') ? ['trigger-addiction'] : process.argv.includes('--teen-reality-choice') ? ['internet-addict'] : process.argv.includes('--billi-choice') ? ['smart-cat'] : process.argv.includes('--water-bread') || process.argv.includes('--hines-self-experiment') ? ['water-is-poison'] : levelIds;
+// Keep the full regression suite, but avoid copying the detailed records of unrelated levels into each dossier.
+const receiptLevel = process.argv.find(arg => arg.startsWith('--receipt-level='))?.slice('--receipt-level='.length);
+if (receiptLevel && !selectedLevels.includes(receiptLevel)) throw Error(`Unknown receipt level: ${receiptLevel}`);
 await mkdir(output, { recursive: true });
 try {
   for (const levelId of selectedLevels) {
@@ -378,7 +387,8 @@ try {
     }
   }
 } finally {
-  await writeFile(resolve(output, 'all-levels.json'), JSON.stringify({ expectedLevels: selectedLevels.length, results, failures }, null, 2));
+  const receipts = results.map(result => !receiptLevel || result.levelId === receiptLevel ? result : {levelId:result.levelId,tick:result.tick,status:result.status});
+  await writeFile(resolve(output, 'all-levels.json'), JSON.stringify({ expectedLevels: selectedLevels.length, results:receipts, failures }, null, 2));
 }
 if (failures.length > 0) {
   console.error(`MCP verified ${results.length}/${selectedLevels.length} levels; ${failures.length} failed`);
