@@ -41,7 +41,7 @@ describe('continuous multi-room scene', () => {
     expect(screen.getByTestId('scene-guild-reading').children).toHaveLength(2);
     act(()=>gameStore.setState({worldState:{...measured,tick:45}}));
     expect(screen.queryByTestId('scene-guild-reading')).toBeNull();
-    const swapped={...measured,lamp_lab:{...measured.lamp_lab,plate:'restored' as const,reading_id:null}};
+    const swapped={...measured,lamp_lab:{...measured.lamp_lab,plate:'restored' as const,reading_id:undefined}};
     act(()=>gameStore.setState({worldState:swapped}));
     expect(screen.queryByTestId('scene-guild-reading')).toBeNull();
     act(()=>gameStore.setState({worldState:{...swapped,lamp_lab:{...swapped.lamp_lab,plate:'worn'}}}));

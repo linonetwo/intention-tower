@@ -17,7 +17,7 @@ export async function guildLampRoute({snapshot,execute,step,record=async()=>{}})
     assert.equal(w.progress.status,n===3?'Won':'InProgress'); assert.equal(w.lamp_lab.comparisons.length,n>=2?1:0);
     near(weight(w),n>=2?.35:.90);
     for(const id of [tutor,newcomer])assert.equal(w.characters[id].mind_graph.edges[edge]?.weight,original.characters[id].mind_graph.edges[edge]?.weight);
-    stages.push({stage,tick:w.tick,goals,weight:weight(w),plate:w.lamp_lab.plate,
+    stages.push({stage,tick:w.tick,goals,weight:weight(w),plate:w.lamp_lab.plate,readingId:w.lamp_lab.reading_id??null,
       trialIds:w.lamp_lab.trials.map(r=>r.id),comparisonCount:w.lamp_lab.comparisons.length});
     await record(stage,w);
   };
