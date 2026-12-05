@@ -342,6 +342,48 @@
       ],
       "camera": "orthographic-side-elevation",
       "generatedFloorRatioRequested": 0.85
+    },
+    "rooms/postmodern-city.png": {
+      "file": "rooms/postmodern-city.png",
+      "size": [
+        1536,
+        1024
+      ],
+      "groundY": 793,
+      "levels": [
+        "postmodern-city"
+      ],
+      "camera": "orthographic-side-elevation",
+      "source": "docs/art/source/gpt-image-2-pack/wayside-city.png",
+      "sha256": "f9a6710cbc2e6d3a950837330d52b0b2ba1cbbb87a36f3e02027cea36dcaa233"
+    },
+    "rooms/postmodern-wilderness.png": {
+      "file": "rooms/postmodern-wilderness.png",
+      "size": [
+        1536,
+        1024
+      ],
+      "groundY": 830,
+      "levels": [
+        "postmodern-wilderness"
+      ],
+      "camera": "orthographic-side-elevation",
+      "source": "docs/art/source/gpt-image-2-pack/wayside-wilderness.png",
+      "sha256": "f0573d66597ce9e0933643a03f7111da1415386f3bcc15288c3d14c350b00fc1"
+    },
+    "rooms/postmodern-camp.png": {
+      "file": "rooms/postmodern-camp.png",
+      "size": [
+        1536,
+        1024
+      ],
+      "groundY": 805,
+      "levels": [
+        "postmodern-camp"
+      ],
+      "camera": "orthographic-side-elevation",
+      "source": "docs/art/source/gpt-image-2-pack/wayside-camp.png",
+      "sha256": "7a774404afa48289fb4f53bcb1bf1f66419371baba7f238c4105604526f09704"
     }
   },
   "characters": {

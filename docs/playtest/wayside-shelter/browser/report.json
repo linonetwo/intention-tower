@@ -1,0 +1,31 @@
+{
+  "backend": "authoritative Rust standalone MCP",
+  "screenshotSource": "real Chromium compositor",
+  "language": "zh-CN",
+  "started": "2026-12-05T12:12:02.931Z",
+  "viewports": [],
+  "learning": [],
+  "errors": [],
+  "fonts": {
+    "family": "Intention CJK",
+    "checks": 13,
+    "failures": [],
+    "passed": true,
+    "lastCheck": {
+      "family": "Intention CJK",
+      "font": "12px \"Intention CJK\"",
+      "text": "中文图谱学习奖励巴甫洛夫聪明猫",
+      "loadedFaces": [
+        {
+          "family": "Intention CJK",
+          "status": "loaded"
+        }
+      ],
+      "checked": true,
+      "passed": true
+    }
+  },
+  "status": "failed",
+  "failure": "AssertionError [ERR_ASSERTION]: Physical repair was visible before the closing dialog\n\ntrue !== false\n",
+  "finished": "2026-12-05T12:12:34.443Z"
+}

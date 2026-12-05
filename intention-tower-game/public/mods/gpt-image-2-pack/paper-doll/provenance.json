@@ -569,13 +569,13 @@
       "height": 150
     },
     "it:entity/friend": {
-      "headId": "student-boy",
-      "outfitId": "student",
+      "headId": "student-girl",
+      "outfitId": "teal",
       "height": 150
     },
     "friend": {
-      "headId": "student-boy",
-      "outfitId": "student",
+      "headId": "student-girl",
+      "outfitId": "teal",
       "height": 150
     },
     "it:entity/victim": {
@@ -909,33 +909,33 @@
       "height": 150
     },
     "it:entity/vagrant-leader": {
-      "headId": "student-boy",
+      "headId": "student-girl",
       "outfitId": "teacher",
       "height": 150
     },
     "vagrant-leader": {
-      "headId": "student-boy",
+      "headId": "student-girl",
       "outfitId": "teacher",
       "height": 150
     },
     "it:entity/vagrant-1": {
-      "headId": "student-boy",
-      "outfitId": "teacher",
+      "headId": "scientist",
+      "outfitId": "teal",
       "height": 150
     },
     "vagrant-1": {
-      "headId": "student-boy",
-      "outfitId": "teacher",
+      "headId": "scientist",
+      "outfitId": "teal",
       "height": 150
     },
     "it:entity/vagrant-2": {
-      "headId": "student-boy",
-      "outfitId": "teacher",
+      "headId": "teacher",
+      "outfitId": "scientist",
       "height": 150
     },
     "vagrant-2": {
-      "headId": "student-boy",
-      "outfitId": "teacher",
+      "headId": "teacher",
+      "outfitId": "scientist",
       "height": 150
     },
     "it:entity/king": {

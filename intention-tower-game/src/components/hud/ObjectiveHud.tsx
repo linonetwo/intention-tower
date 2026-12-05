@@ -15,6 +15,7 @@ import { CampRoll } from './CampRoll';
 import { CourtNote } from './CourtNote';
 import { GuildNote } from './GuildNote';
 import { InkBook } from './InkBook';
+import { WaysideNote } from './WaysideNote';
 
 /** Compact, backend-driven checklist shared by every level. */
 export const ObjectiveHud: React.FC = () => {
@@ -26,6 +27,7 @@ export const ObjectiveHud: React.FC = () => {
   const court = useGameState(({ worldState }) => worldState?.level_id === 'face-saving' ? worldState : null);
   const guild = useGameState(({ worldState }) => worldState?.level_id === 'ideology' ? worldState : null);
   const ink = useGameState(({ worldState }) => worldState?.level_id === 'consumerism-magic' ? worldState : null);
+  const wayside = useGameState(({ worldState }) => worldState?.wayside ? worldState : null);
   const ended = useGameState(({ worldState }) => worldState?.progress.status === 'Lost' && waveObservationEnded(worldState.level_id, worldState.progress.outcome_label));
   const remaining = useGameState(({ worldState: world }) => {
     if (world?.level_id !== 'the-wave' || world.progress.status !== 'InProgress') return null;
@@ -121,6 +123,7 @@ export const ObjectiveHud: React.FC = () => {
       {court && court.progress.status === 'InProgress' && <CourtNote world={court} />}
       {guild && guild.progress.status === 'InProgress' && <GuildNote world={guild} />}
       {ink?.progress.status === 'InProgress' && <InkBook world={ink} />}
+      {wayside?.progress.status === 'InProgress' && <WaysideNote world={wayside} />}
       {remaining != null && <Typography data-testid="wave-observation-remaining" sx={{ px: 1.25, py: .65, fontSize: 12, color: '#594628' }}>
         {t('wave.observationRemaining', { remaining })}
       </Typography>}

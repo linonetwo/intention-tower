@@ -16,7 +16,7 @@ const assert = (condition, message) => {
   if (!condition) errors.push(message);
 };
 
-for(const family of ['guild','ink-shop']){
+for(const family of ['guild','ink-shop','wayside']){
 const guild = JSON.parse(await fs.readFile(path.join(packRoot,`sideview/props/${family}-props.json`),'utf8'));
 assert(guild.model==='gpt-image-2' && guild.generator==='proxy-imagegen','guild props must retain generation provenance');
 assert(createHash('sha256').update(await fs.readFile(path.resolve(projectRoot,'..',guild.source.file))).digest('hex')===guild.source.sha256,'guild atlas source hash differs');

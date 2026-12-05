@@ -17,6 +17,7 @@ import { CampRoll } from './CampRoll';
 import { CourtNote } from './CourtNote';
 import { GuildNote } from './GuildNote';
 import { InkBook } from './InkBook';
+import { WaysideNote } from './WaysideNote';
 
 function luminance(channels: number[]) {
   return channels.map(value => value / 255).map(value => value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4)
@@ -26,6 +27,31 @@ function luminance(channels: number[]) {
 afterEach(async () => { cleanup(); await i18n.changeLanguage('zh-CN'); });
 
 describe('Light objective card', () => {
+  it('records the helper’s demonstration without crediting the traveler for a repair', async () => {
+    await i18n.changeLanguage('en');
+    const world = { wayside:{ config:{traveler_id:'nian',meal_id:'stew'}, example:{tick:20,helper_id:'tao',observer_ids:['nian']} },
+      characters:{ nian:{label:'Nian',mind_graph:{action_episodes:[]}},tao:{label:'Tao'} } } as unknown as WorldState;
+    render(<WaysideNote world={world} closing />);
+    expect(screen.getByTestId('wayside-example').textContent).toBe('T20 · Tao fitted the first patch. Witnessed by: Nian.');
+    expect(screen.queryByTestId('wayside-repair')).toBeNull();
+    expect(screen.queryByTestId('wayside-meal')).toBeNull();
+  });
+  it('guides a fed traveler back to the track, then requests a new demonstration when the witnessed one expires', async () => {
+    await i18n.changeLanguage('en');
+    const world = { tick: 55, character_rooms: { nian:'camp' }, item_rooms: { stew:'camp','automated-city':'city' },
+      wayside: { config:{ traveler_id:'nian',helper_id:'tao',friend_id:'qiao',host_id:'cen',meal_id:'stew',wild_room:'wilderness' },source:{tick:4,before:.7,after:.4},
+        example:{tick:20,helper_id:'tao',observer_ids:['nian']} },
+      characters:{ nian:{label:'Nian',mind_graph:{ nodes:{ visual:{schema_id:'it:concept/shared-help',active:true,created_at:20,ttl:36,observation:{emitter_id:'tao'}} },
+        action_episodes:[{executed_at:14,choice_arrival:{item_id:'stew'},physical_outcome:{type:'OfferedItem',item_id:'stew',decision:'Consume',need_before:.65,need_after:0}}] }} }
+    } as unknown as WorldState;
+    const view = render(<WaysideNote world={world} />);
+    expect(screen.getByTestId('wayside-note').textContent).toContain(i18n.t('wayside.missedTrack'));
+    world.wayside!.exposure = { first_tick:12,last_tick:12,before:.1,after:.15 };
+    view.rerender(<WaysideNote world={world} />);
+    expect(screen.getByTestId('wayside-note').textContent).toContain(i18n.t('wayside.invite'));
+    view.rerender(<WaysideNote world={{...world,tick:56}} />);
+    expect(screen.getByTestId('wayside-note').textContent).toContain(i18n.t('wayside.repeatDemo'));
+  });
   it('keeps reopening a stocked ink counter separate from a customer paying for a refill', async () => {
     await i18n.changeLanguage('en');
     const id = 'magic-product';

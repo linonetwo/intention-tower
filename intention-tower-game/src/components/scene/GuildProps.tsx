@@ -2,6 +2,7 @@ import art from '../../../public/mods/gpt-image-2-pack/sideview/props/guild-prop
 import type { WorldState } from '../../types/backend';
 import { Fragment } from 'react';
 import { useTranslation } from 'react-i18next';
+import { groundedItem } from './sceneGeometry';
 
 /** A transient instrument reading; the authoritative notebook remains persistent. */
 export function GuildProps({world,visible,worldScale,artScale,cameraX,projectY}: {
@@ -9,15 +10,13 @@ export function GuildProps({world,visible,worldScale,artScale,cameraX,projectY}:
 }) {
   const {t}=useTranslation();
   if(world.level_id!=='ideology'||!world.lamp_lab||!world.scene) return null;
-  const platforms=world.scene.platforms;
   const plate=world.lamp_lab.plate;
   const trial=world.lamp_lab.trials[world.lamp_lab.trials.length-1];
   const reading=trial && trial.id===world.lamp_lab.reading_id && trial.plate===plate && world.tick>=trial.tick && world.tick-trial.tick<=2 ? trial : undefined;
   return <>{(['guild-lectern','lamp-bench','raw-notebook'] as const).map(id=>{
-    const item=world.items[id];
-    if(!item||!visible(id)) return null;
-    const floor=platforms.filter(p=>item.position.x>=p.x_min&&item.position.x<=p.x_max&&p.y>=item.position.y).sort((a,b)=>a.y-b.y)[0];
-    if(!floor) return null;
+    const grounded=groundedItem(world,id,visible);
+    if(!grounded) return null;
+    const {item,floor}=grounded;
     const key: keyof typeof art.props=id==='lamp-bench'?`guild-lamp-${plate}`:id==='raw-notebook'?'guild-notebook':'guild-lectern';
     const sprite=art.props[key];
     const scale=artScale/3;
