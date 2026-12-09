@@ -43,6 +43,15 @@ describe('shared humanoid-v1 authored rig', () => {
     }
     expect(sampleCharacterPose('climb', .5, 1).leftArm.upper).toBeLessThan(-100);
     expect(sampleCharacterPose('stairs', .5, 1).torso).toBeLessThan(0);
+    for (const phase of [.25, .42, .5, .75]) {
+      const pose = sampleCharacterPose('patch', phase, 0);
+      for (const arm of [pose.leftArm, pose.rightArm]) {
+        const wrist = limbEndpoint(pose.hip, arm, 39, 39);
+        const h = (240 - wrist.y) * 150/224, x = (wrist.x - pose.hip.x) * 150/224;
+        expect(h).toBeGreaterThan(85); expect(h).toBeLessThan(95);
+        expect(x).toBeGreaterThan(20); expect(x).toBeLessThan(30);
+      }
+    }
     for (const seat of [0, 1]) {
       const rest = sampleCharacterPose('idle', 0, 0, seat);
       const kept = sampleCharacterPose('hand-to-heart', .5, 0, seat);

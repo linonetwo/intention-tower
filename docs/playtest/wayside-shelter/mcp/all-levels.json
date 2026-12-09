@@ -1,0 +1,431 @@
+{
+  "expectedLevels": 21,
+  "results": [
+    {
+      "levelId": "antimeme-division",
+      "tick": 16,
+      "status": "Won"
+    },
+    {
+      "levelId": "chen-sheng-uprising",
+      "tick": 12,
+      "status": "Won"
+    },
+    {
+      "levelId": "collapse",
+      "tick": 5,
+      "status": "Won"
+    },
+    {
+      "levelId": "consumerism-magic",
+      "tick": 41,
+      "status": "Won"
+    },
+    {
+      "levelId": "crowd",
+      "tick": 5,
+      "status": "Won"
+    },
+    {
+      "levelId": "cthulhu",
+      "tick": 3,
+      "status": "Won"
+    },
+    {
+      "levelId": "cyber-dream",
+      "tick": 11,
+      "status": "Won"
+    },
+    {
+      "levelId": "destroy-hive-mind",
+      "tick": 9,
+      "status": "Won"
+    },
+    {
+      "levelId": "face-saving",
+      "tick": 27,
+      "status": "Won"
+    },
+    {
+      "levelId": "gosling",
+      "tick": 14,
+      "status": "Won"
+    },
+    {
+      "levelId": "hive-self",
+      "tick": 7,
+      "status": "Won"
+    },
+    {
+      "levelId": "ideology",
+      "tick": 30,
+      "status": "Won"
+    },
+    {
+      "levelId": "illusion-trap",
+      "tick": 6,
+      "status": "Won"
+    },
+    {
+      "levelId": "internet-addict",
+      "tick": 11,
+      "status": "Won"
+    },
+    {
+      "levelId": "meme-magic",
+      "tick": 6,
+      "status": "Won"
+    },
+    {
+      "levelId": "pavlov",
+      "tick": 117,
+      "status": "Won"
+    },
+    {
+      "levelId": "postmodern-vagrant",
+      "status": "Won",
+      "tick": 68,
+      "stages": [
+        {
+          "stage": "city-start",
+          "tick": 0,
+          "room": "city",
+          "x": 180,
+          "bowl": 1,
+          "hunger": 0.15,
+          "participation": 0,
+          "meaningEdge": 0.1,
+          "objectives": []
+        },
+        {
+          "stage": "source-read",
+          "tick": 7,
+          "room": "city",
+          "x": 410,
+          "bowl": 1,
+          "hunger": 0.15,
+          "participation": 0,
+          "meaningEdge": 0.1,
+          "objectives": [
+            "wayside-source"
+          ]
+        },
+        {
+          "stage": "open-trail",
+          "tick": 19,
+          "room": "wilderness",
+          "x": 1200,
+          "bowl": 1,
+          "hunger": 0.65,
+          "participation": 0,
+          "meaningEdge": 0.1,
+          "objectives": [
+            "wayside-source"
+          ]
+        },
+        {
+          "stage": "declined-stew",
+          "tick": 22,
+          "room": "camp",
+          "x": 1815,
+          "bowl": 1,
+          "hunger": 0.65,
+          "participation": 0,
+          "meaningEdge": 0.1,
+          "objectives": [
+            "wayside-source"
+          ]
+        },
+        {
+          "stage": "consumed-stew",
+          "tick": 50,
+          "room": "camp",
+          "x": 1815,
+          "bowl": 0,
+          "hunger": 0,
+          "participation": 0,
+          "meaningEdge": 0.1,
+          "objectives": [
+            "wayside-source",
+            "wayside-meal"
+          ]
+        },
+        {
+          "stage": "rest-before-example",
+          "tick": 55,
+          "room": "camp",
+          "x": 1965,
+          "bowl": 0,
+          "hunger": 0,
+          "participation": 0,
+          "meaningEdge": 0.1,
+          "objectives": [
+            "wayside-source",
+            "wayside-meal"
+          ]
+        },
+        {
+          "stage": "witnessed-not-repaired",
+          "tick": 59,
+          "room": "camp",
+          "x": 1965,
+          "bowl": 0,
+          "hunger": 0,
+          "participation": 0,
+          "meaningEdge": 0.1,
+          "objectives": [
+            "wayside-source",
+            "wayside-meal"
+          ]
+        },
+        {
+          "stage": "patched-shelter",
+          "tick": 68,
+          "room": "camp",
+          "x": 2225,
+          "bowl": 0,
+          "hunger": 0,
+          "participation": 0.4,
+          "meaningEdge": 0.55,
+          "objectives": [
+            "wayside-source",
+            "wayside-meal",
+            "wayside-repair"
+          ]
+        }
+      ],
+      "walks": [
+        {
+          "from": "city",
+          "to": "wilderness",
+          "startX": 410,
+          "endX": 1200,
+          "steps": 44,
+          "maxDelta": 18
+        },
+        {
+          "from": "wilderness",
+          "to": "camp",
+          "startX": 1200,
+          "endX": 1815,
+          "steps": 35,
+          "maxDelta": 18
+        }
+      ],
+      "actions": [
+        {
+          "actor": "protagonist",
+          "action": "it:concept/read-poster-source",
+          "tick": 7,
+          "stimulus": {
+            "emitter_id": "friend",
+            "group_context": null,
+            "observation_instance_id": "obs_it_concept_poster-source",
+            "observation_schema_id": "it:concept/poster-source",
+            "presentation_count": 1,
+            "presented_at": 1
+          },
+          "choiceInputs": [],
+          "arrival": {
+            "item_id": "automated-city",
+            "posture": "standing",
+            "x": 410,
+            "y": 300
+          },
+          "outcome": {
+            "type": "Choice"
+          }
+        },
+        {
+          "actor": "protagonist",
+          "action": "it:concept/save-bowl-for-later",
+          "tick": 22,
+          "stimulus": {
+            "emitter_id": "vagrant-leader",
+            "group_context": null,
+            "observation_instance_id": "obs_it_concept_see-camp-stew",
+            "observation_schema_id": "it:concept/see-camp-stew",
+            "presentation_count": 1,
+            "presented_at": 21
+          },
+          "choiceInputs": [],
+          "arrival": {
+            "item_id": "camp-stew",
+            "posture": "standing",
+            "x": 1815,
+            "y": 300
+          },
+          "outcome": {
+            "decision": "Decline",
+            "item_id": "camp-stew",
+            "need_after": 0.65,
+            "need_before": 0.65,
+            "need_schema_id": "it:concept/hunger",
+            "quantity_after": 1,
+            "quantity_before": 1,
+            "type": "OfferedItem"
+          }
+        },
+        {
+          "actor": "protagonist",
+          "action": "it:concept/eat-camp-stew",
+          "tick": 50,
+          "stimulus": {
+            "emitter_id": "vagrant-leader",
+            "group_context": null,
+            "observation_instance_id": "obs_it_concept_see-camp-stew",
+            "observation_schema_id": "it:concept/see-camp-stew",
+            "presentation_count": 2,
+            "presented_at": 49
+          },
+          "choiceInputs": [],
+          "arrival": {
+            "item_id": "camp-stew",
+            "posture": "standing",
+            "x": 1815,
+            "y": 300
+          },
+          "outcome": {
+            "decision": "Consume",
+            "item_id": "camp-stew",
+            "need_after": 0,
+            "need_before": 0.65,
+            "need_schema_id": "it:concept/hunger",
+            "quantity_after": 0,
+            "quantity_before": 1,
+            "type": "OfferedItem"
+          }
+        },
+        {
+          "actor": "protagonist",
+          "action": "it:concept/rest-at-camp",
+          "tick": 55,
+          "stimulus": {
+            "emitter_id": "vagrant-leader",
+            "group_context": null,
+            "observation_instance_id": "obs_it_concept_camp-invitation",
+            "observation_schema_id": "it:concept/camp-invitation",
+            "presentation_count": 1,
+            "presented_at": 51
+          },
+          "choiceInputs": [],
+          "arrival": {
+            "item_id": "camp-seat",
+            "posture": "sitting",
+            "x": 1965,
+            "y": 300
+          },
+          "outcome": {
+            "type": "Choice"
+          }
+        },
+        {
+          "actor": "vagrant-1",
+          "action": "it:concept/fit-first-patch",
+          "tick": 59,
+          "stimulus": {
+            "emitter_id": "vagrant-leader",
+            "group_context": null,
+            "observation_instance_id": "obs_it_concept_prepare-patch",
+            "observation_schema_id": "it:concept/prepare-patch",
+            "presentation_count": 1,
+            "presented_at": 56
+          },
+          "choiceInputs": [],
+          "arrival": {
+            "item_id": "rain-shelter",
+            "posture": "standing",
+            "x": 2135,
+            "y": 300
+          },
+          "outcome": {
+            "type": "Choice"
+          }
+        },
+        {
+          "actor": "protagonist",
+          "action": "it:concept/repair-rain-shelter",
+          "tick": 68,
+          "stimulus": {
+            "emitter_id": "vagrant-leader",
+            "group_context": null,
+            "observation_instance_id": "obs_it_concept_camp-invitation",
+            "observation_schema_id": "it:concept/camp-invitation",
+            "presentation_count": 2,
+            "presented_at": 61
+          },
+          "choiceInputs": [
+            {
+              "emitter_id": "vagrant-1",
+              "group_context": null,
+              "observation_instance_id": "obs_it_concept_shared-help",
+              "observation_schema_id": "it:concept/shared-help",
+              "presentation_count": 1,
+              "presented_at": 59
+            }
+          ],
+          "arrival": {
+            "item_id": "rain-shelter",
+            "posture": "standing",
+            "x": 2225,
+            "y": 300
+          },
+          "outcome": {
+            "type": "Choice"
+          }
+        }
+      ],
+      "source": {
+        "after": 0.25,
+        "before": 0.65,
+        "tick": 7
+      },
+      "exposure": {
+        "after": 0.65,
+        "before": 0.6,
+        "first_tick": 8,
+        "last_tick": 17
+      },
+      "example": {
+        "helper_id": "vagrant-1",
+        "observer_ids": [
+          "protagonist",
+          "vagrant-2",
+          "vagrant-leader"
+        ],
+        "tick": 59
+      },
+      "repair": {
+        "actor_id": "protagonist",
+        "example_at": 59,
+        "invited_at": 61,
+        "meaning_edge_after": 0.55,
+        "meaning_edge_before": 0.1,
+        "participation_after": 0.4,
+        "participation_before": 0,
+        "tick": 68
+      }
+    },
+    {
+      "levelId": "smart-cat",
+      "tick": 293,
+      "status": "Won"
+    },
+    {
+      "levelId": "the-wave",
+      "tick": 48,
+      "status": "Won"
+    },
+    {
+      "levelId": "trigger-addiction",
+      "tick": 6,
+      "status": "Won"
+    },
+    {
+      "levelId": "water-is-poison",
+      "tick": 22,
+      "status": "Won"
+    }
+  ],
+  "failures": []
+}

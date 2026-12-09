@@ -2,6 +2,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { GameScene } from './GameScene';
 import { InkShopProps } from './InkShopProps';
+import { WaysideProps } from './WaysideProps';
 import { gameStore } from '../../store/useGameState';
 import { modAssetsStore } from '../../store/useModAssets';
 import type { WorldState } from '../../types/backend';
@@ -24,6 +25,20 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.useRealTimers(); });
 
 describe('continuous multi-room scene', () => {
+  it('keeps wayside shelter and serving art tied to actual item state', () => {
+    const world={...makeWorld(),level_id:'postmodern-vagrant',scene:{platforms:[{id:'camp',x_min:1600,x_max:2400,y:300}],connectors:[]},items:{'rain-shelter':{position:{x:2225,y:267},abstract_type:null},'camp-stew':{position:{x:1815,y:267},quantity:1},'camp-seat':{position:{x:1965,y:267}}}} as unknown as WorldState;
+    const props={world,visible:()=>true,worldScale:1,artScale:1,cameraX:0,projectY:()=>300};
+    const {rerender}=render(<WaysideProps {...props}/>);
+    expect(screen.getByTestId('scene-wayside-shelter').getAttribute('data-state')).toBe('torn');
+    expect(screen.getByTestId('scene-wayside-stew').getAttribute('src')).toContain('stew-full');
+    expect(screen.getByTestId('scene-wayside-seat').getAttribute('data-world-x')).toBe('1965');
+    world.items['rain-shelter'].abstract_type='it:concept/repaired-shelter';world.items['camp-stew'].quantity=0;
+    rerender(<WaysideProps {...props}/>);
+    expect(screen.getByTestId('scene-wayside-shelter').getAttribute('src')).toContain('shelter-repaired');
+    expect(screen.getByTestId('scene-wayside-stew').getAttribute('src')).toContain('stew-empty');
+    rerender(<WaysideProps {...props} visible={()=>false}/>);
+    expect(screen.queryByTestId('scene-wayside-shelter')).toBeNull();
+  });
   it('renders only real ink stock and live advertisements, with authored fixed writing seats', () => {
     const world={...makeWorld(),level_id:'consumerism-magic',tick:10,items:Object.fromEntries([['magic-workshop',105],['magic-product',410],['magic-billboard',300],['meme-workbench',650]].map(([id,x])=>[id,{position:{x,y:267}}])),
       economy:{assets:{'magic-product':{supply:2,owner_id:'magic-merchant'}},markets:{'magic-product':{desire_schema_id:'ad',refill:{sign_id:'magic-billboard',shuttered_at:8,ad_lit_until:14}}}},

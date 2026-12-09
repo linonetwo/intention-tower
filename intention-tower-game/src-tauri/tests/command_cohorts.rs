@@ -477,6 +477,117 @@ fn refill_needs_a_live_funded_opportunity_and_personal_binding_at_arrival() {
 }
 
 #[test]
+fn wayside_camp_first_meal_is_free_but_a_witnessed_example_and_new_invite_are_not_optional() {
+    use intention_tower_game_lib::models::wayside::Stage;
+    const P: &str = "protagonist";
+    const H: &str = "vagrant-leader";
+    let mut w = load("postmodern-vagrant");
+    let run = SimulationRunner::new();
+    let wait = |w: &mut WorldState, n| {
+        for _ in 0..n {
+            run.tick(w, 0.5);
+        }
+    };
+    // No time passes by merely clicking a movement control or crossing a portal.
+    let walk = |w: &mut WorldState, x: f64| {
+        while (w.characters[P].position.x - x).abs() > 0.01 {
+            let dx = x - w.characters[P].position.x;
+            intention_tower_game_lib::movement::move_character(w, P, dx.clamp(-40., 40.), 0.)
+                .unwrap();
+        }
+    };
+    let hunger = |w: &WorldState| {
+        w.characters[P]
+            .mind_graph
+            .resource_value("it:concept/hunger")
+    };
+    let evidence = |w: &WorldState, stage| w.wayside.as_ref().unwrap().evidence(w, stage);
+    let rejected = |e: Vec<WorldEvent>| {
+        e.iter()
+            .any(|e| matches!(e, WorldEvent::CommandRejected { .. }))
+    };
+    let baseline = hunger(&w);
+    assert!(rejected(execute_as(&mut w, H, "offer-camp-stew", P)));
+    wait(&mut w, 18);
+    assert_eq!(hunger(&w), baseline);
+    walk(&mut w, 1800.);
+    assert!(rejected(execute_as(
+        &mut w,
+        "friend",
+        "trace-poster-source",
+        P
+    )));
+    assert!(w.wayside.as_ref().unwrap().exposure.is_none());
+    execute_as(&mut w, H, "offer-camp-stew", P);
+    wait(&mut w, 8);
+    assert_eq!(w.items["camp-stew"].quantity, 0.);
+    assert_eq!(w.economy.assets["camp-stew"].supply, 0.);
+    assert!(hunger(&w) < baseline);
+    assert!(!evidence(&w, Stage::Meal) && !evidence(&w, Stage::Source));
+    assert!(rejected(execute_as(
+        &mut w,
+        H,
+        "offer-spare-patch",
+        "vagrant-1"
+    )));
+    walk(&mut w, 1200.);
+    wait(&mut w, 40);
+    assert_eq!(hunger(&w), 0.65);
+    assert!(evidence(&w, Stage::Meal));
+    walk(&mut w, 440.);
+    execute_as(&mut w, "friend", "trace-poster-source", P);
+    wait(&mut w, 8);
+    assert!(evidence(&w, Stage::Source));
+    // Help elsewhere can be genuine without this traveler witnessing it.
+    execute_as(&mut w, H, "offer-spare-patch", "vagrant-1");
+    wait(&mut w, 10);
+    let absent = &w
+        .wayside
+        .as_ref()
+        .unwrap()
+        .example
+        .as_ref()
+        .unwrap()
+        .observer_ids;
+    assert!(!absent.iter().any(|id| id == P));
+    assert_ne!(
+        w.items["rain-shelter"].abstract_type.as_deref(),
+        Some("it:concept/repaired-shelter")
+    );
+    walk(&mut w, 1815.);
+    execute_as(&mut w, H, "invite-at-shelter", P);
+    // The helper is already on site. A demonstration presented AFTER the
+    // invitation cannot hijack the traveler's pending walk to the seat.
+    execute_as(&mut w, H, "offer-spare-patch", "vagrant-1");
+    wait(&mut w, 12);
+    let seen = w.wayside.as_ref().unwrap().example.as_ref().unwrap();
+    assert!(seen.observer_ids.iter().any(|id| id == P));
+    assert_eq!(w.characters[P].position.x, 1965.);
+    assert!(w.wayside.as_ref().unwrap().repair.is_none());
+    // A personal visual can fade. The helper can demonstrate again; neither
+    // that motor nor the earlier (already answered) question repairs the roof.
+    let old_example = seen.tick;
+    wait(&mut w, 42);
+    execute_as(&mut w, H, "invite-at-shelter", P);
+    wait(&mut w, 5);
+    assert_eq!(w.characters[P].position.x, 1965.);
+    execute_as(&mut w, H, "offer-spare-patch", "vagrant-1");
+    wait(&mut w, 5);
+    let fresh = w.wayside.as_ref().unwrap().example.as_ref().unwrap();
+    assert!(fresh.tick > old_example && fresh.observer_ids.iter().any(|id| id == P));
+    assert!(w.wayside.as_ref().unwrap().repair.is_none());
+    execute_as(&mut w, H, "invite-at-shelter", P);
+    wait(&mut w, 12);
+    assert!(evidence(&w, Stage::Repair));
+    assert_eq!(w.characters[P].position.x, 2225.);
+    assert_eq!(
+        w.items["rain-shelter"].abstract_type.as_deref(),
+        Some("it:concept/repaired-shelter")
+    );
+    assert_eq!(w.items["camp-stew"].quantity, 0.);
+}
+
+#[test]
 fn persuasion_only_targets_luddites_without_overconstraining_bci() {
     let world = load("destroy-hive-mind");
     let persuade = world

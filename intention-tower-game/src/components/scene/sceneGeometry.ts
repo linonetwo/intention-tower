@@ -1,5 +1,16 @@
 import type { SceneConnector, ScenePlatform, Position, WorldState, SceneDefinition, SceneRoom } from '../../types/backend';
 
+/** Closest authored support beneath a visible item; never infer a decorative floor. */
+export function groundedItem(world: WorldState, id: string, visible: (id: string) => boolean) {
+  const item = world.items[id];
+  if (!item || !visible(id)) return undefined;
+  let floor: ScenePlatform | undefined;
+  for (const platform of world.scene?.platforms ?? []) {
+    if (item.position.x >= platform.x_min && item.position.x <= platform.x_max && platform.y >= item.position.y && (!floor || platform.y < floor.y)) floor = platform;
+  }
+  return floor ? { item, floor } : undefined;
+}
+
 /** Only authored, physically adjacent portal links belong to the same scrolling strip. */
 export function connectedSceneRooms(scene: SceneDefinition | undefined, activeRoom: SceneRoom | undefined): SceneRoom[] {
   if (!activeRoom) return [];

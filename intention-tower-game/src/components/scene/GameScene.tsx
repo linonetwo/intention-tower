@@ -6,10 +6,11 @@ import { useModAssets, resolveCharacterSprite, canCharacterSit } from '../../sto
 import { translateLabel } from '../../i18n';
 import { useResponsiveLayout } from '../../hooks/useResponsiveLayout';
 import { WorldCharacterSprite } from './WorldCharacterSprite';
-import { evaluateCharacterPose, HUMANOID_RIG } from './characterRig';
+import { seatedSupportScale } from './characterRig';
 import courtBench from '../../../public/mods/gpt-image-2-pack/sideview/props/court-rest-bench.json';
 import { GuildProps } from './GuildProps';
 import { InkShopProps } from './InkShopProps';
+import { WaysideProps } from './WaysideProps';
 import { BoardBody, boardBodySnapshot } from './BoardBody';
 import { RoomMemoryNotes } from './RoomMemoryNotes';
 import { LayeredWorldActionRail, LayeredWorldHotspots, LayeredWorldStatus } from './LayeredWorldUI';
@@ -112,6 +113,7 @@ export const GameScene: React.FC<{ width: number; height: number }> = ({ width, 
   const courtInterview = world?.level_id === 'face-saving' && actorId === 'king' && targetId === 'minister';
   let following: string | null = null;
   if (courtInterview) following = targetId;
+  else if (world?.wayside && (actorId === world.wayside.config.friend_id || actorId === world.wayside.config.host_id)) following = targetId;
   else if (world?.level_id === 'ideology' && actorId === 'ideologue' && (targetId === 'believer' || targetId === 'skeptic')) following = targetId;
   else if (world?.level_id === 'consumerism-magic' && actorId === 'magic-merchant') {
     const latest = Object.entries(sceneMotions)
@@ -136,7 +138,7 @@ export const GameScene: React.FC<{ width: number; height: number }> = ({ width, 
   const shadeMarker = world?.level_id === 'face-saving' && (!room || entityInRoom(room.id, world.item_rooms, 'shaded-walk', fallbackRoom)) ? world.items['shaded-walk'] : undefined;
   const shadeFloor = shadeMarker ? platforms.filter(p => shadeMarker.position.x >= p.x_min && shadeMarker.position.x <= p.x_max && p.y >= shadeMarker.position.y).sort((a,b) => a.y-b.y)[0] : undefined;
   // Support the opaque underside of the padded 22-unit thigh, not its texture edge.
-  const benchScale = (HUMANOID_RIG.foot.y - evaluateCharacterPose('sitting',0,true).hip.y - 8) * 150 / HUMANOID_RIG.standingHeight * scale / (courtBench.groundY - courtBench.seatY);
+  const benchScale = seatedSupportScale(scale, courtBench.groundY - courtBench.seatY);
   const items = Object.values(world?.items ?? {}).filter(item => item.id !== alarm?.id && !item.owner_id && inStrip(world?.item_rooms, item.id) && !presentationFor(world?.item_rooms?.[item.id] ?? fallbackRoom)?.hidden);
   const itemGroups: typeof items[] = [];
   for (const item of [...items].sort((a, b) => a.position.x - b.position.x)) {
@@ -213,6 +215,19 @@ export const GameScene: React.FC<{ width: number; height: number }> = ({ width, 
     return () => window.removeEventListener('scene-cancel-walk', cancel);
   }, []);
   useEffect(() => {
+    const journey = (e: Event) => {
+      const state = gameStore.getState(), w = state.worldState, c = w?.wayside?.config;
+      if (!w || !c || state.selectedActorId !== c.traveler_id || w.progress.status !== 'InProgress') return;
+      const key = (e as CustomEvent<string>).detail;
+      const trail = w.scene?.rooms?.find(r => r.id === c.wild_room);
+      const x = key === 'wilderness' && trail ? (trail.x_min + trail.x_max)/2 : key === 'camp' ? w.items[c.meal_id]?.position.x :
+        key === 'city' ? w.items['automated-city']?.position.x : undefined;
+      if (x != null) void walkTo(x);
+    };
+    window.addEventListener('wayside-walk', journey);
+    return () => window.removeEventListener('wayside-walk', journey);
+  }, []);
+  useEffect(() => {
     const host = window as Window & { __itSceneDebug?: () => unknown; __itBgDebug?: () => unknown };
     host.__itSceneDebug = () => ({ cameraX, scale: worldScale, artScale: scale, ground, actorId, targetId, viewActorId, boardView: boardBody ? observingLower ? 'lower' : 'base' : null, platforms: world?.scene?.platforms, characters: characters.map(c => ({ id: c.id, position: c.position, sprite: resolveCharacterSprite(manifest, c.id)?.src ?? null })) });
     host.__itBgDebug = () => ({ levelId, bgPath: background, viewport: { width, height: stageHeight }, floorY: ground, metadata });
@@ -239,6 +254,7 @@ export const GameScene: React.FC<{ width: number; height: number }> = ({ width, 
       <div data-testid="scene-world" data-camera-x={cameraX} data-context-id={layerState?.context_id} style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
         {world && <GuildProps world={world} visible={id=>inStrip(world.item_rooms,id)} worldScale={worldScale} artScale={scale} cameraX={cameraX} projectY={projectY}/>}
         {world && <InkShopProps world={world} visible={id=>inStrip(world.item_rooms,id)} worldScale={worldScale} artScale={scale} cameraX={cameraX} projectY={projectY}/>}
+        {world && <WaysideProps world={world} visible={id=>inStrip(world.item_rooms,id)} worldScale={worldScale} artScale={scale} cameraX={cameraX} projectY={projectY}/>}
         {shadeMarker && shadeFloor && <img data-testid="scene-court-rest-bench" data-world-x={shadeMarker.position.x} data-world-y={shadeFloor.y}
           data-seat-y={projectY(shadeFloor.y) - (courtBench.groundY-courtBench.seatY)*benchScale} data-ground-y={projectY(shadeFloor.y)}
           src={courtBench.image} alt="" draggable={false} style={{position:'absolute',left:shadeMarker.position.x*worldScale+cameraX-courtBench.width*benchScale/2,

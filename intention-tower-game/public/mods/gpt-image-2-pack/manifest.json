@@ -93,16 +93,16 @@
     "pavlov": "/mods/gpt-image-2-pack/portraits/it-entity-pavlov.png",
     "it:entity/dog": "/mods/gpt-image-2-pack/portraits/it-entity-dog.png",
     "dog": "/mods/gpt-image-2-pack/portraits/it-entity-dog.png",
-    "it:entity/protagonist": "/mods/gpt-image-2-pack/portraits/it-entity-protagonist.png",
-    "protagonist": "/mods/gpt-image-2-pack/portraits/it-entity-protagonist.png",
-    "it:entity/friend": "/mods/gpt-image-2-pack/portraits/it-entity-friend.png",
-    "friend": "/mods/gpt-image-2-pack/portraits/it-entity-friend.png",
-    "it:entity/vagrant-leader": "/mods/gpt-image-2-pack/portraits/it-entity-vagrant-leader.png",
-    "vagrant-leader": "/mods/gpt-image-2-pack/portraits/it-entity-vagrant-leader.png",
-    "it:entity/vagrant-1": "/mods/gpt-image-2-pack/portraits/it-entity-vagrant-1.png",
-    "vagrant-1": "/mods/gpt-image-2-pack/portraits/it-entity-vagrant-1.png",
-    "it:entity/vagrant-2": "/mods/gpt-image-2-pack/portraits/it-entity-vagrant-2.png",
-    "vagrant-2": "/mods/gpt-image-2-pack/portraits/it-entity-vagrant-2.png",
+    "it:entity/protagonist": "/mods/gpt-image-2-pack/paper-doll/student-boy.png",
+    "protagonist": "/mods/gpt-image-2-pack/paper-doll/student-boy.png",
+    "it:entity/friend": "/mods/gpt-image-2-pack/paper-doll/student-girl.png",
+    "friend": "/mods/gpt-image-2-pack/paper-doll/student-girl.png",
+    "it:entity/vagrant-leader": "/mods/gpt-image-2-pack/paper-doll/student-girl.png",
+    "vagrant-leader": "/mods/gpt-image-2-pack/paper-doll/student-girl.png",
+    "it:entity/vagrant-1": "/mods/gpt-image-2-pack/paper-doll/scientist.png",
+    "vagrant-1": "/mods/gpt-image-2-pack/paper-doll/scientist.png",
+    "it:entity/vagrant-2": "/mods/gpt-image-2-pack/paper-doll/teacher.png",
+    "vagrant-2": "/mods/gpt-image-2-pack/paper-doll/teacher.png",
     "it:entity/trainer": "/mods/gpt-image-2-pack/portraits/it-entity-trainer.png",
     "trainer": "/mods/gpt-image-2-pack/portraits/it-entity-trainer.png",
     "it:entity/cat-billi": "/mods/gpt-image-2-pack/portraits/it-entity-cat-billi.png",
@@ -169,7 +169,10 @@
     "cyber_inner_archive": "/mods/gpt-image-2-pack/sideview/cyber-layers/inner-archive.png",
     "cyber_reality_garden": "/mods/gpt-image-2-pack/sideview/room-memory/conservatory.png",
     "cyber_outer_arrival": "/mods/gpt-image-2-pack/sideview/rooms/cyber-dream.png",
-    "crowd_riverside": "/mods/gpt-image-2-pack/sideview/rooms/postmodern-vagrant.png"
+    "crowd_riverside": "/mods/gpt-image-2-pack/sideview/rooms/postmodern-vagrant.png",
+    "postmodern-city": "/mods/gpt-image-2-pack/sideview/rooms/postmodern-city.png",
+    "postmodern-wilderness": "/mods/gpt-image-2-pack/sideview/rooms/postmodern-wilderness.png",
+    "postmodern-camp": "/mods/gpt-image-2-pack/sideview/rooms/postmodern-camp.png"
   },
   "items": [
     {
@@ -1173,6 +1176,21 @@
       "width": 1536,
       "height": 1024,
       "floorY": 704
+    },
+    "postmodern-city": {
+      "width": 1536,
+      "height": 1024,
+      "floorY": 793
+    },
+    "postmodern-wilderness": {
+      "width": 1536,
+      "height": 1024,
+      "floorY": 830
+    },
+    "postmodern-camp": {
+      "width": 1536,
+      "height": 1024,
+      "floorY": 805
     }
   },
   "spritesByCharacter": {
@@ -1429,32 +1447,16 @@
       "chairSrc": "/mods/gpt-image-2-pack/sideview/wood-chair.png"
     },
     "it:entity/protagonist": {
-      "src": "/mods/gpt-image-2-pack/sideview/student-male-idle.png",
+      "src": "/mods/gpt-image-2-pack/sprites/student-male.png",
       "height": 150,
       "facing": "right",
-      "groundAnchor": 0.9668508287292817,
-      "walkFrames": [
-        "/mods/gpt-image-2-pack/sideview/student-male-walk-1.png",
-        "/mods/gpt-image-2-pack/sideview/student-male-walk-2.png",
-        "/mods/gpt-image-2-pack/sideview/student-male-walk-3.png",
-        "/mods/gpt-image-2-pack/sideview/student-male-walk-4.png"
-      ],
-      "sittingSrc": "/mods/gpt-image-2-pack/sideview/student-male-sit.png",
-      "chairSrc": "/mods/gpt-image-2-pack/sideview/wood-chair.png"
+      "groundAnchor": 0.97
     },
     "protagonist": {
-      "src": "/mods/gpt-image-2-pack/sideview/student-male-idle.png",
+      "src": "/mods/gpt-image-2-pack/sprites/student-male.png",
       "height": 150,
       "facing": "right",
-      "groundAnchor": 0.9668508287292817,
-      "walkFrames": [
-        "/mods/gpt-image-2-pack/sideview/student-male-walk-1.png",
-        "/mods/gpt-image-2-pack/sideview/student-male-walk-2.png",
-        "/mods/gpt-image-2-pack/sideview/student-male-walk-3.png",
-        "/mods/gpt-image-2-pack/sideview/student-male-walk-4.png"
-      ],
-      "sittingSrc": "/mods/gpt-image-2-pack/sideview/student-male-sit.png",
-      "chairSrc": "/mods/gpt-image-2-pack/sideview/wood-chair.png"
+      "groundAnchor": 0.97
     },
     "it:entity/clone-a": {
       "src": "/mods/gpt-image-2-pack/sideview/student-male-idle.png",
@@ -1513,32 +1515,16 @@
       "chairSrc": "/mods/gpt-image-2-pack/sideview/wood-chair.png"
     },
     "it:entity/friend": {
-      "src": "/mods/gpt-image-2-pack/sideview/student-male-idle.png",
+      "src": "/mods/gpt-image-2-pack/sprites/student-female.png",
       "height": 150,
       "facing": "right",
-      "groundAnchor": 0.9668508287292817,
-      "walkFrames": [
-        "/mods/gpt-image-2-pack/sideview/student-male-walk-1.png",
-        "/mods/gpt-image-2-pack/sideview/student-male-walk-2.png",
-        "/mods/gpt-image-2-pack/sideview/student-male-walk-3.png",
-        "/mods/gpt-image-2-pack/sideview/student-male-walk-4.png"
-      ],
-      "sittingSrc": "/mods/gpt-image-2-pack/sideview/student-male-sit.png",
-      "chairSrc": "/mods/gpt-image-2-pack/sideview/wood-chair.png"
+      "groundAnchor": 0.97
     },
     "friend": {
-      "src": "/mods/gpt-image-2-pack/sideview/student-male-idle.png",
+      "src": "/mods/gpt-image-2-pack/sprites/student-female.png",
       "height": 150,
       "facing": "right",
-      "groundAnchor": 0.9668508287292817,
-      "walkFrames": [
-        "/mods/gpt-image-2-pack/sideview/student-male-walk-1.png",
-        "/mods/gpt-image-2-pack/sideview/student-male-walk-2.png",
-        "/mods/gpt-image-2-pack/sideview/student-male-walk-3.png",
-        "/mods/gpt-image-2-pack/sideview/student-male-walk-4.png"
-      ],
-      "sittingSrc": "/mods/gpt-image-2-pack/sideview/student-male-sit.png",
-      "chairSrc": "/mods/gpt-image-2-pack/sideview/wood-chair.png"
+      "groundAnchor": 0.97
     },
     "it:entity/victim": {
       "src": "/mods/gpt-image-2-pack/sideview/student-male-idle.png",
@@ -2065,37 +2051,37 @@
       "groundAnchor": 0.97
     },
     "it:entity/vagrant-leader": {
-      "src": "/mods/gpt-image-2-pack/sprites/rebel.png",
+      "src": "/mods/gpt-image-2-pack/sprites/student-female.png",
       "height": 150,
       "facing": "right",
       "groundAnchor": 0.97
     },
     "vagrant-leader": {
-      "src": "/mods/gpt-image-2-pack/sprites/rebel.png",
+      "src": "/mods/gpt-image-2-pack/sprites/student-female.png",
       "height": 150,
       "facing": "right",
       "groundAnchor": 0.97
     },
     "it:entity/vagrant-1": {
-      "src": "/mods/gpt-image-2-pack/sprites/rebel.png",
+      "src": "/mods/gpt-image-2-pack/sprites/researcher.png",
       "height": 150,
       "facing": "right",
       "groundAnchor": 0.97
     },
     "vagrant-1": {
-      "src": "/mods/gpt-image-2-pack/sprites/rebel.png",
+      "src": "/mods/gpt-image-2-pack/sprites/researcher.png",
       "height": 150,
       "facing": "right",
       "groundAnchor": 0.97
     },
     "it:entity/vagrant-2": {
-      "src": "/mods/gpt-image-2-pack/sprites/rebel.png",
+      "src": "/mods/gpt-image-2-pack/sprites/teacher.png",
       "height": 150,
       "facing": "right",
       "groundAnchor": 0.97
     },
     "vagrant-2": {
-      "src": "/mods/gpt-image-2-pack/sprites/rebel.png",
+      "src": "/mods/gpt-image-2-pack/sprites/teacher.png",
       "height": 150,
       "facing": "right",
       "groundAnchor": 0.97
@@ -2475,13 +2461,13 @@
         "height": 150
       },
       "it:entity/friend": {
-        "headId": "student-boy",
-        "outfitId": "student",
+        "headId": "student-girl",
+        "outfitId": "teal",
         "height": 150
       },
       "friend": {
-        "headId": "student-boy",
-        "outfitId": "student",
+        "headId": "student-girl",
+        "outfitId": "teal",
         "height": 150
       },
       "it:entity/victim": {
@@ -2815,33 +2801,33 @@
         "height": 150
       },
       "it:entity/vagrant-leader": {
-        "headId": "student-boy",
+        "headId": "student-girl",
         "outfitId": "teacher",
         "height": 150
       },
       "vagrant-leader": {
-        "headId": "student-boy",
+        "headId": "student-girl",
         "outfitId": "teacher",
         "height": 150
       },
       "it:entity/vagrant-1": {
-        "headId": "student-boy",
-        "outfitId": "teacher",
+        "headId": "scientist",
+        "outfitId": "teal",
         "height": 150
       },
       "vagrant-1": {
-        "headId": "student-boy",
-        "outfitId": "teacher",
+        "headId": "scientist",
+        "outfitId": "teal",
         "height": 150
       },
       "it:entity/vagrant-2": {
-        "headId": "student-boy",
-        "outfitId": "teacher",
+        "headId": "teacher",
+        "outfitId": "scientist",
         "height": 150
       },
       "vagrant-2": {
-        "headId": "student-boy",
-        "outfitId": "teacher",
+        "headId": "teacher",
+        "outfitId": "scientist",
         "height": 150
       },
       "it:entity/king": {

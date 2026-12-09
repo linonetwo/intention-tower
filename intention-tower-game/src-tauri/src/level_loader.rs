@@ -34,6 +34,7 @@ impl std::fmt::Display for LoadError {
 
 #[derive(Deserialize, Debug)]
 struct LevelJson {
+    wayside: Option<crate::models::wayside::Config>,
     #[serde(rename = "lampLab")]
     lamp_lab: Option<crate::models::lamp_lab::LabConfig>,
     #[serde(rename = "marketProducts", default)]
@@ -263,6 +264,8 @@ struct PriorInstinctJson {
 struct ActionJson {
     #[serde(rename = "lampTrial", default)]
     lamp_trial: bool,
+    #[serde(rename = "waysideAct")]
+    wayside_act: Option<crate::models::wayside::Act>,
     #[serde(rename = "atItem")]
     at_item: Option<ChoiceDestination>,
     #[serde(rename = "exitsLayer", default)]
@@ -665,6 +668,7 @@ fn validate_conditions(level: &LevelJson, world: &WorldState) -> Result<(), Load
     fn valid(condition: &LevelCondition, world: &WorldState) -> bool {
         match condition {
             LevelCondition::LampEvidence { .. } => world.lamp_lab.is_some(),
+            LevelCondition::WaysideEvidence { .. } => world.wayside.is_some(),
             LevelCondition::InformedChoice(rule) => rule.valid_for(world),
             LevelCondition::MarketDemand { item_id, min_buyers } => !item_id.trim().is_empty() && *min_buyers > 0,
             LevelCondition::FactoryProduction { item_id, min_units } => !item_id.trim().is_empty() && *min_units > 0,
@@ -718,6 +722,7 @@ fn extract_local_id(full_id: &str) -> String {
 }
 
 fn apply_level_metadata(world: &mut WorldState, level: &LevelJson) -> Result<(), LoadError> {
+    crate::models::wayside::initialize(world,level.wayside.as_ref()).map_err(LoadError::InvalidAction)?;
     crate::models::lamp_lab::initialize(world, level.lamp_lab.as_ref()).map_err(LoadError::InvalidAction)?;
     for command in &world.command_defs {
         if command.effect_templates.iter().any(|e| matches!(e, CommandEffect::SetLampPlate { .. }))
@@ -1101,6 +1106,7 @@ fn parse_mind_graph(char_id: &str, mg: &MindGraphJson) -> Result<MindGraph, Load
 
         let action = node_json.action.as_ref().map(|a| ActionData {
             lamp_trial: a.lamp_trial,
+            wayside_act: a.wayside_act,
             at_item: a.at_item.clone(),
             exits_layer: a.exits_layer,
             enters_layer: a.enters_layer,
@@ -1219,7 +1225,7 @@ fn parse_mind_graph(char_id: &str, mg: &MindGraphJson) -> Result<MindGraph, Load
     for node in graph.nodes.values() {
         if node.action.as_ref().is_some_and(|a| a.at_item.is_some()
             && (node.node_type != NodeType::Action || (!a.graph_driven && !matches!(a.physical_effect,
-                Some(ActionPhysicalEffect::PurchaseProduct {..} | ActionPhysicalEffect::UseProduct {..}))) || a.enters_layer || a.exits_layer)) {
+                Some(ActionPhysicalEffect::PurchaseProduct {..} | ActionPhysicalEffect::UseProduct {..} | ActionPhysicalEffect::OfferedItem {..}))) || a.enters_layer || a.exits_layer)) {
             return Err(LoadError::InvalidAction(format!("character '{char_id}', node '{}': atItem needs a non-transition graph-driven choice", node.instance_id)));
         }
         if !node.costs.is_empty() && !(node.node_type == NodeType::Action

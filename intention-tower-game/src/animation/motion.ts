@@ -2,7 +2,7 @@ import type { CharacterPosture, WorldEvent, WorldState } from '../types/backend'
 import { campAnswer } from './campChoice';
 import { courtAnswer } from './courtChoice';
 
-export type MotionClip = 'idle' | 'walk' | 'sit-down' | 'stand-up' | 'stairs' | 'climb' | 'observe' | 'interact' | 'read' | 'write' | 'game' | 'speak' | 'offer' | 'eat' | 'drink' | 'vomit' | 'work' | 'celebrate' | 'recoil' | 'hand-to-heart' | 'camp-decline' | 'shade-rest';
+export type MotionClip = 'idle' | 'walk' | 'sit-down' | 'stand-up' | 'stairs' | 'climb' | 'observe' | 'interact' | 'read' | 'write' | 'patch' | 'game' | 'speak' | 'offer' | 'eat' | 'drink' | 'vomit' | 'work' | 'celebrate' | 'recoil' | 'hand-to-heart' | 'camp-decline' | 'shade-rest';
 export interface MotionPoint { x: number; y: number }
 export interface SceneMotion {
   sequence: number;
@@ -11,7 +11,7 @@ export interface SceneMotion {
   durationMs: number;
   from: MotionPoint;
   via?: MotionPoint;
-  destinationTravel?: { arrival?: 'hand-to-heart' | 'shade-rest' | 'speak' | 'read' | 'interact' | 'write' };
+  destinationTravel?: { arrival?: 'hand-to-heart' | 'shade-rest' | 'speak' | 'read' | 'interact' | 'write' | 'patch' | 'eat' | 'recoil' };
   arrivalFacing?: 'left' | 'right';
   to: MotionPoint;
   fromPosture: CharacterPosture;
@@ -42,6 +42,8 @@ commands('speak', 'ask-camp-choice discuss-uncertain-future');
 commands('read', 'read-delay-notice');
 commands('speak', 'ask-court-recess release-from-duty');
 commands('offer', 'offer-place-of-honour');
+commands('speak', 'trace-poster-source invite-at-shelter');
+commands('offer', 'offer-camp-stew offer-spare-patch');
 commands('speak', 'ask-guild-question try-lamp');
 commands('interact', 'fit-worn-plate fit-restored-plate');
 commands('observe', 'reduce-resources restore-resources reinforce-protocol activate-mind-stamp seize-bonds approach-gosling go-to-wilderness');
@@ -63,7 +65,7 @@ actions('recoil', 'give-up break-free suicide-attempt vomit refuse-water');
 actions('eat', 'eat eat-dry-food');
 actions('drink', 'drink');
 
-const durations: Partial<Record<MotionClip, number>> = { 'sit-down': 350, 'stand-up': 350, observe: 700, interact: 650, read: 1150, write: 1150, game: 950, speak: 800, offer: 800, eat: 900, drink: 900, vomit: 1400, work: 1000, celebrate: 650, recoil: 500, 'hand-to-heart': 1350, 'camp-decline': 1200, 'shade-rest': 1250 };
+const durations: Partial<Record<MotionClip, number>> = { 'sit-down': 350, 'stand-up': 350, observe: 700, interact: 650, read: 1150, write: 1150, patch: 1150, game: 950, speak: 800, offer: 800, eat: 900, drink: 900, vomit: 1400, work: 1000, celebrate: 650, recoil: 500, 'hand-to-heart': 1350, 'camp-decline': 1200, 'shade-rest': 1250 };
 
 /** Pure presentation reduction: snapshots remain authoritative; only this response's events execute. */
 export function deriveSceneMotions(before: WorldState | null, after: WorldState, events: WorldEvent[], previous: Record<string, SceneMotion>, now: number, options: AcceptWorldOptions = {}): Record<string, SceneMotion> {
@@ -108,6 +110,16 @@ export function deriveSceneMotions(before: WorldState | null, after: WorldState,
       const node = after.characters[character_id]?.mind_graph.nodes[instance_id] ?? before.characters[character_id]?.mind_graph.nodes[instance_id];
       const episode = after.characters[character_id]?.mind_graph.action_episodes?.find(candidate => candidate.action_id === instance_id && candidate.executed_at === event.ActionExecuted.executed_at);
       const outcome = episode?.physical_outcome;
+      if (after.wayside && episode?.choice_arrival) {
+        const w = after.wayside, at = episode.executed_at;
+        if (outcome?.type === 'Choice' && w.source?.tick === at && episode.action_schema_id === 'it:concept/read-poster-source') emit(character_id,'read',null,4);
+        if (outcome?.type === 'Choice' && ((w.example?.tick === at && w.example.helper_id === character_id) || (w.repair?.tick === at && w.repair.actor_id === character_id))) emit(character_id,'patch',null,4);
+        if (outcome?.type === 'OfferedItem' && outcome.item_id === w.config.meal_id) {
+          if (outcome.decision === 'Decline') emit(character_id,'recoil',null,4);
+          else if (outcome.quantity_after < outcome.quantity_before) emit(character_id,'eat',null,4);
+        }
+        continue;
+      }
       if (after.level_id === 'consumerism-magic' && (node?.schema_id === 'it:concept/buy-magic-product' || node?.schema_id === 'it:concept/use-ink')) {
         if (outcome?.type === 'UsedProduct' && outcome.item_id === 'magic-product' && episode?.choice_arrival?.item_id === 'meme-workbench') {
           emit(character_id, 'write', null, 4);
@@ -188,6 +200,7 @@ export function deriveSceneMotions(before: WorldState | null, after: WorldState,
         const paperFacing = answer === 'write' ? result[id]?.facing : undefined;
         emit(id, 'walk', null, 5);
         if (court) result[id].destinationTravel = { arrival: answer === 'hand-to-heart' || answer === 'shade-rest' ? answer : undefined };
+        else if (after.wayside) result[id].destinationTravel = { arrival: answer === 'patch' || answer === 'read' || answer === 'eat' || answer === 'recoil' ? answer : undefined };
         else if (after.level_id === 'consumerism-magic' && id.startsWith('citizen-')) {
           result[id].destinationTravel = { arrival: answer === 'write' || answer === 'interact' ? answer : undefined };
           result[id].arrivalFacing = paperFacing;

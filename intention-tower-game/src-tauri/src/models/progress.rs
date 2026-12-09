@@ -25,6 +25,7 @@ pub enum LevelStatus {
     rename_all_fields = "camelCase"
 )]
 pub enum LevelCondition {
+    WaysideEvidence { stage: super::wayside::Stage },
     RefillEvidence { item_id: String, stage: super::economy::RefillStage },
     LampEvidence { stage: super::lamp_lab::Stage },
     InformedChoice(super::informed_choice::InformedChoice),
@@ -219,6 +220,7 @@ impl LevelCondition {
         match self {
             Self::RefillEvidence { item_id, stage } => crate::systems::refill::evidence(world, item_id, *stage),
             Self::LampEvidence { stage } => world.lamp_lab.as_ref().is_some_and(|lab| lab.evidence(world, *stage)),
+            Self::WaysideEvidence { stage } => world.wayside.as_ref().is_some_and(|w| w.evidence(world, *stage)),
             Self::InformedChoice(rule) => rule.evaluate(world),
             Self::MarketDemand { item_id, min_buyers } => *min_buyers > 0
                 && crate::systems::economy::demanders(world, item_id) >= *min_buyers as usize,

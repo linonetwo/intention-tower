@@ -91,6 +91,17 @@ export function sampleCharacterPose(clip: MotionClip, progress: number, phase: n
       pose.leftArm.upper -= 110 * pulse; pose.leftArm.lower -= 95 * pulse;
       break;
     }
+    case 'patch': {
+      const hold = ease(progress / .2) * ease((1 - progress) / .2);
+      // The front hem hangs at chest height. Brace it with the far hand;
+      // the near wrist makes small stitches beside it, not overhead.
+      pose.head = 8 * hold;
+      pose.rightArm.upper += (15 - pose.rightArm.upper) * hold;
+      pose.rightArm.lower += (-135 - pose.rightArm.lower) * hold;
+      pose.leftArm.upper += (-34 - pose.leftArm.upper) * hold;
+      pose.leftArm.lower += (-76 - pose.leftArm.lower + 5*Math.sin(progress*Math.PI*6)) * hold;
+      break;
+    }
     case 'write': {
       const hold = ease(progress / .2) * ease((1 - progress) / .2);
       const stroke = Math.sin(progress * Math.PI * 8);
@@ -150,6 +161,10 @@ export function sampleCharacterPose(clip: MotionClip, progress: number, phase: n
 }
 export function evaluateCharacterPose(posture: RigPosture, seconds = 0, reducedMotion = false): CharacterPose {
   return sampleCharacterPose(posture === 'walking' ? 'walk' : 'idle', 0, seconds * Math.PI * 3, posture === 'sitting' ? 1 : 0, reducedMotion);
+}
+/** Match a static seat to the painted thigh underside of the standard 150px doll. */
+export function seatedSupportScale(artScale: number, propSeatHeight: number) {
+  return (HUMANOID_RIG.foot.y - evaluateCharacterPose('sitting', 0, true).hip.y - 8) * 150 / HUMANOID_RIG.standingHeight * artScale / propSeatHeight;
 }
 export function limbEndpoint(origin: { x: number; y: number }, pose: LimbPose, upperLength: number, lowerLength: number) {
   const upper = pose.upper * Math.PI / 180, lower = (pose.upper + pose.lower) * Math.PI / 180;

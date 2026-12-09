@@ -146,12 +146,20 @@ impl System for ActionExecutionSystem {
                 .and_then(|e| crate::models::social::identity_learning(graph, e));
             let cost = if graph_driven { action.costs.first().cloned() } else { None };
             let lamp_trial = action.action.as_ref().unwrap().lamp_trial;
+            let wayside_act = action.action.as_ref().unwrap().wayside_act;
+            if wayside_act.is_some() && !state.wayside.as_ref().zip(stimulus.as_ref()).is_some_and(|(w,q)|
+                w.allowed(state,&char_id,action,q,&request.choice_inputs)) {continue;}
+            if matches!(&effect,Some(ActionPhysicalEffect::OfferedItem{..})) && destination.is_some()
+                && !stimulus.as_ref().and_then(|q| q.emitter_id.as_ref()).is_some_and(|id| state.same_room(&char_id,id)) {continue;}
             let arrival = if let Some(destination) = &destination {
                 if stimulus.is_none() || cost.as_ref().is_some_and(|c|
                     graph.resource_value(&c.resource_schema_id) < c.amount) { continue; }
                 let Some(receipt) = crate::movement::approach_choice_item(state, &char_id, destination) else { continue; };
                 Some(receipt)
             } else { None };
+            if let Some(act)=wayside_act {
+                if !crate::models::wayside::finish(state,&char_id,act,stimulus.as_ref().unwrap()) {continue;}
+            }
             if enters_layer && crate::layered_world::enter_from_choice(state, &char_id, &request.action_id).is_err() {
                 continue;
             }
@@ -292,6 +300,14 @@ impl System for ActionExecutionSystem {
                     });
                 }
                 state.items.get_mut(item_id).unwrap().quantity = quantity_after;
+                // Unowned provisions may appear in the stock projection; a
+                // free meal changes that projection too, never a wallet.
+                if let Some(stock) = state.economy.assets.get_mut(item_id).filter(|a| a.owner_id.is_none()) {
+                    stock.supply = quantity_after;
+                }
+                if arrival.is_some() {
+                    executed_choices.insert(char_id.clone(),(vec![],None,arrival,None));
+                }
                 motor_results.insert(
                     char_id,
                     (

@@ -8,6 +8,7 @@ import { campChoiceRoute } from './camp-choice-route.mjs';
 import { courtRecessRoute } from './court-recess-route.mjs';
 import { guildLampRoute } from './guild-lamp-route.mjs';
 import { inkRefillRoute } from './ink-refill-route.mjs';
+import { waysideRoute } from './wayside-route.mjs';
 import assert from 'node:assert/strict';
 import { readdir, mkdir, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
@@ -104,6 +105,15 @@ async function findTarget(world, commandId, actorId, distinctTargets) {
 async function playLevel(levelId) {
   await call('load_level', { level_id: levelId });
   await call('set_time_speed', { speed: 0 });
+  if (levelId === 'postmodern-vagrant') {
+    const journey=await waysideRoute({snapshot:()=>call('snapshot'),step:()=>call('step_tick'),
+      execute:(command_id,actor_id,target_id)=>call('execute_command',{command_id,actor_id,...(target_id?{target_id}:{})}),
+      travel:async(_room,dest)=>{const path=[];let x=(await call('snapshot')).characters.protagonist.position.x;
+        while(x<dest){await call('move_character',{character_id:'protagonist',delta_x:Math.min(dest-x,18),delta_y:0});
+          const p=(await call('snapshot')).characters.protagonist.position;assert.ok(p.x>x,'Unblocked grounded movement');path.push(p);x=p.x;}
+        return path;}});
+    results.push({levelId,...journey});return;
+  }
   if (levelId === 'consumerism-magic') {
     const journey=await inkRefillRoute({snapshot:()=>call('snapshot'),step:()=>call('step_tick'),
       execute:(command_id,target_id)=>call('execute_command',{command_id,actor_id:'magic-merchant',...(target_id?{target_id}:{})})});

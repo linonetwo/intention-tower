@@ -130,6 +130,8 @@ pub fn command_available(
     }
     if command.effect_templates.iter().any(|e| matches!(e, CommandEffect::SetLampPlate { plate }
         if !crate::models::lamp_lab::can_fit(world, actor_id, *plate))) { return false; }
+    if world.wayside.as_ref().is_some_and(|w| command.effect_templates.iter().any(|e|
+        !w.command_local(world,actor_id,target_id,e))) { return false; }
     if command.effect_templates.iter().any(|effect| {
         matches!(
             effect,

@@ -1,0 +1,41 @@
+{
+  "generator": "proxy-imagegen",
+  "model": "gpt-image-2",
+  "source": {
+    "file": "docs/art/source/gpt-image-2-pack/wayside-props.png",
+    "width": 1312,
+    "height": 1199,
+    "sha256": "eaa26fd9509b6567509a9606003fd404cc8a1dd43343a5371268039d87959dfc"
+  },
+  "processing": "Grid crops; largest connected alpha silhouette; premultiplied bilinear resize with 3px padding.",
+  "props": {
+    "wayside-shelter-torn": {
+      "image": "/mods/gpt-image-2-pack/sideview/props/wayside-shelter-torn.png",
+      "width": 780,
+      "height": 630,
+      "groundY": 538,
+      "sha256": "a366622443a9d9f54f1658ffd68e728efc60bb8a8755c5a248b14d4969567fd7"
+    },
+    "wayside-shelter-repaired": {
+      "image": "/mods/gpt-image-2-pack/sideview/props/wayside-shelter-repaired.png",
+      "width": 780,
+      "height": 630,
+      "groundY": 538,
+      "sha256": "04aec7d74f3555af266e6f8aa4ac6ec7bcbcab08eeed5a03fbe5b0f39c12aaeb"
+    },
+    "wayside-stew-full": {
+      "image": "/mods/gpt-image-2-pack/sideview/props/wayside-stew-full.png",
+      "width": 126,
+      "height": 180,
+      "groundY": 163,
+      "sha256": "3e976d8ba1e3f9ca8d3a81d0f4c4111a79319c28f0fcbfca2e739259f0359e87"
+    },
+    "wayside-stew-empty": {
+      "image": "/mods/gpt-image-2-pack/sideview/props/wayside-stew-empty.png",
+      "width": 126,
+      "height": 180,
+      "groundY": 163,
+      "sha256": "1ea55aaf9448cbe7c9a1658a1ffe7502bf70fb30e90c32a005d0c2295d9dd051"
+    }
+  }
+}

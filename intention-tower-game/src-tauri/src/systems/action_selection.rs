@@ -24,6 +24,17 @@ impl System for ActionSelectionSystem {
             super::refill::ready_to_use(state,who,item).is_some()).cloned().collect();
         let exclusion_cues: std::collections::BTreeMap<_, _> = state.characters.iter().flat_map(|(id, c)| c.mind_graph.nodes.values().filter(|n| n.action.as_ref().is_some_and(|a| matches!(a.physical_effect, Some(crate::models::mind_node::ActionPhysicalEffect::SocialExclusion { .. })))).map(|n| ((id.clone(), n.instance_id.clone()), crate::models::social::exclusion_stimulus(state, id, &n.instance_id))).collect::<Vec<_>>()).collect();
         let items = &state.items;
+        let mut blocked_wayside = std::collections::HashSet::new();
+        if let Some(w) = &state.wayside {
+            for (id,c) in &state.characters {
+                let g=&c.mind_graph;
+                for n in g.nodes.values().filter(|n| n.action.as_ref().is_some_and(|a| a.wayside_act.is_some())) {
+                    if !g.action_stimulus(&n.instance_id,state.tick).is_some_and(|q| w.allowed(state,id,n,&q,&g.choice_inputs(&n.instance_id,state.tick))) {
+                        blocked_wayside.insert((id.clone(),n.instance_id.clone()));
+                    }
+                }
+            }
+        }
         let depths: std::collections::BTreeMap<_, _> = state.characters.keys()
             .map(|id| (id.clone(), crate::layered_world::depth(state, id))).collect();
         for character in state.characters.values_mut() {
@@ -43,6 +54,9 @@ impl System for ActionSelectionSystem {
                 })
                 .filter_map(|node| {
                     let action = node.action.as_ref()?;
+                    if action.wayside_act.is_some() && blocked_wayside.contains(&(character_id.clone(),node.instance_id.clone())) {
+                        return Some((node.instance_id.clone(),0.));
+                    }
                     if let Some(ActionPhysicalEffect::PurchaseProduct { item_id }) = &action.physical_effect {
                         return Some((node.instance_id.clone(), purchase_drives.get(&(character_id.clone(), item_id.clone())).copied().unwrap_or_default()));
                     }

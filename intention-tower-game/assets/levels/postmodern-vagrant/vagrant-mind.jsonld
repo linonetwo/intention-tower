@@ -24,7 +24,7 @@
       "schemaId": "it:concept/hunger",
       "nodeType": "PriorInstinct",
       "value": 0.4,
-      "valueVelocity": 0.02,
+      "valueVelocity": 0.0,
       "strength": 0.6,
       "active": true,
       "it:priorInstinct": {

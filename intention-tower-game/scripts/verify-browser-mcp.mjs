@@ -12,6 +12,7 @@ import { campChoiceRoute } from './camp-choice-route.mjs';
 import { courtBrowser } from './court-browser.mjs';
 import { guildBrowser } from './guild-browser.mjs';
 import { inkBrowser } from './ink-browser.mjs';
+import { waysideBrowser } from './wayside-browser.mjs';
 import { campIdentities } from './lib/camp-identities.mjs';
 
 const endpoint = process.env.BROWSER_MCP_URL ?? 'http://127.0.0.1:9233/mcp';
@@ -27,6 +28,7 @@ const campOnly = process.argv.includes('--camp-choice');
 const courtOnly = process.argv.includes('--court-recess');
 const guildOnly = process.argv.includes('--guild-lamp');
 const inkOnly = process.argv.includes('--ink-refills');
+const waysideOnly = process.argv.includes('--wayside-shelter');
 const waterOnly = process.argv.includes('--water-bread') || process.argv.includes('--hines-self-experiment');
 const language = process.env.UI_LANGUAGE ?? 'zh-CN';
 assert.ok(['zh-CN', 'en'].includes(language), 'Supported browser evidence language');
@@ -74,6 +76,9 @@ async function settle(screenshotName) {
 async function shot(name) {
   await closeNotebook();
   await settle(name);
+  await captureFrame(name);
+}
+async function captureFrame(name) {
   const data = await call('take_screenshot');
   assert.equal(data.source, 'chromium-compositor');
   await writeFile(resolve(output, `${name}.png`), Buffer.from(data.screenshot.split(',')[1], 'base64'));
@@ -143,7 +148,7 @@ async function clickWorldX(x, fractionY) {
 async function advance(count) {
   const events = [];
   for (let i = 0; i < count; i++) {
-    if (!pavlovOnly && !waterOnly && !billiOnly && !teenOnly && !triggerOnly && !illusionOnly && !waveOnly && !crowdOnly && !campOnly && !courtOnly && !guildOnly && !inkOnly) { events.push(...((await call('step_tick')).events ?? [])); continue; }
+    if (!pavlovOnly && !waterOnly && !billiOnly && !teenOnly && !triggerOnly && !illusionOnly && !waveOnly && !crowdOnly && !campOnly && !courtOnly && !guildOnly && !inkOnly && !waysideOnly) { events.push(...((await call('step_tick')).events ?? [])); continue; }
     const before = await call('snapshot');
     if (before.progress.status === 'Won') break;
     await call('click', { selector: '[data-testid="step-tick"]' });
@@ -207,6 +212,7 @@ try {
   await waitReady();
   if (guildOnly) report.guildLamp = await guildBrowser({call,evaluate,waitScene,closeNotebook,clickCommand,advance,shot,settle,language});
   if (inkOnly) report.inkRefills = await inkBrowser({call,evaluate,waitScene,closeNotebook,clickCommand,advance,shot,settle,language});
+  if (waysideOnly) report.wayside = await waysideBrowser({call,evaluate,waitScene,closeNotebook,clickCommand,advance,shot,captureFrame,settle,language});
   if (courtOnly) report.courtRecess = await courtBrowser({ call, evaluate, waitScene, closeNotebook, clickCommand, advance, shot, settle, language });
   if (campOnly) {
     const clicks = [], views = [], motion = [], cn = language === 'zh-CN';
@@ -831,7 +837,7 @@ try {
     const vomitMotion = report.hinesSelfExperiment.motion.findIndex(sample => sample.clip === 'vomit');
     assert.ok(drinkMotion >= 0 && vomitMotion > drinkMotion, 'Real Hines DOM presents drinking before vomiting');
   }
-  if (!waterOnly && !billiOnly && !teenOnly && !triggerOnly && !illusionOnly && !waveOnly && !crowdOnly && !campOnly && !courtOnly && !guildOnly && !inkOnly) {
+  if (!waterOnly && !billiOnly && !teenOnly && !triggerOnly && !illusionOnly && !waveOnly && !crowdOnly && !campOnly && !courtOnly && !guildOnly && !inkOnly && !waysideOnly) {
   try {
   // At least one run enters the level through the actual visible menu card.
   await call('click', { selector: '[data-testid="level-card-pavlov"]' });

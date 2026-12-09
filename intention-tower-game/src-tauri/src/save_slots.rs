@@ -267,9 +267,55 @@ fn guild_restart() -> String {
     "This guild save needs the current lamp experiment; please restart the level. The original save was not changed.".into()
 }
 
-/// Both the guild and court replace command-count goals with disjoint new
-/// actions. Keep every previously learned node and edge, even when it didn't
-/// advance this experiment. Old command counts are history, never new receipts.
+fn wayside_restart() -> String {
+    "This older city save cannot start the new journey without changing its history. Please restart this level; the original save was not changed.".into()
+}
+
+fn migrate_wayside(
+    mut saved: crate::models::world_state::WorldState,
+    mut fresh: crate::models::world_state::WorldState,
+) -> Result<crate::models::world_state::WorldState, String> {
+    let wayside = fresh.wayside.take().ok_or_else(wayside_restart)?;
+    if !saved.progress.objectives.iter().any(|o| o.objective_id == "create-shared-meaning")
+        || fresh.items.keys().any(|id| id != "automated-city" && saved.items.contains_key(id)) {
+        return Err(wayside_restart());
+    }
+    let c = &wayside.config;
+    let traveler = saved.characters.get_mut(&c.traveler_id).ok_or_else(wayside_restart)?;
+    let g = &mut traveler.mind_graph;
+    // Require the old record, not headroom in it. A repair may confirm
+    // participation or meaning at 1.0 without changing either value.
+    if g.find_by_schema(&c.hunger_schema_id).is_none()
+        || g.find_by_schema(&c.participation_schema_id).is_none()
+        || !g.edges.contains_key(&c.meaning_edge_id) {
+        return Err(wayside_restart());
+    }
+    // Preserve the obsolete node's personal history and incident edges, but
+    // never reintroduce this unused old placeholder as a selectable action.
+    if let Some(node) = g.nodes.get_mut("pro-suicide-attempt") {
+        node.action = None;
+        node.active = false;
+        node.hidden_by_default = true;
+    }
+    // The old camp was decoration. Place the host's household in their
+    // authored room and leave existing city positions alone.
+    let camp = fresh.entity_room(&c.host_id).ok_or_else(wayside_restart)?;
+    for (id, actor) in &fresh.characters {
+        if fresh.entity_room(id) == Some(camp) {
+            saved.characters.get_mut(id).ok_or_else(wayside_restart)?.position = actor.position.clone();
+        }
+    }
+    for id in ["automated-city", "wilderness", "vagrant-camp"] {
+        if saved.items.get(id).is_some_and(|i| i.owner_id.is_none() && i.quantity == 0.0) {
+            saved.items.remove(id);
+        }
+    }
+    saved.wayside = Some(wayside);
+    add_authored_choice_scene(saved, fresh, wayside_restart)
+}
+
+/// Retain the old graphs while installing distinct new motors and scenery.
+/// Old command counts are history, never new physical receipts.
 fn add_authored_choice_scene(
     mut saved: crate::models::world_state::WorldState,
     fresh: crate::models::world_state::WorldState,
@@ -394,6 +440,9 @@ pub fn prepare_restored_world_with_authoring(
     validate_level_id(&saved.level_id)?;
     if fresh.level_id != saved.level_id {
         return Err("saved level differs from authored lookup".into());
+    }
+    if saved.level_id == "postmodern-vagrant" && saved.wayside.is_none() {
+        return migrate_wayside(saved, fresh);
     }
     if saved.level_id == "consumerism-magic" && !saved.economy.markets.contains_key(INK_PRODUCT) {
         return migrate_ink_shop(saved, fresh);
@@ -818,6 +867,9 @@ pub fn prepare_restored_world_with_authoring(
 pub fn prepare_restored_world(
     mut world: crate::models::world_state::WorldState,
 ) -> Result<crate::models::world_state::WorldState, String> {
+    if world.level_id == "postmodern-vagrant" && world.wayside.is_none() {
+        return Err(wayside_restart());
+    }
     if world.level_id == "consumerism-magic" && world.economy.markets.get(INK_PRODUCT).is_none_or(|m| m.refill.is_none()) {
         return Err(ink_restart());
     }
@@ -879,6 +931,96 @@ pub fn validate_save_slot(slot: &str) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::validate_save_slot;
+
+    #[test]
+    fn vagrant_prior_win_keeps_its_story_and_needs_real_food_and_a_new_repair() {
+        // 3c041b3's actual 8-tick victory. Only event_log was cleared.
+        let mut old: crate::models::world_state::WorldState = serde_json::from_str(include_str!("../tests/fixtures/vagrant-3c041b3-won.json")).unwrap();
+        replay_old_wayside(old.clone());
+        let g = &mut old.characters.get_mut("protagonist").unwrap().mind_graph;
+        g.nodes.get_mut("pro-participation-sense").unwrap().value = 1.0;
+        g.edges.get_mut("participation-sense-to-meaning-of-life").unwrap().weight = 1.0;
+        replay_old_wayside(old);
+    }
+
+    fn replay_old_wayside(old: crate::models::world_state::WorldState) {
+        use crate::models::{commands::CommandDTO, progress::LevelStatus, world_state::WorldState};
+        const WHO: &str = "protagonist";
+        const HOST: &str = "vagrant-leader";
+        const EDGE: &str = "participation-sense-to-meaning-of-life";
+        assert_eq!(old.progress.status, LevelStatus::Won);
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../assets/levels/postmodern-vagrant");
+        let fresh = crate::level_loader::load_level_from_path(&path).unwrap();
+        let restore = |w| super::prepare_restored_world_with_authoring(w, Some(fresh.clone())).unwrap();
+        let resume = |w: &WorldState| restore(serde_json::from_slice(&serde_json::to_vec(w).unwrap()).unwrap());
+        let mut world = restore(old.clone());
+        assert_eq!(world.progress.status, LevelStatus::InProgress);
+        assert_eq!(world.entity_room(WHO), Some("city"));
+        assert_eq!(world.entity_room(HOST), Some("camp"));
+        assert_eq!(world.characters[WHO].position.x, old.characters[WHO].position.x);
+        assert_eq!(world.progress.command_counts, old.progress.command_counts);
+        assert_eq!(serde_json::to_value(&world.wayside).unwrap(), serde_json::to_value(&fresh.wayside).unwrap());
+        let graph = &world.characters[WHO].mind_graph;
+        assert!(graph.nodes["pro-suicide-attempt"].action.is_none());
+        assert_eq!(graph.nodes["pro-grand-narrative-1"].value, 0.0);
+        for (id, node) in &old.characters[WHO].mind_graph.nodes { assert_eq!(graph.nodes[id].value, node.value); }
+        for (id, edge) in &old.characters[WHO].mind_graph.edges { assert_eq!(graph.edges[id].weight, edge.weight); }
+        assert_eq!(world.items["camp-stew"].quantity, 1.0);
+        assert!(world.progress.objectives.iter().all(|o| !o.completed && !o.condition.evaluate(&world)));
+
+        let runner = crate::systems::runner::SimulationRunner::new();
+        let motor = |w: &mut WorldState, cmd: &str, actor: &str, who: &str, action: &str| {
+            let def = w.command_defs.iter().find(|c| c.command_id == cmd).unwrap();
+            assert!(crate::command_rules::command_available(def, actor, Some(who), w), "{cmd} unavailable");
+            let start = w.tick;
+            w.pending_commands.push(CommandDTO { command_id: cmd.into(), actor_id: actor.into(), target_id: Some(who.into()), effects: def.effect_templates.clone() });
+            for _ in 0..42 {
+                runner.tick(w, 0.5);
+                if w.characters[who].mind_graph.action_episodes.iter().any(|e| e.executed_at>start && e.action_id==action && e.choice_arrival.is_some()) { return; }
+            }
+            panic!("{who} never finished {action}");
+        };
+        motor(&mut world, "trace-poster-source", "friend", WHO, "pro-read-source");
+        assert_eq!(world.characters[WHO].mind_graph.nodes["pro-grand-narrative-1"].value, 0.0);
+        for _ in 0..42 {
+            let dx = 1730.0 - world.characters[WHO].position.x;
+            if dx.abs() < 0.001 { break; }
+            crate::movement::move_character(&mut world, WHO, dx.clamp(-40.0, 40.0), 0.0).unwrap();
+            runner.tick(&mut world, 0.5);
+        }
+        let exposure = world.wayside.as_ref().unwrap().exposure.as_ref().unwrap();
+        assert_eq!(exposure.before, old.characters[WHO].mind_graph.nodes["pro-hunger"].value);
+        assert!(exposure.after > exposure.before);
+        motor(&mut world, "offer-camp-stew", HOST, WHO, "pro-eat-stew");
+        world = resume(&world);
+        assert_eq!(world.items["camp-stew"].quantity, 0.0);
+        assert_eq!(world.characters[WHO].mind_graph.edges[EDGE].weight, old.characters[WHO].mind_graph.edges[EDGE].weight);
+        motor(&mut world, "invite-at-shelter", HOST, WHO, "pro-rest-at-camp");
+        assert_eq!(world.progress.status, LevelStatus::InProgress);
+        assert!(world.wayside.as_ref().unwrap().repair.is_none());
+        motor(&mut world, "offer-spare-patch", HOST, "vagrant-1", "tao-first-patch");
+        motor(&mut world, "invite-at-shelter", HOST, WHO, "pro-repair-shelter");
+        assert_eq!(world.progress.status, LevelStatus::Won);
+        let evidence = serde_json::to_value(&world.wayside).unwrap();
+        let repair = world.wayside.as_ref().unwrap().repair.as_ref().unwrap();
+        assert_eq!(repair.meaning_edge_before, old.characters[WHO].mind_graph.edges[EDGE].weight);
+        assert_eq!(repair.participation_before, old.characters[WHO].mind_graph.nodes["pro-participation-sense"].value);
+        for (before, after) in [(repair.participation_before, repair.participation_after), (repair.meaning_edge_before, repair.meaning_edge_after)] {
+            if before == 1.0 { assert_eq!(after, 1.0); } else { assert!(after > before); }
+        }
+        let participation = repair.participation_after;
+        let weight = repair.meaning_edge_after;
+        world = resume(&world);
+        for _ in 0..4 { runner.tick(&mut world, 0.5); }
+        assert_eq!(serde_json::to_value(&world.wayside).unwrap(), evidence);
+        assert_eq!(world.characters[WHO].mind_graph.edges[EDGE].weight, weight);
+        assert_eq!(world.characters[WHO].mind_graph.nodes["pro-participation-sense"].value, participation);
+        assert_eq!(world.items["camp-stew"].quantity, 0.0);
+        assert_eq!(world.characters[WHO].mind_graph.action_episodes.iter().filter(|e| e.action_id == "pro-eat-stew").count(), 1);
+        assert_eq!(world.characters[WHO].mind_graph.action_episodes.iter().filter(|e| e.action_id == "pro-repair-shelter").count(), 1);
+        world.wayside = None;
+        assert!(super::prepare_restored_world_with_authoring(world, Some(fresh)).unwrap_err().contains("restart"));
+    }
 
     #[test]
     fn ink_old_shoppers_keep_wallets_but_must_try_use_and_return_in_the_new_book() {

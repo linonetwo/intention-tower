@@ -1,95 +1,31 @@
 {
   "@context": { "@import": "../../schema/context.jsonld" },
-  "@id": "it:level/postmodern-vagrant",
-  "@type": "it:Level",
-  "label": "level.postmodern-vagrant.name",
-  "comment": "level.postmodern-vagrant.description",
-  "initialMode": "observe",
+  "@id": "it:level/postmodern-vagrant", "@type": "it:Level",
+  "label": "level.postmodern-vagrant.name", "comment": "level.postmodern-vagrant.description",
+  "initialMode": "observe", "defaultActorId": "friend", "defaultTargetId": "protagonist",
+  "wayside": {
+    "travelerId": "protagonist", "friendId": "friend", "hostId": "vagrant-leader", "helperId": "vagrant-1",
+    "wildRoom": "wilderness", "mealId": "camp-stew", "shelterId": "rain-shelter",
+    "oldStorySchemaId": "it:concept/city-poster-claim", "hungerSchemaId": "it:concept/hunger",
+    "participationSchemaId": "it:concept/participation-sense", "meaningEdgeId": "participation-sense-to-meaning-of-life"
+  },
   "characters": [
-    {
-      "@id": "it:entity/protagonist",
-      "@type": "schema:Person",
-      "label": "level.postmodern-vagrant.character.protagonist.label",
-      "position": { "x": 200, "y": 200 },
-      "fallbackChar": "@",
-      "mindGraphRef": "it:level/postmodern-vagrant/protagonist-mind"
-    },
-    {
-      "@id": "it:entity/friend",
-      "@type": "schema:Person",
-      "label": "level.postmodern-vagrant.character.friend.label",
-      "position": { "x": 300, "y": 200 },
-      "fallbackChar": "F",
-      "mindGraphRef": "it:level/postmodern-vagrant/friend-mind"
-    },
-    {
-      "@id": "it:entity/vagrant-leader",
-      "@type": "schema:Person",
-      "label": "level.postmodern-vagrant.character.vagrant-leader.label",
-      "position": { "x": 400, "y": 400 },
-      "fallbackChar": "V",
-      "mindGraphRef": "it:level/postmodern-vagrant/vagrant-mind"
-    },
-    {
-      "@id": "it:entity/vagrant-1",
-      "@type": "schema:Person",
-      "label": "level.postmodern-vagrant.character.vagrant-1.label",
-      "position": { "x": 350, "y": 400 },
-      "fallbackChar": "v",
-      "mindGraphRef": "it:level/postmodern-vagrant/vagrant-mind"
-    },
-    {
-      "@id": "it:entity/vagrant-2",
-      "@type": "schema:Person",
-      "label": "level.postmodern-vagrant.character.vagrant-2.label",
-      "position": { "x": 450, "y": 400 },
-      "fallbackChar": "v",
-      "mindGraphRef": "it:level/postmodern-vagrant/vagrant-mind"
-    }
+    { "@id": "it:entity/protagonist", "@type": "schema:Person", "label": "level.postmodern-vagrant.character.protagonist.label", "position": {"x":180,"y":300}, "fallbackChar":"N", "mindGraphRef":"it:level/postmodern-vagrant/protagonist-mind" },
+    { "@id": "it:entity/friend", "@type": "schema:Person", "label": "level.postmodern-vagrant.character.friend.label", "position": {"x":300,"y":300}, "fallbackChar":"Q", "mindGraphRef":"it:level/postmodern-vagrant/friend-mind" },
+    { "@id": "it:entity/vagrant-leader", "@type": "schema:Person", "label": "level.postmodern-vagrant.character.vagrant-leader.label", "position": {"x":1720,"y":300}, "fallbackChar":"C", "mindGraphRef":"it:level/postmodern-vagrant/vagrant-mind" },
+    { "@id": "it:entity/vagrant-1", "@type": "schema:Person", "label": "level.postmodern-vagrant.character.vagrant-1.label", "position": {"x":2050,"y":300}, "fallbackChar":"T", "mindGraphRef":"it:level/postmodern-vagrant/helper-mind" },
+    { "@id": "it:entity/vagrant-2", "@type": "schema:Person", "label": "level.postmodern-vagrant.character.vagrant-2.label", "position": {"x":2340,"y":300}, "fallbackChar":"L", "mindGraphRef":"it:level/postmodern-vagrant/vagrant-mind" }
   ],
   "items": [
-    {
-      "@id": "it:entity/automated-city",
-      "@type": "schema:Place",
-      "label": "level.postmodern-vagrant.item.automated-city.label",
-      "position": { "x": 200, "y": 100 },
-      "fallbackChar": "C"
-    },
-    {
-      "@id": "it:entity/wilderness",
-      "@type": "schema:Place",
-      "label": "level.postmodern-vagrant.item.wilderness.label",
-      "position": { "x": 300, "y": 300 },
-      "fallbackChar": "W"
-    },
-    {
-      "@id": "it:entity/vagrant-camp",
-      "@type": "schema:Place",
-      "label": "level.postmodern-vagrant.item.vagrant-camp.label",
-      "position": { "x": 400, "y": 400 },
-      "fallbackChar": "T"
-    }
+    { "@id":"it:entity/automated-city", "@type":"schema:CreativeWork", "label":"level.postmodern-vagrant.item.automated-city.label", "position":{"x":410,"y":267}, "fallbackChar":"P" },
+    { "@id":"it:entity/camp-stew", "@type":"schema:Food", "label":"level.postmodern-vagrant.item.camp-stew.label", "position":{"x":1815,"y":267}, "quantity":1, "fallbackChar":"B" },
+    { "@id":"it:entity/camp-seat", "@type":"schema:Place", "label":"level.postmodern-vagrant.item.camp-seat.label", "position":{"x":1965,"y":267}, "fallbackChar":"S" },
+    { "@id":"it:entity/rain-shelter", "@type":"schema:Place", "label":"level.postmodern-vagrant.item.rain-shelter.label", "position":{"x":2225,"y":267}, "fallbackChar":"R" }
   ],
-  "objectives": [
-    "level.postmodern-vagrant.objective.0",
-    "level.postmodern-vagrant.objective.1",
-    "level.postmodern-vagrant.objective.2"
-  ],
+  "objectives": ["level.postmodern-vagrant.objective.0","level.postmodern-vagrant.objective.1","level.postmodern-vagrant.objective.2"],
   "objectiveRules": [
-    { "objectiveId": "dismantle-old-story", "label": "level.postmodern-vagrant.objective.0", "condition": { "type": "all", "conditions": [
-      { "type": "commandUsed", "commandId": "deconstruct-narrative", "minCount": 2 },
-      { "type": "nodeValue", "characterId": "protagonist", "schemaId": "it:concept/grand-narrative-1", "op": "LTE", "value": 0.0 }
-    ] } },
-    { "objectiveId": "survive-wilderness", "label": "level.postmodern-vagrant.objective.1", "condition": { "type": "all", "conditions": [
-      { "type": "commandUsed", "commandId": "go-to-wilderness", "minCount": 1 },
-      { "type": "nodeValue", "characterId": "protagonist", "schemaId": "it:concept/hunger", "op": "GTE", "value": 0.6 }
-    ] } },
-    { "objectiveId": "create-shared-meaning", "label": "level.postmodern-vagrant.objective.2", "condition": { "type": "all", "conditions": [
-      { "type": "commandUsed", "commandId": "help-with-work", "minCount": 2 },
-      { "type": "commandUsed", "commandId": "reflect-on-meaning", "minCount": 2 },
-      { "type": "commandUsed", "commandId": "accept-new-narrative", "minCount": 1 }
-    ] } }
-  ],
-  "defaultActorId": "protagonist",
-  "defaultTargetId": "protagonist"
+    { "objectiveId":"wayside-source", "label":"level.postmodern-vagrant.objective.0", "condition":{"type":"waysideEvidence","stage":"source"} },
+    { "objectiveId":"wayside-meal", "label":"level.postmodern-vagrant.objective.1", "condition":{"type":"waysideEvidence","stage":"meal"} },
+    { "objectiveId":"wayside-repair", "label":"level.postmodern-vagrant.objective.2", "condition":{"type":"waysideEvidence","stage":"repair"} }
+  ]
 }
