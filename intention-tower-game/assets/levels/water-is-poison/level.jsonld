@@ -56,6 +56,13 @@
       "fallbackChar": "B"
     },
     {
+      "@id": "it:entity/bread-oven",
+      "@type": "schema:Product",
+      "label": "level.water-is-poison.item.bread-oven.label",
+      "position": { "x": 399, "y": 200 },
+      "fallbackChar": "O"
+    },
+    {
       "@id": "it:entity/dry-food",
       "@type": "schema:Food",
       "label": "level.water-is-poison.item.dry-food.label",

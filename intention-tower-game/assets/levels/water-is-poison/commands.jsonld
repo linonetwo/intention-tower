@@ -22,6 +22,8 @@
       "hotkey": "1",
       "targeting": "RequiresTarget",
       "preconditions": [
+        { "type": "ActorIs", "characterIds": ["hines"] },
+        { "type": "TargetIs", "characterIds": ["subject"] },
         { "type": "EnvHasItem", "itemSchemaId": "schema:Product" }
       ],
       "effects": [
@@ -44,7 +46,10 @@
       "label": "command.offer-water.label",
       "itemId": "water",
       "targeting": "RequiresTarget",
-      "preconditions": [],
+      "preconditions": [
+        { "type": "ActorIs", "characterIds": ["hines"] },
+        { "type": "TargetIs", "characterIds": ["subject"] }
+      ],
       "effects": [
         {
           "type": "SpawnObservation",
@@ -104,7 +109,10 @@
       "label": "command.attempt-rational-persuasion.label",
       "hotkey": "4",
       "targeting": "RequiresTarget",
-      "preconditions": [],
+      "preconditions": [
+        { "type": "ActorIs", "characterIds": ["hines"] },
+        { "type": "TargetIs", "characterIds": ["subject"] }
+      ],
       "effects": [
         {
           "type": "ReinforceEdge",

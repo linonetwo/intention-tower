@@ -18,7 +18,7 @@ import { RoomMemoryNotes } from './RoomMemoryNotes';
 import { layeredHotspots, LayeredWorldActionRail, LayeredWorldHotspots, LayeredWorldStatus } from './LayeredWorldUI';
 import { SceneItems } from './SceneItems';
 import { roomMemoryPresentation } from './roomMemory';
-import { activeSceneRoom, connectedSceneRooms, entityInRoom, characterArtScale, clampCameraX, connectorReachable, labFraming, projectPlatformY, sceneCameraGeometry } from './sceneGeometry';
+import { activeSceneRoom, connectedSceneRooms, entityInRoom, characterArtScale, clampCameraX, connectorReachable, labFraming, pairedFocusX, projectPlatformY, sceneCameraGeometry } from './sceneGeometry';
 import { MicroControlPad } from '../hud/MicroControlPad';
 import { useSceneMovement } from './useSceneMovement';
 import { locomotion, useWalkingCamera } from './sceneMotionPlayer';
@@ -127,14 +127,16 @@ export const GameScene: React.FC<GameSceneProps> = ({ width, height, itemsVisibl
   const scaleRooms = stripRooms;
   const lab = labTable && labFraming(width, height, ground, labTable);
   const stripScale = hasLayers ? layerWorldScale : scaleRooms.length ? Math.max(...scaleRooms.map(r => sceneCameraGeometry(width, ground, r.x_max - r.x_min, manifest?.backgroundsMetadata?.[r.background_key ?? levelId ?? '']).worldScale)) : legacyScale;
-  const worldScale = lab ? Math.min(stripScale, lab.scale) : stripScale;
+  // Portrait backgrounds need a tall crop, not a tighter gameplay camera.
+  const narrow = width <= 740 && !isLab && !hasLayers;
+  const worldScale = lab ? Math.min(stripScale, lab.scale) : narrow ? Math.min(stripScale, width / 480) : stripScale;
   // Notebook/dialogue visibility must not resize the same physical paperdoll.
   const scale = hasLayers ? layerArtScale : characterArtScale(worldScale, ground, 150);
-  const courtInterview = world?.level_id === 'face-saving' && actorId === 'king' && targetId === 'minister';
+  const courtInterview = !narrow && world?.level_id === 'face-saving' && actorId === 'king' && targetId === 'minister';
   let following = viewActorId;
   if (courtInterview) following = targetId;
-  else if (world?.level_id === 'ideology' && actorId === 'ideologue' && (targetId === 'believer' || targetId === 'skeptic')) following = targetId;
-  else if (world?.level_id === 'consumerism-magic' && actorId === 'magic-merchant') {
+  else if (!narrow && world?.level_id === 'ideology' && actorId === 'ideologue' && (targetId === 'believer' || targetId === 'skeptic')) following = targetId;
+  else if (!narrow && world?.level_id === 'consumerism-magic' && actorId === 'magic-merchant') {
     const latest = Object.entries(sceneMotions)
       .filter(([id, m]) => id.startsWith('citizen-') && m.startedAt >= selectedSince && ['walk', 'write', 'interact'].includes(m.clip))
       .sort(([a, ma], [b, mb]) => mb.startedAt - ma.startedAt ||
@@ -154,6 +156,10 @@ export const GameScene: React.FC<GameSceneProps> = ({ width, height, itemsVisibl
       const reach = Math.max(0, (lab.visibleWidth / 2 - 40) / worldScale);
       const center = Math.min(x + reach, Math.max(lab.center, x - reach / 2));
       focusX = center + (width - lab.visibleWidth) / (2 * worldScale);
+    } else if (narrow) {
+      const partner = !boardBody && viewActorId === actorId && actorId && targetId && world && canInteract(world, actorId, targetId)
+        ? characters.find(c => c.id === targetId) : undefined;
+      focusX = partner ? pairedFocusX(x, partner.position.x, width / worldScale) : x;
     } else {
       focusX = courtInterview ? Math.max(x - margin, Math.min(x + margin, (x + focusX) / 2)) : x;
     }
@@ -166,7 +172,8 @@ export const GameScene: React.FC<GameSceneProps> = ({ width, height, itemsVisibl
   const shadeMarker = world?.level_id === 'face-saving' && (!room || entityInRoom(room.id, world.item_rooms, 'shaded-walk', fallbackRoom)) ? world.items['shaded-walk'] : undefined;
   const shadeFloor = shadeMarker ? platforms.filter(p => shadeMarker.position.x >= p.x_min && shadeMarker.position.x <= p.x_max && p.y >= shadeMarker.position.y).sort((a,b) => a.y-b.y)[0] : undefined;
   // Support the opaque underside of the padded 22-unit thigh, not its texture edge.
-  const benchScale = (HUMANOID_RIG.foot.y - evaluateCharacterPose('sitting',0,true).hip.y - 8) * 150 / HUMANOID_RIG.standingHeight * scale / (courtBench.groundY - courtBench.seatY);
+  // The seated minister's painted thigh extends 11 rig units below the hip, past the coat hem.
+  const benchScale = (HUMANOID_RIG.foot.y - evaluateCharacterPose('sitting',0,true).hip.y - 11) * 150 / HUMANOID_RIG.standingHeight * scale / (courtBench.groundY - courtBench.seatY);
   const posture = actorId ? world?.character_postures?.[actorId] ?? 'standing' : 'standing';
   const enabled = !observingLower && !remoteDreamer && !!actor && world?.progress.status === 'InProgress';
   const canUseLab = isLab && enabled && !!actorId && isAtLab(world, actorId);
@@ -221,7 +228,7 @@ export const GameScene: React.FC<GameSceneProps> = ({ width, height, itemsVisibl
         if (!src) return null;
         const meta = sceneCameraGeometry(width, ground, r.x_max - r.x_min, manifest?.backgroundsMetadata?.[key]).metadata;
         // On tall phones crop the background horizontally, keeping its floor aligned.
-        const artScale = meta ? Math.max(worldScale * (r.x_max - r.x_min) / meta.width, lab ? ground / meta.floorY : 0) : 1;
+        const artScale = meta ? Math.max(worldScale * (r.x_max - r.x_min) / meta.width, lab || narrow ? ground / meta.floorY : 0) : 1;
         return <img key={r.id} data-testid={r.id === room?.id ? 'scene-background' : `scene-background-room-${r.id}`} data-room-id={r.id} data-memory-phase={view.phase} src={`${src}?rev=${revision}`} alt="" draggable={false} style={{ position: 'absolute', left: r.x_min * worldScale + cameraX, top: meta ? ground - meta.floorY * artScale : 0, width: (r.x_max - r.x_min) * worldScale, height: meta ? meta.height * artScale : stageHeight, filter: view.filter, opacity: view.opacity, objectFit: 'cover', objectPosition: 'center bottom', pointerEvents: 'none' }} />;
       }) : background && <img data-testid="scene-background" src={`${background}?rev=${revision}`} alt="" draggable={false} style={metadata ? { position: 'absolute', left: worldMin * worldScale + cameraX, top: backgroundTop, width: metadata.width * backgroundScale, height: metadata.height * backgroundScale, pointerEvents: 'none' } : { width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center bottom', pointerEvents: 'none' }} />}
       {room && !(isLab && height <= 540) && <div data-testid="scene-room-title" style={{ position: 'absolute', left: 8, top: 68, maxWidth: Math.max(0, width - 144), padding: '5px 12px', borderRadius: 12, background: '#fff7dcd9', color: '#755731', fontSize: 14, pointerEvents: 'none' }}>{activeView?.labelKey ? t(activeView.labelKey, { defaultValue: translateLabel(room.label) }) : translateLabel(room.label)}</div>}
@@ -291,6 +298,11 @@ export const GameScene: React.FC<GameSceneProps> = ({ width, height, itemsVisibl
           <img src="/mods/gpt-image-2-pack/sideview/props/illusion-alarm.png" alt="" draggable={false} style={{ width: '100%', height: '100%', objectFit: 'contain', objectPosition: 'center bottom' }}/>
         </button>}
         {boardBodyVisible && <BoardBody actorId={boardBody.actorId} phase={boardBody.phase} asset={resolveCharacterSprite(manifest, boardBody.actorId, selectedOutfits[boardBody.actorId])} revision={revision}
+          onInteract={interactive && actorId === 'player-agent' && boardBody.canInteract ? () => {
+            movement.stop();
+            setTargetSelection(false);
+            gameStore.getState().openInteraction('person', boardBody.actorId);
+          } : undefined}
           x={boardBody.position.x * worldScale + cameraX} ground={projectY(boardBody.position.y)} scale={scale} />}
         {characters.map(character => {
           const self = character.id === actorId;

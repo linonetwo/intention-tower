@@ -185,6 +185,22 @@ async function emptyHand(actor, reach) {
   await press('inventory-hand', reach);
   await waitUI(`!world.left_hand['${actor}']`, `${actor}: hand still occupied`);
 }
+// On a phone the scene is clipped, not scrollable. Walk within sight before
+// switching control; in particular Tim and the outsider start 540 units apart.
+async function walkNear(actor, x) {
+  const from = (await call('snapshot')).characters[actor].position.x;
+  if (Math.abs(x - from) > 90) {
+    await call('drag_joystick', { actor, x:x - Math.sign(x - from) * 90 });
+  }
+}
+async function clickCharacter(actor, target) {
+  const id = `scene-character-${target}`;
+  const offscreen = await evaluate(`(()=>{const e=document.querySelector('[data-testid="${id}"]');
+    if(!e || !document.querySelector('[data-testid="scene-joystick"]'))return null;
+    const r=e.getBoundingClientRect();return r.right<=0||r.left>=innerWidth ? Number(e.dataset.worldX) : null})()`);
+  if (offscreen !== null) await walkNear(actor, offscreen);
+  await clickControl(id);
+}
 async function switchActor(actor, selector, reach) {
   await closeStory();
   const current = await evaluate('window.__itSceneDebug().actorId');
@@ -192,7 +208,7 @@ async function switchActor(actor, selector, reach) {
   if (await evaluate(`!!window.__INTENTION_TEST__.state().left_hand['${current}']`)) await emptyHand(current, reach);
   if (selector) await press(selector, reach);
   else {
-    await clickControl(`scene-character-${actor}`);
+    await clickCharacter(current, actor);
     await press('story-control', reach);
   }
   await waitUI(`window.__itSceneDebug().actorId==='${actor}'`, `Could not take control of ${actor}`);
@@ -218,7 +234,7 @@ async function playCommand(id, { actor, target, reach, auto = false, keepStory =
   assert.ok(cmd, `${before.level_id}: missing command ${id}`);
   const recipient = cmd.targeting === 'NoTarget' ? null : target;
   if (cmd.targeting !== 'NoTarget') assert.ok(recipient, `${id}: missing target`);
-  await equip(before, actor, cmd.item_id, reach);
+  if (id !== 'erase-board-piece') await equip(before, actor, cmd.item_id, reach);
   const station = fixtureFor[id];
   const control = `command-${id}`;
   const queued = `world.pending_commands.some(c=>c.command_id==='${id}'&&c.actor_id==='${actor}'&&c.target_id===${JSON.stringify(recipient)})`;
@@ -231,11 +247,24 @@ async function playCommand(id, { actor, target, reach, auto = false, keepStory =
       ${menu} && document.querySelectorAll('[data-testid="story-card"] [data-testid^="command-"]').length>1 && 'choose'`,
       `${id}: ${cmd.item_id} neither used nor offered a choice`);
     choose = result === 'choose';
-  } else if (station) await press(`scene-fixture-${station}`, reach);
-  else if (!recipient || recipient === actor) await press('scene-actions', reach);
+  } else if (station) {
+    const fixture = `scene-fixture-${station}`;
+    // The ink camera follows the last customer to the writing desks. Return
+    // focus to the maker, then approach the sign or workbench if necessary.
+    if (!await visible(fixture) && await visible('scene-joystick')) {
+      await press('scene-actions', reach);
+      await closeStory();
+      if (!await visible(fixture)) await walkNear(actor, before.items[station].position.x);
+    }
+    await press(fixture, reach);
+  } else if (id === 'erase-board-piece') {
+    await press(`scene-board-body-${recipient}`, reach);
+  } else if (!recipient || recipient === actor) {
+    await press('scene-actions', reach);
+  }
   else {
     if (targetSelector) await press(targetSelector, reach);
-    await clickControl(`scene-character-${recipient}`);
+    await clickCharacter(actor, recipient);
   }
   if (choose) {
     await waitUI(`!!${menu}`, `${id}: missing option for ${recipient ?? station ?? actor}`);
@@ -706,8 +735,10 @@ try {
           stage.background = await backgroundEvidence(false);
           stage.board = await evaluate(`(()=>{const marker=document.querySelector('[data-testid="scene-board-body-enemy-target"]'),rig=marker?.querySelector('[data-testid="scene-character-rig-board-body-enemy-target"]');return{phase:marker?.dataset.phase,label:marker?.getAttribute('aria-label'),rect:marker?.getBoundingClientRect().toJSON(),parts:[...(rig?.querySelectorAll('[data-rig-part]')??[])].map(i=>({part:i.dataset.rigPart,width:i.naturalWidth,height:i.naturalHeight})),playerVisible:!!document.querySelector('[data-testid="scene-character-player-agent"]')?.getClientRects().length}})()`);
           assert.equal(stage.board.phase, stage.label === 'piece-erased' ? 'removed' : stage.label === 'enters-story' ? 'absent' : 'awake');
+          assert.equal(await evaluate(`document.querySelector('[data-testid="scene-board-body-enemy-target"]').matches('button:enabled')`), stage.label === 'enters-story');
           assert.ok(stage.board.playerVisible);
           if (stage.label === 'enters-story') {
+            assert.equal(await evaluate(`document.querySelector('[data-testid="tutorial-spotlight"]')?.dataset.target`), 'scene-board-body-enemy-target');
             stage.identities = await evaluate(`['player-agent','board-body-enemy-target'].map(id=>{const rig=document.querySelector('[data-testid="scene-character-rig-'+id+'"]');return{id,head:rig.dataset.head,outfit:rig.dataset.outfit,headSrc:rig.querySelector('[data-rig-part="head"]').currentSrc,torsoSrc:rig.querySelector('[data-rig-part="torso"]').currentSrc}})`);
             assert.deepEqual(stage.identities.map(({head,outfit})=>({head,outfit})), [{head:'student-girl',outfit:'student'},{head:'teacher',outfit:'teal'}]);
             assert.notEqual(stage.identities[0].headSrc, stage.identities[1].headSrc);
@@ -795,7 +826,7 @@ try {
     const trainer = 'trainer', cat = 'cat-billi';
     const selectCat = async () => {
       await switchActor(trainer);
-      await clickControl(`scene-character-${cat}`);
+      await clickCharacter(trainer, cat);
       assert.equal(await evaluate(`window.__itSceneDebug().targetId`), cat);
       await closeStory();
     };

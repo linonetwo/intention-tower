@@ -1170,6 +1170,8 @@ fn billi_previous_win_continues_to_real_two_need_victory() {
     let old_edges = prior.characters["cat-billi"].mind_graph.edges.clone();
     let authored = load_level_from_path(&levels_dir().join("smart-cat")).unwrap();
     let mut world = intention_tower_game_lib::save_slots::prepare_restored_world_with_authoring(prior, Some(authored)).unwrap();
+    assert_eq!(world.items["cat-food"].quantity, 1.0);
+    assert_eq!(world.items["catnip"].quantity, 1.0);
     for (id, edge) in &old_edges {
         assert_eq!(world.characters["cat-billi"].mind_graph.edges[id].weight, edge.weight);
     }

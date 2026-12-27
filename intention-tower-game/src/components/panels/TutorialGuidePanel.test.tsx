@@ -74,7 +74,7 @@ describe('Stage guide visibility', () => {
 
 const spotlight = () => screen.getByTestId('tutorial-spotlight').dataset.target;
 
-it('follows the live token from the scene to the hand, then back to conversation and actions', () => {
+it('guides token use and conversation, then highlights only the intact, abandoned board piece', () => {
   fixture.state.currentLevelId = 'trigger-addiction';
   fixture.state.selectedActorId = 'player-agent';
   fixture.state.selectedTargetId = 'enemy-target';
@@ -84,10 +84,13 @@ it('follows the live token from the scene to the hand, then back to conversation
   const entered = { objective_id: 'guard-enters-story', completed: false };
   const counts = { 'cast-game-meme': 0 };
   const queue: { command_id: string }[] = [];
+  const guard = { id: 'enemy-target', position: { x: 400, y: 300 } };
+  const layer = { context_id: 'base-board', stack: [] as { context_id: string; room_id: string; position: typeof guard.position; entered_at_tick: number }[], board_piece_erased_at: null as number | null };
   fixture.state.worldState = {
-    characters: {}, items: { token }, left_hand: hand, pending_commands: queue,
+    level_id: 'trigger-addiction', characters: { 'enemy-target': guard }, items: { token }, left_hand: hand, pending_commands: queue,
+    character_rooms: { 'player-agent': 'base-board' }, layered_world: { 'enemy-target': layer },
     command_defs: [{ command_id: 'present-story-token', item_id: 'token' }],
-    progress: { objectives: [held, entered], command_counts: counts },
+    progress: { status: 'InProgress', objectives: [held, entered], command_counts: counts },
   } as unknown as WorldState;
   const { rerender } = render(<TutorialGuidePanel />);
   expect(spotlight()).toBe('scene-tool-token');
@@ -110,9 +113,17 @@ it('follows the live token from the scene to the hand, then back to conversation
   counts['cast-game-meme']++;
   rerender(<TutorialGuidePanel />);
   expect(spotlight()).toBe('inventory-token');
+  hand['player-agent'] = 'token';
   entered.completed = true;
   rerender(<TutorialGuidePanel />);
-  expect(spotlight()).toBe('scene-actions');
+  expect(screen.queryByTestId('tutorial-spotlight')).toBeNull();
+  layer.stack.push({ context_id: 'base-board', room_id: 'base-board', position: guard.position, entered_at_tick: 5 });
+  layer.context_id = 'lower';
+  rerender(<TutorialGuidePanel />);
+  expect(spotlight()).toBe('scene-board-body-enemy-target');
+  layer.board_piece_erased_at = 6;
+  rerender(<TutorialGuidePanel />);
+  expect(screen.queryByTestId('tutorial-spotlight')).toBeNull();
 });
 
 describe('Gosling tutorial follows real imprinting objectives', () => {

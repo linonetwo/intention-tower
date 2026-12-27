@@ -7,6 +7,8 @@ import enUI from './locales/en-ui.json';
 import zhCNUI from './locales/zh-CN-ui.json';
 import enStory from './locales/en-story.json';
 import zhCNStory from './locales/zh-CN-story.json';
+import enGuide from './locales/en-guide.json';
+import zhCNGuide from './locales/zh-CN-guide.json';
 
 const resources = {
   'zh-CN': {
@@ -14,6 +16,7 @@ const resources = {
       ...(zhCNBase as Record<string, string>),
       ...(zhCNUI as Record<string, string>),
       ...zhCNStory,
+      ...zhCNGuide,
     },
   },
   en: {
@@ -21,6 +24,7 @@ const resources = {
       ...(enBase as Record<string, string>),
       ...(enUI as Record<string, string>),
       ...enStory,
+      ...enGuide,
     },
   },
 } as const;

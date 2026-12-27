@@ -28,6 +28,7 @@
       "@id": "it:entity/memory-drug",
       "@type": "schema:Product",
       "label": "level.antimeme-division.item.memory-drug.label",
+      "quantity": 1,
       "position": { "x": 180, "y": 260 },
       "fallbackChar": "D"
     },

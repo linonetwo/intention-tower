@@ -1,4 +1,6 @@
 {
+  "story.classmate": "班里传来的声音",
+  "level.water-is-poison.item.bread-oven.label": "面包烘箱",
   "scene.interactWith": "和{{name}}互动",
   "scene.pickUp": "拿取{{item}}",
   "scene.useFixture": "使用{{item}}",

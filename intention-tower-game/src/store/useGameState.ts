@@ -105,19 +105,17 @@ let itemInput = Promise.resolve();
 
 // Resolve the next tap against the preceding tap's committed hand and queue.
 function itemTurn(action: () => Promise<void>) {
-  itemInput = itemInput.then(action);
+  itemInput = itemInput.then(action).catch(err => {
+    gameStore.setState({ error: t('app.error.executeCommand', { message: String(err) }) });
+  });
   return itemInput;
 }
 
 async function changeInventory(action: (actor: string) => Promise<WorldState>) {
   const { selectedActorId, acceptWorld, refreshCommands } = gameStore.getState();
   if (!selectedActorId) return;
-  try {
-    acceptWorld(await action(selectedActorId));
-    await refreshCommands();
-  } catch (err) {
-    gameStore.setState({ error: t('app.error.executeCommand', { message: String(err) }) });
-  }
+  acceptWorld(await action(selectedActorId));
+  await refreshCommands();
 }
 
 async function toggleAction(command: CommandDef, target: string | null) {
@@ -200,16 +198,18 @@ export const gameStore = createStore<GameStore>()((set, get) => ({
     if (get().worldState?.level_id !== state.level_id) stopMetronome();
     else playMetronomeEvents(events, state);
     const meaningful = events.filter(event => !('TickCompleted' in event));
-    const { interaction, selectedActorId } = get();
+    const { interaction, selectedActorId, worldState: previousWorld } = get();
     let next = interaction;
-    if (interaction) {
-      if (state.character_rooms?.[selectedActorId!] !== get().worldState?.character_rooms?.[selectedActorId!]) next = null;
+    if (interaction && selectedActorId) {
+      if (state.character_rooms?.[selectedActorId] !== previousWorld?.character_rooms?.[selectedActorId]) next = null;
       else for (const event of meaningful) {
         if (!('CommandExecuted' in event)) continue;
         const cmd = event.CommandExecuted;
-        if (cmd.actor_id !== selectedActorId || cmd.target_id !== interaction.id) continue;
+        if (cmd.actor_id !== selectedActorId) continue;
         const line = `story.reply.${cmd.command_id}`;
-        if (i18n.exists(line)) next = { kind: 'person', id: interaction.id, line };
+        if (!i18n.exists(line)) continue;
+        if (interaction.kind === 'actions' && !cmd.target_id) next = { ...interaction, line };
+        else if (cmd.target_id === interaction.id) next = { kind: 'person', id: interaction.id, line };
       }
     }
     set(previous => ({
@@ -303,15 +303,17 @@ export const gameStore = createStore<GameStore>()((set, get) => ({
     const held = worldState.left_hand[selectedActorId];
     if (!held) return;
     if (worldState.level_id !== 'pavlov' && targetId) {
-      const request = ++commandsRequest;
+      set({ selectedTargetId: targetId, inspectedCharacterId: targetId, availableCommands: [], interaction: null });
       const available = await api.listCommands(selectedActorId, targetId);
-      if (request !== commandsRequest) return;
+      const current = get();
+      if (current.selectedActorId !== selectedActorId || current.selectedTargetId !== targetId ||
+          current.worldState?.level_id !== worldState.level_id) return;
+      commandsRequest++;
       const choices = available.filter(cmd => cmd.item_id === held
         && (cmd.targeting !== 'NoTarget' || targetId === selectedActorId));
       const direct = choices.length === 1;
       const reply = direct && i18n.exists(`story.reply.${choices[0].command_id}`);
-      set({ selectedTargetId: targetId, inspectedCharacterId: targetId, availableCommands: available,
-        interaction: direct && !reply ? null : { kind: 'tool', id: targetId } });
+      set({ availableCommands: available, interaction: direct && !reply ? null : { kind: 'tool', id: targetId } });
       if (direct) await toggleAction(choices[0], targetId);
       return;
     }

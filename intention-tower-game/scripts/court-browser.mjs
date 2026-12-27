@@ -29,7 +29,7 @@ export async function courtBrowser({ call, evaluate, waitScene, autoStep, playCo
       controls.push(target);
     };
     const checkLine = async (key, testId = 'story-line') => {
-      const text = await evaluate(`(()=>{const e=document.querySelector('[data-testid="story-card"] [data-testid="${testId}"]');
+      const text = await evaluate(`(()=>{const e=document.querySelector('[data-testid="${testId}"]');
         e.scrollIntoView({block:'nearest'});return e.getClientRects().length && e.innerText.trim()})()`);
       assert.ok(story[key], `Missing ${language} court line ${key}`);
       assert.equal(text, story[key], `${branch}: ${key}`);
@@ -130,6 +130,7 @@ export async function courtBrowser({ call, evaluate, waitScene, autoStep, playCo
           if (terminal) assert.ok(row.rect.left>=0&&row.rect.right<=width&&row.rect.top>=0&&row.rect.bottom<=height);
         });
         if (terminal) {
+          await checkLine('story.face-saving.won','story-ending');
           assert.equal(view.heading,cn?'不必再留，可以歇息了':'Free to rest');
           if (branch==='early-release') assert.match(view.text,cn?/没有额外留仪/:/no extra interval/);
         } else assert.equal(view.heading,undefined);

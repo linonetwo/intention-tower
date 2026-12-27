@@ -276,6 +276,37 @@ describe('continuous multi-room scene', () => {
     expect(screen.getByTestId('scene-portal-door').style.minWidth).toBe('44px');
     expect(Number(screen.getByTestId('scene-portal-door').style.zIndex)).toBeGreaterThan(300);
   });
+  it.each([
+    ['face-saving', 'king', 555, 'minister', 245],
+    ['water-is-poison', 'hines', 200, 'subject', 400],
+    ['antimeme-division', 'antimeme-agent', 300, 'bystander', 500],
+  ] as const)('frames both participants in %s on a tall phone', (level, actor, x, target, tx) => {
+    const world = makeWorld();
+    world.level_id = level;
+    world.characters = { [actor]: person(actor, x), [target]: person(target, tx) };
+    world.character_rooms = { [actor]: 'lab', [target]: 'lab' };
+    gameStore.setState({ worldState: world, currentLevelId: level, selectedActorId: actor, selectedTargetId: target });
+    render(<GameScene width={390} height={844} />);
+    const center = (id: string) => parseFloat(screen.getByTestId(`scene-character-${id}`).style.left);
+    expect(Math.min(center(actor), center(target))).toBeGreaterThan(44);
+    expect(Math.max(center(actor), center(target))).toBeLessThan(390 - 44);
+    const size = screen.getByTestId(`scene-character-${actor}`).style.height;
+    act(() => gameStore.setState({ selectedActorId: target, selectedTargetId: actor }));
+    expect(screen.getByTestId(`scene-character-${actor}`).style.height).toBe(size);
+  });
+  it('keeps following the moving merchant to distant items instead of locking to the customer', () => {
+    const world = makeWorld();
+    world.level_id = 'consumerism-magic';
+    world.characters = { 'magic-merchant': person('magic-merchant', 95), 'citizen-1': person('citizen-1', 235) };
+    world.character_rooms = { 'magic-merchant': 'lab', 'citizen-1': 'lab' };
+    gameStore.setState({ worldState: world, currentLevelId: world.level_id, selectedActorId: 'magic-merchant', selectedTargetId: 'citizen-1' });
+    render(<GameScene width={390} height={844} />);
+    const floor = screen.getByTestId('scene-platform-lab-floor');
+    const width = floor.style.width;
+    act(() => gameStore.setState({ worldState: { ...world, characters: { ...world.characters, 'magic-merchant': person('magic-merchant', 740) } } }));
+    expect(floor.style.width).toBe(width);
+    expect(parseFloat(screen.getByTestId('scene-character-magic-merchant').style.left)).toBeCloseTo(195);
+  });
   function setupLab() {
     const world = makeWorld();
     world.level_id = 'pavlov';

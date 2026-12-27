@@ -10,6 +10,7 @@ import { translateLabel } from '../../i18n';
 import { useGameState } from '../../store/useGameState';
 import { fastAssociation, labDog } from '../../store/pavlov';
 import { fixtureFor, isAtLab } from '../../store/inventory';
+import { boardBodySnapshot } from '../scene/BoardBody';
 import { TutorialSpotlight } from './TutorialGuidePanelSpotlight';
 import { BilliObservationButton } from './BilliObservationButton';
 
@@ -170,6 +171,10 @@ function Guide({ currentLevelId, enabled }: { currentLevelId: string; enabled: b
     const action = (id: string, done: boolean, command: string, target: string | null, text: string, inGuide = false) => {
       if (done || !guiding) return { id, done, text };
       if (paused && worldState?.pending_commands.length) return step(id, false, 'step-button', t('story.queued'));
+      if (command === 'erase-board-piece') {
+        const body = boardBodySnapshot(worldState);
+        return step(id, false, body?.canInteract ? `scene-board-body-${body.actorId}` : undefined, text);
+      }
       const item = itemFor(command);
       if (item) {
         const tool = worldState?.items[item];
@@ -201,7 +206,7 @@ function Guide({ currentLevelId, enabled }: { currentLevelId: string; enabled: b
         control('guard-select', 'player-agent'),
         action('guard-baseline', guardHeld, 'present-story-token', 'enemy-target', t('tutorial.trigger-addiction.baseline')),
         action('guard-story', guardEntered, cast ? 'present-story-token' : 'cast-game-meme', 'enemy-target', t(cast ? 'guide.tokenAgain' : 'tutorial.trigger-addiction.story')),
-        action('guard-piece', boardErased, 'erase-board-piece', null, t('tutorial.trigger-addiction.piece')),
+        action('guard-piece', boardErased, 'erase-board-piece', 'enemy-target', t('guide.boardPiece')),
       ];
     }
     if (currentLevelId === 'internet-addict') {

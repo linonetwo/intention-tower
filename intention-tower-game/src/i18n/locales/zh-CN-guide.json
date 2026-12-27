@@ -6,6 +6,7 @@
   "guide.fixture": "点场景中的{{item}}。{{text}}",
   "guide.actions": "点下方的「行动」。{{text}}",
   "guide.tokenAgain": "再展示一次信物，单步观察守卫是否进入故事。",
+  "guide.boardPiece": "点基底棋盘上的守卫残身，选择「消除基底棋身」。",
   "guide.invite": "邀他一起开一局，单步观察他会怎么选。",
   "guide.selectCat": "空手点比利选中它，关掉对话后开始训练。",
   "guide.reward": "它刚按了键，选「{{reward}}」及时奖励。",

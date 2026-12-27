@@ -74,6 +74,7 @@
       "@id": "it:entity/pheromone-tool",
       "@type": "schema:Product",
       "label": "level.destroy-hive-mind.item.pheromone-tool.label",
+      "quantity": 1,
       "position": { "x": 100, "y": 200 },
       "fallbackChar": "P"
     },
@@ -81,6 +82,7 @@
       "@id": "it:entity/bci-hack-tool",
       "@type": "schema:Product",
       "label": "level.destroy-hive-mind.item.bci-hack-tool.label",
+      "quantity": 1,
       "position": { "x": 100, "y": 300 },
       "fallbackChar": "B"
     },

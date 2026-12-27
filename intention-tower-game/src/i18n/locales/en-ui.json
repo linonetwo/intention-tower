@@ -1,4 +1,6 @@
 {
+  "story.classmate": "A voice from the class",
+  "level.water-is-poison.item.bread-oven.label": "Bread oven",
   "scene.interactWith": "Interact with {{name}}",
   "scene.pickUp": "Pick up {{item}}",
   "scene.useFixture": "Use {{item}}",

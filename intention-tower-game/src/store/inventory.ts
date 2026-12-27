@@ -23,7 +23,7 @@ function tools(world: WorldState, actor: string) {
 export function sceneTools(world: WorldState, actor: string) {
   if (world.level_id === 'pavlov') return [];
   const ids = tools(world, actor);
-  return Object.values(world.items).filter(item => ids.has(item.id) && !item.owner_id
+  return Object.values(world.items).filter(item => ids.has(item.id) && item.quantity > 0 && !item.owner_id
     && world.item_rooms?.[item.id] === world.character_rooms?.[actor]);
 }
 

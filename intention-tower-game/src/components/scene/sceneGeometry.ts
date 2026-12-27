@@ -82,6 +82,14 @@ export function characterArtScale(worldScale: number, ground: number, maxAssetHe
   return Math.max(0, Math.min(worldScale, (ground - 70) / maxAssetHeight));
 }
 
+/** Keep the actor in the middle two thirds of a phone view. Beyond that
+ * range ease back to the actor, so a distant target can't pin the camera. */
+export function pairedFocusX(actorX: number, targetX: number, span: number) {
+  const dx = targetX - actorX;
+  const distance = Math.abs(dx);
+  return actorX + Math.sign(dx) * Math.min(distance / 2, Math.max(0, span - distance));
+}
+
 /** Reserve the compact graph's footprint even while closed. Frame the bench
  * and the researcher together; neither the inspected dog nor the room owns zoom. */
 export function labFraming(width: number, height: number, ground: number, table: ScenePlatform) {

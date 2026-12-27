@@ -37,23 +37,14 @@ export const GamePage: React.FC = () => {
   const error = useGameState((s) => s.error);
   const clearError = useGameState((s) => s.clearError);
   const currentLevelId = useGameState((s) => s.currentLevelId);
-  const actorId = useGameState(s => s.selectedActorId);
   const graphMode = useGameState(s => s.uiMode === 'graph');
   const [panel, setPanel] = useState<HudPanel>(null);
   const [itemsVisible, setItemsVisible] = useState(false);
   const [hints, setHints] = useState(true);
-  const previousSelection = useRef({ currentLevelId, actorId });
-
   useEffect(() => {
-    const previous = previousSelection.current;
-    if (currentLevelId !== previous.currentLevelId) {
-      setPanel(null);
-      setItemsVisible(false);
-    } else if (actorId !== previous.actorId) {
-      setPanel(actorId ? 'actor' : null);
-    }
-    previousSelection.current = { currentLevelId, actorId };
-  }, [currentLevelId, actorId]);
+    setPanel(null);
+    setItemsVisible(false);
+  }, [currentLevelId]);
 
   const containerRef = useRef<HTMLDivElement>(null);
   const [canvasSize, setCanvasSize] = useState({ width: 800, height: 600 });

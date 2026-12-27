@@ -7,7 +7,10 @@
       "label": "command.read-necronomicon.label",
       "itemId": "necronomicon",
       "targeting": "RequiresTarget",
-      "preconditions": [],
+      "preconditions": [
+        { "type": "ActorIs", "characterIds": ["investigator"] },
+        { "type": "TargetIs", "characterIds": ["investigator"] }
+      ],
       "effects": [
         {
           "type": "InjectMeme",
@@ -71,6 +74,8 @@
       "itemId": "investigation-kit",
       "targeting": "RequiresTarget",
       "preconditions": [
+        { "type": "ActorIs", "characterIds": ["investigator"] },
+        { "type": "TargetIs", "characterIds": ["victim"] },
         { "type": "TargetHasNode", "schemaId": "it:concept/madness" }
       ],
       "effects": [

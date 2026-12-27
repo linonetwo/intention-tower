@@ -6,6 +6,7 @@
   "guide.fixture": "Tap {{item}} in the scene. {{text}}",
   "guide.actions": "Tap “Act” below. {{text}}",
   "guide.tokenAgain": "Show the token again and step forward to see if the guard enters the story.",
+  "guide.boardPiece": "Tap the guard’s body on the base board and choose “Remove Base Piece”.",
   "guide.invite": "Invite him to play a round, then step forward to see what he chooses.",
   "guide.selectCat": "Tap Billi with an empty hand, then close the conversation to start training.",
   "guide.reward": "Billi just pressed the button. Choose “{{reward}}” now.",

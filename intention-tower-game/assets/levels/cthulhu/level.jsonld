@@ -28,6 +28,7 @@
       "@id": "it:entity/necronomicon",
       "@type": "schema:Product",
       "label": "level.cthulhu.item.necronomicon.label",
+      "quantity": 1,
       "position": { "x": 300, "y": 200 },
       "fallbackChar": "N"
     },
@@ -35,6 +36,7 @@
       "@id": "it:entity/investigation-kit",
       "@type": "schema:Product",
       "label": "level.cthulhu.item.investigation-kit.label",
+      "quantity": 1,
       "position": { "x": 100, "y": 200 },
       "fallbackChar": "K"
     }

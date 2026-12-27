@@ -94,6 +94,12 @@ const tools: Record<string, ReactElement> = {
     <path d="M10 20 7 29m15-9 3 9M6 16 2 8h28l-4 8" strokeWidth="3" />
     <path fill="#51ad94" d="M6 6h20q0 18-10 18T6 6Z" /><path d="M8 13h16" stroke="#ffde67" strokeWidth="3" />
   </>,
+  'bread-oven': <>
+    <rect x="3" y="4" width="26" height="24" rx="4" fill="#dd9973" />
+    <rect x="6" y="12" width="20" height="12" rx="2" fill="#704333" />
+    <path d="M9 22q-3-7 4-6 3-3 6 0 6-1 4 6Z" fill="#ffdc7e" />
+    <path d="M7 8h9m5 0h1m3 0h1" />
+  </>,
   'dry-food': <>{bread}<circle cx="24" cy="9" r="5" fill="#ffcf36" /><path d="M24 2v1m0 12v2m-7-8h1m11 0h1" /></>,
   'wet-bread': <>{bread}<g transform="translate(12 6) scale(.72)">{drop}</g></>,
   'rain-delay': <>{paper}<circle cx="20" cy="22" r="5" fill="#db4f36" /><g transform="translate(16 0) scale(.55)">{drop}</g></>,

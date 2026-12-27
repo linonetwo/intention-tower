@@ -7,17 +7,17 @@ import { useModAssets } from '../../store/useModAssets';
 import { StoryCard } from './StoryCard';
 
 // Only these characters speak the authored part. A classmate cannot speak for the teacher.
-const speakers: Record<string, string[]> = {
-  'face-saving': ['minister'],
-  'chen-sheng-uprising': ['soldier-1', 'soldier-2', 'soldier-3'],
-  'the-wave': ['tim', 'student-a', 'student-b'],
-  'internet-addict': ['addict-teen'],
-  ideology: ['believer', 'skeptic'],
-  'illusion-trap': ['trapped-person'],
-  'water-is-poison': ['subject'],
-  'destroy-hive-mind': ['luddite-1', 'luddite-2'],
-  'antimeme-division': ['bystander'],
-  'postmodern-vagrant': ['friend', 'vagrant-leader'],
+const conversations: Record<string, { actors: string[]; speakers: string[] }> = {
+  'face-saving': { actors: ['king'], speakers: ['minister'] },
+  'chen-sheng-uprising': { actors: ['chen-sheng', 'wu-guang'], speakers: ['soldier-1', 'soldier-2', 'soldier-3'] },
+  'the-wave': { actors: ['teacher-wenger'], speakers: ['tim', 'student-a', 'student-b'] },
+  'internet-addict': { actors: ['real-friend'], speakers: ['addict-teen'] },
+  ideology: { actors: ['ideologue'], speakers: ['believer', 'skeptic'] },
+  'illusion-trap': { actors: ['illusionist'], speakers: ['trapped-person'] },
+  'water-is-poison': { actors: ['hines'], speakers: ['subject'] },
+  'destroy-hive-mind': { actors: ['player-agent'], speakers: ['luddite-1', 'luddite-2'] },
+  'antimeme-division': { actors: ['antimeme-agent'], speakers: ['bystander'] },
+  'postmodern-vagrant': { actors: ['protagonist'], speakers: ['friend', 'vagrant-leader'] },
 };
 
 export function DialogueBox({ onInspect }: { onInspect: () => void }) {
@@ -56,12 +56,15 @@ export function DialogueBox({ onInspect }: { onInspect: () => void }) {
   });
 
   const prefix = `story.${world.level_id}`;
-  const talk = kind === 'person' && speakers[world.level_id]?.includes(id);
+  const conversation = conversations[world.level_id];
+  const talk = kind === 'person' && conversation?.actors.includes(actor) && conversation.speakers.includes(id);
   let prompt = station ? 'story.station' : kind === 'actions' ? 'story.pick'
     : kind === 'tool' && !commands.length ? 'story.cannotUse' : 'story.meet';
   if (talk) {
-    const last = world.progress.objectives.filter(o => o.completed && i18n.exists(`${prefix}.after.${o.objective_id}`)).at(-1);
-    prompt = last ? `${prefix}.after.${last.objective_id}` : `${prefix}.opening`;
+    prompt = `${prefix}.opening`;
+    for (const o of world.progress.objectives) {
+      if (o.completed) prompt = `${prefix}.after.${o.objective_id}`;
+    }
     if (context.line) {
       choices.unshift({ id: 'story-next', label: t('story.next'), pending: false, onPick: () => state.speak('') });
     } else if (i18n.exists(`${prefix}.ask`)) {
@@ -70,6 +73,7 @@ export function DialogueBox({ onInspect }: { onInspect: () => void }) {
     }
   }
   const line = choices.some(c => c.pending) ? 'story.queued' : context.line || prompt;
+  const classReply = kind === 'actions' && world.level_id === 'the-wave' && line === context.line;
   if (!station) {
     choices.push({ id: 'story-inspect', label: t('story.inspect'), pending: false,
       onPick: () => { state.closeInteraction(); state.inspectCharacter(id); onInspect(); } });
@@ -87,7 +91,7 @@ export function DialogueBox({ onInspect }: { onInspect: () => void }) {
       left: 'auto', right: 6, width: 'min(400px, 51vw)', maxHeight: 'calc(100dvh - 145px)',
     },
   }}>
-    <StoryCard speaker={names.target} portrait={station ? undefined : portraits?.[id]}
+    <StoryCard speaker={classReply ? t('story.classmate') : names.target} portrait={station || classReply ? undefined : portraits?.[id]}
       line={t(line, names)} choices={choices} onClose={state.closeInteraction} closeLabel={t('app.close')} />
   </Box>;
 }

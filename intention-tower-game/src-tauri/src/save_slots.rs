@@ -434,6 +434,18 @@ fn restore_level(
     if fresh.level_id != saved.level_id {
         return Err("saved level differs from authored lookup".into());
     }
+    // Previously uncounted tools had no stock ledger. A spent ration has one.
+    for id in fresh.command_defs.iter().filter_map(|cmd| cmd.item_id.as_ref()) {
+        if !saved.economy.assets.contains_key(id) {
+            if let (Some(item), Some(asset)) = (saved.items.get_mut(id), fresh.economy.assets.get(id)) {
+                item.quantity = asset.supply;
+                saved.economy.assets.insert(id.clone(), asset.clone());
+            }
+        }
+    }
+    if let Some(oven) = fresh.items.get("bread-oven") {
+        saved.items.entry(oven.id.clone()).or_insert_with(|| oven.clone());
+    }
     if saved.level_id == "consumerism-magic" && !saved.economy.markets.contains_key(INK_PRODUCT) {
         return migrate_ink_shop(saved, fresh);
     }

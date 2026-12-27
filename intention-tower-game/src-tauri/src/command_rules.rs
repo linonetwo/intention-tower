@@ -138,6 +138,9 @@ pub fn take_item(world: &mut WorldState, actor: &str, item: &str) -> Result<(), 
         return Err("tool unavailable to this actor in this room".into());
     }
     let tool = world.items.get_mut(item).ok_or("unknown tool")?;
+    if tool.quantity <= 0.0 {
+        return Err("tool out of stock".into());
+    }
     if tool.owner_id.is_some() {
         return Err("tool already owned".into());
     }
