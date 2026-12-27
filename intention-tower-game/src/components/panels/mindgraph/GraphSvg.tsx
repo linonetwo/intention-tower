@@ -174,6 +174,14 @@ export function GraphSvg({
     [edges, visibleNodeIds],
   );
   const nodeMap = useMemo(() => new Map(visibleNodes.map((node) => [node.instance_id, node])), [visibleNodes]);
+  const sharedLabels = new Set<string>();
+  const firstType = new Map<string, NodeType>();
+  for (const node of visibleNodes) {
+    if (node.isUnknown) continue;
+    const label = graphNodeLabel(node);
+    if (firstType.has(label) && firstType.get(label) !== node.node_type) sharedLabels.add(label);
+    else firstType.set(label, node.node_type);
+  }
 
   const clusterVisuals = useMemo(() => {
     const groups = new Map<string, GraphNode[]>();
@@ -501,11 +509,11 @@ export function GraphSvg({
             const color = NODE_TYPE_COLORS[node.node_type];
             const unknown = !!node.isUnknown;
             const virtual = !unknown && node.is_virtual;
-            const accessibleName = unknown ? t('graph.node.unknownAria') : t('graph.node.aria', { label: graphNodeLabel(node), type: nodeTypeLabel(node.node_type), value: node.value.toFixed(2) });
+            const fullLabel = unknown ? t('graph.unknown') : graphNodeLabel(node);
+            const accessibleName = unknown ? t('graph.node.unknownAria') : t('graph.node.aria', { label: fullLabel, type: nodeTypeLabel(node.node_type), value: node.value.toFixed(2) });
             const focusDimmed = hasFocus && !focusNodeIds.has(node.instance_id);
             const searchDimmed = matchedNodeIds !== null && !matchedNodeIds.has(node.instance_id);
             const dimmed = focusDimmed || searchDimmed;
-            const fullLabel = unknown ? t('graph.unknown') : graphNodeLabel(node);
             const letters = [...fullLabel];
             const label = letters.length > 18 ? `${letters.slice(0, 17).join('').trimEnd()}…` : fullLabel;
             const circumference = 2 * Math.PI * (node.r + 4);
@@ -581,6 +589,9 @@ export function GraphSvg({
                 </text>
                 <g transform={`translate(0, ${node.r + 16})`} pointerEvents='none'>
                   <text x={0} y={5} textAnchor='middle' fill='#493622' fontSize={15} fontWeight={selected ? 750 : 550} stroke='#fff8e8' strokeWidth={4} paintOrder='stroke'>{label}</text>
+                  {!unknown && sharedLabels.has(fullLabel) && (
+                    <text x={0} y={22} textAnchor='middle' fill='#725736' fontSize={14} stroke='#fff8e8' strokeWidth={4} paintOrder='stroke'>{nodeTypeLabel(node.node_type)}</text>
+                  )}
                 </g>
               </g>
             );
