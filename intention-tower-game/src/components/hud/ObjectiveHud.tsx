@@ -74,13 +74,13 @@ export const ObjectiveHud: React.FC = () => {
         onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); setExpanded(value => !value); } }}
         sx={{ display: 'flex', minHeight: 44, alignItems: 'center', gap: 0.75, px: 1.25, py: 0.25, cursor: 'pointer' }}
       >
-        <Typography sx={{ flex: 1, fontSize: 11, fontWeight: 700, letterSpacing: 0.5 }}>
+        <Typography sx={{ flex: 1, fontSize: 15, fontWeight: 700, letterSpacing: 0.5 }}>
           {t('objective.title')}
         </Typography>
         <Chip
           label={t('objective.progress', counts)}
           size="small"
-          sx={{ height: 18, fontSize: 9, bgcolor: 'rgba(154,113,62,0.18)' }}
+          sx={{ height: 24, fontSize: 14, bgcolor: 'rgba(154,113,62,0.18)' }}
         />
         <IconButton size="small" aria-label={t('objective.toggle')} sx={{ p: 0.15, color: '#57412b' }}>
           <ExpandMoreIcon

@@ -18,7 +18,7 @@
       "@id": "it:entity/dog",
       "@type": "schema:Animal",
       "label": "level.pavlov.character.dog.label",
-      "position": { "x": 400, "y": 300 },
+      "position": { "x": 400, "y": 232 },
       "fallbackChar": "d",
       "mindGraphRef": "it:level/pavlov/dog-mind"
     }
@@ -28,7 +28,7 @@
       "@id": "it:entity/fast-metronome",
       "@type": "it:entity-type/fast-metronome",
       "label": "level.pavlov.item.fast-metronome.label",
-      "position": { "x": 100, "y": 200 },
+      "position": { "x": 264, "y": 232 },
       "fallbackChar": "♪",
       "it:abstractType": "it:entity-type/metronome",
       "it:tempo": 60
@@ -37,7 +37,7 @@
       "@id": "it:entity/slow-metronome",
       "@type": "it:entity-type/slow-metronome",
       "label": "level.pavlov.item.slow-metronome.label",
-      "position": { "x": 100, "y": 400 },
+      "position": { "x": 312, "y": 232 },
       "fallbackChar": "♫",
       "it:abstractType": "it:entity-type/metronome",
       "it:tempo": 40
@@ -46,7 +46,7 @@
       "@id": "it:entity/meat",
       "@type": "schema:Food",
       "label": "level.pavlov.item.meat.label",
-      "position": { "x": 300, "y": 200 },
+      "position": { "x": 482, "y": 232 },
       "fallbackChar": "%"
     }
   ],

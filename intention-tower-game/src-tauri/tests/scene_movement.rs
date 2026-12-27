@@ -1,5 +1,6 @@
-use intention_tower_game_lib::models::scene::{normalize_positions, CharacterPosture};
-use intention_tower_game_lib::{level_loader, movement};
+use intention_tower_game_lib::models::events::WorldEvent;
+use intention_tower_game_lib::models::scene::{normalize_positions, CharacterPosture, Platform};
+use intention_tower_game_lib::{level_loader, movement, save_slots};
 
 fn cat_world() -> intention_tower_game_lib::models::world_state::WorldState {
     level_loader::load_level_from_path(
@@ -31,14 +32,63 @@ fn stairs_require_endpoint_then_preserve_floor_and_bounds() {
     }
     movement::traverse_connector(&mut world, "cat-billi", "loft-stairs").unwrap();
     assert_eq!(world.characters["cat-billi"].position.y, 180.0);
-    for _ in 0..10 {
-        movement::move_character(&mut world, "cat-billi", -40.0, 0.0).unwrap();
-    }
+    movement::move_character(&mut world, "cat-billi", -40.0, 0.0).unwrap();
     assert_eq!(world.characters["cat-billi"].position.x, 540.0);
+    assert_eq!(world.characters["cat-billi"].position.y, 180.0);
     assert!(movement::move_character(&mut world, "cat-billi", 0.0, 40.0).is_err());
     movement::move_character(&mut world, "cat-billi", 40.0, 0.0).unwrap();
     movement::traverse_connector(&mut world, "cat-billi", "loft-stairs").unwrap();
     assert_eq!(world.characters["cat-billi"].position.y, 300.0);
+}
+
+#[test]
+fn walking_off_an_edge_lands_on_first_contact_without_ticking() {
+    let mut world = cat_world();
+    world.paused = true;
+    world.tick = 19;
+    world.scene.platforms.push(Platform {
+        id: "middle".into(),
+        x_min: 480.0,
+        x_max: 530.0,
+        y: 240.0,
+    });
+    let cat = world.characters.get_mut("cat-billi").unwrap();
+    cat.position.x = 540.0;
+    cat.position.y = 180.0;
+    let event = movement::move_character(&mut world, "cat-billi", -40.0, 0.0).unwrap();
+    assert!(matches!(
+        event,
+        WorldEvent::CharacterMoved {
+            from_x: 540.0,
+            from_y: 180.0,
+            to_x: 500.0,
+            to_y: 240.0,
+            ..
+        }
+    ));
+    movement::move_character(&mut world, "cat-billi", -40.0, 0.0).unwrap();
+    let pos = &world.characters["cat-billi"].position;
+    assert_eq!((pos.x, pos.y), (460.0, 300.0));
+    assert_eq!(world.tick, 19);
+    assert!(world.paused);
+}
+
+#[test]
+fn blocked_drop_leaves_position_and_history_untouched() {
+    let mut world = cat_world();
+    let cat = world.characters.get_mut("cat-billi").unwrap();
+    cat.position.x = 780.0;
+    cat.position.y = 180.0;
+    world.characters.get_mut("trainer").unwrap().position.x = 800.0;
+    let before = serde_json::to_value(&world).unwrap();
+    assert!(movement::move_character(&mut world, "cat-billi", 20.0, 0.0).is_err());
+    assert_eq!(serde_json::to_value(&world).unwrap(), before);
+    // A full step still lands on the last 20 units of floor before the wall.
+    world.characters.get_mut("trainer").unwrap().position.x = 200.0;
+    movement::move_character(&mut world, "cat-billi", 40.0, 0.0).unwrap();
+    movement::move_character(&mut world, "cat-billi", 40.0, 0.0).unwrap();
+    let pos = &world.characters["cat-billi"].position;
+    assert_eq!((pos.x, pos.y), (800.0, 300.0));
 }
 
 #[test]
@@ -215,6 +265,8 @@ fn authored_pavlov_can_walk_past_dog_into_pantry_and_back_without_state_injectio
     .unwrap();
     assert_eq!(world.characters["pavlov"].position.x, 200.0);
     assert_eq!(world.characters["dog"].position.x, 400.0);
+    assert_eq!(world.characters["dog"].position.y, 232.0);
+    assert!(movement::move_character(&mut world, "dog", 40.0, 0.0).is_err());
     for _ in 0..16 {
         movement::move_character(&mut world, "pavlov", 40.0, 0.0).unwrap();
     }
@@ -225,11 +277,44 @@ fn authored_pavlov_can_walk_past_dog_into_pantry_and_back_without_state_injectio
     }
     assert_eq!(world.characters["pavlov"].position.x, 200.0);
     assert_eq!(world.entity_room("pavlov"), Some("lab"));
-    world.scene.non_blocking_characters.clear();
-    for _ in 0..4 {
-        movement::move_character(&mut world, "pavlov", 40.0, 0.0).unwrap();
+    let dog = &world.characters["dog"].position;
+    assert_eq!((dog.x, dog.y), (400.0, 232.0));
+    assert_eq!(world.entity_room("dog"), Some("lab"));
+}
+
+#[test]
+fn only_pass_through_actors_can_be_walked_through_on_the_same_floor() {
+    let mut world = cat_world();
+    world.scene.non_blocking_characters.push("cat-billi".into());
+    for _ in 0..5 {
+        movement::move_character(&mut world, "trainer", 40.0, 0.0).unwrap();
     }
-    assert!(movement::move_character(&mut world, "pavlov", 40.0, 0.0).is_err());
+    assert_eq!(world.characters["trainer"].position.x, 400.0);
+    world.scene.non_blocking_characters.clear();
+    movement::move_character(&mut world, "trainer", -40.0, 0.0).unwrap();
+    assert!(movement::move_character(&mut world, "trainer", 40.0, 0.0).is_err());
+}
+
+#[test]
+fn restored_dog_stays_on_its_assigned_table() {
+    let mut saved = level_loader::load_level_from_path(
+        &std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../assets/levels/pavlov"),
+    )
+    .unwrap();
+    let authored = saved.clone();
+    saved.scene.confined_characters.clear();
+    saved.scene.platforms.retain(|p| p.id != "lab_table");
+    saved.scene.rooms[0]
+        .platform_ids
+        .retain(|p| p != "lab_table");
+    saved.items.get_mut("meat").unwrap().position.y = 200.0;
+    saved.characters.get_mut("dog").unwrap().position.x = 900.0;
+    saved.character_rooms.insert("dog".into(), "pantry".into());
+    let world = save_slots::prepare_restored_world_with_authoring(saved, Some(authored)).unwrap();
+    let dog = &world.characters["dog"].position;
+    assert_eq!(world.entity_room("dog"), Some("lab"));
+    assert_eq!((dog.x, dog.y), (400.0, 232.0));
+    assert_eq!(world.items["meat"].position.y, 232.0);
 }
 
 #[test]

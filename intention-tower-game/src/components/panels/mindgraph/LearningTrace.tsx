@@ -13,22 +13,22 @@ export function LearningTrace({ updates, nodes }: { updates: LearningUpdate[]; n
   const { t } = useTranslation();
   if (updates.length === 0) return null;
   return (
-    <Box data-testid='graph-learning-trace' sx={{ px: 1.25, py: 0.8, borderBottom: '1px solid rgba(154,113,62,0.16)', bgcolor: '#fff8e9', maxHeight: 112, overflowY: 'auto' }}>
+    <Box data-testid='graph-learning-trace' sx={{ px: 1.25, py: 0.8, bgcolor: '#fff8e9', maxHeight: 'min(112px, 18%)', overflowY: 'auto' }}>
       {updates.map((update, index) => {
         const color = update.phase === 'extinguished' ? '#965124' : update.phase === 'created' ? '#38616a' : '#35633f';
         return (
           <Box key={`${update.edge_id}:${index}`} sx={{ mb: 0.35 }}>
-            <Typography sx={{ fontSize: 11, color, overflowWrap: 'anywhere' }}>
+            <Typography sx={{ fontSize: 14, color, overflowWrap: 'anywhere' }}>
               {t(`graph.learning.${update.phase}`)}
               {' · '}{learningNumber(update.old_weight)} → {learningNumber(update.new_weight)}
             </Typography>
-            <Typography title={`${update.edge_id}: ${update.source_id} → ${update.target_id}`} sx={{ fontSize: 10, color: '#52616b', overflowWrap: 'anywhere' }}>
+            <Typography title={`${update.edge_id}: ${update.source_id} → ${update.target_id}`} sx={{ fontSize: 14, color: '#52616b', overflowWrap: 'anywhere' }}>
               {[update.source_id, update.target_id].map((id) => {
                 const node = nodes.find((candidate) => candidate.instance_id === id);
                 return node && !node.isUnknown ? graphNodeLabel(node) : t('graph.unknown');
               }).join(' → ')}
             </Typography>
-            <Typography sx={{ fontSize: 10, color: '#5f6a73', fontVariantNumeric: 'tabular-nums' }}>
+            <Typography sx={{ fontSize: 14, color: '#5f6a73', fontVariantNumeric: 'tabular-nums' }}>
               {t('graph.learning.prediction')} {learningNumber(update.prediction)}
               {' · '}{t('graph.learning.reward')} {learningNumber(update.reward)}
               {' · '}{t('graph.learning.error')} {update.prediction_error > 0 ? '+' : ''}{learningNumber(update.prediction_error)}

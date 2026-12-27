@@ -22,6 +22,8 @@ export interface AcceptWorldOptions {
   traversal?: { characterId: string; kind: 'stairs' | 'ladder'; from: MotionPoint; via: MotionPoint; to: MotionPoint };
 }
 
+export const isFall = (motion: SceneMotion) => motion.clip === 'walk' && motion.to.y > motion.from.y;
+
 // These are semantic IDs from all shipped command definitions, never display labels.
 const commandClips: Record<string, MotionClip> = {};
 function commands(clip: MotionClip, ids: string) {
@@ -174,7 +176,7 @@ export function deriveSceneMotions(before: WorldState | null, after: WorldState,
     const moved = current.position.x !== old.position.x || current.position.y !== old.position.y;
     const traversal = options.traversal?.characterId === id ? options.traversal : undefined;
     if (moved) {
-      // Non-connector vertical jumps are teleports, not inferred climbing.
+      // A descending connector also produces CharacterMoved. Its path takes precedence.
       if (traversal) {
         emit(id, traversal.kind === 'stairs' ? 'stairs' : 'climb', null, 5);
         result[id].from = traversal.from;
@@ -194,7 +196,20 @@ export function deriveSceneMotions(before: WorldState | null, after: WorldState,
         }
         else if (after.level_id === 'ideology' && (answer === 'speak' || answer === 'interact' || answer === 'read')) result[id].destinationTravel = { arrival: answer };
       }
-      else delete result[id];
+      else if (current.position.y > old.position.y && current.position.x !== old.position.x && events.some(event => {
+        if (!('CharacterMoved' in event)) return false;
+        const move = event.CharacterMoved;
+        return move.character_id === id && move.from_x === old.position.x && move.from_y === old.position.y
+          && move.to_x === current.position.x && move.to_y === current.position.y;
+      })) {
+        emit(id, 'walk', null, 5);
+        result[id].durationMs = Math.sqrt(current.position.y - old.position.y) * 36;
+      }
+      else delete result[id]; // A vertical snapshot change alone is a teleport.
+    } else if (previous[id] && isFall(previous[id]) && now < previous[id].startedAt + previous[id].durationMs) {
+      // The snapshot is already at the landing. Don't restart or replace the
+      // descent when commands or simulation feedback arrive before touchdown.
+      result[id] = previous[id];
     } else if ((before.character_postures?.[id] ?? 'standing') !== (after.character_postures?.[id] ?? 'standing')) emit(id, after.character_postures?.[id] === 'sitting' ? 'sit-down' : 'stand-up', null, 4);
   }
   return result;

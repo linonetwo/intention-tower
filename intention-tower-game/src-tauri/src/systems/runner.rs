@@ -2,74 +2,13 @@ use super::*;
 use crate::models::events::WorldEvent;
 use crate::models::world_state::WorldState;
 
-/// The simulation runner. Executes all 23 systems in fixed tick order.
-pub struct SimulationRunner {
-    systems: Vec<Box<dyn System>>,
-}
+/// Stateless runner. Each phase sees all writes from the preceding phases.
+#[non_exhaustive]
+pub struct SimulationRunner;
 
 impl SimulationRunner {
     pub fn new() -> Self {
-        // All 23 systems in canonical tick execution order
-        let systems: Vec<Box<dyn System>> = vec![
-            // #1 TimeSystem
-            Box::new(time_system::TimeSystem),
-            // #2 ResourceRegenSystem
-            Box::new(resource_regen::ResourceRegenSystem),
-            // #3 BodyStateSystem
-            Box::new(body_state::BodyStateSystem),
-            // #4 CommandSystem
-            Box::new(command_system::CommandSystem),
-            // #6 EnvironmentEventSystem
-            Box::new(environment_event::EnvironmentEventSystem),
-            // #7 PerceptionSystem
-            Box::new(perception::PerceptionSystem),
-            Box::new(follow_target::ImprintingDriveSystem),
-            // #8 NoveltyHabituationSystem
-            Box::new(novelty_habituation::NoveltyHabituationSystem),
-            // #9 AttentionAllocationSystem
-            Box::new(attention_allocation::AttentionAllocationSystem),
-            // Learning sees this tick's perception and actual attention budget.
-            Box::new(classical_conditioning::ClassicalConditioningSystem),
-            // #10 InstinctUpdateSystem
-            Box::new(instinct_update::InstinctUpdateSystem),
-            // #11 ThresholdSystem
-            Box::new(threshold::ThresholdSystem),
-            // #12 MultiLayerPropagationSystem
-            Box::new(multi_layer_propagation::MultiLayerPropagationSystem),
-            // #14 ImprintingSystem
-            Box::new(imprinting::ImprintingSystem),
-            // #15 MemeInfectionSystem
-            Box::new(meme_infection::MemeInfectionSystem),
-            // Bottom-up crystallization from repeated perceptions
-            Box::new(meme_emergence::MemeEmergenceSystem),
-            // #16 SocialSignalSystem
-            Box::new(social_signal::SocialSignalSystem),
-            // Cross-character group aggregation and collective decisions
-            Box::new(social_dynamics::SocialDynamicsSystem),
-            // #17 BeliefConflictSystem
-            Box::new(belief_conflict::BeliefConflictSystem),
-            // #18 AttentionFloodSystem
-            Box::new(attention_flood::AttentionFloodSystem),
-            // #19 ActionSelectionSystem
-            Box::new(action_selection::ActionSelectionSystem),
-            // #20 ActionExecutionSystem
-            Box::new(action_execution::ActionExecutionSystem),
-            Box::new(follow_target::FollowTargetSystem),
-            // Operant credit is assigned to this tick's selected action.
-            Box::new(operant_conditioning::OperantConditioningSystem),
-            // #21 MoodCascadeSystem
-            Box::new(mood_cascade::MoodCascadeSystem),
-            // #22 CleanupSystem
-            Box::new(cleanup::CleanupSystem),
-            // Project demand after this tick's motor purchases have been settled.
-            Box::new(economy::EconomySystem),
-            // #23 EventEmissionSystem
-            Box::new(event_emission::EventEmissionSystem),
-            // Final authoritative level objective/outcome evaluation
-            Box::new(level_progress::LevelProgressSystem),
-        ];
-
-        Self { systems }
+        Self
     }
 
     /// Run a single simulation tick. Returns the events generated during this tick.
@@ -78,19 +17,51 @@ impl SimulationRunner {
             return Vec::new();
         }
 
+        // Clock, body and incoming commands.
         state.tick += 1;
         crate::room_memory::tick(state);
+        time_system::TimeSystem.run(state, dt);
+        resource_regen::ResourceRegenSystem.run(state, dt);
+        body_state::BodyStateSystem.run(state, dt);
+        command_system::CommandSystem.run(state, dt);
 
-        for system in &self.systems {
-            system.run(state, dt);
-        }
+        // Perception and learning: allocate attention before conditioning.
+        environment_event::EnvironmentEventSystem.run(state, dt);
+        perception::PerceptionSystem.run(state, dt);
+        follow_target::ImprintingDriveSystem.run(state, dt);
+        novelty_habituation::NoveltyHabituationSystem.run(state, dt);
+        attention_allocation::AttentionAllocationSystem.run(state, dt);
+        classical_conditioning::ClassicalConditioningSystem.run(state, dt);
+        instinct_update::InstinctUpdateSystem.run(state, dt);
+        threshold::ThresholdSystem.run(state, dt);
+        multi_layer_propagation::MultiLayerPropagationSystem.run(state, dt);
+        imprinting::ImprintingSystem.run(state, dt);
 
-        // Add tick completion marker
+        // Social propagation and belief conflicts.
+        meme_infection::MemeInfectionSystem.run(state, dt);
+        meme_emergence::MemeEmergenceSystem.run(state, dt);
+        social_signal::SocialSignalSystem.run(state, dt);
+        social_dynamics::SocialDynamicsSystem.run(state, dt);
+        belief_conflict::BeliefConflictSystem.run(state, dt);
+        attention_flood::AttentionFloodSystem.run(state, dt);
+
+        // Decisions and execution: assign credit after the selected action.
+        action_selection::ActionSelectionSystem.run(state, dt);
+        action_execution::ActionExecutionSystem.run(state, dt);
+        follow_target::FollowTargetSystem.run(state, dt);
+        operant_conditioning::OperantConditioningSystem.run(state, dt);
+
+        // Settlement: project demand after purchases and evaluate outcomes last.
+        mood_cascade::MoodCascadeSystem.run(state, dt);
+        cleanup::CleanupSystem.run(state, dt);
+        economy::EconomySystem.run(state, dt);
+        event_emission::EventEmissionSystem.run(state, dt);
+        level_progress::LevelProgressSystem.run(state, dt);
+
         state
             .pending_events
             .push(WorldEvent::TickCompleted { tick: state.tick });
 
-        // Flush and return events
         state.flush_events()
     }
 }

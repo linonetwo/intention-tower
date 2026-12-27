@@ -1,175 +1,107 @@
-/**
- * ActorStatusBar — left-side HUD showing selected actor info and resource bars.
- * Compact icon-strip on tablet, full sidebar on desktop, hidden on mobile (top bar instead).
- */
-import React, { useMemo } from 'react';
-import { Box, Typography, LinearProgress, Tooltip } from '@mui/material';
+import { useState } from 'react';
+import { Box, Button, Dialog, IconButton, LinearProgress, Tab, Tabs, Typography } from '@mui/material';
+import CloseIcon from '@mui/icons-material/Close';
+import FullscreenIcon from '@mui/icons-material/Fullscreen';
+import FullscreenExitIcon from '@mui/icons-material/FullscreenExit';
+import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import PersonIcon from '@mui/icons-material/Person';
 import { useTranslation } from 'react-i18next';
-import { useGameState } from '../../store/useGameState';
 import { translateLabel } from '../../i18n';
+import { useGameState } from '../../store/useGameState';
+import { resolveCharacterSprite, useModAssets } from '../../store/useModAssets';
+import { CharacterGraph } from '../overlay/MindGraphOverlay';
 
-const RESOURCE_COLORS: Record<string, string> = {
-  'health': '#66bb6a',
-  'dopamine': '#ffa726',
-  'attention': '#42a5f5',
+type Props = {
+  itemsVisible: boolean;
+  onItemsVisible: (visible: boolean) => void;
+  onClose: () => void;
 };
 
-function getResourceColor(schemaId: string): string {
-  for (const [key, color] of Object.entries(RESOURCE_COLORS)) {
-    if (schemaId.includes(key)) return color;
-  }
-  return '#9575cd';
-}
-
-export const ActorStatusBar: React.FC = () => {
+export function ActorStatusBar({ itemsVisible, onItemsVisible, onClose }: Props) {
   const { t } = useTranslation();
-  const worldState = useGameState((s) => s.worldState);
-  const selectedActorId = useGameState((s) => s.selectedActorId);
-  const selectedTargetId = useGameState((s) => s.selectedTargetId);
-  const inspectedCharacterId = useGameState((s) => s.inspectedCharacterId);
+  const world = useGameState(s => s.worldState);
+  const actorId = useGameState(s => s.selectedActorId);
+  const actor = actorId && world?.characters[actorId];
+  const manifest = useModAssets(s => s.manifest);
+  const outfit = useModAssets(s => actorId ? s.selectedOutfits[actorId] : undefined);
+  const changeOutfit = useModAssets(s => s.setCharacterOutfit);
+  const [tab, setTab] = useState<'outfit' | 'items' | 'graph'>('outfit');
+  const [full, setFull] = useState(false);
+  if (!actor || !world) return null;
 
-  const actor = selectedActorId ? worldState?.characters[selectedActorId] : null;
-  const target = selectedTargetId ? worldState?.characters[selectedTargetId] : null;
-  // inspectedCharacterId available for future use
-  void inspectedCharacterId;
-
-  const actorResources = useMemo(() => {
-    if (!actor) return [];
-    return Object.values(actor.mind_graph.nodes)
-      .filter(n => n.prior_instinct?.is_resource)
-      .sort((a, b) => a.schema_id.localeCompare(b.schema_id));
-  }, [actor]);
-
-  const activeMotivations = useMemo(() => {
-    if (!actor) return [];
-    return Object.values(actor.mind_graph.nodes)
-      .filter(n => n.node_type === 'Motivation' && n.active && n.attended)
-      .slice(0, 3);
-  }, [actor]);
-
-  const isCompact = false;
-
-  return (
-    <Box
-      sx={{
-        position: 'relative',
-        width: '100%',
-        mb: 2,
-        bgcolor: 'rgba(255,248,232,0.94)',
-        backdropFilter: 'blur(8px)',
-        border: '1px solid #d4bc96',
-        borderRadius: 2,
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 1,
-        p: isCompact ? 0.5 : 1,
-        overflow: 'auto',
-        pointerEvents: 'auto',
-        zIndex: 10,
-      }}
-    >
-      {/* Actor section */}
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-        <Box
-          sx={{
-            width: isCompact ? 32 : 40,
-            height: isCompact ? 32 : 40,
-            borderRadius: '50%',
-            bgcolor: actor ? '#d7bc8d' : '#ad9271',
-            border: '2px solid #4caf50',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            flexShrink: 0,
-          }}
-        >
-          <PersonIcon sx={{ fontSize: isCompact ? 16 : 20, color: '#584431' }} />
-        </Box>
-        {!isCompact && (
-          <Box sx={{ minWidth: 0, flex: 1 }}>
-            <Typography sx={{ fontSize: 12, fontWeight: 600, color: '#476b3f', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-              {actor ? translateLabel(actor.label) : t('world.none')}
-            </Typography>
-            <Typography sx={{ fontSize: 9, color: '#79644d' }}>
-              {t('world.actor')}
-            </Typography>
-          </Box>
-        )}
+  const name = translateLabel(actor.label);
+  const doll = resolveCharacterSprite(manifest, actor.id, outfit)?.paperDoll;
+  const items = Object.values(world.items).filter(item => item.owner_id === actor.id);
+  const resources = Object.values(actor.mind_graph.nodes).filter(node => node.prior_instinct?.is_resource);
+  const panel = (
+    <Box data-testid="actor-panel" data-tutorial="actor-panel" sx={{
+      display: 'flex', flexDirection: 'column', boxSizing: 'border-box', pointerEvents: 'auto',
+      overflow: 'hidden', bgcolor: '#fff9e9', color: '#593b27', '& button': { minHeight: 44 },
+      ...(full ? { height: '100%' } : {
+        position: 'absolute', top: 124, right: 8, zIndex: 22, width: 'min(374px, 100% - 16px)',
+        maxHeight: 'min(58dvh, 100dvh - 202px)', borderRadius: '20px', border: '2px solid #bd925d',
+        boxShadow: '0 3px #a67343, 0 10px 26px #6a3f2030',
+        '@media (max-height: 540px)': { top: 65, maxHeight: 'calc(100dvh - 140px)' },
+      }),
+    }}>
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: .5, px: 1, py: .5, background: 'linear-gradient(115deg, #d1edcd, #fff1b9)' }}>
+        <PersonIcon sx={{ bgcolor: '#457558', color: '#fff9d9', borderRadius: '50%', p: .5, fontSize: 34 }} />
+        <Typography noWrap sx={{ fontWeight: 850, flex: 1 }}>{name}</Typography>
+        <IconButton data-testid="actor-fullscreen" aria-label={t(full ? 'hud.exitFullscreen' : 'hud.fullscreen')}
+          onClick={() => setFull(!full)} sx={{ width: 44, color: 'inherit' }}>
+          {full ? <FullscreenExitIcon /> : <FullscreenIcon />}
+        </IconButton>
+        <IconButton aria-label={t('app.close')} onClick={onClose} sx={{ width: 44, color: 'inherit' }}><CloseIcon /></IconButton>
       </Box>
-
-      {/* Resource bars */}
-      {actorResources.map((res) => {
-        const pct = Math.max(0, Math.min(100, res.value * 100));
-        const color = getResourceColor(res.schema_id);
-        const label = translateLabel(res.label);
-        return (
-          <Tooltip key={res.instance_id} title={`${label}: ${res.value.toFixed(2)}`} placement="right" arrow>
-            <Box sx={{ px: isCompact ? 0.3 : 0 }}>
-              {!isCompact && (
-                <Typography sx={{ fontSize: 9, color: '#806c55', mb: 0.2 }}>{label}</Typography>
-              )}
-              <LinearProgress
-                variant="determinate"
-                value={pct}
-                sx={{
-                  height: isCompact ? 6 : 8,
-                  borderRadius: 1,
-                  bgcolor: 'rgba(149,112,64,0.08)',
-                  '& .MuiLinearProgress-bar': { bgcolor: color, borderRadius: 1 },
-                }}
-              />
+      <Tabs value={tab} onChange={(_, next) => setTab(next)} variant="fullWidth" aria-label={name}
+        sx={{ minHeight: 44, flexShrink: 0, borderBottom: '1px solid #ecdab6',
+          '& .MuiTab-root': { minWidth: 0, px: .25, py: .5, textTransform: 'none', color: '#785b40', fontWeight: 750, fontSize: 13 },
+          '& .Mui-selected': { bgcolor: '#ffefc6', color: '#754626' }, '& .MuiTabs-indicator': { bgcolor: '#d58a39', height: 3 } }}>
+        <Tab value="outfit" data-testid="scene-wardrobe" label={t('scene.wardrobe')} />
+        <Tab value="items" data-testid="actor-items" label={t('hud.items')} />
+        <Tab value="graph" data-testid="mode-graph" data-tutorial="graph-tab" label={t('hud.graph')} />
+      </Tabs>
+      <Box role="tabpanel" sx={{ overflow: 'auto', flex: '1 1 auto', overscrollBehavior: 'contain', height: tab === 'graph' ? 430 : 'auto' }}>
+        {tab === 'graph' && <CharacterGraph character={actor} levelId={world.level_id} />}
+        {tab !== 'graph' && <Box sx={{ p: 1.5, maxWidth: 700, mx: 'auto' }}>
+          {tab === 'outfit' && <Box data-testid="scene-outfits" sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(126px, 1fr))', gap: 1 }}>
+            {!doll?.availableOutfits.length && <Typography variant="body2">{t('hud.noOutfits')}</Typography>}
+            {doll?.availableOutfits.map(id => {
+              const active = doll.outfitId === id;
+              return <Button key={id} data-testid={`scene-outfit-${id}`} aria-pressed={active}
+                onClick={() => changeOutfit(actor.id, id)} startIcon={active && <CheckCircleIcon />}
+                sx={{ borderRadius: '14px', textTransform: 'none', fontWeight: 700, lineHeight: 1.2, overflowWrap: 'anywhere',
+                  color: active ? '#285c42' : '#755532', bgcolor: active ? '#d1efcd' : '#fff0ca', border: '1px solid #d9be8d' }}>
+                {t(`scene.outfit.${id}`, { defaultValue: id })}
+              </Button>;
+            })}
+          </Box>}
+          {tab === 'items' && <>
+            <Button fullWidth data-testid="scene-toggle-items" aria-pressed={itemsVisible}
+              onClick={() => onItemsVisible(!itemsVisible)} sx={{ borderRadius: '14px', bgcolor: '#ffdf90', color: '#654225', fontWeight: 750 }}>
+              {t(itemsVisible ? 'scene.hideItems' : 'scene.showItems')}
+            </Button>
+            <Box sx={{ mt: 1 }}>
+              {items.length === 0 && <Typography variant="body2">{t('hud.noItems')}</Typography>}
+              {items.map(item => <Typography key={item.id} sx={{ py: .5, fontSize: 14 }}>◆ {translateLabel(item.label)}</Typography>)}
             </Box>
-          </Tooltip>
-        );
-      })}
-
-      {/* Active motivations */}
-      {!isCompact && activeMotivations.length > 0 && (
-        <Box sx={{ mt: 0.5 }}>
-          <Typography sx={{ fontSize: 9, color: '#79644d', mb: 0.3 }}>
-            {t('node-type.motivation.label')}
-          </Typography>
-          {activeMotivations.map((mot) => (
-            <Typography key={mot.instance_id} sx={{ fontSize: 10, color: '#9a453a', pl: 0.5 }}>
-              ⚡ {translateLabel(mot.label)}
-            </Typography>
-          ))}
-        </Box>
-      )}
-
-      {/* Target section */}
-      {target && (
-        <>
-          <Box sx={{ borderTop: '1px solid rgba(255,248,232,0.94)', pt: 1, mt: 0.5, display: 'flex', alignItems: 'center', gap: 0.5 }}>
-            <Box
-              sx={{
-                width: isCompact ? 28 : 36,
-                height: isCompact ? 28 : 36,
-                borderRadius: '50%',
-                bgcolor: '#e9dabc',
-                border: '2px solid #ff9800',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                flexShrink: 0,
-              }}
-            >
-              <PersonIcon sx={{ fontSize: isCompact ? 14 : 18, color: '#584431' }} />
-            </Box>
-            {!isCompact && (
-              <Box sx={{ minWidth: 0, flex: 1 }}>
-                <Typography sx={{ fontSize: 11, fontWeight: 600, color: '#855b23', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                  {translateLabel(target.label)}
-                </Typography>
-                <Typography sx={{ fontSize: 9, color: '#79644d' }}>
-                  {t('world.target')}
-                </Typography>
-              </Box>
-            )}
-          </Box>
-        </>
-      )}
+          </>}
+          {resources.map(node => {
+            const label = translateLabel(node.label);
+            const value = Math.max(0, Math.min(100, Math.round(node.value * 100)));
+            return <Box key={node.instance_id} sx={{ mt: 1 }}>
+              <Typography sx={{ fontSize: 12, mb: .5 }}>{label} · {value}%</Typography>
+              <LinearProgress aria-label={label} variant="determinate" value={value}
+                sx={{ height: 7, borderRadius: 4, bgcolor: '#eadabd', '& .MuiLinearProgress-bar': { bgcolor: '#63a47a' } }} />
+            </Box>;
+          })}
+        </Box>}
+      </Box>
     </Box>
   );
-};
+
+  return full ? (
+    <Dialog open fullScreen aria-label={name} onClose={() => setFull(false)}
+      onKeyDown={event => event.stopPropagation()}>{panel}</Dialog>
+  ) : panel;
+}

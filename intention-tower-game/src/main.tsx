@@ -5,7 +5,10 @@ import App from './App';
 import './i18n';
 import './fonts.css';
 import { gameStore } from './store/useGameState';
+import { modAssetsStore } from './store/useModAssets';
 import { snapshot } from './api/tauriApi';
+
+void modAssetsStore.getState().init();
 
 // Explicit opt-in: browser MCP drives the same UI and authoritative Rust API.
 // This is not a simulation or a replacement backend.

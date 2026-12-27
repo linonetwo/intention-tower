@@ -1,0 +1,20 @@
+tags: 视觉表现 试玩里程碑
+title: 身体、场景与镜头
+
+!! 标尺和支撑面
+
+以成人直立从鞋底到头顶 150 世界单位为标尺，四头身。犬高 54、猫高 40、雏鹅高 32，实验桌高 68。PNG 透明边距不算身体；地面、桌面和座面都要标注对应的像素锚点。触摸热区最小 44 CSS 像素，不能用角色体型凑热区。
+
+房间底图只承担建筑和远景。可拾取、能操作、会改变状态、能站上去的东西由场景数据提供。实验桌使用 lab_table 支撑面，笼子前片在狗前、研究员后。节拍器、食物按各自实体坐标出现，点击发出与对应指令相同的请求。房间相接处用同一投影，不能在角色跨过门槛时重新缩放。
+
+!! 身体、衣物、动作三条独立轴
+
+# 身体提供关节和接触锚点。小腿与腰宽改变横截面，肌腱偏移调局部形变，胸围调胸廓前缘；不以整段骨长拉伸冒充围度。先求体型，再解姿势，最后让衣层跟随同一批形变。独立素体与可卸装是 M2 目标。
+# 皮肤、下装内层、上装内层、外装、配件各占独立槽。按覆盖区域遮挡，不把颈、躯干或髋烘在马甲里。只有明确成年人使用可全卸的服装集，未成年使用固定基础衣层。
+# 动作只输出相对关节、接触相位和手持锚点。支撑腿脚跟固定，重心越过后脚掌推离，摆动膝弯曲，另一脚落跟。呼吸不驱动膝盖。坐姿先落髋，折膝和脚接触分开求解。武器使用肩、肘、手目标叠加在下身移动上，不制作角色 × 衣装 × 动作的整帧表。
+
+参考：[[Spine 双骨 IK|https://esotericsoftware.com/spine-ik-constraints]]、[[网格权重和前后遮挡|https://esotericsoftware.com/spine-weights]]、[[皮肤槽|https://esotericsoftware.com/spine-skins]]。
+
+!! 时钟
+
+实验 tick 只改变世界状态；移动输入连续采样，权威位置串行更新；表现按帧插值。相机跟随角色显示位置，在死区内保持静止，超过后按时间阻尼收敛到地图边界内。跨地图读档直接定位。参考[[物理插值|https://docs.godotengine.org/en/stable/tutorials/physics/interpolation/physics_interpolation_introduction.html]]和[[Cinemachine 跟随构图|https://docs.unity.cn/Packages/com.unity.cinemachine@3.1/manual/CinemachinePositionComposer.html]]。

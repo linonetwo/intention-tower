@@ -20,7 +20,7 @@ export function useKeyboardShortcuts() {
     // Keep typing, browser shortcuts and IME input out of gameplay controls.
     const editable = e.target instanceof Element ? e.target.closest('[contenteditable]') : null;
     if (
-      e.isComposing ||
+      e.defaultPrevented || e.isComposing ||
       e.target instanceof HTMLInputElement ||
       e.target instanceof HTMLTextAreaElement ||
       e.target instanceof HTMLSelectElement ||
@@ -124,20 +124,6 @@ export function useKeyboardShortcuts() {
     }
 
     if (uiMode === 'micro') {
-      const movement: Record<string, [number, number]> = {
-        a: [-28, 0],
-        arrowleft: [-28, 0],
-        d: [28, 0],
-        arrowright: [28, 0],
-      };
-      if (movement[key]) {
-        if (e.shiftKey) return;
-        e.preventDefault();
-        window.dispatchEvent(new Event('scene-cancel-walk'));
-        void state.moveSelectedActor(...movement[key]);
-        return;
-      }
-
       const skillKeys = ['1', '2', '3', '4'];
       const skillIdx = skillKeys.indexOf(key);
       if (skillIdx >= 0) {

@@ -1,11 +1,13 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
-import { Box, Snackbar, Alert, useMediaQuery } from '@mui/material';
+import { Box, Snackbar, Alert } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 import { useGameState, gameStore } from '../store/useGameState';
 import { progressStore } from '../store/useLevelProgress';
 
 // HUD components
-import { TimeControlsHud } from './hud/TimeControlsHud';
+import { TimeControlsHud, type HudPanel } from './hud/TimeControlsHud';
+import { ActorStatusBar } from './hud/ActorStatusBar';
+import { EventStrip } from './hud/EventStrip';
 import { DialogueBox } from './hud/DialogueBox';
 import { ObjectiveHud } from './hud/ObjectiveHud';
 
@@ -18,21 +20,40 @@ import { LevelOutcomeOverlay } from './overlay/LevelOutcomeOverlay';
 import { GameScene } from './scene/GameScene';
 
 // Tutorial
-import { TutorialGuidePanel, SHORT_LANDSCAPE_QUERY } from './panels/TutorialGuidePanel';
+import { TutorialGuidePanel } from './panels/TutorialGuidePanel';
 
 // Hooks
 import { useKeyboardShortcuts } from '../hooks/useKeyboardShortcuts';
-import { useResponsiveLayout } from '../hooks/useResponsiveLayout';
-import { modAssetsStore } from '../store/useModAssets';
+import { useModAssets } from '../store/useModAssets';
+import { useTranslation } from 'react-i18next';
 
 export const GamePage: React.FC = () => {
+  const { t } = useTranslation();
+  const manifest = useModAssets(s => s.manifest);
+  const artError = useModAssets(s => s.error);
+  const [readyLevel, setReadyLevel] = useState<string | null>(null);
   const navigate = useNavigate();
-  useResponsiveLayout(); // initialize layout detection
-  const shortLandscape = useMediaQuery(SHORT_LANDSCAPE_QUERY);
   const worldState = useGameState((s) => s.worldState);
   const error = useGameState((s) => s.error);
   const clearError = useGameState((s) => s.clearError);
   const currentLevelId = useGameState((s) => s.currentLevelId);
+  const actorId = useGameState(s => s.selectedActorId);
+  const graphMode = useGameState(s => s.uiMode === 'graph');
+  const [panel, setPanel] = useState<HudPanel>(null);
+  const [itemsVisible, setItemsVisible] = useState(false);
+  const [hints, setHints] = useState(true);
+  const previousSelection = useRef({ currentLevelId, actorId });
+
+  useEffect(() => {
+    const previous = previousSelection.current;
+    if (currentLevelId !== previous.currentLevelId) {
+      setPanel(null);
+      setItemsVisible(false);
+    } else if (actorId !== previous.actorId) {
+      setPanel(actorId ? 'actor' : null);
+    }
+    previousSelection.current = { currentLevelId, actorId };
+  }, [currentLevelId, actorId]);
 
   const containerRef = useRef<HTMLDivElement>(null);
   const [canvasSize, setCanvasSize] = useState({ width: 800, height: 600 });
@@ -48,8 +69,14 @@ export const GamePage: React.FC = () => {
   }, [currentLevelId]);
 
   useEffect(() => {
-    modAssetsStore.getState().init();
-  }, []);
+    if (!manifest) return;
+    const images = containerRef.current!.querySelectorAll<HTMLImageElement>('[data-testid="scene-viewport"] img');
+    let current = true;
+    Promise.allSettled(Array.from(images, image => image.decode())).then(() => {
+      if (current) setReadyLevel(currentLevelId);
+    });
+    return () => { current = false; };
+  }, [manifest, currentLevelId]);
 
   useEffect(() => {
     const tick = worldState?.tick;
@@ -101,32 +128,44 @@ export const GamePage: React.FC = () => {
         color: '#584431',
       }}
     >
+      {!artError && (!manifest || readyLevel !== currentLevelId) &&
+        <Box role="status" data-testid="scene-loading" sx={{ position: 'absolute', inset: 0, zIndex: 100, display: 'grid', placeItems: 'center', bgcolor: '#fff6de' }}>{t('app.loading')}</Box>}
       {/* ── Layer 0: world stage; safe area excludes status and dialogue HUDs ── */}
       <Box sx={{ position: 'absolute', inset: 0, zIndex: 1 }}>
-        <GameScene width={canvasSize.width} height={canvasSize.height} />
+        <GameScene width={canvasSize.width} height={canvasSize.height}
+          itemsVisible={itemsVisible} onActorSelect={() => setPanel('actor')} />
       </Box>
 
       {/* ── Layer 1: HUD overlay (pointer-events: none container) ── */}
-      <Box sx={{ position: 'absolute', inset: 0, zIndex: 10, pointerEvents: 'none' }}>
-        {/* Top bar */}
-        <TimeControlsHud />
-
-        {/* Left status bar (desktop/tablet) */}
-
-        {/* Mini-map (desktop/tablet) */}
-
-        {/* Mobile status bar */}
-
-        {/* Backend-driven level goals */}
+      <Box sx={{
+        position: 'absolute', inset: 0, zIndex: 10, pointerEvents: 'none',
+        // GameScene measures this element to put its movement rail above both controls.
+        '& [data-testid="dialogue-hud"]': {
+          boxSizing: 'border-box', right: 'calc(304px + env(safe-area-inset-right))',
+          minHeight: 'calc(66px + env(safe-area-inset-bottom))',
+          '@media (max-width: 700px)': {
+            right: 0, pb: 'calc(66px + env(safe-area-inset-bottom))',
+            maxHeight: 'calc(30dvh + 66px + env(safe-area-inset-bottom))',
+          },
+        },
+        // Keep command choices mounted; history belongs only to the log panel.
+        '& [data-testid="dialogue-events"]': { display: 'none' },
+        '@media (max-width: 660px)': {
+          '&:has([data-testid="tutorial-guide"]) > [data-testid="objective-hud"]': { display: 'none' },
+        },
+        '@media (max-width: 740px) and (min-height: 541px)': {
+          '&:has([data-testid="tutorial-guide"]) > [data-tutorial="actor-panel"]': {
+            top: 'min(220px, 34dvh)', maxHeight: 'calc(100dvh - min(220px, 34dvh) - 76px - env(safe-area-inset-bottom))',
+          },
+        },
+      }}>
+        <TimeControlsHud panel={panel} onPanel={setPanel} hints={hints} onHints={setHints} />
+        {!graphMode && panel === 'actor' && <ActorStatusBar key={actorId} itemsVisible={itemsVisible}
+          onItemsVisible={setItemsVisible} onClose={() => setPanel(null)} />}
+        {panel === 'log' && <EventStrip onClose={() => setPanel(null)} />}
         <ObjectiveHud />
-
-        {/* Movement controls are embedded in the stage safe area on all devices. */}
-
-        {/* Data-driven economy appears only in levels with authored assets */}
-
-
-        {/* Dialogue box (bottom) */}
         <DialogueBox />
+        <TutorialGuidePanel enabled={hints} />
       </Box>
 
       {/* ── Layer 2: Graph overlay (when graph mode active) ── */}
@@ -137,9 +176,6 @@ export const GamePage: React.FC = () => {
 
       {/* ── Terminal level result ── */}
       <LevelOutcomeOverlay />
-
-      {/* ── Tutorial guide ── */}
-      {!shortLandscape && <TutorialGuidePanel />}
 
       {/* ── Error snackbar ── */}
       <Snackbar

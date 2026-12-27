@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { deriveSceneMotions } from '../animation/motion';
 import type { CommandDef, LayeredState, MindNode, WorldEvent, WorldState } from '../types/backend';
 
 const api = vi.hoisted(() => ({
@@ -143,6 +144,22 @@ describe('backend-driven game store', () => {
     expect(api.moveCharacter).toHaveBeenCalledWith('pavlov', 28, 0);
     expect(gameStore.getState().worldState?.characters.pavlov.position.x).toBe(28);
     expect(gameStore.getState().sceneMotions.pavlov).toMatchObject({ clip: 'walk', from: { x: 0, y: 0 }, to: { x: 28, y: 0 } });
+  });
+
+  it('keeps a confirmed descent through competing feedback until its landing deadline', () => {
+    const before = world(), after = world();
+    before.characters.pavlov.position = { x: 512, y: 232 };
+    after.characters.pavlov.position = { x: 540, y: 300 };
+    const bell: WorldEvent = { CommandExecuted: { actor_id: 'pavlov', command_id: 'ring-bell', target_id: 'dog' } };
+    const step: WorldEvent = { CharacterMoved: { character_id: 'pavlov', from_x: 512, from_y: 232, to_x: 540, to_y: 300 } };
+    expect(deriveSceneMotions(before, after, [bell], {}, 100).pavlov).toBeUndefined();
+    const motions = deriveSceneMotions(before, after, [bell, step], {}, 100);
+    const fall = motions.pavlov;
+    expect(fall).toMatchObject({ clip: 'walk', from: before.characters.pavlov.position, to: after.characters.pavlov.position });
+    const landing = fall.startedAt + fall.durationMs;
+    const ongoing = deriveSceneMotions(after, after, [bell], motions, landing - 1);
+    expect(ongoing.pavlov).toBe(fall);
+    expect(deriveSceneMotions(after, after, [bell], ongoing, landing).pavlov.clip).toBe('interact');
   });
 
   it('consumes only new successful events and replaces the current motion', async () => {

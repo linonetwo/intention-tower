@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { evaluateCharacterPose, HUMANOID_RIG, limbEndpoint, sampleCharacterPose } from './characterRig';
+import { evaluateCharacterPose, HUMANOID_RIG, limbEndpoint, projectWalkPose, sampleCharacterPose } from './characterRig';
 import { acceptMotion, createPlayback, samplePlayback } from './sceneMotionPlayer';
 import type { SceneMotion } from '../../animation/motion';
 
@@ -8,20 +8,49 @@ describe('shared humanoid-v1 authored rig', () => {
     expect(HUMANOID_RIG.standingHeight / HUMANOID_RIG.headSize).toBe(4);
     expect(HUMANOID_RIG.head).toEqual({ x: -28, y: -128, width: 56, height: 56 });
   });
-  it('keeps a support foot grounded while the swing foot clears the floor', () => {
-    for (const posture of ['standing', 'walking', 'sitting'] as const) {
+  it('breathes above a locked pelvis and folds both knees onto the seat', () => {
+    for (const posture of ['standing', 'sitting'] as const) {
+      const rest = evaluateCharacterPose(posture);
+      expect(evaluateCharacterPose(posture, 1).chestLift).toBeGreaterThan(rest.chestLift);
       for (let frame = 0; frame < 120; frame++) {
-        const pose = evaluateCharacterPose(posture, frame / 60);
-        const feet = [pose.leftLeg, pose.rightLeg].map(joint => limbEndpoint(pose.hip, joint, 46, 50).y);
-        expect(Math.max(...feet)).toBeCloseTo(240, 7);
-        expect(Math.min(...feet)).toBeLessThanOrEqual(240.000001);
-        expect(Math.min(...feet)).toBeGreaterThanOrEqual(230);
+        const { hip, leftLeg, rightLeg } = evaluateCharacterPose(posture, frame / 60);
+        expect([hip, leftLeg, rightLeg]).toEqual([rest.hip, rest.leftLeg, rest.rightLeg]);
       }
     }
     const sitting = evaluateCharacterPose('sitting');
     expect(sitting.hip.y).toBe(190);
-    expect(sitting.leftLeg.upper).toBe(-90);
-    expect(sitting.leftLeg.upper + sitting.leftLeg.lower).toBeCloseTo(0);
+    for (const leg of [sitting.leftLeg, sitting.rightLeg]) {
+      expect(Math.abs(leg.upper + 90)).toBeLessThan(1);
+      expect(Math.abs(leg.upper + leg.lower)).toBeLessThan(7);
+      expect(limbEndpoint(sitting.hip, leg, 46, 50).y).toBeCloseTo(240);
+    }
+    expect(sitting.leftLeg.lower).toBeGreaterThan(sitting.rightLeg.lower);
+  });
+  it('alternates a linear planted step with a lifted swing on the playback distance clock', () => {
+    for (const height of [150, 120]) for (let i = 0; i <= 80; i++) {
+      const pose = projectWalkPose(sampleCharacterPose('walk', .5, Math.PI * ((20 + i) / 24)), height, 1);
+      const [support, swing] = (i < 40 ? [pose.leftLeg, pose.rightLeg] : [pose.rightLeg, pose.leftLeg])
+        .map(joint => limbEndpoint(pose.hip, joint, 46, 50));
+      expect(support.y).toBeCloseTo(240, 7);
+      const hipX = pose.hip.x + (i < 40 ? pose.leftLeg.x : pose.rightLeg.x);
+      expect((support.x - hipX) * height / HUMANOID_RIG.standingHeight + i).toBeCloseTo(i < 40 ? 20 : 60);
+      if (i % 40) expect(swing.y).toBeLessThan(240);
+      else expect(swing.y).toBeCloseTo(240);
+    }
+  });
+  it('raises the trailing heel, leads with the knee, then extends the foot ahead', () => {
+    const at = (t: number) => sampleCharacterPose('walk', .5, (t + .5) * Math.PI * 40 / 24);
+    const early = at(.3), passing = at(.5), late = at(.89);
+    const foot = (pose: typeof early) => limbEndpoint(pose.hip, pose.rightLeg, 46, 50);
+    expect(early.rightLeg.upper + early.rightLeg.lower).toBeGreaterThan(40);
+    expect(foot(early).y).toBeLessThan(228);
+    const planted = limbEndpoint(passing.hip, passing.leftLeg, 46, 50);
+    expect(limbEndpoint(passing.hip, passing.rightLeg, 46, 0).x).toBeGreaterThan(planted.x);
+    expect(foot(passing).x).toBeLessThan(planted.x);
+    expect(passing.rightLeg.lower).toBeGreaterThan(55);
+    expect(late.rightLeg.lower).toBeLessThan(20);
+    expect(foot(late).x).toBeGreaterThan(late.hip.x + 28);
+    expect(late.leftArm.upper).toBeLessThan(early.leftArm.upper);
   });
   it('is deterministic and freezes the walk clip for reduced motion', () => {
     expect(evaluateCharacterPose('walking', .33)).toEqual(evaluateCharacterPose('walking', .33));

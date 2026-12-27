@@ -7,7 +7,7 @@ import { modAssetsStore } from '../../store/useModAssets';
 import type { WorldState } from '../../types/backend';
 import { activeSceneRoom, entityInRoom, projectPlatformY } from './sceneGeometry';
 
-vi.mock('../../hooks/useResponsiveLayout', () => ({ useResponsiveLayout: () => ({ dialogueHeight: 25 }) }));
+vi.mock('../../hooks/useResponsiveLayout', () => ({ useResponsiveLayout: () => ({ dialogueHeight: 25, isMobile: true }) }));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 vi.mock('../../i18n', () => ({ translateLabel: (label: string) => label, t: (key: string) => key }));
 
@@ -21,7 +21,7 @@ beforeEach(() => {
   gameStore.setState({ worldState: makeWorld(), currentLevelId: 'pavlov', selectedActorId: 'boy', selectedTargetId: 'dog' });
   modAssetsStore.setState({ selectedOutfits: {}, manifest: { id: 'test', backgrounds: { pantry: '/pantry.png' }, backgroundsMetadata: { pantry: { width: 1536, height: 1024, floorY: 850 } }, paperDoll: { version: 1, heads: { boy: '/head.png' }, outfits: { student: parts, teal: { ...parts, torso: '/teal.png' } }, characters: { boy: { headId: 'boy', outfitId: 'student' } } } } });
 });
-afterEach(() => { cleanup(); vi.useRealTimers(); });
+afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.useRealTimers(); });
 
 describe('continuous multi-room scene', () => {
   it('renders only real ink stock and live advertisements, with authored fixed writing seats', () => {
@@ -174,7 +174,7 @@ describe('continuous multi-room scene', () => {
     fireEvent.click(guardImage);
     expect(gameStore.getState()).toMatchObject({ selectedActorId: player, selectedTargetId: guard });
     expect(screen.getByTestId('scene-selected-info').querySelectorAll('button')).toHaveLength(1);
-    expect(screen.queryByTestId('scene-wardrobe')).toBeNull();
+    expect(screen.queryByTestId('scene-joystick')).toBeNull();
     expect(screen.queryByTestId('scene-move-left')).toBeNull();
     fireEvent.click(screen.getByTestId('scene-board-view'));
     expect(gameStore.getState()).toMatchObject({ selectedActorId: player, selectedTargetId: guard });
@@ -221,7 +221,7 @@ describe('continuous multi-room scene', () => {
         expect(debug().scale).toBe(fixed.scale);
         expect(debug().artScale).toBe(fixed.artScale);
         expect(debug().ground - parseFloat(bodyHeight)).toBeGreaterThanOrEqual(180);
-        expect(debug().ground + 207).toBeLessThanOrEqual(802);
+        expect(debug().ground + 202).toBeLessThanOrEqual(802);
       });
       act(() => gameStore.setState({ sceneNotebookOpen: false }));
       rerender(<GameScene width={320} height={500} />);
@@ -276,37 +276,38 @@ describe('continuous multi-room scene', () => {
     expect(screen.getByTestId('scene-portal-door').style.minWidth).toBe('44px');
     expect(Number(screen.getByTestId('scene-portal-door').style.zIndex)).toBeGreaterThan(300);
   });
-  it('changes only cosmetic state and preserves the current scene/world', () => {
-    const world = gameStore.getState().worldState;
-    const load = vi.spyOn(gameStore.getState(), 'loadLevel');
-    render(<GameScene width={390} height={800} />);
-    fireEvent.click(screen.getByTestId('scene-wardrobe'));
-    fireEvent.click(screen.getByTestId('scene-outfit-teal'));
-    expect(modAssetsStore.getState().selectedOutfits.boy).toBe('teal');
-    expect(gameStore.getState().worldState).toBe(world);
-    expect(load).not.toHaveBeenCalled();
-    expect(screen.getByTestId('scene-character-rig-boy').getAttribute('data-outfit')).toBe('teal');
+  it('notifies the HUD on actor reselection, but not target selection', () => {
+    const onActorSelect = vi.fn();
+    const refresh = vi.spyOn(gameStore.getState(), 'refreshCommands').mockResolvedValue();
+    try {
+      render(<GameScene width={390} height={800} onActorSelect={onActorSelect} />);
+      fireEvent.click(screen.getByTestId('scene-character-boy'));
+      fireEvent.click(screen.getByTestId('scene-select-target'));
+      fireEvent.click(screen.getByTestId('scene-character-dog'));
+      expect(onActorSelect).toHaveBeenCalledOnce();
+      expect(gameStore.getState()).toMatchObject({ selectedActorId: 'boy', selectedTargetId: 'dog' });
+    } finally { refresh.mockRestore(); }
   });
-  it('anchors wardrobe to bottom controls with an upward scrolling mobile popover', () => {
-    render(<GameScene width={320} height={640} />);
-    const trigger = screen.getByTestId('scene-wardrobe');
+  it('reserves touch space above the HUD and renders item markers only on request', () => {
+    const world = makeWorld();
+    world.items.clue = { id: 'clue', label: 'Clue', position: { x: 950, y: 300 } } as WorldState['items'][string];
+    gameStore.setState({ worldState: world });
+    const { rerender } = render(<GameScene width={320} height={640} />);
     const dock = screen.getByTestId('scene-selected-info');
-    expect(dock.contains(trigger)).toBe(true);
+    const stick = screen.getByTestId('scene-joystick');
+    expect(dock.contains(stick)).toBe(true);
     expect(dock.parentElement).toBe(screen.getByTestId('scene-canvas'));
     expect(screen.getByTestId('scene-viewport').contains(dock)).toBe(false);
+    expect(parseFloat(dock.style.paddingLeft)).toBeGreaterThan(parseFloat(stick.style.width));
+    expect(screen.queryByTestId('scene-item-clue')).toBeNull();
     for (const button of dock.querySelectorAll('button')) {
       expect(button.style.minWidth).toBe('44px');
       expect(button.style.minHeight).toBe('44px');
     }
-    expect(trigger.style.minHeight).toBe('44px');
-    fireEvent.click(trigger);
-    const outfits = screen.getByTestId('scene-outfits');
-    expect(outfits.style.bottom).toBe('calc(100% + 8px)');
-    expect(outfits.style.overflowY).toBe('auto');
-    expect(screen.getByTestId('scene-outfit-teal').style.minHeight).toBe('44px');
-    expect(screen.getByTestId('scene-room-title').style.top).toBe('');
-    act(() => gameStore.setState({ worldState: { ...makeWorld(), character_rooms: { boy: 'lab', dog: 'lab' } } }));
-    expect(screen.queryByTestId('scene-outfits')).toBeNull();
+    rerender(<GameScene width={640} height={320} itemsVisible />);
+    expect(stick.style.width).toBe('64px');
+    fireEvent.click(screen.getByTestId('scene-item-clue'));
+    expect(screen.getByTestId('scene-item-detail-clue')).toBeTruthy();
   });
   it('follows authoritative occupancy without resetting tick or selecting another level', () => {
     render(<GameScene width={390} height={800} />);
@@ -333,39 +334,14 @@ describe('continuous multi-room scene', () => {
     expect(screen.getByTestId('scene-room-title').textContent).toBe('Laboratory');
     expect(load).not.toHaveBeenCalled();
   });
-  it('waits for in-flight movement before reversing and serializes arrow buttons too', async () => {
-    vi.useFakeTimers();
-    const pending: (() => void)[] = [];
-    const move = vi.spyOn(gameStore.getState(), 'moveSelectedActor').mockImplementation(dx => new Promise<void>(resolve => {
-      pending.push(() => {
-        const world = gameStore.getState().worldState!, boy = world.characters.boy;
-        gameStore.setState({ worldState: { ...world, characters: { ...world.characters, boy: { ...boy, position: { x: boy.position.x + dx, y: 300 } } } } });
-        resolve();
-      });
-    }));
+  it('ignores empty ground clicks and uses the stick instead of duplicate touch arrows', async () => {
+    const move = vi.spyOn(gameStore.getState(), 'moveSelectedActor').mockResolvedValue();
     render(<GameScene width={390} height={800} />);
-    const viewport = screen.getByTestId('scene-viewport');
-    await act(async () => { fireEvent.click(viewport, { clientX: 0 }); });
-    expect(move).toHaveBeenCalledTimes(1);
-    expect(move.mock.calls[0][0]).toBe(-18);
-    await act(async () => { fireEvent.click(viewport, { clientX: 390 }); });
-    expect(move).toHaveBeenCalledTimes(1);
-    await act(async () => { pending.shift()!(); });
-    expect(move).toHaveBeenCalledTimes(2);
-    expect(move.mock.calls[1][0]).toBe(18);
-    await act(async () => { pending.shift()!(); });
-    await act(async () => { await vi.advanceTimersByTimeAsync(65); });
-    expect(move).toHaveBeenCalledTimes(3);
-    expect(move.mock.calls[2][0]).toBe(18);
-    await act(async () => { fireEvent.click(screen.getByTestId('scene-move-left')); });
-    expect(move).toHaveBeenCalledTimes(3);
-    await act(async () => { pending.shift()!(); });
-    expect(move).toHaveBeenCalledTimes(4);
-    expect(move.mock.calls[3][0]).toBe(-28);
-    await act(async () => { pending.shift()!(); });
-    await act(async () => { await vi.advanceTimersByTimeAsync(70); });
-    expect(move).toHaveBeenCalledTimes(4);
-    move.mockRestore();
+    await act(async () => { fireEvent.click(screen.getByTestId('scene-viewport'), { clientX: 10 }); });
+    expect(move).not.toHaveBeenCalled();
+    expect(screen.getByTestId('scene-joystick')).toBeTruthy();
+    expect(screen.queryByTestId('scene-move-left')).toBeNull();
+    expect(screen.queryByTestId('scene-move-right')).toBeNull();
   });
   it('retains implicit legacy rooms and authoritative floor projection', () => {
     expect(activeSceneRoom({ scene: { platforms: [], connectors: [] } } as unknown as WorldState, 'boy')).toBeUndefined();

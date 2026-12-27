@@ -32,7 +32,6 @@ export function entityInRoom(roomId: string | undefined, occupancy: Record<strin
 }
 
 export const projectPlatformY = (y: number, ground: number, scale: number) => ground + (y - 300) * scale;
-export const pointerWorldX = (clientX: number, left: number, cameraX: number, scale: number) => (clientX - left - cameraX) / scale;
 type BackgroundMetadata = { width: number; height: number; floorY: number };
 /** Cover the room above its floor without moving the authoritative floor anchor. */
 export function sceneCameraGeometry(width: number, ground: number, worldWidth: number, metadata?: BackgroundMetadata) {

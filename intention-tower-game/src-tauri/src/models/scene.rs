@@ -64,6 +64,9 @@ pub struct SceneDefinition {
     /// Authored pass-through actors; all other characters remain solid.
     #[serde(default)]
     pub non_blocking_characters: Vec<String>,
+    /// Character ID -> platform holding its fixed enclosure.
+    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    pub confined_characters: std::collections::BTreeMap<String, String>,
     pub platforms: Vec<Platform>,
     #[serde(default)]
     pub connectors: Vec<Connector>,
@@ -79,6 +82,7 @@ impl Default for SceneDefinition {
             layered_world: None,
             room_memory: None,
             non_blocking_characters: vec![],
+            confined_characters: Default::default(),
             platforms: vec![Platform {
                 id: "ground".into(),
                 x_min: 0.0,
@@ -115,6 +119,11 @@ impl SceneDefinition {
                 || p.x_min >= p.x_max
             {
                 return Err("invalid scene platform".into());
+            }
+        }
+        for (character, platform) in &self.confined_characters {
+            if character.trim().is_empty() || !ids.contains(platform) {
+                return Err("invalid character confinement".into());
             }
         }
         let mut connector_ids = std::collections::HashSet::new();
@@ -290,6 +299,21 @@ impl SceneDefinition {
                 && x <= p.x_max
         })
     }
+    /// The part of the step beyond the edge may be wider than the landing.
+    /// World y increases downwards; platform order is not a depth order.
+    pub fn landing_beyond(&self, edge: &Platform, desired: f64, room: &str) -> Option<&Platform> {
+        self.platforms
+            .iter()
+            .filter(|p| {
+                let reachable = if desired > edge.x_max {
+                    p.x_max > edge.x_max && p.x_min <= desired
+                } else {
+                    p.x_min < edge.x_min && p.x_max >= desired
+                };
+                reachable && p.y >= edge.y && self.platform_room(&p.id) == room
+            })
+            .min_by(|a, b| a.y.total_cmp(&b.y))
+    }
     pub fn support(&self, x: f64, y: f64) -> Option<&Platform> {
         self.platforms
             .iter()
@@ -312,7 +336,10 @@ pub fn normalize_positions(world: &mut WorldState) {
             .unwrap_or_else(|| scene.room_at(position.x, position.y))
             .to_owned();
         let platform = scene
-            .support_in_room(position.x, position.y, &room)
+            .confined_characters
+            .get(id)
+            .and_then(|bound| scene.platforms.iter().find(|p| &p.id == bound))
+            .or_else(|| scene.support_in_room(position.x, position.y, &room))
             .or_else(|| {
                 scene
                     .platforms

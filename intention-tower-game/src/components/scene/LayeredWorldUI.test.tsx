@@ -23,11 +23,11 @@ describe('authoritative layered scene controls', () => {
     expect(layeredHotspots(fixture(), 'actor', 'inner-archive')).toEqual([]);
   });
   it('walks toward actual terminals, never invents an unavailable enter command', () => {
-    const execute = vi.fn(); const walkTo = vi.fn();
-    render(<LayeredWorldHotspots world={fixture()} actorId="actor" roomId="workshop" available={[]} cameraX={0} scale={1} ground={500} width={800} enabled execute={execute} walkTo={walkTo} />);
+    const walkTo = vi.fn();
+    render(<LayeredWorldHotspots world={fixture()} actorId="actor" roomId="workshop" cameraX={0} scale={1} ground={500} width={800} enabled walkTo={walkTo} />);
     expect(screen.queryByTestId('layer-action-enter-vr')).toBeNull();
     fireEvent.click(screen.getByRole('button'));
-    expect(walkTo).toHaveBeenCalledWith(200); expect(execute).not.toHaveBeenCalled();
+    expect(walkTo).toHaveBeenCalledWith(200);
     expect(screen.getByRole('button').style.minHeight).toBe('44px');
   });
   it('executes only the backend-available current marker action', () => {
@@ -41,7 +41,7 @@ describe('authoritative layered scene controls', () => {
     expect(screen.getByTestId('layer-action-enter-vr').style.minHeight).toBe('44px');
   });
   it('does not pin offscreen terminals to the viewport', () => {
-    render(<LayeredWorldHotspots world={fixture()} actorId="actor" roomId="workshop" available={[command('enter-vr')]} cameraX={-600} scale={1} ground={500} width={390} enabled execute={vi.fn()} walkTo={vi.fn()} />);
+    render(<LayeredWorldHotspots world={fixture()} actorId="actor" roomId="workshop" cameraX={-600} scale={1} ground={500} width={390} enabled walkTo={vi.fn()} />);
     expect(screen.queryByTestId('layer-hotspot-entry')).toBeNull();
   });
   it('notebook reveals recorded observations only, not authored unseen facts', () => {

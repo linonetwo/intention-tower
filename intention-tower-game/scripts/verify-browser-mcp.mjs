@@ -85,7 +85,16 @@ async function waitReady() {
   throw new Error('Browser MCP never became ready');
 }
 async function waitScene() {
-  await evaluate(`new Promise((resolve,reject)=>{let n=0;const timer=setInterval(()=>{if(document.querySelector('[data-testid="scene-viewport"]')){clearInterval(timer);resolve(true)}else if(++n>100){clearInterval(timer);reject(new Error('Scene not rendered'))}},50)})`);
+  await evaluate(`new Promise((resolve,reject)=>{
+    let n=0;
+    const timer=setInterval(()=>{
+      if(document.querySelector('[data-testid="scene-viewport"]') && !document.querySelector('[data-testid="scene-loading"]')){
+        clearInterval(timer);resolve(true);
+      } else if(++n>300) {
+        clearInterval(timer);reject(new Error('Scene art not ready'));
+      }
+    },50)
+  })`);
 }
 async function load(level) {
   await closeNotebook();
@@ -99,20 +108,46 @@ async function captureLearning(label) {
   const world = await call('snapshot');
   report.learning.push({ label, tick: world.tick, status: world.progress.status, weight: weight(world), stats: graph(world).conditioning_stats[edgeId] ?? null,
     ...(pavlovOnly ? { conditioningStats: graph(world).conditioning_stats, learnedEdges: Object.values(graph(world).edges).filter(edge => edge.learn_type === 'Classical') } : { graph: graph(world) }) });
-  if (!pavlovOnly) await evaluate(`window.__INTENTION_TEST__.setUiMode('graph')`);
   if (pavlovOnly || label === 'trained') await shot(`learning-${label}`);
   return world;
 }
-async function command(commandId) {
-  if (pavlovOnly) return clickCommand(commandId);
-  // UI action, not direct graph injection: normal store command -> Rust MCP.
-  await evaluate(`window.__INTENTION_TEST__.executeCommand(${JSON.stringify(commandId)})`);
-  const error = await evaluate(`window.__INTENTION_TEST__.state() ? null : 'Missing state'`);
-  assert.equal(error, null);
+const clickControl = id => call('click', { selector: `[data-testid="${id}"]` });
+async function actorPanel(open) {
+  if (await evaluate(`document.querySelector('[data-testid="toggle-actor"]').getAttribute('aria-pressed')`) !== String(open)) {
+    await clickControl('toggle-actor');
+  }
+  assert.equal(await evaluate(`!!document.querySelector('[data-testid="actor-panel"]')`), open);
 }
-async function clickCommand(commandId) {
+async function selectActor(id) {
+  await clickControl(`scene-character-${id}`);
+  assert.equal(await evaluate(`window.__itSceneDebug().actorId`), id);
+  assert.ok(await evaluate(`!!document.querySelector('[data-testid="actor-panel"]')`), `Selecting ${id} opens the character panel`);
+}
+async function openActorGraph() {
+  await actorPanel(true);
+  await call('click', { selector: '[data-testid="actor-panel"] [data-tutorial="graph-tab"]' });
+  await clickControl('actor-fullscreen');
+  await evaluate(`new Promise((resolve,reject)=>{const start=performance.now();function poll(){
+    if(document.querySelector('[role="dialog"] [data-testid="mind-graph-workbench"] .graph-node')) resolve(true);
+    else if(performance.now()-start>5000) reject(new Error('Full-screen actor graph did not render'));
+    else requestAnimationFrame(poll);
+  }poll()})`);
+}
+async function closeActorGraph() {
+  await clickControl('actor-fullscreen');
+  await actorPanel(false);
+}
+async function showSceneItems(visible) {
+  await actorPanel(true);
+  await clickControl('actor-items');
+  const selector = '[data-testid="actor-panel"] [role="tabpanel"] button[aria-pressed]';
+  await call('click', { selector });
+  assert.equal(await evaluate(`document.querySelector('${selector}').getAttribute('aria-pressed')`), String(visible));
+  await actorPanel(false);
+}
+async function clickCommand(commandId, control = `command-${commandId}`) {
   await closeNotebook();
-  await call('click', { selector: `[data-testid="command-${commandId}"]` });
+  await clickControl(control);
   await evaluate(`new Promise((resolve,reject)=>{let n=0;const timer=setInterval(()=>{if(window.__INTENTION_TEST__.state().pending_commands.some(command=>command.command_id===${JSON.stringify(commandId)})){clearInterval(timer);resolve(true)}else if(++n>100){clearInterval(timer);reject(new Error('Real command button did not queue ${commandId}'))}},50)})`);
 }
 async function closeNotebook() {
@@ -142,14 +177,13 @@ async function clickWorldX(x, fractionY) {
 }
 async function advance(count) {
   const events = [];
-  for (let i = 0; i < count; i++) {
-    if (!pavlovOnly && !waterOnly && !billiOnly && !teenOnly && !triggerOnly && !illusionOnly && !waveOnly && !crowdOnly && !campOnly && !courtOnly && !guildOnly && !inkOnly) { events.push(...((await call('step_tick')).events ?? [])); continue; }
-    const before = await call('snapshot');
-    if (before.progress.status === 'Won') break;
-    await call('click', { selector: '[data-testid="step-tick"]' });
+  let before = await call('snapshot');
+  for (let i = 0; i < count && before.progress.status !== 'Won'; i++) {
+    await clickControl('step-tick');
     await evaluate(`new Promise((resolve,reject)=>{const start=performance.now();const poll=()=>{if(window.__INTENTION_TEST__.state().tick>${before.tick})resolve(true);else if(performance.now()-start>5000)reject(new Error('Step button did not advance'));else requestAnimationFrame(poll)};poll()})`);
     const after = await call('snapshot');
     events.push(...after.event_log.slice(before.event_log.length));
+    before = after;
   }
   return events;
 }
@@ -652,16 +686,17 @@ try {
       await waitScene(); await clickMode('observe');
       const friendRig = await rigEvidence('real-friend');
       assert.ok(friendRig.headSrc.includes('student-girl'), 'Real friend uses formal identity head, not a placeholder');
-      await call('click', { selector: '[data-testid="scene-character-addict-teen"]' });
-      await call('click', { selector: '[data-testid="mode-graph"]' });
+      await selectActor('addict-teen');
+      await openActorGraph();
       await settle('teen-virtual-graph');
       const virtualMarkers = await evaluate(`[...document.querySelectorAll('.graph-node')].filter(n=>n.querySelector('circle[stroke-dasharray="3 2"]')).map(n=>({label:n.getAttribute('aria-label'),stroke:n.querySelector('circle[stroke-dasharray="3 2"]').getAttribute('stroke'),fills:[...n.querySelectorAll('circle')].map(c=>getComputedStyle(c).fill)}))`);
       assert.equal(virtualMarkers.length, 4, 'Four authored virtual nodes have actual graph markers');
       const graphLabels = await evaluate(`[...document.querySelectorAll('.graph-node')].map(n=>({label:n.getAttribute('aria-label'),rect:n.getBoundingClientRect().toJSON()}))`);
       assert.ok(graphLabels.some(n => /Real-World Learning|现实学习/.test(n.label)), 'Reality and virtual nodes share the rendered graph');
       if (viewport.name === 'narrow') await shot('narrow-virtual-green-markers');
-      await call('click', { selector: viewport.name === 'narrow' ? '[role="dialog"] > button' : '[data-testid="mode-graph"]' });
-      await call('click', { selector: '[data-testid="scene-character-real-friend"]' });
+      await closeActorGraph();
+      await selectActor('real-friend');
+      await actorPanel(false);
       await call('click', { selector: '[data-testid="scene-select-target"]' });
       await call('click', { selector: '[data-testid="scene-character-addict-teen"]' });
       assert.equal(await evaluate(`window.__itSceneDebug().actorId`), 'real-friend', 'Explicit target selection preserves friend as actor');
@@ -724,7 +759,8 @@ try {
         await call('click', { selector: '[data-testid="scene-character-trainer"]' });
         await settle('billi-narrow-selected-trainer');
         toolbarGeometry.trainer = await evaluate(`(()=>{const ground=document.querySelector('[data-testid="scene-ground"]').getBoundingClientRect(),dialogue=document.querySelector('[data-testid="dialogue-hud"]').getBoundingClientRect();return{groundTop:ground.top,dialogueTop:dialogue.top,buttons:[...document.querySelectorAll('[data-testid="scene-selected-info"] button')].filter(b=>b.getClientRects().length).map(b=>({testid:b.dataset.testid,rect:b.getBoundingClientRect().toJSON()}))}})()`);
-        assert.ok(toolbarGeometry.trainer.buttons.some(b => b.testid === 'scene-wardrobe'));
+        assert.ok(await evaluate(`!!document.querySelector('[data-testid="actor-panel"] [data-testid="scene-wardrobe"]')`));
+        await actorPanel(false);
         for (const button of toolbarGeometry.trainer.buttons) {
           const r = button.rect;
           assert.ok(r.width >= 44 && r.height >= 44 && r.left >= 0 && r.right <= viewport.width && r.top >= toolbarGeometry.trainer.groundTop && r.bottom <= toolbarGeometry.trainer.dialogueTop, `${button.testid}: trainer toolbar touch target stays above dialogue and below ground`);
@@ -813,9 +849,9 @@ try {
       record: async stage => {
         stage.visibleFeedback = await evaluate(`document.querySelector('[data-testid="dialogue-hud"]')?.textContent`);
         if (stage.label === 'hines-stamped') {
-          await call('click', { selector: '[data-testid="mode-graph"]' });
+          await openActorGraph();
           await shot('hines-stamped-graph');
-          await call('click', { selector: '[data-testid="mode-graph"]' });
+          await closeActorGraph();
         }
         if (stage.label === 'hines-drank' || stage.label === 'hines-vomited') await shot(stage.label);
         if (stage.label === 'hines-drank') assert.match(stage.visibleFeedback, language === 'en' ? /\bdrank\b/ : /饮用了/);
@@ -837,71 +873,109 @@ try {
   await call('click', { selector: '[data-testid="level-card-pavlov"]' });
   await waitScene();
   await shot('desktop-pavlov-menu-entry');
-  await clickMode('micro');
-  const movementBefore = await call('snapshot');
-  await call('click', { selector: '[data-testid="scene-move-right"]' });
-  await evaluate(`new Promise((resolve,reject)=>{let n=0;const timer=setInterval(()=>{if(window.__INTENTION_TEST__.state().characters.pavlov.position.x>${movementBefore.characters.pavlov.position.x}){clearInterval(timer);resolve(true)}else if(++n>100){clearInterval(timer);reject(new Error('Movement did not update authoritative UI'))}},50)})`);
-  const movementAfter = await call('snapshot');
-  assert.ok(movementAfter.characters.pavlov.position.x > movementBefore.characters.pavlov.position.x);
-  await call('click', { selector: '[data-testid="scene-move-left"]' });
-  await call('click', { selector: '[data-testid="step-tick"]' });
-  await clickMode('observe');
-  await call('click', { selector: '[data-testid="scene-character-pavlov"]' });
-  await call('click', { selector: '[data-testid="scene-select-target"]' });
-  await call('click', { selector: '[data-testid="scene-character-dog"]' });
+  await selectActor('pavlov');
+  await actorPanel(false);
+  // The adapter has no keyboard tool. Exercise the scene's held-key controller
+  // through DOM input, releasing even when the authoritative position stalls.
+  report.pavlovWalk = [];
+  for (const [key, sign] of [['d', 1], ['a', -1]]) {
+    const before = (await call('snapshot')).characters.pavlov.position;
+    await evaluate(`(async()=>{
+      const input=type=>window.dispatchEvent(new KeyboardEvent(type,{key:'${key}',code:'Key${key.toUpperCase()}',cancelable:true}));
+      const started=performance.now();
+      input('keydown');
+      try {
+        while((window.__INTENTION_TEST__.state().characters.pavlov.position.x - ${before.x}) * ${sign} < 56) {
+          if(performance.now()-started>5000) throw new Error('No two-step movement for ${key}');
+          await new Promise(requestAnimationFrame);
+        }
+      } finally { input('keyup'); }
+    })()`);
+    const after = (await call('snapshot')).characters.pavlov.position;
+    assert.ok((after.x - before.x) * sign >= 56 && after.y === before.y, `${key}: walked on the lab floor`);
+    report.pavlovWalk.push({ key, before, after });
+  }
+  const inspectDog = async (name, creation) => {
+    await selectActor('dog');
+    await openActorGraph();
+    if (creation) {
+      const trace = await evaluate(`document.querySelector('[data-testid="graph-learning-trace"] [title^="${edgeId}:"]')?.parentElement.innerText`);
+      assert.match(trace, /新建关系|New relation/);
+      assert.match(trace, /多巴胺支出|Dopamine spent/);
+      assert.ok(trace.includes(creation.dopamine_spent.toFixed(3)), 'The dog graph shows the paid creation cost');
+      report.createdRelation = { ...creation, trace };
+    }
+    if (pavlovOnly) await shot(name);
+    await closeActorGraph();
+    await selectActor('pavlov');
+    await actorPanel(false);
+    if (await evaluate(`window.__itSceneDebug().targetId !== 'dog'`)) {
+      await clickControl('scene-select-target');
+      await clickControl('scene-character-dog');
+    }
+    assert.ok(await evaluate(`window.__itSceneDebug().actorId==='pavlov' && window.__itSceneDebug().targetId==='dog'`));
+  };
+  await inspectDog('learning-untrained-graph');
   await call('click', { selector: '[data-testid="experiment-menu-open"]' });
   if (await evaluate(`document.querySelector('[data-testid="auto-step-command"]').className.includes('contained')`)) await call('click', { selector: '[data-testid="auto-step-command"]' });
   await closeNotebook();
-  await command('ring-bell'); await advance(20);
+  if (await evaluate(`document.querySelector('[data-testid="dialogue-hud"]').dataset.expanded==='false'`)) await clickControl('dialogue-toggle');
+  await clickCommand('ring-bell', 'lab-fast-metronome'); await advance(12);
   const baseline = await captureLearning('untrained');
   assert.equal(weight(baseline), 0, 'Untrained bell must not create association');
+  assert.equal(graph(baseline).edges[edgeId], undefined);
   assert.notEqual(baseline.progress.status, 'Won');
   const learningEvents = [];
-  for (let trial = 0; trial < 5; trial++) {
+  // Three forward pairs, one 12-tick window each. Exercise both the lab props
+  // and the command row; both must enqueue exactly the same authored actions.
+  for (let trial = 0; trial < 3; trial++) {
+    const useRow = trial === 1;
+    await clickCommand('ring-bell', useRow ? 'command-ring-bell' : 'lab-fast-metronome');
+    await advance(1);
+    if (trial === 0) await motionEvidence('pavlov', 'interact');
+    await clickCommand('feed', useRow ? 'command-feed' : 'lab-meat');
+    learningEvents.push(...await advance(1));
     if (trial === 0) {
-      await clickMode('observe');
-      if (await evaluate(`document.querySelector('[data-testid="dialogue-hud"]').dataset.expanded==='false'`)) {
-        await call('click', { selector: '[data-testid="dialogue-toggle"]' });
-      }
-      await clickCommand('ring-bell');
-      await advance(1);
-      await motionEvidence('pavlov', 'interact');
-      await clickCommand('feed');
-      learningEvents.push(...await advance(1));
       await motionEvidence('dog', 'eat');
       await shot('animation-dog-feeding');
-      learningEvents.push(...await advance(20));
-      await shot('learning-real-command-buttons');
-      report.realCommandButtons = ['command-ring-bell', 'command-feed'];
-    } else {
-      await command('ring-bell'); await advance(1);
-      await command('feed'); learningEvents.push(...await advance(20));
     }
+    learningEvents.push(...await advance(10));
+    if (trial === 0) {
+      const creation = learningEvents.find(e => e.LearningUpdated?.edge_id === edgeId && e.LearningUpdated.phase === 'created')?.LearningUpdated;
+      assert.ok(creation?.character_id === 'dog' && creation.old_weight === 0 && creation.new_weight > 0 && creation.dopamine_spent > 0,
+        'The first paired reward creates a new dopamine-paid dog edge');
+      await inspectDog('learning-new-edge', creation);
+    }
+    if (useRow) await shot('learning-real-command-buttons');
   }
+  report.realCommandButtons = ['command-ring-bell', 'command-feed'];
   const trained = await captureLearning('trained');
   assert.ok(weight(trained) >= 0.3, 'Paired training must establish real association');
-  assert.ok(learningEvents.some(event => event.LearningUpdated?.edge_id === edgeId && event.LearningUpdated.dopamine_spent > 0), 'Real association learning consumes dopamine');
-  assert.ok(graph(trained).conditioning_stats[edgeId].paired_trials >= 3);
-  if (pavlovOnly) {
-    report.rewardLearning = learningEvents.filter(event => event.LearningUpdated?.edge_id === edgeId);
-    await call('click', { selector: '[data-testid="mode-graph"]' });
-    await shot('learning-trained-graph');
-    await call('click', { selector: '[data-testid="mode-graph"]' });
-  }
-  await command('ring-bell'); await advance(20);
+  const edge = graph(trained).edges[edgeId];
+  assert.equal(edge.learn_type, 'Classical');
+  assert.equal(graph(trained).nodes[edge.source_instance_id].schema_id, 'it:concept/hear-metronome');
+  assert.equal(graph(trained).nodes[edge.target_instance_id].schema_id, 'it:concept/salivate');
+  assert.equal(graph(trained).conditioning_stats[edgeId].paired_trials, 3);
+  report.rewardLearning = learningEvents.filter(event => event.LearningUpdated?.edge_id === edgeId);
+  await inspectDog('learning-trained-graph');
+  await clickCommand('ring-bell', 'lab-fast-metronome'); await advance(12);
   const independent = await captureLearning('independent-bell');
   assert.ok(graph(independent).conditioning_stats[edgeId].independent_responses >= 1);
   assert.notEqual(independent.progress.status, 'Won', 'Fast positive response alone cannot establish slow-cue discrimination');
-  for (let probe = 0; probe < 2; probe++) {
-    const beforeProbe = await call('snapshot');
-    await clickCommand('ring-slow-metronome');
-    await advance(20);
-    const completedProbe = await captureLearning(`slow-window-${probe + 1}`);
-    assert.ok(completedProbe.tick - beforeProbe.tick >= 12, 'Slow probe needs a completed observation window');
+  let discrimination = independent;
+  let quiet = 0;
+  for (let probe = 1; probe <= 2; probe++) {
+    const start = discrimination.tick;
+    await clickCommand('ring-slow-metronome', 'lab-slow-metronome');
+    await advance(12);
+    discrimination = await captureLearning(`slow-window-${probe}`);
+    assert.ok(discrimination.tick - start >= 12, 'Slow probe needs a completed observation window');
+    quiet = Object.values(graph(discrimination).conditioning_stats).filter(stats =>
+      stats.source_schema_id === 'it:concept/hear-slow-metronome' && stats.target_schema_id === 'it:concept/salivate' &&
+      stats.trained_source_schema_id === 'it:concept/hear-metronome').reduce((sum, stats) => sum + stats.quiet_probes, 0);
+    assert.equal(quiet, probe, 'Each isolated slow cue adds exactly one quiet window');
   }
-  const discrimination = await captureLearning('slow-discrimination');
-  const quiet = Object.values(graph(discrimination).conditioning_stats).filter(stats => stats.source_schema_id === 'it:concept/hear-slow-metronome' && stats.trained_source_schema_id === 'it:concept/hear-metronome').reduce((sum, stats) => sum + stats.quiet_probes, 0);
-  assert.ok(quiet >= 2, 'Two completed slow-cue windows must record real quiet probes');
+  await captureLearning('slow-discrimination');
   assert.ok(!Object.values(graph(discrimination).edges).some(edge => graph(discrimination).nodes[edge.source_instance_id]?.schema_id === 'it:concept/hear-slow-metronome' && graph(discrimination).nodes[edge.target_instance_id]?.schema_id === 'it:concept/salivate'), 'Quiet evidence does not invent a slow-cue association edge');
   assert.equal(discrimination.progress.status, 'Won');
   report.slowDiscrimination = { quietProbes: quiet, tick: discrimination.tick, status: discrimination.progress.status };
@@ -931,15 +1005,15 @@ try {
     const toolbar = await evaluate(`(()=>{const top=document.querySelector('[data-testid="game-topbar"]');return{height:top.getBoundingClientRect().height,buttons:[...top.querySelectorAll('button')].map(b=>({id:b.dataset.testid,width:b.getBoundingClientRect().width,height:b.getBoundingClientRect().height})),save:!!top.querySelector('[data-testid="save-menu-open"]')}})()`);
     assert.equal(toolbar.height, 60);
     assert.equal(toolbar.save, false, 'Save belongs inside the experiment menu, not topbar');
-    assert.equal(toolbar.buttons.length, 4, 'Topbar has exactly four primary controls');
+    assert.deepEqual(toolbar.buttons.map(button => button.id), ['experiment-menu-open'], 'Only the notebook remains above the scene');
     for (const button of toolbar.buttons) assert.ok(button.width >= 44 && button.height >= 44, `${button.id} minimum touch target`);
     await call('click', { selector: '[data-testid="experiment-menu-open"]' });
     assert.equal(await evaluate(`!!document.querySelector('[data-testid="save-menu-open"]')?.getClientRects().length`), true);
     await closeNotebook();
     assert.equal(await evaluate(`document.querySelectorAll('[data-testid^="scene-item-"]').length`), 0, 'Item hotspots do not obscure the cast by default');
-    await call('click', { selector: '[data-testid="scene-toggle-items"]' });
+    await showSceneItems(true);
     assert.ok(await evaluate(`document.querySelectorAll('[data-testid^="scene-item-"]').length`) > 0, 'Players can reveal authored item hotspots');
-    await call('click', { selector: '[data-testid="scene-toggle-items"]' });
+    await showSceneItems(false);
     assert.equal(await evaluate(`document.querySelectorAll('[data-testid^="scene-item-"]').length`), 0);
     await call('click', { selector: '[data-testid="scene-character-cat-billi"]' });
     const initial = await call('snapshot');
@@ -1007,7 +1081,8 @@ try {
       await evaluate(`new Promise((resolve,reject)=>{let n=0;const timer=setInterval(()=>{if(window.__itSceneDebug().actorId==='tim'){clearInterval(timer);requestAnimationFrame(()=>requestAnimationFrame(resolve))}else if(++n>100){clearInterval(timer);reject(new Error('Tim camera selection did not render'))}},20)})`);
       await shot(`rig-${viewport.name}-standing`);
       const beforeCosmetic = await call('snapshot');
-      await call('click', { selector: '[data-testid="scene-wardrobe"]' });
+      await actorPanel(true);
+      await clickControl('scene-wardrobe');
       const nextOutfit = await evaluate(`(()=>{const buttons=[...document.querySelectorAll('[data-testid^="scene-outfit-"]')];return (buttons.find(b=>b.dataset.testid==='scene-outfit-teacher'&&b.getAttribute('aria-pressed')!=='true')??buttons.find(b=>b.getAttribute('aria-pressed')!=='true'))?.dataset.testid})()`);
       assert.ok(nextOutfit, 'Wardrobe exposes a real alternative outfit');
       let beforeDressingMotion;
@@ -1039,7 +1114,7 @@ try {
       const nonMovement = world => ({ tick: world.tick, progress: world.progress, minds: Object.fromEntries(Object.entries(world.characters).map(([id, character]) => [id, character.mind_graph])), items: world.items });
       if (viewport.name === 'desktop') assert.deepEqual(nonMovement(afterCosmetic), nonMovement(beforeCosmetic), 'Moving while changing clothes preserves minds, items, ticks and progress');
       else assert.deepEqual(afterCosmetic, beforeCosmetic, 'Cosmetics cannot mutate the authoritative world, graph, ticks or progress');
-      await call('click', { selector: '[data-testid="scene-wardrobe"]' });
+      await actorPanel(false);
       await call('click', { selector: '[data-testid="scene-posture"]' });
       if (viewport.name === 'desktop') await motionEvidence('tim', 'sit-down');
       await waitFinalPosture('tim', 'sitting');
@@ -1072,9 +1147,8 @@ try {
     await call('set_viewport', { width: roomViewport.width, height: roomViewport.height });
     await load('pavlov');
     await evaluate(`window.__INTENTION_TEST__.setAutoStep(false)`);
-    await clickMode('micro');
-    await call('click', { selector: '[data-testid="scene-character-pavlov"]' });
-    assert.equal(await evaluate(`window.__itSceneDebug().actorId`), 'pavlov', 'Select Pavlov through his actual visible actor');
+    await selectActor('pavlov');
+    await actorPanel(false);
     const touchControl = async testId => {
       const target = await evaluate(`(()=>{const el=document.querySelector('[data-testid="${testId}"]'),r=el.getBoundingClientRect(),stage=document.querySelector('[data-testid="scene-viewport"]').getBoundingClientRect(),hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return{id:el.dataset.testid,rect:r.toJSON(),stage:stage.toJSON(),enabled:!el.disabled,hit:!!hit&&(hit===el||el.contains(hit))}})()`);
       assert.ok(target.enabled && target.hit, `${testId}: real enabled unobscured pointer target`);
@@ -1082,7 +1156,8 @@ try {
       assert.ok(target.rect.left >= target.stage.left - 1 && target.rect.right <= target.stage.right + 1 && target.rect.top >= target.stage.top - 1 && target.rect.bottom <= target.stage.bottom + 1, `${testId}: whole control is visible inside scene`);
       return target;
     };
-    const roomControls = { moveRight: await touchControl('scene-move-right'), moveLeft: await touchControl('scene-move-left') };
+    const mobile = roomViewport.name === 'mobile';
+    const roomControls = mobile ? { joystick: await touchControl('scene-joystick') } : {};
     const roomEvidence = async roomId => {
       await settle(`${roomPrefix}pavlov-room-${roomId}`);
       const world = await call('snapshot');
@@ -1119,14 +1194,14 @@ try {
           await new Promise(requestAnimationFrame);
         }
       })()`);
-      assert.equal(visible.projection.clipping, 'hidden', 'World strip is clipped by the actual scene viewport');
+      assert.equal(visible.projection.clipping, 'clip', 'World strip is clipped by the actual scene viewport');
       for (const actor of visible.projection.actors) assert.ok(Math.abs(actor.actualX - actor.expectedX) < 1, `${actor.id}: connected actors use global world positions, never clamp to screen edges`);
-      await call('click', { selector: '[data-testid="scene-toggle-items"]' });
+      await showSceneItems(true);
       const hotspots = await evaluate(`[...document.querySelectorAll('button[data-testid^="scene-item-"]')].map(el=>el.dataset.testid.slice('scene-item-'.length))`);
       const localItems = Object.values(world.items).filter(item => !item.owner_id && strip.has(world.item_rooms[item.id] ?? firstRoom));
       assert.ok(hotspots.every(id => localItems.some(item => item.id === id)), 'Every displayed item hotspot belongs to the connected room strip');
       assert.equal(hotspots.length > 0, localItems.length > 0, 'Connected-strip items remain available through real item controls');
-      await call('click', { selector: '[data-testid="scene-toggle-items"]' });
+      await showSceneItems(false);
       visible.items = hotspots;
       assert.ok(visible.background.loaded);
       const manifest = await evaluate(`fetch('/mods/gpt-image-2-pack/manifest.json').then(r=>r.json())`);
@@ -1142,18 +1217,28 @@ try {
       return { world, visible };
     };
     const lab = await roomEvidence('lab');
-    // Approach using the same real movement controls as a player, not snapshot edits.
-    while ((await call('snapshot')).characters.pavlov.position.x < 760) {
-      const x = (await call('snapshot')).characters.pavlov.position.x;
-      await call('click', { selector: '[data-testid="scene-move-right"]' });
-      await waitPosition('pavlov', x + 28, 300);
-    }
+    // Past the two-actor framing zone but still on the lab side of the doorway.
+    if (mobile) await call('drag_joystick', { actor: 'pavlov', x: 760 });
     const beforeCross = await call('snapshot');
-    const seamCamera = () => evaluate(`(()=>{const d=window.__itSceneDebug(),w=window.__INTENTION_TEST__.state();return{cameraX:d.cameraX,scale:d.scale,x:w.characters.pavlov.position.x,room:w.character_rooms.pavlov}})()`);
+    assert.equal(beforeCross.character_rooms.pavlov, 'lab');
+    const seamCamera = () => evaluate(`(async()=>{
+      const actor=document.querySelector('[data-testid="scene-character-pavlov"]');
+      const start=performance.now();
+      let last;
+      while(performance.now()-start<5000){
+        await new Promise(requestAnimationFrame);
+        const {cameraX,scale}=window.__itSceneDebug();
+        const x=Number(actor.dataset.worldX);
+        if(cameraX===last && Math.abs(Number(actor.dataset.renderX)-x)<.01)
+          return {cameraX,scale,x,room:window.__INTENTION_TEST__.state().character_rooms.pavlov};
+        last=cameraX;
+      }
+      throw new Error('Camera did not settle at the doorway');
+    })()`);
     const beforeSeamCamera = await seamCamera();
     roomControls.enterPantry = await touchControl('scene-portal-lab_pantry');
     await call('click', { selector: '[data-testid="scene-portal-lab_pantry"]' });
-    await evaluate(`new Promise((resolve,reject)=>{let n=0;const timer=setInterval(()=>{if(window.__INTENTION_TEST__.state().character_rooms.pavlov==='pantry'){clearInterval(timer);resolve(true)}else if(++n>200){clearInterval(timer);reject(new Error('Real portal walk failed'))}},50)})`);
+    await waitPosition('pavlov', 828, 300);
     const pantry = await roomEvidence('pantry');
     assert.equal(pantry.world.characters.pavlov.position.y, 300, 'Entering pantry preserves authored ground floor');
     const afterSeamCamera = await seamCamera();
@@ -1161,17 +1246,20 @@ try {
     assert.ok(Math.abs(afterSeamCamera.cameraX - beforeSeamCamera.cameraX) <= Math.abs(afterSeamCamera.x - beforeSeamCamera.x) * beforeSeamCamera.scale + 1, 'Seam camera displacement is bounded by actual horizontal travel, not a room-width jump');
     const invariant = world => ({ tick: world.tick, progress: world.progress, minds: Object.fromEntries(Object.entries(world.characters).map(([id,c])=>[id,c.mind_graph])), characters: Object.keys(world.characters).sort(), items: Object.keys(world.items).sort() });
     assert.deepEqual(invariant(pantry.world), invariant(beforeCross), 'Room crossing preserves tick, complete minds, progress and entity counts');
-    if (roomViewport.name === 'mobile') {
-      // The ladder's global x=1200 lies offscreen after entering the pantry.
-      // Walk with real 28-unit buttons until it is reachable, not an offscreen
-      // pointer click or an injected position. Traversal itself snaps to 1200.
-      while ((await call('snapshot')).characters.pavlov.position.x < 1172) {
-        const x = (await call('snapshot')).characters.pavlov.position.x;
-        await call('click', { selector: '[data-testid="scene-move-right"]' });
-        await waitPosition('pavlov', x + 28, 300);
-      }
+    if (mobile) {
+      await call('drag_joystick', { actor: 'pavlov', x: 1180 });
     } else {
-      await clickWorldX(1200, .25); await waitPosition('pavlov', 1200, 300, 1);
+      await evaluate(`(async()=>{
+        const input=type=>window.dispatchEvent(new KeyboardEvent(type,{key:'d',code:'KeyD',cancelable:true}));
+        const started=performance.now();
+        input('keydown');
+        try {
+          while(window.__INTENTION_TEST__.state().characters.pavlov.position.x < 1172) {
+            if(performance.now()-started>12000) throw new Error('Pavlov did not reach the pantry ladder');
+            await new Promise(requestAnimationFrame);
+          }
+        } finally { input('keyup'); }
+      })()`);
     }
     roomControls.ladderUp = await touchControl('scene-traverse');
     await call('click', { selector: '[data-testid="scene-traverse"]' });
@@ -1190,7 +1278,7 @@ try {
     const beforeReturnCamera = await seamCamera();
     roomControls.returnLab = await touchControl('scene-portal-lab_pantry');
     await call('click', { selector: '[data-testid="scene-portal-lab_pantry"]' });
-    await evaluate(`new Promise((resolve,reject)=>{let n=0;const timer=setInterval(()=>{if(window.__INTENTION_TEST__.state().character_rooms.pavlov==='lab'){clearInterval(timer);resolve(true)}else if(++n>300){clearInterval(timer);reject(new Error('Real return portal walk failed'))}},50)})`);
+    await waitPosition('pavlov', 772, 300);
     const returned = await roomEvidence('lab');
     assert.equal(returned.world.characters.pavlov.position.y, 300, 'Returning to lab preserves authored ground floor');
     const afterReturnCamera = await seamCamera();
@@ -1221,12 +1309,12 @@ try {
       if (viewport.name !== 'desktop' && level === 'pavlov') {
         const touchTargets = await evaluate(`[...document.querySelector('[data-testid="game-topbar"]').querySelectorAll('button')].map(b=>({id:b.dataset.testid,width:b.getBoundingClientRect().width,height:b.getBoundingClientRect().height}))`);
         for (const button of touchTargets) assert.ok(button.width >= 44 && button.height >= 44, `${viewport.name} ${button.id} minimum touch target`);
-        await call('click', { selector: '[data-testid="scene-character-pavlov"]' });
+        await selectActor('pavlov');
+        await actorPanel(false);
         const beforeMove = (await call('snapshot')).characters.pavlov.position;
-        await call('click', { selector: '[data-testid="scene-move-right"]' });
-        await evaluate(`new Promise((resolve,reject)=>{let n=0;const timer=setInterval(()=>{if(window.__INTENTION_TEST__.state().characters.pavlov.position.x>${beforeMove.x}){clearInterval(timer);resolve(true)}else if(++n>100){clearInterval(timer);reject(new Error('Mobile real movement did not update'))}},50)})`);
+        await call('drag_joystick', { actor: 'pavlov', x: beforeMove.x + 56 });
         const afterMove = (await call('snapshot')).characters.pavlov.position;
-        assert.ok(afterMove.x > beforeMove.x, 'Mobile movement changes x');
+        assert.ok(afterMove.x >= beforeMove.x + 56, 'Holding the joystick moves the actor multiple steps');
         assert.equal(afterMove.y, beforeMove.y, 'Mobile movement preserves authored floor y');
         assert.equal(afterMove.y, 300, 'Mobile movement remains on the ground platform');
         (report.mobileInteraction ??= []).push({ viewport: viewport.name, touchTargets, beforeMove, afterMove, passed: true });

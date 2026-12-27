@@ -8,7 +8,7 @@
 
 试玩安装包未配置代码签名，Windows 可能显示未知发布者或 SmartScreen 警告。遇到警告时，请先核实安装包来源；不要运行来源不明的文件。
 
-该包共 264,651,852 字节，用 PowerShell 的 `Get-FileHash .\intention-tower-demo-windows-x64-692aa5c.exe` 可比对 SHA-256：`97f2ab9a085647b296ac22f36b77f313f8ea07a46f48cf0e6104b35b70bcaf12`。[上一版「验灯行会」](https://github.com/linonetwo/intention-tower/releases/tag/demo-2026-12-05-lantern)仍可下载。
+该包共 264,651,852 字节，用 PowerShell 的 `Get-FileHash .\intention-tower-demo-windows-x64-692aa5c.exe` 可比对 SHA-256：`97f2ab9a085647b296ac22f36b77f313f8ea07a46f48cf0e6104b35b70bcaf12`。
 
 ## 启动和卸载
 

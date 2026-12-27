@@ -29,6 +29,8 @@ type Props = {
   onMoveNode?: (nodeId: string, x: number, y: number) => void;
   onResetLayout?: () => void;
   canResetLayout?: boolean;
+  filterButton?: React.ReactNode;
+  filters?: React.ReactNode;
 };
 
 type Viewport = { tx: number; ty: number; scale: number };
@@ -123,6 +125,8 @@ export function GraphSvg({
   onMoveNode,
   onResetLayout,
   canResetLayout = false,
+  filterButton,
+  filters,
 }: Props) {
   const { t } = useTranslation();
   const svgRef = useRef<SVGSVGElement | null>(null);
@@ -170,25 +174,27 @@ export function GraphSvg({
     [edges, visibleNodeIds],
   );
   const nodeMap = useMemo(() => new Map(visibleNodes.map((node) => [node.instance_id, node])), [visibleNodes]);
+  const sharedLabels = new Set<string>();
+  const firstType = new Map<string, NodeType>();
+  for (const node of visibleNodes) {
+    if (node.isUnknown) continue;
+    const label = graphNodeLabel(node);
+    if (firstType.has(label) && firstType.get(label) !== node.node_type) sharedLabels.add(label);
+    else firstType.set(label, node.node_type);
+  }
 
   const clusterVisuals = useMemo(() => {
     const groups = new Map<string, GraphNode[]>();
     visibleNodes.forEach((node) => {
+      if (!node.cluster_id.startsWith('layer:')) return;
       const group = groups.get(node.cluster_id) ?? [];
       group.push(node);
       groups.set(node.cluster_id, group);
     });
     return [...groups.entries()].map(([id, members]) => {
-      const x = members.reduce((sum, node) => sum + node.x, 0) / members.length;
-      const y = members.reduce((sum, node) => sum + node.y, 0) / members.length;
-      const radius = Math.max(42, ...members.map((node) => Math.hypot(node.x - x, node.y - y) + node.r + 26));
-      const type = id.startsWith('type:') ? id.slice(5) as NodeType : null;
-      const layer = id.startsWith('layer:') ? Number(id.slice(6)) : null;
-      const color = type ? NODE_TYPE_COLORS[type] : ['#42a5f5', '#ab47bc', '#ffa726'][layer ?? 1];
-      const label = type
-        ? nodeTypeLabel(type)
-        : t(['graph.cluster.physical', 'graph.cluster.social', 'graph.cluster.cultural'][layer ?? 1]);
-      return { id, x, y, radius, color, label, count: members.length };
+      const layer = Number(id.slice(6));
+      const label = t(['graph.cluster.physical', 'graph.cluster.social', 'graph.cluster.cultural'][layer]);
+      return { id, x: Math.min(...members.map(n => n.x)), y: Math.min(...members.map(n => n.y)) - 36, label };
     });
   }, [visibleNodes, t]);
 
@@ -200,16 +206,17 @@ export function GraphSvg({
     const maxY = Math.max(...visibleNodes.map((node) => node.y + node.r + 45));
     const contentWidth = Math.max(1, maxX - minX);
     const contentHeight = Math.max(1, maxY - minY);
-    const scale = Math.max(0.28, Math.min(1.35, Math.min(width / contentWidth, height / contentHeight)));
+    const plotHeight = height - 58;
+    const scale = Math.max(0.28, Math.min(1.35, Math.min(width / contentWidth, plotHeight / contentHeight)));
     return {
       scale,
       tx: width / 2 - ((minX + maxX) / 2) * scale,
-      ty: height / 2 - ((minY + maxY) / 2) * scale,
+      ty: plotHeight / 2 - ((minY + maxY) / 2) * scale,
     };
   }, [visibleNodes, width, height]);
   const [viewport, setViewport] = useState<Viewport>(fitView);
   const topologyKey = useMemo(
-    () => `${width}:${height}:${visibleNodes.map((node) => node.instance_id).sort().join('|')}`,
+    () => `${width}:${height}:${visibleNodes.map((node) => `${node.cluster_id}:${node.instance_id}`).sort().join('|')}`,
     [visibleNodes, width, height],
   );
   const previousTopologyKey = useRef('');
@@ -221,6 +228,14 @@ export function GraphSvg({
   }, [topologyKey, fitView]);
 
   const clampScale = (scale: number) => Math.max(0.18, Math.min(4.5, scale));
+  const zoom = (factor: number) => setViewport(current => {
+    const scale = clampScale(current.scale * factor);
+    return {
+      scale,
+      tx: width / 2 + (current.tx - width / 2) * scale / current.scale,
+      ty: height / 2 + (current.ty - height / 2) * scale / current.scale,
+    };
+  });
   const graphPoint = useCallback((clientX: number, clientY: number) => {
     const svg = svgRef.current;
     if (!svg) return { x: width / 2, y: height / 2 };
@@ -409,22 +424,9 @@ export function GraphSvg({
 
         <g transform={transform}>
           {clusterVisuals.map((cluster) => (
-            <g key={cluster.id} pointerEvents='none'>
-              <circle
-                cx={cluster.x}
-                cy={cluster.y}
-                r={cluster.radius}
-                fill={cluster.color}
-                fillOpacity={0.025}
-                stroke={cluster.color}
-                strokeOpacity={0.17}
-                strokeWidth={1}
-                strokeDasharray='5 8'
-              />
-              <text x={cluster.x} y={cluster.y - cluster.radius + 16} textAnchor='middle' fill='#725b41' fontSize={10} letterSpacing={1.2}>
-                {cluster.label.toUpperCase()} · {cluster.count}
-              </text>
-            </g>
+            <text key={cluster.id} pointerEvents='none' x={cluster.x} y={cluster.y} textAnchor='middle' fill='#725b41' fontSize={15} fontWeight={700}>
+              {cluster.label}
+            </text>
           ))}
 
           {visibleEdges.map((edge) => {
@@ -448,7 +450,7 @@ export function GraphSvg({
             const phaseLabel = edge.learnable && phase ? t(`graph.learning.${phase}`) : relation;
             const edgeName = `${t('graph.edge.aria', { source: graphNodeLabel(source), target: graphNodeLabel(target), weight: edge.weight.toFixed(2) })} · ${relation}`;
             const label = selected ? `${edge.polarity === 'Excitatory' ? '+' : '−'}${edge.weight.toFixed(2)} · ${phaseLabel}` : phaseLabel;
-            const relationLabelWidth = Math.max(48, [...label].reduce((sum, char) => sum + (char.charCodeAt(0) > 255 ? 10 : 5), 16));
+            const relationLabelWidth = Math.max(48, [...label].reduce((sum, char) => sum + (char.charCodeAt(0) > 255 ? 14 : 7), 16));
             return (
               <g
                 key={edge.edge_id}
@@ -492,10 +494,8 @@ export function GraphSvg({
                       height={20}
                       rx={8.5}
                       fill='rgba(255,248,232,0.94)'
-                      stroke={motion.color}
-                      strokeOpacity={0.5}
                     />
-                    <text x={geometry.label.x} y={geometry.label.y + 3.5} textAnchor='middle' fontSize={10} fill='#594733'>
+                    <text x={geometry.label.x} y={geometry.label.y + 4} textAnchor='middle' fontSize={14} fill='#594733'>
                       {label}
                     </text>
                   </g>
@@ -509,14 +509,13 @@ export function GraphSvg({
             const color = NODE_TYPE_COLORS[node.node_type];
             const unknown = !!node.isUnknown;
             const virtual = !unknown && node.is_virtual;
-            const accessibleName = unknown ? t('graph.node.unknownAria') : t('graph.node.aria', { label: graphNodeLabel(node), type: nodeTypeLabel(node.node_type), value: node.value.toFixed(2) });
+            const fullLabel = unknown ? t('graph.unknown') : graphNodeLabel(node);
+            const accessibleName = unknown ? t('graph.node.unknownAria') : t('graph.node.aria', { label: fullLabel, type: nodeTypeLabel(node.node_type), value: node.value.toFixed(2) });
             const focusDimmed = hasFocus && !focusNodeIds.has(node.instance_id);
             const searchDimmed = matchedNodeIds !== null && !matchedNodeIds.has(node.instance_id);
             const dimmed = focusDimmed || searchDimmed;
-            const fullLabel = unknown ? t('graph.unknown') : graphNodeLabel(node);
             const letters = [...fullLabel];
             const label = letters.length > 18 ? `${letters.slice(0, 17).join('').trimEnd()}…` : fullLabel;
-            const labelWidth = Math.max(26, [...label].reduce((sum, char) => sum + (char.charCodeAt(0) > 255 ? 11.5 : 6), 14));
             const circumference = 2 * Math.PI * (node.r + 4);
             return (
               <g
@@ -585,12 +584,14 @@ export function GraphSvg({
                   strokeWidth={node.suppression > 0 ? 2.2 : 0.8}
                 />
                 {virtual && <circle r={node.r - 2.5} fill='none' stroke={VIRTUAL_NODE.ink} strokeWidth={1.5} strokeDasharray='3 2' opacity={dimmed ? 0.2 : 1} aria-hidden='true' pointerEvents='none' />}
-                <text x={0} y={4} textAnchor='middle' fill='#443627' fontSize={unknown ? 15 : 11} fontWeight={700} pointerEvents='none'>
+                <text x={0} y={5} textAnchor='middle' fill='#443627' fontSize={16} fontWeight={700} pointerEvents='none'>
                   {unknown ? '?' : nodeGlyph(node.node_type)}
                 </text>
                 <g transform={`translate(0, ${node.r + 16})`} pointerEvents='none'>
-                  <rect x={-labelWidth / 2} y={-9} width={labelWidth} height={18} rx={9} fill='rgba(255,248,232,0.94)' stroke={selected ? '#443627' : color} strokeOpacity={selected ? 0.9 : 0.42} />
-                  <text x={0} y={4} textAnchor='middle' fill='#594733' fontSize={11.5}>{label}</text>
+                  <text x={0} y={5} textAnchor='middle' fill='#493622' fontSize={15} fontWeight={selected ? 750 : 550} stroke='#fff8e8' strokeWidth={4} paintOrder='stroke'>{label}</text>
+                  {!unknown && sharedLabels.has(fullLabel) && (
+                    <text x={0} y={22} textAnchor='middle' fill='#725736' fontSize={14} stroke='#fff8e8' strokeWidth={4} paintOrder='stroke'>{nodeTypeLabel(node.node_type)}</text>
+                  )}
                 </g>
               </g>
             );
@@ -598,23 +599,23 @@ export function GraphSvg({
         </g>
       </svg>
 
-      <Box sx={{
-        position: 'absolute', right: 10, bottom: 10,
-        display: 'flex', alignItems: 'center', gap: 0.25,
-        p: 0.35, borderRadius: 1.5,
-        bgcolor: 'rgba(255,248,232,0.94)', border: '1px solid rgba(154,113,62,0.2)',
-        backdropFilter: 'blur(8px)', userSelect: 'none',
+      {filters && <Box sx={{ position: 'absolute', right: 8, bottom: 64, width: 'min(340px, 100% - 16px)', maxHeight: 'calc(100% - 72px)', overflowY: 'auto', bgcolor: '#fffaf0', borderRadius: 2, boxShadow: '0 4px 20px #59473329' }}>
+        {filters}
+      </Box>}
+      <Box role="group" aria-label={t('graph.tools')} sx={{
+        position: 'absolute', right: 8, bottom: 8, maxWidth: 'calc(100% - 16px)',
+        display: 'flex', alignItems: 'center', overflowX: 'auto',
+        borderRadius: 2, boxShadow: '0 3px 14px #59473322',
+        bgcolor: '#fffaf0', userSelect: 'none', '& button': { width: 44, height: 44 },
       }}>
-        <Tooltip title={t('graph.zoomIn')}><IconButton size='small' aria-label={t('graph.zoomIn')} onClick={() => setViewport((current) => ({ ...current, scale: clampScale(current.scale * 1.2) }))}><ZoomInIcon fontSize='small' /></IconButton></Tooltip>
-        <Box sx={{ fontSize: 10, color: '#61696f', minWidth: 34, textAlign: 'center' }}>{Math.round(viewport.scale * 100)}%</Box>
-        <Tooltip title={t('graph.zoomOut')}><IconButton size='small' aria-label={t('graph.zoomOut')} onClick={() => setViewport((current) => ({ ...current, scale: clampScale(current.scale * 0.83) }))}><ZoomOutIcon fontSize='small' /></IconButton></Tooltip>
+        {filterButton}
+        <Tooltip title={t('graph.zoomOut')}><IconButton size='small' aria-label={t('graph.zoomOut')} onClick={() => zoom(1 / 1.2)}><ZoomOutIcon /></IconButton></Tooltip>
+        <Box sx={{ fontSize: 14, color: '#514839', minWidth: 46, textAlign: 'center' }}>{Math.round(viewport.scale * 100)}%</Box>
+        <Tooltip title={t('graph.zoomIn')}><IconButton size='small' aria-label={t('graph.zoomIn')} onClick={() => zoom(1.2)}><ZoomInIcon /></IconButton></Tooltip>
         <Tooltip title={t('graph.fit')}><IconButton size='small' aria-label={t('graph.fit')} onClick={() => setViewport(fitView)}><CenterFocusStrongIcon fontSize='small' /></IconButton></Tooltip>
         {onResetLayout && (
           <Tooltip title={t('graph.layout.reset')}><span><IconButton size='small' aria-label={t('graph.layout.reset')} disabled={!canResetLayout} onClick={onResetLayout}><RestartAltIcon fontSize='small' /></IconButton></span></Tooltip>
         )}
-      </Box>
-      <Box sx={{ position: 'absolute', left: 9, bottom: 10, fontSize: 10, color: '#725b41', pointerEvents: 'none' }}>
-        {t('graph.pan.hint')}
       </Box>
     </Box>
   );
