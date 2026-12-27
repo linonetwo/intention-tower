@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { rigPartCount } from './lib/rig.mjs';
 import { readFile } from 'node:fs/promises';
 import { courtRecessRoute } from './court-recess-route.mjs';
 import { courtIdentities } from './lib/camp-identities.mjs';
@@ -75,7 +76,7 @@ export async function courtBrowser({ call, evaluate, waitScene, closeNotebook, c
         assert.equal(view.bench.x,world.items['shaded-walk'].position.x); assert.ok(Math.abs(view.bench.paintedGround-view.floor)<1);
         for (const [who,actor] of Object.entries(view.actors)) {
           assert.equal(actor.head,courtIdentities[who]); assert.equal(actor.outfit,courtIdentities[who]);
-          assert.equal(actor.parts,10); assert.equal(actor.worldY,300); assert.ok(Math.abs(actor.feet-view.floor)<1);
+          assert.equal(actor.parts,rigPartCount); assert.equal(actor.worldY,300); assert.ok(Math.abs(actor.feet-view.floor)<1);
         }
         if (!terminal) assert.ok(view.actors.minister.visibleHead, `${stage} ${width}: actual minister's face is within the player's view`);
         if (['first-shade','stayed','last-shade'].includes(stage)) {

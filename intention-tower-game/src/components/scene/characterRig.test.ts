@@ -1,7 +1,20 @@
 import { describe, expect, it } from 'vitest';
-import { evaluateCharacterPose, HUMANOID_RIG, limbEndpoint, projectWalkPose, sampleCharacterPose } from './characterRig';
+import { blendCharacterPose, evaluateCharacterPose, HUMANOID_RIG, limbEndpoint, projectWalkPose, sampleCharacterPose, type CharacterPose, type LegPose } from './characterRig';
 import { acceptMotion, createPlayback, samplePlayback } from './sceneMotionPlayer';
 import type { SceneMotion } from '../../animation/motion';
+
+const { thigh, shin, shoe, foot } = HUMANOID_RIG;
+// Forward-transform the two ends of the visible sole, independently of the IK targets.
+function sole(pose: CharacterPose, leg: LegPose) {
+  const ankle = limbEndpoint(pose.hip, leg, thigh, shin);
+  const angle = leg.pitch * Math.PI / 180;
+  const point = (x: number) => ({
+    x: ankle.x + x * Math.cos(angle) - shoe.height * Math.sin(angle),
+    y: ankle.y + x * Math.sin(angle) + shoe.height * Math.cos(angle),
+  });
+  const heel = point(shoe.heel), toe = point(shoe.toe);
+  return { ankle, heel, toe, bottom: Math.max(heel.y, toe.y) };
+}
 
 describe('shared humanoid-v1 authored rig', () => {
   it('is four heads high with a fixed head and canonical ground anchor', () => {
@@ -11,6 +24,11 @@ describe('shared humanoid-v1 authored rig', () => {
   it('breathes above a locked pelvis and folds both knees onto the seat', () => {
     for (const posture of ['standing', 'sitting'] as const) {
       const rest = evaluateCharacterPose(posture);
+      for (const leg of [rest.leftLeg, rest.rightLeg]) {
+        const { heel, toe } = sole(rest, leg);
+        expect(heel.y).toBeCloseTo(foot.y);
+        expect(toe.y).toBeCloseTo(foot.y);
+      }
       expect(evaluateCharacterPose(posture, 1).chestLift).toBeGreaterThan(rest.chestLift);
       for (let frame = 0; frame < 120; frame++) {
         const { hip, leftLeg, rightLeg } = evaluateCharacterPose(posture, frame / 60);
@@ -22,39 +40,59 @@ describe('shared humanoid-v1 authored rig', () => {
     for (const leg of [sitting.leftLeg, sitting.rightLeg]) {
       expect(Math.abs(leg.upper + 90)).toBeLessThan(1);
       expect(Math.abs(leg.upper + leg.lower)).toBeLessThan(7);
-      expect(limbEndpoint(sitting.hip, leg, 46, 50).y).toBeCloseTo(240);
     }
     expect(sitting.leftLeg.lower).toBeGreaterThan(sitting.rightLeg.lower);
   });
   it('alternates a linear planted step with a lifted swing on the playback distance clock', () => {
     for (const height of [150, 120]) for (let i = 0; i <= 80; i++) {
       const pose = projectWalkPose(sampleCharacterPose('walk', .5, Math.PI * ((20 + i) / 24)), height, 1);
-      const [support, swing] = (i < 40 ? [pose.leftLeg, pose.rightLeg] : [pose.rightLeg, pose.leftLeg])
-        .map(joint => limbEndpoint(pose.hip, joint, 46, 50));
-      expect(support.y).toBeCloseTo(240, 7);
-      const hipX = pose.hip.x + (i < 40 ? pose.leftLeg.x : pose.rightLeg.x);
-      expect((support.x - hipX) * height / HUMANOID_RIG.standingHeight + i).toBeCloseTo(i < 40 ? 20 : 60);
-      if (i % 40) expect(swing.y).toBeLessThan(240);
-      else expect(swing.y).toBeCloseTo(240);
+      const [support, swing] = i < 40 ? [pose.leftLeg, pose.rightLeg] : [pose.rightLeg, pose.leftLeg];
+      const { heel, toe, bottom } = sole(pose, support);
+      expect(bottom).toBeCloseTo(foot.y, 7);
+      const contact = support.pitch > 0 ? toe.x - shoe.toe : heel.x - shoe.heel;
+      const hipX = pose.hip.x + support.x;
+      expect((contact - hipX) * height / HUMANOID_RIG.standingHeight + i).toBeCloseTo(i < 40 ? 20 : 60);
+      if (i % 40) expect(sole(pose, swing).bottom).toBeLessThan(foot.y);
+      else expect(sole(pose, swing).bottom).toBeCloseTo(foot.y);
     }
   });
   it('raises the trailing heel, leads with the knee, then extends the foot ahead', () => {
     const at = (t: number) => sampleCharacterPose('walk', .5, (t + .5) * Math.PI * 40 / 24);
-    const early = at(.3), passing = at(.5), late = at(.89);
-    const foot = (pose: typeof early) => limbEndpoint(pose.hip, pose.rightLeg, 46, 50);
+    const landing = at(0), early = at(.3), passing = at(.5), late = at(.89);
+    const front = sole(landing, landing.leftLeg), rear = sole(landing, landing.rightLeg);
+    expect(front.heel.y).toBeCloseTo(foot.y);
+    expect(front.toe.y).toBeLessThan(foot.y - 2);
+    expect(rear.toe.y).toBeCloseTo(foot.y);
+    expect(rear.heel.y).toBeLessThan(foot.y - 6);
+    expect(passing.leftLeg.pitch).toBe(0);
     expect(early.rightLeg.upper + early.rightLeg.lower).toBeGreaterThan(40);
-    expect(foot(early).y).toBeLessThan(228);
-    const planted = limbEndpoint(passing.hip, passing.leftLeg, 46, 50);
-    expect(limbEndpoint(passing.hip, passing.rightLeg, 46, 0).x).toBeGreaterThan(planted.x);
-    expect(foot(passing).x).toBeLessThan(planted.x);
+    expect(sole(early, early.rightLeg).bottom).toBeLessThan(foot.y - 12);
+    const planted = sole(passing, passing.leftLeg).ankle;
+    expect(limbEndpoint(passing.hip, passing.rightLeg, thigh, 0).x).toBeGreaterThan(planted.x);
+    expect(sole(passing, passing.rightLeg).ankle.x).toBeLessThan(planted.x);
     expect(passing.rightLeg.lower).toBeGreaterThan(55);
     expect(late.rightLeg.lower).toBeLessThan(20);
-    expect(foot(late).x).toBeGreaterThan(late.hip.x + 28);
+    expect(sole(late, late.rightLeg).ankle.x).toBeGreaterThan(late.hip.x + 28);
+    expect(late.rightLeg.pitch).toBeLessThan(0);
     expect(late.leftArm.upper).toBeLessThan(early.leftArm.upper);
   });
   it('is deterministic and freezes the walk clip for reduced motion', () => {
     expect(evaluateCharacterPose('walking', .33)).toEqual(evaluateCharacterPose('walking', .33));
     expect(evaluateCharacterPose('walking', 99, true)).toEqual(evaluateCharacterPose('standing'));
+  });
+  it('keeps both soles grounded through a blended double contact and the seat transition', () => {
+    const landing = sampleCharacterPose('walk', .5, Math.PI * 20 / 24);
+    const idle = evaluateCharacterPose('standing');
+    for (const t of [0, .25, .5, .75, 1]) {
+      const blended = blendCharacterPose(landing, idle, t);
+      const seated = sampleCharacterPose('sit-down', t, 0);
+      for (const side of ['leftLeg', 'rightLeg'] as const) {
+        expect(sole(blended, blended[side]).bottom).toBeCloseTo(foot.y);
+        const { heel, toe } = sole(seated, seated[side]);
+        expect(heel.y).toBeCloseTo(foot.y);
+        expect(toe.y).toBeCloseTo(foot.y);
+      }
+    }
   });
   it('articulates posture and gesture clips, with grounded final poses', () => {
     const standing = sampleCharacterPose('idle', 0, 0);
@@ -67,7 +105,7 @@ describe('shared humanoid-v1 authored rig', () => {
     for (const clip of ['observe', 'interact', 'speak', 'offer', 'eat', 'drink', 'work', 'celebrate', 'recoil', 'hand-to-heart'] as const) {
       const active = sampleCharacterPose(clip, .4, 0);
       expect(active.leftArm).not.toEqual(standing.leftArm);
-      expect(limbEndpoint(active.hip, active.leftLeg, 46, 50).y).toBeCloseTo(240);
+      expect(sole(active, active.leftLeg).bottom).toBeCloseTo(foot.y);
       expect(sampleCharacterPose(clip, 1, 0).leftArm.upper).toBeCloseTo(standing.leftArm.upper);
     }
     expect(sampleCharacterPose('climb', .5, 1).leftArm.upper).toBeLessThan(-100);
@@ -104,7 +142,7 @@ describe('shared humanoid-v1 authored rig', () => {
       for (const p of [0, .15, .4, .65, .9, 1]) {
         const pose = sampleCharacterPose('vomit', p, 0, sitting);
         for (const side of ['leftLeg', 'rightLeg'] as const)
-          expect(limbEndpoint(pose.hip, pose[side], 46, 50)).toEqual(limbEndpoint(idle.hip, idle[side], 46, 50));
+          expect(sole(pose, pose[side])).toEqual(sole(idle, idle[side]));
         if (p === .4) {
           expect(pose.torso).toBeGreaterThan(35);
           expect(limbEndpoint(origin, pose.leftArm, 39, 39).y).toBeLessThan(-80);

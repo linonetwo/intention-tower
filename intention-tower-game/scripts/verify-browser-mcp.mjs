@@ -13,6 +13,7 @@ import { courtBrowser } from './court-browser.mjs';
 import { guildBrowser } from './guild-browser.mjs';
 import { inkBrowser } from './ink-browser.mjs';
 import { campIdentities } from './lib/camp-identities.mjs';
+import { rigPartCount } from './lib/rig.mjs';
 
 const endpoint = process.env.BROWSER_MCP_URL ?? 'http://127.0.0.1:9233/mcp';
 const output = resolve(process.env.EVIDENCE_DIR ?? 'verification-evidence');
@@ -193,7 +194,7 @@ async function waitFinalPosture(character, posture) {
 // Bounds are the union of articulated image parts, never the padded rig canvas.
 async function rigEvidence(character) {
   const result = await evaluate(`(async()=>{const actor=document.querySelector('[data-testid="scene-character-${character}"]'),rig=document.querySelector('[data-testid="scene-character-rig-${character}"]');if(!rig)throw new Error('Missing articulated rig ${character}');const imgs=[...rig.querySelectorAll('[data-rig-part]')];await Promise.all(imgs.map(img=>img.decode()));const boxes=imgs.map(img=>img.getBoundingClientRect()),a=actor.getBoundingClientRect(),stage=document.querySelector('[data-testid="scene-viewport"]').getBoundingClientRect();return{pose:actor.dataset.motionClip==='walk'?'walking':actor.dataset.posture,outfit:rig.dataset.outfit,head:rig.dataset.head,headSrc:rig.querySelector('[data-rig-part="head"]').currentSrc,torsoSrc:rig.querySelector('[data-rig-part="torso"]').currentSrc,parts:imgs.map(img=>({part:img.dataset.rigPart,width:img.naturalWidth,height:img.naturalHeight,complete:img.complete})),bounds:{left:Math.min(...boxes.map(r=>r.left)),right:Math.max(...boxes.map(r=>r.right)),top:Math.min(...boxes.map(r=>r.top)),bottom:Math.max(...boxes.map(r=>r.bottom))},actor:a.toJSON(),stage:stage.toJSON(),ground:window.__itSceneDebug().ground}})()`);
-  assert.equal(result.parts.length, 10, `${character}: head, torso and eight articulated limb parts`);
+  assert.equal(result.parts.length, rigPartCount, `${character}: complete rig including both shoes`);
   assert.ok(result.parts.every(part => part.complete && part.width > 0 && part.height > 0), `${character}: every rig image decoded`);
   assert.ok(result.bounds.bottom - result.bounds.top > result.actor.height * .45, `${character}: real human body height`);
   assert.ok(Math.abs(result.actor.bottom - result.stage.top - result.ground) < 1, `${character}: outer actor feet on authored floor`);
@@ -301,7 +302,7 @@ try {
         assert.match(view.background.path, /chen-sheng-uprising\.png$/); assert.ok(view.background.width > 0 && view.background.height > 0);
         for (const actor of view.actors) {
           assert.equal(actor.outfit, campIdentities[actor.id]); assert.match(actor.outfit, /^camp-/);
-          assert.equal(actor.parts, 10); assert.ok(Math.abs(actor.feet-view.floor)<1);
+          assert.equal(actor.parts, rigPartCount); assert.ok(Math.abs(actor.feet-view.floor)<1);
         }
         views.push(view);
         if (!terminal) assert.equal(view.outcome, undefined);
@@ -374,7 +375,7 @@ try {
         assert.ok(Math.abs(room.paintedFloor - view.floor) < 1, `${room.id}: painted ground lines up with player feet`);
       }
       for (const actor of view.actors) {
-        assert.equal(actor.decodedParts, 10, `${actor.id}: all paper doll parts decoded`);
+        assert.equal(actor.decodedParts, rigPartCount, `${actor.id}: all paper doll parts decoded`);
         assert.equal(actor.worldY, 300); assert.ok(Math.abs(actor.feet - view.floor) < 1);
       }
       assert.equal(new Set(view.actors.filter(a => a.id !== seller).map(a => `${a.head}:${a.outfit}`)).size, 10);
@@ -519,7 +520,7 @@ try {
             const tick = world.characters[receipt.actor].mind_graph.action_episodes.find(e => e.physical_outcome?.type === 'KeptGroupGesture').executed_at;
             assert.ok(receipt.text.includes(String(tick)));
             assert.equal(receipt.rig, 'humanoid-v1'); assert.equal(receipt.pose, 'hand-to-heart');
-            assert.equal(receipt.parts.length, 10); assert.ok(receipt.parts.every(p => p.width > 0 && p.height > 0));
+            assert.equal(receipt.parts.length, rigPartCount); assert.ok(receipt.parts.every(p => p.width > 0 && p.height > 0));
             assert.ok(receipt.rect.width > 0 && receipt.rect.left >= 0 && receipt.rect.right <= viewport.width && receipt.rect.bottom <= viewport.height);
           }
           views.push({ stage, viewport: viewport.name, receipts, geometry: await geometry(world) });
@@ -645,7 +646,7 @@ try {
             assert.notEqual(stage.identities[0].headSrc, stage.identities[1].headSrc);
             assert.notEqual(stage.identities[0].torsoSrc, stage.identities[1].torsoSrc);
             stage.baseTutorial = await evaluate(`document.querySelector('[data-testid="tutorial-guide"]').textContent`);
-            assert.equal(stage.board.parts.length, 10, 'Departed guard leaves complete authored paper-doll body');
+            assert.equal(stage.board.parts.length, rigPartCount, 'Departed guard leaves complete authored paper-doll body');
             assert.ok(stage.board.parts.every(part => part.width > 0 && part.height > 0));
             if (viewport.name === 'desktop') await shot('desktop-base-absent-guard');
             await call('click', { selector: '[data-testid="scene-board-view"]' });
