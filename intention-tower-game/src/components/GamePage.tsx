@@ -24,9 +24,14 @@ import { TutorialGuidePanel } from './panels/TutorialGuidePanel';
 
 // Hooks
 import { useKeyboardShortcuts } from '../hooks/useKeyboardShortcuts';
-import { modAssetsStore } from '../store/useModAssets';
+import { useModAssets } from '../store/useModAssets';
+import { useTranslation } from 'react-i18next';
 
 export const GamePage: React.FC = () => {
+  const { t } = useTranslation();
+  const manifest = useModAssets(s => s.manifest);
+  const artError = useModAssets(s => s.error);
+  const [readyLevel, setReadyLevel] = useState<string | null>(null);
   const navigate = useNavigate();
   const worldState = useGameState((s) => s.worldState);
   const error = useGameState((s) => s.error);
@@ -64,8 +69,14 @@ export const GamePage: React.FC = () => {
   }, [currentLevelId]);
 
   useEffect(() => {
-    modAssetsStore.getState().init();
-  }, []);
+    if (!manifest) return;
+    const images = containerRef.current!.querySelectorAll<HTMLImageElement>('[data-testid="scene-viewport"] img');
+    let current = true;
+    Promise.allSettled(Array.from(images, image => image.decode())).then(() => {
+      if (current) setReadyLevel(currentLevelId);
+    });
+    return () => { current = false; };
+  }, [manifest, currentLevelId]);
 
   useEffect(() => {
     const tick = worldState?.tick;
@@ -117,6 +128,8 @@ export const GamePage: React.FC = () => {
         color: '#584431',
       }}
     >
+      {!artError && (!manifest || readyLevel !== currentLevelId) &&
+        <Box role="status" sx={{ position: 'absolute', inset: 0, zIndex: 100, display: 'grid', placeItems: 'center', bgcolor: '#fff6de' }}>{t('app.loading')}</Box>}
       {/* ── Layer 0: world stage; safe area excludes status and dialogue HUDs ── */}
       <Box sx={{ position: 'absolute', inset: 0, zIndex: 1 }}>
         <GameScene width={canvasSize.width} height={canvasSize.height}
