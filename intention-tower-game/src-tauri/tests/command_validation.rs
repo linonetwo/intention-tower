@@ -215,7 +215,7 @@ fn declared_roles_reject_other_actors_targets_and_self_targeting() {
 #[test]
 fn authored_roles_are_loaded_and_enforced_by_the_shared_api_rules() {
     for (level, actor, targets) in [
-        ("pavlov", "pavlov", vec!["dog"]),
+        ("pavlov", "pavlov", vec!["dog", "control-dog"]),
         ("smart-cat", "trainer", vec!["cat-billi"]),
         ("gosling", "lorenz", vec!["gosling"]),
         (
@@ -251,6 +251,12 @@ fn authored_roles_are_loaded_and_enforced_by_the_shared_api_rules() {
         outsider.id = "outside-cohort".into();
         world.characters.insert(outsider.id.clone(), outsider);
         for command in &world.command_defs {
+            if level == "pavlov" && command.command_id == "probe-both" {
+                assert_eq!(command.targeting, TargetingMode::NoTarget);
+                assert!(command_available(command, actor, None, &world));
+                assert!(!command_available(command, "outside-cohort", None, &world));
+                continue;
+            }
             if level == "the-wave" && command.command_id == "dismiss-wave" {
                 assert!(matches!(command.targeting, TargetingMode::NoTarget));
                 assert!(!command_available(command, actor, None, &world));

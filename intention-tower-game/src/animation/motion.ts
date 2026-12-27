@@ -30,7 +30,7 @@ function commands(clip: MotionClip, ids: string) {
   for (const id of ids.split(' ')) commandClips[id] = clip;
 }
 commands('observe', 'remember-this-place investigate-area read-necronomicon investigate-victim examine-reality compare-layers observe-binding reflect-on-meaning observe-conflict show-real-world observe-real-danger');
-commands('interact', 'ring-bell ring-slow-metronome place-billboard set-price craft-ad-meme close-book enter-vr exit-vr earn-virtual-reward hack-bci request-orbital-fire show-decoy cut-game-connection restrict-gaming show-button demonstrate-press demonstrate-catnip-press introduce-uniform');
+commands('interact', 'ring-bell ring-slow-metronome probe-both place-billboard set-price craft-ad-meme close-book enter-vr exit-vr earn-virtual-reward hack-bci request-orbital-fire show-decoy cut-game-connection restrict-gaming show-button demonstrate-press demonstrate-catnip-press introduce-uniform');
 commands('work', 'craft-product set-up-shop build-factory defend-station craft-normal-meme craft-magic-meme help-with-work');
 commands('offer', 'feed feed-after-press offer-catnip reward-catnip-press offer-water offer-dry-food');
 commands('drink', 'take-memory-drug');

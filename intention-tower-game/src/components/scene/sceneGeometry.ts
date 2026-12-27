@@ -47,6 +47,19 @@ export function sceneCameraGeometry(width: number, ground: number, worldWidth: n
 export function characterArtScale(worldScale: number, ground: number, maxAssetHeight: number) {
   return Math.max(0, Math.min(worldScale, (ground - 70) / maxAssetHeight));
 }
+
+/** Reserve the compact graph's footprint even while closed. Frame the bench
+ * and the researcher together; neither the inspected dog nor the room owns zoom. */
+export function labFraming(width: number, height: number, ground: number, table: ScenePlatform) {
+  const stacked = width <= 740;
+  const side = stacked ? 0 : Math.min(512, Math.max(328, width * .34)) + 24;
+  const overhead = stacked ? 66 + Math.min(380, Math.max(250, height * .56 - 148)) : 62;
+  const visibleWidth = width - side;
+  // The researcher starts 40 units before the bench. Leave space for arms and labels.
+  const left = table.x_min - 100, right = table.x_max + 8;
+  const scale = Math.min(visibleWidth / (right - left), Math.max(.55, (ground - overhead - 6) / 150));
+  return { visibleWidth, center: (left + right) / 2, scale };
+}
 export function clampCameraX(width: number, focusX: number, scale: number, minX: number, maxX: number) {
   const offset = Math.max(width - maxX * scale, Math.min(-minX * scale, width / 2 - focusX * scale));
   // A left boundary at world zero must not leak negative zero into UI state.

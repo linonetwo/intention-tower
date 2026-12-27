@@ -55,6 +55,7 @@
       "active": false,
       "it:action": {
         "innate": true,
+        "silent": true,
         "goap": false,
         "proficiencyLevel": 1.0
       }

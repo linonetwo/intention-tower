@@ -173,7 +173,6 @@ pub fn move_character(
     crate::movement::move_character(&mut world, &character_id, delta_x, delta_y)
 }
 
-/// Cancel a queued pending command by command_id.
 #[tauri::command]
 pub fn traverse_connector(
     character_id: String,
@@ -194,21 +193,15 @@ pub fn set_character_posture(
     crate::movement::set_character_posture(&mut world, &character_id, posture)
 }
 
-/// Cancel a queued pending command by command_id.
-/// Used when the player clicks a queued command button to dequeue it.
 #[tauri::command]
 pub fn cancel_pending_command(
     command_id: String,
+    actor_id: String,
+    target_id: Option<String>,
     sim: State<'_, SimulationState>,
 ) -> Result<(), String> {
     let mut world = sim.world.lock().map_err(|e| e.to_string())?;
-    if let Some(pos) = world
-        .pending_commands
-        .iter()
-        .position(|c| c.command_id == command_id)
-    {
-        world.pending_commands.remove(pos);
-    }
+    crate::command_rules::cancel_pending(&mut world, &command_id, &actor_id, target_id.as_deref());
     Ok(())
 }
 

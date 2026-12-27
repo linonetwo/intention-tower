@@ -7,6 +7,7 @@ import RadioButtonUncheckedIcon from '@mui/icons-material/RadioButtonUnchecked';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import { useTranslation } from 'react-i18next';
 import { useGameState } from '../../store/useGameState';
+import { fastAssociation, labDog } from '../../store/pavlov';
 import { TutorialSpotlight } from './TutorialGuidePanelSpotlight';
 import { BilliObservationButton } from './BilliObservationButton';
 
@@ -32,18 +33,24 @@ function Guide({ currentLevelId, enabled }: { currentLevelId: string; enabled: b
   const selectedActorId = useGameState((s) => s.selectedActorId);
   const selectedTargetId = useGameState((s) => s.selectedTargetId);
   const recentEvents = useGameState((s) => s.recentEvents);
+  const sharedBeat = useGameState(s => s.currentEvents.some(event =>
+    'CommandExecuted' in event && event.CommandExecuted.command_id === 'probe-both'));
   const worldState = useGameState((s) => s.worldState);
   const uiMode = useGameState((s) => s.uiMode);
   const [expanded, setExpanded] = useState(false);
   const guide = useRef<HTMLDivElement>(null);
   const stepEls = useRef<Map<string, HTMLDivElement>>(new Map());
 
-  const pending = worldState?.pending_commands.find(cmd => shortId(cmd.target_id) === 'dog')?.command_id;
+  const pending = worldState?.pending_commands.find(cmd => shortId(cmd.target_id) === 'dog' || cmd.command_id === 'probe-both')?.command_id;
   const pavlov = Object.values(worldState?.characters ?? {}).find(c => shortId(c.id) === 'pavlov');
   const dog = Object.values(worldState?.characters ?? {}).find((character) => shortId(character.id) === 'dog');
   const fastActive = Object.values(dog?.mind_graph.nodes ?? {}).some(node => node.schema_id === 'it:concept/hear-metronome' && node.active);
   const slowActive = Object.values(dog?.mind_graph.nodes ?? {}).some(node => node.schema_id === 'it:concept/hear-slow-metronome' && node.active);
   const foodActive = Object.values(dog?.mind_graph.nodes ?? {}).some((node) => node.schema_id === 'it:concept/see-food' && node.active);
+  const comparisonBusy = currentLevelId === 'pavlov' && [dog, worldState?.characters['control-dog']].some(subject =>
+    Object.values(subject?.mind_graph.nodes ?? {}).some(node => node.active && (
+      node.schema_id === 'it:concept/see-food' || (node.schema_id === 'it:concept/salivate' && node.node_type === 'Action')
+    )));
   const objectiveDone = (id: string) => worldState?.progress.objectives.some((objective) => objective.objective_id === id && objective.completed) ?? false;
   const pairedDone = objectiveDone('pair-bell-and-food');
   const edgeDone = objectiveDone('learn-conditioned-edge');
@@ -98,35 +105,19 @@ function Guide({ currentLevelId, enabled }: { currentLevelId: string; enabled: b
     observer.observe(document.body, { childList: true, subtree: true, attributeFilter: ['aria-selected'] });
     return () => observer.disconnect();
   }, [actor, currentLevelId]);
-  const paired = Object.values(dog?.mind_graph.conditioning_stats ?? {}).find(stats =>
-    stats.source_schema_id === 'it:concept/hear-metronome' && stats.target_schema_id === 'it:concept/salivate')?.paired_trials ?? 0;
+  const { paired, weight: conditionedWeight } = dog ? fastAssociation(dog.mind_graph) : { paired: 0, weight: 0 };
   const probing = dog?.mind_graph.conditioning_trials?.some(trial => trial.target_schema_id === 'it:concept/salivate') ?? false;
   const started = pairedDone || edgeDone || responseDone || paired > 0 || probing || fastActive || foodActive || !!pending ||
     recentEvents.some(event => 'CommandExecuted' in event && shortId(event.CommandExecuted.actor_id) === 'pavlov' &&
       shortId(event.CommandExecuted.target_id) === 'dog');
   const paused = worldState?.paused ?? true;
 
-  const conditionedWeight = useMemo(() => {
-    if (!worldState) return 0;
-    for (const character of Object.values(worldState.characters)) {
-      for (const edge of Object.values(character.mind_graph.edges)) {
-        if (shortId(character.id) === 'dog' && edge.learnable && edge.learn_type === 'Classical') {
-          const srcNode = character.mind_graph.nodes[edge.source_instance_id];
-          const targetNode = character.mind_graph.nodes[edge.target_instance_id];
-          if (srcNode?.schema_id === 'it:concept/hear-metronome' && targetNode?.schema_id === 'it:concept/salivate') {
-            return edge.weight;
-          }
-        }
-      }
-    }
-    return 0;
-  }, [worldState]);
-
   const steps = useMemo<GuideStep[]>(() => {
     if (currentLevelId === 'pavlov') {
-      const introDone = started || visitedGraph;
+      const viewingControl = shortId(selectedTargetId) === 'control-dog';
+      const introDone = started || visitedGraph || viewingControl;
       const trained = pairedDone && edgeDone || responseDone;
-      const waiting = !!pending || probing || fastActive || slowActive || foodActive;
+      const waiting = !!pending || probing || fastActive || slowActive || foodActive || comparisonBusy;
       const step = (id: string, done: boolean, highlightTarget: string, key = id): GuideStep => ({
         id, done, highlightTarget, text: t(`tutorial.pavlov.step.${key}`, {
           weight: conditionedWeight.toFixed(2), paired, count: quietProbes,
@@ -136,7 +127,8 @@ function Guide({ currentLevelId, enabled }: { currentLevelId: string; enabled: b
       return [
         step('select', introDone || moved || (selected && actor === 'pavlov'), 'scene-character-pavlov'),
         step('move', introDone || moved, joystick ? 'scene-joystick' : 'scene-movement', joystick ? 'joystick' : 'move'),
-        step('inspect-dog', introDone && shortId(selectedTargetId) === 'dog', 'scene-character-dog'),
+        step('inspect-dog', introDone && (sharedBeat || shortId(selectedTargetId) === 'dog'),
+          viewingControl ? 'lab-target-dog' : 'scene-character-dog', viewingControl ? 'control' : 'inspect-dog'),
         step('pause', paused, 'time-controls'),
         step('ring', pairDone || fastActive || !!pending, 'command-ring-bell'),
         step('unpause', pairDone || fastActive || pending === 'feed', 'step-button'),
@@ -144,7 +136,7 @@ function Guide({ currentLevelId, enabled }: { currentLevelId: string; enabled: b
         step('settle', pairDone, 'step-button'),
         step('repeat', trained, pending || foodActive ? 'step-button' : fastActive ? 'command-feed' : 'command-ring-bell',
           pending ? 'advance' : foodActive ? 'wait-food' : fastActive ? 'feed-again' : 'repeat'),
-        step('verify', responseDone, waiting ? 'step-button' : 'command-ring-bell', waiting ? 'wait-fast' : 'verify'),
+        step('verify', responseDone, waiting ? 'step-button' : 'command-probe-both', waiting ? 'wait-fast' : 'verify'),
         step('slow-probe', quietProbes >= 2, waiting ? 'step-button' : 'command-ring-slow-metronome', waiting ? 'wait-slow' : 'slow-probe'),
       ];
     }
@@ -207,9 +199,9 @@ function Guide({ currentLevelId, enabled }: { currentLevelId: string; enabled: b
     catnipPairs,
     conditionedWeight,
     currentLevelId,
-    actor, started, moved, selected, visitedGraph, joystick,
+    actor, started, moved, selected, visitedGraph, joystick, sharedBeat,
     paired, probing, paused, pending, fastActive, slowActive,
-    foodActive,
+    foodActive, comparisonBusy,
     pairedDone,
     edgeDone,
     responseDone,
@@ -223,7 +215,15 @@ function Guide({ currentLevelId, enabled }: { currentLevelId: string; enabled: b
     t,
   ]);
 
-  const activeStep = steps.find(s => !s.done);
+  let activeStep = steps.find(s => !s.done);
+  if (sharedBeat && worldState && currentLevelId === 'pavlov') {
+    const reaction = (id: string) => {
+      const dog = labDog(worldState, id);
+      return t(dog.salivating ? 'lab.salivating' : dog.heard ? 'lab.heard' : 'lab.quiet');
+    };
+    activeStep = { id: 'compare', done: false, highlightTarget: 'step-button',
+      text: t('tutorial.pavlov.step.compare', { a: reaction('dog'), b: reaction('control-dog') }) };
+  }
 
   // Auto-scroll the active step into view
   useEffect(() => {

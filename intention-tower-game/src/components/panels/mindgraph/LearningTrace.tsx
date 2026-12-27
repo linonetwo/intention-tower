@@ -56,6 +56,7 @@ export function LearningTrace({ updates, nodes, current = false, compact = false
     <Box data-testid='graph-learning-trace' data-current={current} sx={{
       px: 1, py: .5, bgcolor: current && updates.some(u => u.phase !== 'budget_blocked') ? '#fff1c5' : '#f6f1e6', color: '#60462b',
       flexShrink: 0, fontSize: 13, lineHeight: 1.35, fontVariantNumeric: 'tabular-nums',
+      ...(compact && { '@media (max-height: 440px)': { py: .25, lineHeight: 1.15 } }),
     }}>
       {updates.map((update, index) => {
         const blocked = update.phase === 'budget_blocked';
@@ -73,7 +74,9 @@ export function LearningTrace({ updates, nodes, current = false, compact = false
               }).join(' → ')}
             </Typography>}
             {(current || !compact) && <Box sx={{ display: 'grid', gridTemplateColumns: blocked ? 'repeat(3, 1fr)' : '1fr 1fr 1fr 1.18fr',
-              gap: .5, mt: .25, color: '#514734', overflowWrap: 'anywhere' }}>
+              gap: .5, mt: .25, color: '#514734', overflowWrap: 'anywhere',
+              ...(compact && { '@media (max-height: 440px)': { gridTemplateColumns: '1fr 1fr', rowGap: 0, '& b': { display: 'inline !important' } } }),
+            }}>
               <span>{t('graph.learning.prediction')} <b style={{ display: 'block' }}>{learningNumber(update.prediction)}</b></span>
               <span>{t('graph.learning.reward')} <b style={{ display: 'block' }}>{learningNumber(update.reward)}</b></span>
               <span>{t('graph.learning.error')} <b style={{ display: 'block', color }}>{update.prediction_error > 0 ? '+' : ''}{learningNumber(update.prediction_error)}</b></span>

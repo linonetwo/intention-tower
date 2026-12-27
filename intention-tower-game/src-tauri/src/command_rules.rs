@@ -3,6 +3,16 @@ use crate::models::mind_node::NodeType;
 use crate::models::progress::LevelStatus;
 use crate::models::world_state::WorldState;
 
+pub fn cancel_pending(world: &mut WorldState, command: &str, actor: &str, target: Option<&str>) -> bool {
+    let Some(index) = world.pending_commands.iter().position(|c| {
+        c.command_id == command && c.actor_id == actor && c.target_id.as_deref() == target
+    }) else {
+        return false;
+    };
+    world.pending_commands.remove(index);
+    true
+}
+
 /// Canonical DTO target: NoTarget ignores even invalid supplied targets.
 pub fn normalized_target_id(targeting: TargetingMode, target_id: Option<&str>) -> Option<&str> {
     match targeting {

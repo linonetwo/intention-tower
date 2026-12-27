@@ -21,6 +21,14 @@
       "position": { "x": 400, "y": 232 },
       "fallbackChar": "d",
       "mindGraphRef": "it:level/pavlov/dog-mind"
+    },
+    {
+      "@id": "it:entity/control-dog",
+      "@type": "schema:Animal",
+      "label": "level.pavlov.character.control-dog.label",
+      "position": { "x": 548, "y": 232 },
+      "fallbackChar": "d",
+      "mindGraphRef": "it:level/pavlov/dog-mind"
     }
   ],
   "items": [

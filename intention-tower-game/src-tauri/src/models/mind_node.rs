@@ -260,6 +260,9 @@ pub struct ActionData {
     #[serde(default, alias = "physicalEffect")]
     pub physical_effect: Option<ActionPhysicalEffect>,
     pub innate: bool,
+    /// A private response still executes, but emits no ambient social cue.
+    #[serde(default)]
+    pub silent: bool,
     pub goap: bool,
     pub sub_action_schemas: Vec<String>,
     /// Observable sensory consequences produced once per execution episode.

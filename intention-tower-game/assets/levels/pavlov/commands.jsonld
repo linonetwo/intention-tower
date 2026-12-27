@@ -9,7 +9,7 @@
       "targeting": "RequiresTarget",
       "preconditions": [
         { "type": "ActorIs", "characterIds": ["pavlov"] },
-        { "type": "TargetIs", "characterIds": ["dog"] },
+        { "type": "TargetIs", "characterIds": ["dog", "control-dog"] },
         { "type": "TargetIsNotActor" },
         { "type": "EnvHasItem", "itemSchemaId": "it:entity-type/fast-metronome" }
       ],
@@ -31,7 +31,7 @@
       "targeting": "RequiresTarget",
       "preconditions": [
         { "type": "ActorIs", "characterIds": ["pavlov"] },
-        { "type": "TargetIs", "characterIds": ["dog"] },
+        { "type": "TargetIs", "characterIds": ["dog", "control-dog"] },
         { "type": "TargetIsNotActor" },
         { "type": "EnvHasItem", "itemSchemaId": "it:entity-type/slow-metronome" }
       ],
@@ -44,7 +44,7 @@
       "targeting": "RequiresTarget",
       "preconditions": [
         { "type": "ActorIs", "characterIds": ["pavlov"] },
-        { "type": "TargetIs", "characterIds": ["dog"] },
+        { "type": "TargetIs", "characterIds": ["dog", "control-dog"] },
         { "type": "TargetIsNotActor" },
         { "type": "EnvHasItem", "itemSchemaId": "schema:Food" }
       ],
@@ -63,6 +63,20 @@
           "delta": -0.4,
           "targetCharacterId": "__target"
         }
+      ]
+    },
+    {
+      "commandId": "probe-both",
+      "label": "command.probe-both.label",
+      "hotkey": "4",
+      "targeting": "NoTarget",
+      "preconditions": [
+        { "type": "ActorIs", "characterIds": ["pavlov"] },
+        { "type": "EnvHasItem", "itemSchemaId": "it:entity-type/fast-metronome" }
+      ],
+      "effects": [
+        { "type": "SpawnObservation", "targetCharacterId": "dog", "schemaId": "it:concept/hear-metronome", "modality": "Auditory", "about": "it:entity/fast-metronome", "ttl": 10, "strength": 0.8 },
+        { "type": "SpawnObservation", "targetCharacterId": "control-dog", "schemaId": "it:concept/hear-metronome", "modality": "Auditory", "about": "it:entity/fast-metronome", "ttl": 10, "strength": 0.8 }
       ]
     }
   ]

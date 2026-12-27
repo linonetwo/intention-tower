@@ -276,6 +276,34 @@ describe('continuous multi-room scene', () => {
     expect(screen.getByTestId('scene-portal-door').style.minWidth).toBe('44px');
     expect(Number(screen.getByTestId('scene-portal-door').style.zIndex)).toBeGreaterThan(300);
   });
+  it('inspects either caged dog without transferring control or retargeting to Pavlov', () => {
+    const world = makeWorld();
+    world.level_id = 'pavlov';
+    world.scene!.platforms.push({ id: 'lab_table', x_min: 240, x_max: 632, y: 232 });
+    world.scene!.rooms![0].platform_ids.push('lab_table');
+    world.scene!.confined_characters = { dog: 'lab_table', 'control-dog': 'lab_table' };
+    const dog = (id: string, x: number) => ({ ...person(id, x), position: { x, y: 232 } });
+    world.characters = { pavlov: person('pavlov', 200), dog: dog('dog', 400), 'control-dog': dog('control-dog', 548) };
+    world.character_rooms = { pavlov: 'lab', dog: 'lab', 'control-dog': 'lab' };
+    gameStore.setState({ worldState: world, selectedActorId: 'pavlov', selectedTargetId: 'dog' });
+    vi.spyOn(gameStore.getState(), 'refreshCommands').mockResolvedValue();
+    modAssetsStore.setState({ manifest: { ...modAssetsStore.getState().manifest!, spritesByCharacter: { dog: { src: '/dog.png', height: 54 } } } });
+    const inspect = vi.fn();
+    render(<GameScene width={1440} height={900} onActorSelect={inspect} />);
+    expect(screen.queryByTestId('scene-select-target')).toBeNull();
+    const camera = screen.getByTestId('scene-world').dataset.cameraX;
+    for (const id of ['control-dog', 'dog']) {
+      const subject = screen.getByTestId(`scene-character-${id}`);
+      expect(screen.getByTestId(`scene-character-sprite-${id}`).getAttribute('src')).toContain('/dog.png');
+      fireEvent.click(subject);
+      expect(subject.getAttribute('aria-pressed')).toBe('true');
+      expect(gameStore.getState()).toMatchObject({ selectedActorId: 'pavlov', selectedTargetId: id, inspectedCharacterId: id });
+      expect(screen.getByTestId('scene-world').dataset.cameraX).toBe(camera);
+    }
+    expect(inspect).toHaveBeenCalledTimes(2);
+    fireEvent.click(screen.getByTestId('scene-character-pavlov'), { shiftKey: true });
+    expect(gameStore.getState()).toMatchObject({ selectedActorId: 'pavlov', selectedTargetId: 'dog', inspectedCharacterId: 'pavlov' });
+  });
   it('notifies the HUD on actor reselection, but not target selection', () => {
     const onActorSelect = vi.fn();
     const refresh = vi.spyOn(gameStore.getState(), 'refreshCommands').mockResolvedValue();

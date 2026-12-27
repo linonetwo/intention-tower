@@ -14,6 +14,7 @@
           "color": "#2e7d32",
           "conceptSchemas": [
             "it:concept/hunger",
+            "it:concept/want-to-eat",
             "it:concept/satiety"
           ]
         },
@@ -23,6 +24,7 @@
           "color": "#388e3c",
           "conceptSchemas": [
             "it:concept/hear-metronome",
+            "it:concept/hear-slow-metronome",
             "it:concept/see-food",
             "it:concept/hear-bell",
             "it:concept/see-lever",

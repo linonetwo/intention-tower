@@ -108,9 +108,9 @@ export async function executeCommand(
 }
 
 /** Cancel a queued pending command by command_id. */
-export async function cancelPendingCommand(commandId: string): Promise<void> {
-  if (isTauri()) await invoke('cancel_pending_command', { commandId });
-  else await mcpCall('cancel_pending_command', { command_id: commandId });
+export async function cancelPendingCommand(commandId: string, actorId: string, targetId: string | null): Promise<void> {
+  if (isTauri()) await invoke('cancel_pending_command', { commandId, actorId, targetId });
+  else await mcpCall('cancel_pending_command', { command_id: commandId, actor_id: actorId, target_id: targetId });
 }
 
 /** Get a specific character's mind graph JSON. */

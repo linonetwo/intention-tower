@@ -239,6 +239,7 @@ export function GraphSvg({
     else firstType.set(label, node.node_type);
   }
 
+  const singleRow = visibleNodes[0]?.r === 13;
   const clusterVisuals = useMemo(() => {
     const groups = new Map<string, GraphNode[]>();
     visibleNodes.forEach((node) => {
@@ -250,8 +251,8 @@ export function GraphSvg({
     return [...groups.entries()].map(([id, members]) => {
       const layer = Number(id.slice(6));
       const label = t(['graph.cluster.physical', 'graph.cluster.social', 'graph.cluster.cultural'][layer]);
-      const y = members[0].r === 13 ? 11 : Math.min(...members.map(n => n.y - n.r)) - 23;
-      const x = members[0].r === 13 ? 4 : Math.min(...visibleNodes.map(n => n.x - (n.r <= 16 ? 48 : 67)));
+      const y = Math.min(...members.map(n => n.y - n.r)) - 23;
+      const x = Math.min(...visibleNodes.map(n => n.x - (n.r <= 16 ? 48 : 67)));
       return { id, x, y, label, layer };
     });
   }, [visibleNodes, t]);
@@ -493,7 +494,7 @@ export function GraphSvg({
         </defs>
 
         <g transform={transform}>
-          {clusterVisuals.map((cluster) => (
+          {!singleRow && clusterVisuals.map((cluster) => (
             <g key={cluster.id} data-cluster={cluster.id} pointerEvents="none" transform={`translate(0 ${cluster.y})`}>
               <rect x={cluster.x} y={-10} width={96} height={20} rx={10} fill={['#e1ecd6', '#f7dfce', '#dce9f6'][cluster.layer]} />
               <text x={cluster.x + 48} y={5} textAnchor="middle" fill="#4e483d" fontSize={14} fontWeight={700}>{cluster.label}</text>
@@ -722,6 +723,9 @@ export function GraphSvg({
         {onResetLayout && (!compact || canResetLayout) && (
           <Tooltip title={t('graph.layout.reset')}><span><IconButton size='small' aria-label={t('graph.layout.reset')} disabled={!canResetLayout} onClick={onResetLayout}><RestartAltIcon fontSize='small' /></IconButton></span></Tooltip>
         )}
+        {singleRow && <Box sx={{ px: .8, py: .5, borderRadius: 4, bgcolor: '#eee3cc', fontWeight: 700 }}>
+          {clusterVisuals[0].label}
+        </Box>}
         {badges}
       </Box>
     </Box>

@@ -9,6 +9,7 @@ import { TimeControlsHud, type HudPanel } from './hud/TimeControlsHud';
 import { ActorStatusBar } from './hud/ActorStatusBar';
 import { EventStrip } from './hud/EventStrip';
 import { DialogueBox } from './hud/DialogueBox';
+import { LabControls } from './hud/LabControls';
 import { ObjectiveHud } from './hud/ObjectiveHud';
 
 // Overlay components
@@ -38,7 +39,6 @@ export const GamePage: React.FC = () => {
   const clearError = useGameState((s) => s.clearError);
   const currentLevelId = useGameState((s) => s.currentLevelId);
   const actorId = useGameState(s => s.selectedActorId);
-  const inspectedId = useGameState(s => s.inspectedCharacterId);
   const graphMode = useGameState(s => s.uiMode === 'graph');
   const [panel, setPanel] = useState<HudPanel>(null);
   const [itemsVisible, setItemsVisible] = useState(false);
@@ -160,11 +160,13 @@ export const GamePage: React.FC = () => {
         },
       }}>
         <TimeControlsHud panel={panel} onPanel={setPanel} hints={hints} onHints={setHints} />
-        {!graphMode && panel === 'actor' && <ActorStatusBar key={inspectedId} itemsVisible={itemsVisible}
+        {!graphMode && panel === 'actor' && <ActorStatusBar itemsVisible={itemsVisible}
           onItemsVisible={setItemsVisible} onClose={() => setPanel(null)} />}
         {panel === 'log' && <EventStrip onClose={() => setPanel(null)} />}
         <ObjectiveHud />
-        <DialogueBox />
+        {worldState?.level_id === 'pavlov'
+          ? <LabControls onInspect={() => setPanel('actor')} />
+          : <DialogueBox />}
         <TutorialGuidePanel enabled={hints} />
       </Box>
 
