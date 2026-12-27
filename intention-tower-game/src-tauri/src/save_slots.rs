@@ -567,6 +567,21 @@ pub fn prepare_restored_world_with_authoring(
             saved.progress.outcome_label = None;
         }
     }
+    // Pre-cage saves carry the old floor plan. Normalize the dog onto its
+    // authored platform at the shared restore boundary, retaining its mind.
+    if saved.level_id == "pavlov"
+        && fresh.scene.confined_characters.contains_key("dog")
+        && !saved.scene.confined_characters.contains_key("dog")
+    {
+        saved.scene = fresh.scene.clone();
+        let dog = saved.characters.get_mut("dog").ok_or("missing saved dog")?;
+        dog.position = fresh.characters["dog"].position.clone();
+        for id in ["fast-metronome", "slow-metronome", "meat"] {
+            let item = saved.items.get_mut(id).ok_or("missing saved table item")?;
+            item.position = fresh.items[id].position.clone();
+            saved.item_rooms.insert(id.into(), fresh.item_rooms[id].clone());
+        }
+    }
     if saved.level_id == "pavlov" && !saved.progress.objectives.iter().any(|o| o.objective_id == "verify-slow-discrimination") {
         let Some(objective) = fresh.progress.objectives.iter().find(|o| o.objective_id == "verify-slow-discrimination") else {
             return Err("This Pavlov save needs updated level data; please restart the level. The original save was not changed.".into());

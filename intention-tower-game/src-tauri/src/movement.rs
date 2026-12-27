@@ -75,6 +75,9 @@ fn move_character_impl(
     if delta_y != 0.0 {
         return Err("vertical movement requires a stairs or ladder connector".into());
     }
+    if world.scene.confined_characters.contains_key(character_id) {
+        return Err("character is confined to its platform".into());
+    }
 
     let current = world
         .characters
@@ -117,17 +120,26 @@ fn move_character_impl(
                 }
             }
         }
+        // Resolve gravity in this input, without advancing the experiment.
+        // A portal takes priority; without a floor below, keep the solid edge.
+        if destination_room == current_room {
+            if let Some(floor) = world.scene.landing_beyond(platform, desired, &current_room) {
+                destination_platform = floor;
+            }
+        }
     }
     let to_x = desired.clamp(destination_platform.x_min, destination_platform.x_max);
-    let to_y = platform.y;
+    let to_y = destination_platform.y;
 
     // Test the travelled segment, not just its endpoint. A long step must not
     // skip a narrow obstacle. An already-overlapping actor may walk out.
     let blocks = |x: f64, y: f64, radius: f64| {
         let nearest_x = x.clamp(current.x.min(to_x), current.x.max(to_x));
-        let closest = (nearest_x - x).hypot(to_y - y);
+        let closest = (nearest_x - x).hypot(platform.y - y);
         let moving_away = to_x != current.x && nearest_x == current.x;
-        closest < radius && !moving_away
+        let hits_drop = to_y > platform.y
+            && (to_x - x).hypot(y.clamp(platform.y, to_y) - y) < radius;
+        (closest < radius && !moving_away) || hits_drop
     };
     let hits_character = world.characters.values().any(|other| {
         other.id != character_id
@@ -207,6 +219,9 @@ pub fn traverse_connector(
 ) -> Result<WorldEvent, String> {
     if world.progress.status != LevelStatus::InProgress {
         return Err("the level is already complete".into());
+    }
+    if world.scene.confined_characters.contains_key(character_id) {
+        return Err("character is confined to its platform".into());
     }
     let current = world
         .characters

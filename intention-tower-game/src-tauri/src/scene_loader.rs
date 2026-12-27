@@ -22,6 +22,11 @@ pub fn load_scene_from_path(
         world.scene.platforms[0].x_max = max_x.max(800.0);
     }
     world.scene.validate().map_err(LoadError::NotFound)?;
+    for id in world.scene.confined_characters.keys() {
+        if !world.characters.contains_key(id) {
+            return Err(LoadError::NotFound(format!("confined character '{id}' missing")));
+        }
+    }
     if world
         .scene
         .non_blocking_characters
