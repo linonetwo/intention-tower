@@ -1,0 +1,70 @@
+name: Game toolchain
+description: Use the runner's Rust toolchain and cache locked dependencies, never working trees or credentials.
+runs:
+  using: composite
+  steps:
+    - name: Select preinstalled Rust
+      shell: bash
+      env:
+        RUST_VERSION: '1.95.0'
+      run: |
+        set -euo pipefail
+        if [[ "$RUNNER_OS" == Windows ]]; then
+          rustc=$(rustup which --toolchain "$RUST_VERSION-x86_64-pc-windows-msvc" rustc)
+          bin=$(dirname "$(cygpath -u "$rustc")")
+          tools=$(cygpath -w "$bin")
+        else
+          bin="/usr/local/rustup/toolchains/$RUST_VERSION-x86_64-unknown-linux-gnu/bin"
+          tools=$bin
+          rustc=$bin/rustc
+        fi
+        "$bin/rustc" -V | grep -F "rustc $RUST_VERSION "
+        "$bin/cargo" -V
+        echo "$tools" >> "$GITHUB_PATH"
+        echo "RUSTC=$rustc" >> "$GITHUB_ENV"
+
+    - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+      with:
+        node-version: '22'
+
+    - name: Locate dependency stores
+      id: stores
+      shell: bash
+      working-directory: intention-tower-game
+      run: |
+        set -euo pipefail
+        npm install --prefix "$RUNNER_TEMP/tower-tools" --no-audit --no-fund --no-package-lock pnpm@12.4.2
+        tools="$RUNNER_TEMP/tower-tools/node_modules/.bin"
+        echo "$tools" >> "$GITHUB_PATH"
+        if [[ "$RUNNER_OS" == Windows ]]; then tools=$(cygpath -u "$tools"); fi
+        echo "pnpm=$("$tools/pnpm" store path)" >> "$GITHUB_OUTPUT"
+        cargo_root=${CARGO_HOME:-$HOME/.cargo}
+        config="$cargo_root/config.toml"
+        source_id=default
+        if test -f "$config"; then source_id=$(sha256sum < "$config" | cut -d' ' -f1); fi
+        if [[ "$RUNNER_OS" == Windows ]]; then cargo_root=$(cygpath -m "$cargo_root"); fi
+        echo "cargo=$cargo_root/registry" >> "$GITHUB_OUTPUT"
+        echo "prefix=crates-v1-$RUNNER_OS-$RUNNER_ARCH-$source_id-" >> "$GITHUB_OUTPUT"
+
+    - name: Restore Cargo index and crate archives
+      uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+      with:
+        path: |
+          ${{ steps.stores.outputs.cargo }}/index
+          ${{ steps.stores.outputs.cargo }}/cache
+        key: ${{ steps.stores.outputs.prefix }}${{ github.job }}-${{ hashFiles('intention-tower-game/src-tauri/Cargo.lock') }}
+        restore-keys: |
+          ${{ steps.stores.outputs.prefix }}${{ github.job }}-
+          ${{ steps.stores.outputs.prefix }}
+
+    - name: Restore pnpm store
+      uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
+      with:
+        path: ${{ steps.stores.outputs.pnpm }}
+        key: pnpm12-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('intention-tower-game/pnpm-lock.yaml') }}
+        restore-keys: pnpm12-${{ runner.os }}-${{ runner.arch }}-
+
+    - name: Install locked frontend packages
+      shell: bash
+      working-directory: intention-tower-game
+      run: pnpm install --frozen-lockfile
