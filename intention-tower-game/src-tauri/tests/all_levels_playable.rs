@@ -733,6 +733,9 @@ fn play_scenario(level_id: &str, world: &mut WorldState, runner: &SimulationRunn
             act(world, runner, "hines", Some("subject"), "offer-wet-bread", 1);
             runner.tick(world, 0.5);
             act(world, runner, "hines", None, "dry-bread", 1);
+            assert_eq!(world.items["wet-bread"].quantity, 0.0);
+            assert!(!world.left_hand.contains_key("hines"));
+            assert!(world.items["wet-bread"].owner_id.is_none());
             let thirst_before = world.characters["subject"].mind_graph.nodes.values().find(|n| n.schema_id == "it:concept/thirst").unwrap().value;
             act(world, runner, "hines", Some("subject"), "offer-dry-food", 1);
             let thirst_after = world.characters["subject"].mind_graph.nodes.values().find(|n| n.schema_id == "it:concept/thirst").unwrap().value;

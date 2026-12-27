@@ -301,11 +301,12 @@ async function clickWorldX(x, fractionY) {
   const position = await evaluate(`(()=>{const r=document.querySelector('[data-testid="scene-viewport"]').getBoundingClientRect(),d=window.__itSceneDebug();return{x:${x}*d.scale+d.cameraX,y:r.height*${fractionY}}})()`);
   await call('click', { selector: '[data-testid="scene-viewport"]', position });
 }
-async function advance(count) {
+async function advance(count, sampleMotion) {
   const events = [];
   let before = await call('snapshot');
   for (let i = 0; i < count && before.progress.status !== 'Won'; i++) {
-    await clickControl('step-tick');
+    if (sampleMotion) await Promise.all([sampleMotion(), clickControl('step-tick')]);
+    else await clickControl('step-tick');
     await evaluate(`new Promise((resolve,reject)=>{const start=performance.now();const poll=()=>{if(window.__INTENTION_TEST__.state().tick>${before.tick})resolve(true);else if(performance.now()-start>5000)reject(new Error('Step button did not advance'));else requestAnimationFrame(poll)};poll()})`);
     const after = await call('snapshot');
     events.push(...after.event_log.slice(before.event_log.length));
@@ -423,10 +424,8 @@ try {
         if (stage === 'initial-report') await shot('desktop-initial-report');
         if (stage === 'other-soldier-declines') {
           await shot('desktop-other-soldier');
-          // Bring Chen into conversation distance on foot, so the narrow
-          // camera can show both the questioner and A's eventual gesture.
-          await clickWorldX(350, .3); await waitPosition('chen-sheng', 350, 300, 1);
           await call('set_viewport', { width: 390, height: 844 }); await settle('narrow-camp');
+          await walkNear('chen-sheng', 350);
         }
         if (stage === 'compared-not-decided') {
           assert.match(view.text, cn ? /陈胜 · 误期告示/ : /Chen Sheng · The delay notice/i);
@@ -537,8 +536,8 @@ try {
           await reach('scene-portal-river-crossing'); await click('scene-portal-river-crossing');
           await waitPosition(seller, 772, 300);
           assert.equal((await call('snapshot')).character_rooms[seller], 'market-street');
-          await clickWorldX(525, .22); await waitPosition(seller, 525, 300, 1);
           await call('set_viewport', { width: 390, height: 844 }); await settle('narrow-market');
+          await walkNear(seller, 525);
         }
         if (name === 'batch') { await scene(name, world); await shot('narrow-unsold-batch'); }
         if (name === 'sold-out') {
@@ -1064,9 +1063,8 @@ try {
   for (let trial = 0; trial < 3; trial++) {
     await equip('fast-metronome');
     await clickCommand('ring-bell', 'scene-character-dog');
-    await advance(1);
+    await advance(1, trial === 0 ? () => motionEvidence('pavlov', 'interact') : undefined);
     if (trial === 0) {
-      await motionEvidence('pavlov', 'interact');
       const heard = await call('snapshot');
       assert.ok(Object.values(graph(heard).nodes).some(node => node.node_type === 'Observation' && node.schema_id === 'it:concept/hear-metronome' && node.active));
       assert.ok(await evaluate(`!!document.querySelector('.graph-node[data-change]')`), 'The live graph responds to hearing before food');
@@ -1075,9 +1073,8 @@ try {
     }
     await equip('meat');
     await clickCommand('feed', 'scene-character-dog');
-    learningEvents.push(...await advance(1));
+    learningEvents.push(...await advance(1, trial === 0 ? () => motionEvidence('dog', 'eat') : undefined));
     if (trial === 0) {
-      await motionEvidence('dog', 'eat');
       const creation = learningEvents.find(e => e.LearningUpdated?.edge_id === edgeId && e.LearningUpdated.phase === 'created')?.LearningUpdated;
       assert.ok(creation?.character_id === 'dog' && creation.old_weight === 0 && creation.new_weight > 0 && creation.dopamine_spent > 0,
         'The first paired reward creates a new dopamine-paid dog edge');

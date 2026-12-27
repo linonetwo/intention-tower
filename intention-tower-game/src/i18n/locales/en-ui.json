@@ -1,4 +1,7 @@
 {
+  "level.consumerism-magic.character.citizen-1.label.short": "$t(ink.citizen-1)",
+  "level.consumerism-magic.character.citizen-2.label.short": "$t(ink.citizen-2)",
+  "level.consumerism-magic.character.citizen-3.label.short": "$t(ink.citizen-3)",
   "story.classmate": "A voice from the class",
   "level.water-is-poison.item.bread-oven.label": "Bread oven",
   "scene.interactWith": "Interact with {{name}}",

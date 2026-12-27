@@ -31,6 +31,8 @@ export function WorldCharacterSprite({ character, asset, revision, x, ground, sc
   const [aspect, setAspect] = useState(2 / 3);
   useEffect(() => { setFailed(false); }, [asset?.src, asset?.paperDoll?.outfitId, asset?.paperDoll?.headSrc, revision]);
   const artHeight = (asset?.height ?? 150) * scale;
+  const label = translateLabel(character.label);
+  const tag = worldScale < 1 ? t(`${character.label}.short`, { defaultValue: label }) : label;
   const anchor = Math.max(0, Math.min(1, asset?.groundAnchor ?? .96));
   const color = selected ? '#a4f0b3' : targeted ? '#ffd281' : '#e7e6df';
   const hiveMind = character.id === 'it:entity/hive-mind' || character.id === 'hive-mind';
@@ -85,6 +87,6 @@ export function WorldCharacterSprite({ character, asset, revision, x, ground, sc
       ...(cage && { fontWeight: 800, border: '2px solid #fff3bd', background: targeted ? '#116958' : '#fff4d9', color: targeted ? '#fff' : '#654b31' }),
       ...(interactLabel && { color: '#16584d', background: '#e6fff0', boxShadow: '0 0 0 1px #39816c' }),
       ...(!cage && aimLabel && { color: '#fff9c7', background: '#7b431c', boxShadow: '0 0 0 2px #ffcd68' }),
-    }}>{cage ? (targeted ? '✓ ' : '') : selected ? '▸ ' : targeted ? '◇ ' : interactLabel ? '⋯ ' : aimLabel ? '◎ ' : ''}{cage && worldScale < .75 ? cage.mark : translateLabel(character.label)}</span>
+    }}>{cage ? (targeted ? '✓ ' : '') : selected ? '▸ ' : targeted ? '◇ ' : interactLabel ? '⋯ ' : aimLabel ? '◎ ' : ''}{cage && worldScale < .75 ? cage.mark : tag}</span>
   </button>;
 }

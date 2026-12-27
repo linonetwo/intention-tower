@@ -15,10 +15,14 @@ export function paintedSeatContact(benchId,actorId,foregroundId) {
       }
       const r=img.getBoundingClientRect(), w=parseFloat(getComputedStyle(img).width), h=parseFloat(getComputedStyle(img).height);
       c.save();c.setTransform(linear.a,linear.b,linear.c,linear.d,r.x+r.width/2,r.y+r.height/2);
-      const inset=getComputedStyle(img).clipPath.match(/^inset\(([^)]+)\)$/);
-      if(inset){const [a,b=a,d=a,e=b]=inset[1].split(' '), px=(v,scale)=>parseFloat(v)*(v.endsWith('%')?scale/100:1);
+      const clip=getComputedStyle(img).clipPath;
+      const inset=clip.match(/^inset\(([^)]+)\)$/);
+      if(inset){const [edges,radius]=inset[1].split(' round ');
+        const [a,b=a,d=a,e=b]=edges.split(' '), px=(v,scale)=>parseFloat(v)*(v.endsWith('%')?scale/100:1);
         const top=px(a,h),right=px(b,w),bottom=px(d,h),left=px(e,w);
-        c.beginPath();c.rect(-w/2+left,-h/2+top,w-left-right,h-top-bottom);c.clip();}
+        c.beginPath();c.roundRect(-w/2+left,-h/2+top,w-left-right,h-top-bottom,radius ? radius.split(' ').map(parseFloat) : 0);c.clip();}
+      const path=clip.match(/^path\("(.+)"\)$/);
+      if(path){c.translate(-w/2,-h/2);c.clip(new Path2D(path[1]));c.translate(w/2,h/2);}
       c.drawImage(img,-w/2,-h/2,w,h);
       c.restore();
     }

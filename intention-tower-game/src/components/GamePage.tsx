@@ -143,6 +143,7 @@ export const GamePage: React.FC = () => {
         },
         '@media (max-width: 660px)': {
           '&:has([data-testid="tutorial-guide"]) > [data-testid="objective-hud"]': { display: 'none' },
+          '&:has([data-testid="actor-panel"]) [data-testid="tutorial-guide"]': { display: 'none' },
         },
         '&:has([data-testid="actor-panel"]) [data-testid="tutorial-spotlight"]': {
           boxShadow: '0 0 0 3px #ffbd41, 0 0 16px 3px #ffdd77 !important',

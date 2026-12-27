@@ -136,13 +136,16 @@ export const GameScene: React.FC<GameSceneProps> = ({ width, height, itemsVisibl
   let following = viewActorId;
   if (courtInterview) following = targetId;
   else if (!narrow && world?.level_id === 'ideology' && actorId === 'ideologue' && (targetId === 'believer' || targetId === 'skeptic')) following = targetId;
-  else if (!narrow && world?.level_id === 'consumerism-magic' && actorId === 'magic-merchant') {
+  else if (world?.level_id === 'consumerism-magic' && actorId === 'magic-merchant') {
+    // Motions persist after playback. A new merchant move must reclaim the
+    // phone camera from the last customer, including after a writing scene.
+    const since = narrow ? Math.max(selectedSince, sceneMotions[actorId]?.startedAt ?? 0) : selectedSince;
     const latest = Object.entries(sceneMotions)
-      .filter(([id, m]) => id.startsWith('citizen-') && m.startedAt >= selectedSince && ['walk', 'write', 'interact'].includes(m.clip))
+      .filter(([id, m]) => id.startsWith('citizen-') && m.startedAt >= since && ['walk', 'write', 'interact'].includes(m.clip))
       .sort(([a, ma], [b, mb]) => mb.startedAt - ma.startedAt ||
         Number(mb.clip === 'write' || mb.destinationTravel?.arrival === 'write') - Number(ma.clip === 'write' || ma.destinationTravel?.arrival === 'write') ||
         Number(b === targetId) - Number(a === targetId))[0];
-    following = latest?.[0] ?? targetId;
+    following = latest?.[0] ?? (narrow ? viewActorId : targetId);
   }
   const onRenderX = React.useCallback((x: number) => {
     if (following) setTracked(previous => previous?.id === following && previous.x === x ? previous : {id: following, x});
@@ -157,7 +160,7 @@ export const GameScene: React.FC<GameSceneProps> = ({ width, height, itemsVisibl
       const center = Math.min(x + reach, Math.max(lab.center, x - reach / 2));
       focusX = center + (width - lab.visibleWidth) / (2 * worldScale);
     } else if (narrow) {
-      const partner = !boardBody && viewActorId === actorId && actorId && targetId && world && canInteract(world, actorId, targetId)
+      const partner = !boardBody && following === actorId && actorId && targetId && world && canInteract(world, actorId, targetId)
         ? characters.find(c => c.id === targetId) : undefined;
       focusX = partner ? pairedFocusX(x, partner.position.x, width / worldScale) : x;
     } else {
@@ -227,9 +230,16 @@ export const GameScene: React.FC<GameSceneProps> = ({ width, height, itemsVisibl
         const src = manifest?.backgrounds?.[key];
         if (!src) return null;
         const meta = sceneCameraGeometry(width, ground, r.x_max - r.x_min, manifest?.backgroundsMetadata?.[key]).metadata;
-        // On tall phones crop the background horizontally, keeping its floor aligned.
-        const artScale = meta ? Math.max(worldScale * (r.x_max - r.x_min) / meta.width, lab || narrow ? ground / meta.floorY : 0) : 1;
-        return <img key={r.id} data-testid={r.id === room?.id ? 'scene-background' : `scene-background-room-${r.id}`} data-room-id={r.id} data-memory-phase={view.phase} src={`${src}?rev=${revision}`} alt="" draggable={false} style={{ position: 'absolute', left: r.x_min * worldScale + cameraX, top: meta ? ground - meta.floorY * artScale : 0, width: (r.x_max - r.x_min) * worldScale, height: meta ? meta.height * artScale : stageHeight, filter: view.filter, opacity: view.opacity, objectFit: 'cover', objectPosition: 'center bottom', pointerEvents: 'none' }} />;
+        const roomWidth = (r.x_max - r.x_min) * worldScale;
+        const artScale = meta ? Math.max(roomWidth / meta.width, lab || narrow ? ground / meta.floorY : 0) : 1;
+        // Keep both axes at the painted floor's scale. Clip the excess equally
+        // at each room boundary so adjacent backgrounds still meet at the door.
+        const crop = narrow && meta ? Math.max(0, (meta.width * artScale - roomWidth) / 2) : 0;
+        return <img key={r.id} data-testid={r.id === room?.id ? 'scene-background' : `scene-background-room-${r.id}`} data-room-id={r.id} data-memory-phase={view.phase} src={`${src}?rev=${revision}`} alt="" draggable={false}
+          style={{ position: 'absolute', left: r.x_min * worldScale + cameraX, top: meta ? ground - meta.floorY * artScale : 0,
+            width: roomWidth + 2 * crop, height: meta ? meta.height * artScale : stageHeight,
+            marginLeft: -crop, clipPath: crop ? `inset(0 ${crop}px)` : undefined,
+            filter: view.filter, opacity: view.opacity, objectFit: 'cover', objectPosition: 'center bottom', pointerEvents: 'none' }} />;
       }) : background && <img data-testid="scene-background" src={`${background}?rev=${revision}`} alt="" draggable={false} style={metadata ? { position: 'absolute', left: worldMin * worldScale + cameraX, top: backgroundTop, width: metadata.width * backgroundScale, height: metadata.height * backgroundScale, pointerEvents: 'none' } : { width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center bottom', pointerEvents: 'none' }} />}
       {room && !(isLab && height <= 540) && <div data-testid="scene-room-title" style={{ position: 'absolute', left: 8, top: 68, maxWidth: Math.max(0, width - 144), padding: '5px 12px', borderRadius: 12, background: '#fff7dcd9', color: '#755731', fontSize: 14, pointerEvents: 'none' }}>{activeView?.labelKey ? t(activeView.labelKey, { defaultValue: translateLabel(room.label) }) : translateLabel(room.label)}</div>}
       <div data-testid="scene-ground" data-ground-y={ground} style={{ position: 'absolute', top: ground, left: 0, right: 0, height: toolHeight,

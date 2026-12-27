@@ -434,12 +434,19 @@ fn restore_level(
     if fresh.level_id != saved.level_id {
         return Err("saved level differs from authored lookup".into());
     }
-    // Previously uncounted tools had no stock ledger. A spent ration has one.
+    // The water experiment already tracked quantities, including spent rations.
+    // Other scenarios used zero for tools that had never been counted.
     for id in fresh.command_defs.iter().filter_map(|cmd| cmd.item_id.as_ref()) {
         if !saved.economy.assets.contains_key(id) {
-            if let (Some(item), Some(asset)) = (saved.items.get_mut(id), fresh.economy.assets.get(id)) {
-                item.quantity = asset.supply;
-                saved.economy.assets.insert(id.clone(), asset.clone());
+            if let Some(mut asset) = fresh.economy.assets.get(id).cloned() {
+                if let Some(item) = saved.items.get_mut(id) {
+                    if saved.level_id == "water-is-poison" {
+                        asset.supply = item.quantity;
+                    } else {
+                        item.quantity = asset.supply;
+                    }
+                }
+                saved.economy.assets.insert(id.clone(), asset);
             }
         }
     }
@@ -1392,7 +1399,9 @@ mod tests {
         }
         // Includes every resource, learned edge weight, social credit and physical outcome.
         assert_eq!(serde_json::to_value(retained_characters).unwrap(), serde_json::to_value(&old.characters).unwrap());
-        assert_eq!(serde_json::to_value(&world.items).unwrap(), serde_json::to_value(&old.items).unwrap());
+        let mut expected_items = old.items.clone();
+        expected_items.get_mut("uniform").unwrap().quantity = 1.0;
+        assert_eq!(serde_json::to_value(&world.items).unwrap(), serde_json::to_value(expected_items).unwrap());
 
         let mut missing_evidence = old;
         missing_evidence.characters.get_mut("tim").unwrap().mind_graph.action_episodes.clear();

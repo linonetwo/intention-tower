@@ -126,6 +126,18 @@ fn default_ui_mode() -> String {
 }
 
 impl WorldState {
+    pub fn set_item_quantity(&mut self, id: &str, quantity: f64) {
+        let item = self.items.get_mut(id).unwrap();
+        item.quantity = quantity;
+        if let Some(asset) = self.economy.assets.get_mut(id) {
+            asset.supply = quantity;
+        }
+        if quantity == 0.0 {
+            item.owner_id = None;
+            self.left_hand.retain(|_, held| held != id);
+        }
+    }
+
     // Keep the authored floor position for unowned items. Carried tools
     // follow the owner, unlike fixed market goods that also have owner_id.
     fn tool_carrier(&self, id: &str) -> Option<&str> {

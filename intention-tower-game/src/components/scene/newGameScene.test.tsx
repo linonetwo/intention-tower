@@ -453,18 +453,20 @@ describe('continuous multi-room scene', () => {
   it('separates co-located tools and fixtures without showing remote controls', ({ onTestFinished }) => {
     const world = makeWorld();
     world.level_id = 'water-is-poison';
-    const ids = ['water', 'wet-bread', 'dry-food', 'hines-water'];
+    const ids = ['water', 'wet-bread', 'bread-oven', 'dry-food', 'hines-water'];
     world.items = Object.fromEntries(ids.map(id => [id, { id, label: id, position: { x: 950, y: 300 },
       owner_id: null, schema_type: 'schema:Product', abstract_type: null, quantity: 1, unit_price: 0 }]));
-    world.item_rooms = { water: 'pantry', 'wet-bread': 'pantry', 'dry-food': 'pantry', 'hines-water': 'lab' };
-    world.command_defs = ids.map(id => ({ command_id: id === 'dry-food' ? 'dry-bread' : `use-${id}`,
-      item_id: id === 'dry-food' ? null : id, label: id, targeting: 'NoTarget', hotkey: null, preconditions: [], effect_templates: [] }));
+    world.items['dry-food'].quantity = 0;
+    world.item_rooms = { water: 'pantry', 'wet-bread': 'pantry', 'bread-oven': 'pantry', 'dry-food': 'pantry', 'hines-water': 'lab' };
+    world.command_defs = ids.map(id => ({ command_id: id === 'bread-oven' ? 'dry-bread' : `use-${id}`,
+      item_id: id === 'bread-oven' ? null : id, label: id, targeting: 'NoTarget', hotkey: null, preconditions: [], effect_templates: [] }));
     const { takeItem, openInteraction } = gameStore.getState();
     onTestFinished(() => gameStore.setState({ takeItem, openInteraction }));
     const take = vi.fn(), open = vi.fn();
     gameStore.setState({ worldState: world, takeItem: take, openInteraction: open });
     render(<GameScene width={360} height={720} />);
-    const buttons = ['tool-water', 'tool-wet-bread', 'fixture-dry-food'].map(id => screen.getByTestId(`scene-${id}`));
+    const buttons = ['tool-water', 'tool-wet-bread', 'fixture-bread-oven'].map(id => screen.getByTestId(`scene-${id}`));
+    expect(screen.queryByTestId('scene-tool-dry-food')).toBeNull();
     expect(screen.queryByTestId('scene-tool-hines-water')).toBeNull();
     for (const [i, button] of buttons.entries()) {
       for (const other of buttons.slice(0, i)) {
@@ -475,7 +477,7 @@ describe('continuous multi-room scene', () => {
       fireEvent.click(button);
     }
     expect(take.mock.calls).toEqual([['water'], ['wet-bread']]);
-    expect(open).toHaveBeenCalledWith('fixture', 'dry-food');
+    expect(open).toHaveBeenCalledWith('fixture', 'bread-oven');
   });
   it('reserves touch space above the HUD and renders passive item markers only on request', () => {
     const world = makeWorld();

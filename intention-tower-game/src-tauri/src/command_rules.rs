@@ -149,7 +149,7 @@ pub fn take_item(world: &mut WorldState, actor: &str, item: &str) -> Result<(), 
 }
 
 pub(crate) fn owns_tool(world: &WorldState, actor: &str, item: &str) -> bool {
-    world.items.get(item).and_then(|it| it.owner_id.as_deref()) == Some(actor)
+    world.items.get(item).is_some_and(|it| it.quantity > 0.0 && it.owner_id.as_deref() == Some(actor))
         && usable_tool(world, actor, item)
 }
 
