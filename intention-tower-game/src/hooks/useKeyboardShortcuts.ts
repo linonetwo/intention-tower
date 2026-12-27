@@ -111,7 +111,7 @@ export function useKeyboardShortcuts() {
       const command = state.availableCommands.find(c => c.hotkey?.toLowerCase() === key);
       if (command) {
         e.preventDefault();
-        void state.executeCommand(command.command_id);
+        if (!e.repeat) void state.toggleCommand(command.command_id);
         return;
       }
     }
@@ -120,7 +120,7 @@ export function useKeyboardShortcuts() {
     if (!/^[1-4]$/.test(key)) return;
     if (uiMode === 'micro') {
       const slot = state.availableCommands[Number(key) - 1];
-      if (slot) void state.executeCommand(slot.command_id);
+      if (slot && !e.repeat) void state.toggleCommand(slot.command_id);
     } else {
       void state.setTimeSpeed(Number(key));
     }

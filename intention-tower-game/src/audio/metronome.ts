@@ -37,12 +37,12 @@ export function playMetronomeEvents(events: WorldEvent[], world?: WorldState) {
     }
   }
   const executed = events.filter(event => 'CommandExecuted' in event).map(event => event.CommandExecuted.command_id);
-  const command = executed.reverse().find(id => id === 'ring-bell' || id === 'ring-slow-metronome');
+  const command = executed.reverse().find(id => id === 'ring-bell' || id === 'ring-slow-metronome' || id === 'probe-both');
   if ((!command && !board) || metronomeMuted() || typeof Audio === 'undefined') return;
   stopMetronome();
   player ??= new Audio();
   const language = i18n.language.startsWith('zh') ? 'zh' : 'en';
-  player.src = board ? `/audio/button-${board}-${language}.wav` : `/audio/metronome-${command === 'ring-bell' ? 'fast' : 'slow'}.wav`;
+  player.src = board ? `/audio/button-${board}-${language}.wav` : `/audio/metronome-${command === 'ring-slow-metronome' ? 'slow' : 'fast'}.wav`;
   // Audio is optional presentation. Browser permission rejection must never
   // reject a committed gameplay action or manufacture a successful cue.
   void player.play().catch(() => {});

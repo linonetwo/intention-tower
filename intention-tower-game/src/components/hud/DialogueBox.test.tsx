@@ -7,7 +7,7 @@ const fixture = vi.hoisted(() => ({ state: {
   worldState: null as WorldState | null,
   recentEvents: [] as WorldEvent[],
   availableCommands: [] as CommandDef[], selectedActorId: null as string | null, selectedTargetId: null as string | null,
-  executeCommand: vi.fn(), cancelPendingCommand: vi.fn(),
+  toggleCommand: vi.fn(),
   sceneNotebookOpen: false,
 } }));
 vi.mock('../../store/useGameState', () => ({ useGameState: (selector: (state: typeof fixture.state) => unknown) => selector(fixture.state) }));

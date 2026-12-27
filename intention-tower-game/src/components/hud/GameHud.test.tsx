@@ -19,7 +19,7 @@ const parts = { torso: '/torso.png', upperArm: '/arm.png', forearm: '/forearm.pn
 beforeEach(() => {
   vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} });
   const world = {
-    level_id: 'pavlov', tick: 0, paused: true, progress: { status: 'InProgress', objectives: [] },
+    level_id: 'internet-addict', tick: 0, paused: true, progress: { status: 'InProgress', objectives: [] },
     characters: { boy: { id: 'boy', label: 'Boy', mind_graph: { nodes: {}, edges: {} } } },
     items: { book: { id: 'book', label: 'Book', owner_id: 'boy' }, ball: { id: 'ball', label: 'Ball', owner_id: 'dog' } },
   } as unknown as WorldState;
@@ -39,7 +39,7 @@ afterEach(() => {
 
 it('keeps command choices, log and tutorial controls independent', () => {
   expect(screen.queryByTestId('event-log')).toBeNull();
-  expect(screen.queryByTestId('dialogue-events')).toBeNull();
+  expect(getComputedStyle(screen.getByTestId('dialogue-events')).display).toBe('none');
   expect(screen.getByTestId('guide')).toBeTruthy();
   expect(screen.getByTestId('game-dock').contains(screen.getByTestId('step-tick'))).toBe(true);
   fireEvent.click(screen.getByTestId('toggle-log'));

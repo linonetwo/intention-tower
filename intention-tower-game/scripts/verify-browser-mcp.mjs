@@ -957,7 +957,26 @@ try {
   assert.equal(graph(trained).conditioning_stats[edgeId].paired_trials, 3);
   report.rewardLearning = learningEvents.filter(event => event.LearningUpdated?.edge_id === edgeId);
   await inspectDog('learning-trained-graph');
-  await clickCommand('ring-bell', 'lab-fast-metronome'); await advance(12);
+  assert.equal(trained.characters['control-dog'].mind_graph.nodes['obs_it_concept_hear-metronome'], undefined);
+  await advance(1);
+  const resting = await call('snapshot');
+  for (const id of ['dog', 'control-dog']) assert.equal(resting.characters[id].mind_graph.nodes['dog-salivate'].active, false);
+  await clickCommand('probe-both', 'command-probe-both');
+  await advance(1);
+  const probe = await call('snapshot');
+  report.pairedDogs = ['dog', 'control-dog'].map(id => {
+    const { nodes, edges } = probe.characters[id].mind_graph;
+    assert.ok(nodes['obs_it_concept_hear-metronome'].active);
+    assert.equal(nodes['dog-salivate'].active, id === 'dog');
+    return { id, salivating: nodes['dog-salivate'].active, weight: edges[edgeId]?.weight ?? 0 };
+  });
+  await shot('learning-paired-dogs');
+  await clickControl('scene-character-control-dog');
+  assert.ok(await evaluate(`!!document.querySelector('[data-character="control-dog"] [data-testid="mind-graph-workbench"]')`));
+  assert.equal(await evaluate(`document.querySelectorAll('[data-testid="graph-learning-trace"]').length`), 0);
+  await shot('learning-control-graph');
+  await clickControl('lab-target-dog');
+  await advance(11);
   const independent = await captureLearning('independent-bell');
   assert.ok(graph(independent).conditioning_stats[edgeId].independent_responses >= 1);
   assert.notEqual(independent.progress.status, 'Won', 'Fast positive response alone cannot establish slow-cue discrimination');

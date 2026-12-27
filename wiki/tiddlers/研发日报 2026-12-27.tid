@@ -29,3 +29,8 @@ title: 研发日报 2026-12-27
 * [[纸娃娃关节修正|https://github.com/linonetwo/intention-tower/pull/25]]后，在实验室采集[[双向行走 16 帧|https://github.com/linonetwo/intention-tower/blob/master/docs/playtest/lab-walk.webp]]并检查坐姿，肩肘、髋膝和头身保持衔接。
 * [[第一课图解|https://github.com/linonetwo/intention-tower/blob/master/docs/playtest/lab.md]]：选犬直接打开分层的有向图，研究员仍能操作。第一声快拍只生成观察。配对后同屏显示预期、实际奖励、误差、支出与新箭头。检查节点、暂停或坐下仍保留本刻结果。
 * 修复两轮慢拍紧接时丢失观察与沿用上刻反应的问题。Rust 集成测试 16 项通过，预算不足时联结不变。浏览器 MCP 维持同一观察对象完成三次配对、一次快拍验证和两次慢拍辨别，第 84 刻获胜。
+
+!! M2 · 实验台双犬对照
+
+* 单犬旧档保留 A 的状态，B 独立初始化。实验台标明操作人与作用对象，排队和取消区分两只犬。[[同刻对照图解|https://github.com/linonetwo/intention-tower/blob/master/docs/playtest/lab.md]]。
+* 浏览器第 50 刻同听快拍，两犬都听见，A 流口水、权重 0.488，B 没有流口水、权重 0。慢拍辨别后第 85 刻通关。独立训练 B 也能学会。21 关核心 MCP 验证通过。

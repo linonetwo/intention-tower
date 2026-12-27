@@ -5,7 +5,7 @@ import '../../i18n';
 
 const fixture = vi.hoisted(() => ({ state: {
   currentLevelId: 'pavlov', selectedActorId: 'it:entity/pavlov', selectedTargetId: 'it:entity/dog',
-  inspectedCharacterId: 'it:entity/dog', uiMode: 'observe', recentEvents: [] as WorldEvent[], worldState: null as WorldState | null,
+  inspectedCharacterId: 'it:entity/dog', uiMode: 'observe', recentEvents: [] as WorldEvent[], currentEvents: [] as WorldEvent[], worldState: null as WorldState | null,
 } }));
 vi.mock('../../store/useGameState', () => ({ useGameState: (selector: (state: typeof fixture.state) => unknown) => selector(fixture.state) }));
 import { TutorialGuidePanel } from './TutorialGuidePanel';

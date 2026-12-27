@@ -19,7 +19,16 @@ type Props = {
   onClose: () => void;
 };
 
-export function ActorStatusBar({ itemsVisible, onItemsVisible, onClose }: Props) {
+export function ActorStatusBar(props: Props) {
+  const actorId = useGameState(s => s.inspectedCharacterId);
+  const [full, setFull] = useState(false);
+  return <ActorPanel key={actorId} {...props} full={full} setFull={setFull} />;
+}
+
+function ActorPanel({ itemsVisible, onItemsVisible, onClose, full, setFull }: Props & {
+  full: boolean;
+  setFull: (full: boolean) => void;
+}) {
   const { t } = useTranslation();
   const world = useGameState(s => s.worldState);
   const actorId = useGameState(s => s.inspectedCharacterId);
@@ -28,7 +37,6 @@ export function ActorStatusBar({ itemsVisible, onItemsVisible, onClose }: Props)
   const outfit = useModAssets(s => actorId ? s.selectedOutfits[actorId] : undefined);
   const changeOutfit = useModAssets(s => s.setCharacterOutfit);
   const [tab, setTab] = useState<'outfit' | 'items' | 'graph'>('graph');
-  const [full, setFull] = useState(false);
   useEffect(() => {
     if (!full) return;
     const escape = (event: KeyboardEvent) => {
@@ -57,7 +65,8 @@ export function ActorStatusBar({ itemsVisible, onItemsVisible, onClose }: Props)
         '@media (max-width: 740px)': { top: 66, width: 'calc(100% - 16px)', maxHeight: 'clamp(250px, 56dvh - 148px, 380px)' },
       }),
     }}>
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: .5, px: 1, py: .5, background: 'linear-gradient(115deg, #d1edcd, #fff1b9)' }}>
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: .5, px: 1, py: .5, background: 'linear-gradient(115deg, #d1edcd, #fff1b9)',
+        '@media (max-height: 440px)': { py: 0 } }}>
         <Typography noWrap sx={{ fontWeight: 850, flex: 1, pl: .5 }}>{name}</Typography>
         <Tabs value={tab} onChange={(_, next) => setTab(next)} aria-label={name}
           sx={{ minHeight: 44, flexShrink: 0,

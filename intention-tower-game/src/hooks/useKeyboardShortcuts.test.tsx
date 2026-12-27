@@ -5,7 +5,7 @@ const fixture = vi.hoisted(() => ({ state: {
   uiMode: 'observe', selectedActorId: 'lorenz', availableCommands: [] as { command_id: string; hotkey?: string }[],
   worldState: { time_speed: 0, characters: { lorenz: {}, gosling: {} }, scene: { confined_characters: {} as Record<string, string> } },
   setUiMode: vi.fn(), selectActor: vi.fn(), inspectCharacter: vi.fn(),
-  setTimeSpeed: vi.fn(), saveGame: vi.fn(), executeCommand: vi.fn(), reset: vi.fn(),
+  setTimeSpeed: vi.fn(), saveGame: vi.fn(), toggleCommand: vi.fn(), reset: vi.fn(),
 }, navigate: vi.fn(), reload: vi.fn() }));
 vi.mock('react-router-dom', () => ({ useNavigate: () => fixture.navigate }));
 vi.mock('../store/useGameState', () => ({ gameStore: { getState: () => fixture.state } }));
@@ -30,7 +30,7 @@ describe('micro-control shortcuts', () => {
     ];
     renderHook(useKeyboardShortcuts);
     for (const key of ['1', '2', '3']) fireEvent.keyDown(window, { key });
-    expect(fixture.state.executeCommand.mock.calls).toEqual([['ring-bell'], ['feed'], ['ring-slow-metronome']]);
+    expect(fixture.state.toggleCommand.mock.calls).toEqual([['ring-bell'], ['feed'], ['ring-slow-metronome']]);
     expect(fixture.state.setTimeSpeed).not.toHaveBeenCalled();
   });
 

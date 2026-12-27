@@ -69,7 +69,7 @@ interface GameActions {
   setAutoStepOnCommand: (enabled: boolean) => void;
   refreshCommands: () => Promise<void>;
   executeCommand: (commandId: string) => Promise<void>;
-  cancelPendingCommand: (commandId: string) => Promise<void>;
+  toggleCommand: (commandId: string) => Promise<void>;
   stepTick: () => Promise<void>;
   moveSelectedActor: (deltaX: number, deltaY: number) => Promise<void>;
   setSelectedPosture: (posture: 'standing' | 'sitting') => Promise<void>;
@@ -246,9 +246,16 @@ export const gameStore = createStore<GameStore>()((set, get) => ({
     }
   },
 
-  cancelPendingCommand: async (commandId) => {
+  toggleCommand: async (commandId) => {
+    const { availableCommands, selectedActorId, selectedTargetId, worldState } = get();
+    const command = availableCommands.find(cmd => cmd.command_id === commandId);
+    if (!selectedActorId || !command) return;
+    const targetId = command.targeting === 'NoTarget' ? null : selectedTargetId;
+    const queued = worldState?.pending_commands.some(c =>
+      c.command_id === commandId && c.actor_id === selectedActorId && c.target_id === targetId);
+    if (!queued) return get().executeCommand(commandId);
     try {
-      await api.cancelPendingCommand(commandId);
+      await api.cancelPendingCommand(commandId, selectedActorId, targetId);
       const state = await api.snapshot();
       get().acceptWorld(state);
     } catch (err) {
