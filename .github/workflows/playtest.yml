@@ -8,36 +8,44 @@ on:
         type: choice
         options: [linux, windows]
         default: linux
-      package:
-        description: Build the Windows installer (off = probe runner only)
-        type: boolean
-        default: false
+      draft_id:
+        description: Existing draft Release ID to attach the installer to (empty = probe only)
+        type: string
+        required: false
 
 permissions:
   contents: read
 
 concurrency:
-  group: windows-milestone-${{ inputs.host }}
+  group: windows-milestone-${{ inputs.draft_id || inputs.host }}
   cancel-in-progress: false
 
+env:
+  GIT_TERMINAL_PROMPT: '0'
+  GIT_HTTP_LOW_SPEED_LIMIT: '1024'
+  GIT_HTTP_LOW_SPEED_TIME: '30'
+  CARGO_INCREMENTAL: '0'
+  CARGO_PROFILE_RELEASE_DEBUG: '0'
+  INSTALLER: intention-tower-windows-x64-${{ github.sha }}.exe
+
 jobs:
-  windows:
+  build:
     if: github.ref == 'refs/heads/master'
     runs-on: ${{ fromJSON(inputs.host == 'windows' && '["self-hosted","windows","x64"]' || '["k3s-staging-runner"]') }}
-    timeout-minutes: ${{ inputs.package && 90 || 5 }}
-    env:
-      GIT_TERMINAL_PROMPT: '0'
-      GIT_HTTP_LOW_SPEED_LIMIT: '1024'
-      GIT_HTTP_LOW_SPEED_TIME: '30'
-      CARGO_INCREMENTAL: '0'
-      CARGO_PROFILE_RELEASE_DEBUG: '0'
+    timeout-minutes: ${{ inputs.draft_id && 90 || 5 }}
+    outputs:
+      sha256: ${{ steps.transfer.outputs.sha256 }}
+      native_id: ${{ steps.native.outputs.artifact-id }}
     defaults:
       run:
         shell: bash
     steps:
       - name: Check build host
+        env:
+          DRAFT_ID: ${{ inputs.draft_id }}
         run: |
           set -euo pipefail
+          [[ -z "$DRAFT_ID" || "$DRAFT_ID" =~ ^[0-9]+$ ]]
           git lfs version
           if [[ "$RUNNER_OS" == Linux ]]; then
             tools=/usr/local/rustup/toolchains/1.95.0-x86_64-unknown-linux-gnu
@@ -51,41 +59,92 @@ jobs:
           fi
 
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        if: inputs.package
+        if: inputs.draft_id != ''
         with:
           persist-credentials: false
           lfs: true
 
       - uses: ./.github/actions/game-toolchain
-        if: inputs.package
+        if: inputs.draft_id != ''
+        with:
+          target: x86_64-pc-windows-msvc
 
       - name: Restore Windows SDK downloads only
-        if: inputs.package && runner.os == 'Linux'
+        if: inputs.draft_id && inputs.host == 'linux'
         uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
         with:
           path: ~/.cache/cargo-xwin/xwin/dl
           key: xwin-dl-${{ runner.arch }}-msvc-x64-v1
 
-      - name: Build the milestone installer
-        if: inputs.package
+      - name: Build the installer and compute its digest
+        id: transfer
+        if: inputs.draft_id != ''
         working-directory: intention-tower-game
         run: |
           set -euo pipefail
           pnpm test:assets
-          if [[ "$RUNNER_OS" == Windows ]]; then
-            pnpm tauri build --target x86_64-pc-windows-msvc --bundles nsis -- --locked
-          else
+          if [[ "$RUNNER_OS" == Linux ]]; then
             ./scripts/build-windows-nsis.sh
+          else
+            pnpm tauri build --target x86_64-pc-windows-msvc --bundles nsis -- --locked
           fi
           target=$(cargo metadata --manifest-path src-tauri/Cargo.toml --no-deps --locked --format-version 1 | node -p 'JSON.parse(require("fs").readFileSync(0)).target_directory')
-          echo "INSTALLER_DIR=$target/x86_64-pc-windows-msvc/release/bundle/nsis" >> "$GITHUB_ENV"
+          mv "$target"/x86_64-pc-windows-msvc/release/bundle/nsis/*.exe "$INSTALLER"
+          digest=$(sha256sum < "$INSTALLER" | cut -d ' ' -f1)
+          if [[ "$RUNNER_OS" == Linux ]]; then
+            bash /opt/github-ci-hooks/ci-storage.sh put "$INSTALLER" "$INSTALLER" "$digest"
+          fi
+          echo "sha256=$digest" >> "$GITHUB_OUTPUT"
 
-      - name: Stage the installer for release
-        if: inputs.package
+      # Only the optional native host lacks the Linux cluster hook.
+      - name: Forward a native Windows build
+        id: native
+        if: inputs.draft_id && inputs.host == 'windows'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: windows-x64-${{ github.sha }}
-          path: ${{ env.INSTALLER_DIR }}/*.exe
+          name: native-${{ github.run_attempt }}
+          path: intention-tower-game/${{ env.INSTALLER }}
           if-no-files-found: error
           compression-level: 0
           retention-days: 1
+
+  stage:
+    needs: build
+    if: inputs.draft_id != ''
+    runs-on: ${{ fromJSON(inputs.host == 'windows' && '["self-hosted","windows","x64"]' || '["k3s-staging-runner"]') }}
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Receive the cross-compiled installer
+        if: inputs.host == 'linux'
+        env:
+          SHA256: ${{ needs.build.outputs.sha256 }}
+        run: bash /opt/github-ci-hooks/ci-storage.sh get "$INSTALLER" "$INSTALLER" "$SHA256"
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        if: inputs.host == 'windows'
+        with:
+          artifact-ids: ${{ needs.build.outputs.native_id }}
+          merge-multiple: true
+
+      - name: Verify the installer before staging
+        env:
+          SHA256: ${{ needs.build.outputs.sha256 }}
+        run: echo "$SHA256  $INSTALLER" | sha256sum --check
+
+      - name: Attach to the specified draft without publishing or replacing assets
+        env:
+          DRAFT_ID: ${{ inputs.draft_id }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          auth=(-H "Authorization: Bearer $GH_TOKEN")
+          curl -fsS "${auth[@]}" "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/releases/$DRAFT_ID" |
+            grep -E '"draft"[[:space:]]*:[[:space:]]*true' > /dev/null
+          curl -fsS "${auth[@]}" -H 'Content-Type: application/octet-stream' \
+            --data-binary "@$INSTALLER" -o /dev/null \
+            "https://uploads.github.com/repos/$GITHUB_REPOSITORY/releases/$DRAFT_ID/assets?name=$INSTALLER"
+          sha256sum "$INSTALLER" >> "$GITHUB_STEP_SUMMARY"
