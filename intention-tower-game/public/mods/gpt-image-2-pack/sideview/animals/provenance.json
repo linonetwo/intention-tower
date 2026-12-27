@@ -2,6 +2,7 @@
   "model": "gpt-image-2",
   "generator": "proxy-imagegen reusable generate/SSE/auth flow with prototype image input",
   "generatedAt": "2026-10-08",
+  "sourceArchive": "demo-2026-12-27-lab; run bash scripts/export-legacy-art.sh legacy-art.zip in intention-tower-game and extract into public to restore the prototype paths.",
   "sourceReferences": {
     "cat": "../../sprites/cat.png",
     "dog": "../../sprites/dog.png",

@@ -16,10 +16,29 @@ const assert = (condition, message) => {
   if (!condition) errors.push(message);
 };
 
+// Production only needs the derived files. Check archived inputs when present
+// in a source checkout, without making docs/art part of the runtime pack.
+async function verifyArchive(file, hash) {
+  assert(file && /^[a-f0-9]{64}$/.test(hash), `missing source provenance: ${file}`);
+  try {
+    const bytes = await fs.readFile(path.resolve(projectRoot, '..', file));
+    assert(createHash('sha256').update(bytes).digest('hex') === hash, `source hash differs: ${file}`);
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error;
+    process.stderr.write(`Optional source archive not present: ${file}\n`);
+  }
+}
+
+// These scene props are selected directly by the UI, outside the JSON catalogs.
+for (const name of ['lab-table', 'lab-cage', 'lab-meat', 'lab-fast-metronome', 'lab-slow-metronome', 'honey-bun', 'illusion-alarm']) {
+  const bytes = await fs.readFile(path.join(packRoot, 'sideview/props', `${name}.png`));
+  assert(bytes.subarray(0, 8).toString('hex') === '89504e470d0a1a0a' && bytes.readUInt32BE(16) > 0 && bytes.readUInt32BE(20) > 0, `invalid scene prop: ${name}`);
+}
+
 for(const family of ['guild','ink-shop']){
 const guild = JSON.parse(await fs.readFile(path.join(packRoot,`sideview/props/${family}-props.json`),'utf8'));
 assert(guild.model==='gpt-image-2' && guild.generator==='proxy-imagegen','guild props must retain generation provenance');
-assert(createHash('sha256').update(await fs.readFile(path.resolve(projectRoot,'..',guild.source.file))).digest('hex')===guild.source.sha256,'guild atlas source hash differs');
+await verifyArchive(guild.source.file, guild.source.sha256);
 for(const [id,prop] of Object.entries(guild.props)) {
   const bytes=await fs.readFile(path.join(projectRoot,'public',prop.image)),image=decodeRgbaPng(bytes);
   assert(createHash('sha256').update(bytes).digest('hex')===prop.sha256 && image.width===prop.width && image.height===prop.height && alphaBounds(image,16).bottom===prop.groundY,`${id} decoded geometry/hash differs`);
@@ -28,9 +47,9 @@ for(const [id,prop] of Object.entries(guild.props)) {
 
 const bench = JSON.parse(await fs.readFile(path.join(packRoot,'sideview/props/court-rest-bench.json'),'utf8'));
 const benchBytes = await fs.readFile(path.join(projectRoot,'public',bench.image));
-const benchSource = await fs.readFile(path.resolve(projectRoot,'..',bench.source.file));
+await verifyArchive(bench.source.file, bench.source.sha256);
 assert(bench.model === 'gpt-image-2' && bench.generator === 'proxy-imagegen', 'court bench must retain authentic generation provenance');
-assert(createHash('sha256').update(benchBytes).digest('hex') === bench.sha256 && createHash('sha256').update(benchSource).digest('hex') === bench.source.sha256, 'court bench source or derived hash differs');
+assert(createHash('sha256').update(benchBytes).digest('hex') === bench.sha256, 'court bench derived hash differs');
 const benchImage=decodeRgbaPng(benchBytes), benchBounds=alphaBounds(benchImage,16);
 assert(benchImage.width === bench.width && benchImage.height === bench.height && benchBounds.bottom === bench.groundY && bench.seatY < bench.groundY, 'court bench decoded geometry differs from reviewed seat and feet');
 
@@ -81,83 +100,94 @@ for (const entry of levelEntries) {
 }
 levelIds.sort();
 
-const backgroundItems = (manifest.items ?? []).filter((item) => item.type === 'background');
-const portraitItems = (manifest.items ?? []).filter((item) => item.type === 'portrait');
-const uniquePortraitItems = [...new Map(portraitItems.map((item) => [item.charId, item])).values()];
+const packUrl = `/mods/${manifest.id}/`;
+const backgroundItems = new Map(manifest.items.map(item => [item.levelId, item]));
 assert(levelIds.length === 21, `expected 21 playable levels, found ${levelIds.length}`);
-assert(backgroundItems.length === levelIds.length, `expected ${levelIds.length} background items, found ${backgroundItems.length}`);
-assert(uniquePortraitItems.length === 55, `expected 55 unique portrait items, found ${uniquePortraitItems.length}`);
+assert(manifest.items.length === levelIds.length, 'expected one background record per level');
 
-const fileRecords = [];
-async function verifyPng(relativePath, expectedWidth, expectedHeight, label) {
-  const normalized = relativePath.replace(/^\/mods\/gpt-image-2-pack\//, '');
-  const absolutePath = path.join(packRoot, normalized);
+const hashes = new Map();
+for (const [key, url] of Object.entries(manifest.backgrounds)) {
+  const geometry = manifest.backgroundsMetadata[key];
+  assert(Number.isFinite(geometry?.floorY) && geometry.floorY > 0 && geometry.floorY < geometry.height, `invalid room floor anchor: ${key}`);
+  assert(/^\/mods\/gpt-image-2-pack\/sideview\/(?:[\w-]+\/)*[\w-]+\.(png|webp)$/.test(url), `invalid room URL: ${url}`);
   try {
-    const bytes = await fs.readFile(absolutePath);
-    const signature = bytes.subarray(0, 8).toString('hex');
-    assert(signature === '89504e470d0a1a0a', `${label} is not a PNG: ${normalized}`);
-    assert(bytes.length > 100_000, `${label} is suspiciously small: ${normalized} (${bytes.length} bytes)`);
-    const width = bytes.readUInt32BE(16);
-    const height = bytes.readUInt32BE(20);
-    assert(width === expectedWidth && height === expectedHeight, `${label} dimensions are ${width}x${height}, expected ${expectedWidth}x${expectedHeight}: ${normalized}`);
-    fileRecords.push({ normalized, hash: createHash('sha256').update(bytes).digest('hex') });
+    const bytes = await fs.readFile(path.join(projectRoot, 'public', url));
+    assert(bytes.length > 100_000, `background is suspiciously small: ${url}`);
+    const webp = url.endsWith('.webp');
+    if (webp) {
+      assert(bytes.toString('ascii', 0, 4) === 'RIFF' && bytes.toString('ascii', 8, 16) === 'WEBPVP8X'
+        && bytes.readUInt32LE(4) + 8 === bytes.length, `invalid extended WebP: ${url}`);
+    } else {
+      assert(bytes.subarray(0, 8).toString('hex') === '89504e470d0a1a0a', `invalid PNG: ${url}`);
+    }
+    const width = webp ? bytes.readUIntLE(24, 3) + 1 : bytes.readUInt32BE(16);
+    const height = webp ? bytes.readUIntLE(27, 3) + 1 : bytes.readUInt32BE(20);
+    assert(width === geometry?.width && height === geometry?.height, `background dimensions differ for ${key}: ${url}`);
+    const hash = createHash('sha256').update(bytes).digest('hex');
+    assert(!hashes.has(hash) || hashes.get(hash) === url, `duplicate backgrounds: ${hashes.get(hash)} and ${url}`);
+    hashes.set(hash, url);
   } catch (error) {
-    errors.push(`${label} cannot be read: ${normalized} (${error.message})`);
+    errors.push(`background ${key} cannot be read: ${url} (${error.message})`);
   }
 }
 
 for (const levelId of levelIds) {
-  const url = manifest.backgrounds?.[levelId];
-  const geometry = manifest.backgroundsMetadata?.[levelId];
-  assert(typeof url === 'string', `missing background mapping for ${levelId}`);
-  if (geometry) assert(Number.isFinite(geometry.floorY) && geometry.floorY > 0 && geometry.floorY < geometry.height, `invalid room floor anchor: ${levelId}`);
-  if (typeof url === 'string') await verifyPng(url, geometry?.width ?? 1672, geometry?.height ?? 941, `background ${levelId}`);
+  const item = backgroundItems.get(levelId);
+  assert(item?.type === 'background' && item.prompt && item.sourcePrompt, `missing background prompts for ${levelId}`);
+  assert(item && packUrl + item.output === manifest.backgrounds[levelId], `background output differs from runtime URL: ${levelId}`);
   const levelDir = path.join(projectRoot, 'assets/levels', levelId);
   if (!(await fs.readdir(levelDir)).includes('scene.json')) continue;
   const scene = JSON.parse(await fs.readFile(path.join(levelDir, 'scene.json'), 'utf8'));
   for (const room of scene.rooms ?? []) {
     if (!room.background_key) continue;
-    const image = manifest.backgrounds[room.background_key];
-    const floor = manifest.backgroundsMetadata[room.background_key];
-    assert(image && floor?.floorY > 0 && floor.floorY < floor.height, `unmapped room or floor: ${levelId}/${room.id}`);
-    if (image) await fs.access(path.join(projectRoot, 'public', image));
+    assert(manifest.backgrounds[room.background_key], `unmapped room: ${levelId}/${room.id}`);
   }
 }
 
-for (const item of uniquePortraitItems) {
-  const url = manifest.portraitsByCharacter?.[item.charId];
-  const shortId = item.charId?.includes('/') ? item.charId.split('/').at(-1) : item.charId;
-  assert(typeof url === 'string', `missing portrait mapping for ${item.charId}`);
-  assert(!shortId || manifest.portraitsByCharacter?.[shortId] === url, `short portrait alias does not match for ${item.charId}`);
-  if (typeof url === 'string') await verifyPng(crowdIdentities[shortId] || guildIdentities[shortId] || campIdentities[shortId] || courtIdentities[shortId] ? item.output : url, 1254, 1254, `portrait ${item.charId}`);
+const canonicalSpriteIds = new Set(Object.keys(manifest.spritesByCharacter).filter(id => id.startsWith('it:entity/')));
+assert(canonicalSpriteIds.size === 60, 'expected 60 canonical full-body sprite mappings');
+assert(Object.keys(manifest.spritesByCharacter).length === canonicalSpriteIds.size * 2 + Object.keys(manifest.spriteAliases).length, 'unexpected sprite alias');
+const portraits = manifest.portraitsByCharacter;
+assert(Object.keys(portraits).length === canonicalSpriteIds.size * 2, 'expected canonical and short portrait keys only');
+assert(manifest.portraits.left === portraits['antimeme-agent'] && manifest.portraits.right === portraits.bystander, 'default portraits differ from their actors');
+const nonhumanSprites = {
+  dog: 'sideview/animals/dog-idle.png',
+  'cat-billi': 'sideview/animals/cat-idle.png',
+  gosling: 'sideview/animals/gosling-idle.png',
+  'hive-mind': 'sprites/hive.png',
+};
+for (const [id, file] of Object.entries(nonhumanSprites)) {
+  assert(manifest.spritesByCharacter[`it:entity/${id}`]?.src === packUrl + file, `incorrect nonhuman sprite: ${id}`);
 }
-
 const spriteUrls = new Set();
-for (const item of uniquePortraitItems) {
-  const sprite = manifest.spritesByCharacter?.[item.charId];
-  const shortId = item.charId.split('/').at(-1);
-  assert(sprite && typeof sprite.src === 'string', `missing full-body sprite mapping for ${item.charId}`);
-  assert(JSON.stringify(manifest.spritesByCharacter?.[shortId]) === JSON.stringify(sprite), `short sprite alias does not match for ${item.charId}`);
+for (const id of canonicalSpriteIds) {
+  const sprite = manifest.spritesByCharacter[id];
+  const shortId = id.slice('it:entity/'.length);
+  assert(sprite && typeof sprite.src === 'string', `missing full-body sprite mapping for ${id}`);
+  assert(JSON.stringify(manifest.spritesByCharacter[shortId]) === JSON.stringify(sprite), `short sprite alias does not match for ${id}`);
   if (!sprite || typeof sprite.src !== 'string') continue;
-  assert(/^\/mods\/gpt-image-2-pack\/(sprites|sideview)(\/[\w-]+)+\.png$/.test(sprite.src), `sprite is not production full-body PNG: ${item.charId}`);
-  assert(!sprite.src.includes('ensemble-source'), `sprite uses uncropped atlas: ${item.charId}`);
-  assert(Number.isFinite(sprite.height) && sprite.height >= 40 && sprite.height <= 240, `invalid sprite display height: ${item.charId}`);
-  assert(sprite.groundAnchor >= .9 && sprite.groundAnchor <= 1, `invalid sprite foot anchor: ${item.charId}`);
-  assert(['left', 'right'].includes(sprite.facing), `invalid sprite facing: ${item.charId}`);
+  for (const key of [id, shortId]) {
+    const doll = manifest.paperDoll;
+    const expected = nonhumanSprites[shortId] ? sprite.src : doll.heads[doll.characters[key]?.headId];
+    assert(expected && portraits[key] === expected && portraits[key] === portraits[id], `portrait differs from runtime art: ${key}`);
+  }
+  assert(/^\/mods\/gpt-image-2-pack\/(sprites\/[\w-]+|sideview\/(animals\/)?[\w-]+-idle)\.png$/.test(sprite.src), `invalid full-body sprite: ${id}`);
+  assert(!/\/sprites\/(ensemble-source|cat|dog|gosling)\.png$/.test(sprite.src), `non-runtime sprite: ${id}`);
+  assert(Number.isFinite(sprite.height) && sprite.height >= (shortId === 'gosling' ? 32 : 40) && sprite.height <= 240, `invalid sprite display height: ${id}`);
+  assert(sprite.groundAnchor >= .9 && sprite.groundAnchor <= 1, `invalid sprite foot anchor: ${id}`);
+  assert(['left', 'right'].includes(sprite.facing), `invalid sprite facing: ${id}`);
   spriteUrls.add(sprite.src);
-  if (sprite.walkFrames || sprite.sittingSrc) {
-    assert(Array.isArray(sprite.walkFrames) && sprite.walkFrames.length === 4, `animated sprite needs four walk frames: ${item.charId}`);
-    assert(typeof sprite.sittingSrc === 'string', `animated sprite needs a sitting frame: ${item.charId}`);
-    for (const frame of [...(sprite.walkFrames ?? []), sprite.sittingSrc].filter(Boolean)) {
-      assert(/^\/mods\/gpt-image-2-pack\/sideview(\/[\w-]+)+\.png$/.test(frame), `invalid animation frame URL: ${frame}`);
-      spriteUrls.add(frame);
-    }
+  if (sprite.src.endsWith('-idle.png')) {
+    const prefix = sprite.src.slice(0, -'idle.png'.length);
+    assert(sprite.walkFrames?.length === 4 && [1, 2, 3, 4].every(i => sprite.walkFrames[i - 1] === `${prefix}walk-${i}.png`), `invalid walk frames: ${id}`);
+    assert(sprite.sittingSrc === `${prefix}sit.png`, `invalid sitting frame: ${id}`);
+    for (const frame of [...(sprite.walkFrames ?? []), sprite.sittingSrc]) spriteUrls.add(frame);
+  } else {
+    assert(!sprite.walkFrames && !sprite.sittingSrc, `unexpected animation on static sprite: ${id}`);
   }
 }
-assert(Object.keys(manifest.spritesByCharacter ?? {}).filter(id => id.startsWith('it:entity/')).length === 60, 'expected 55 original plus five riverside canonical full-body sprite mappings');
 // Additional level actors reuse an explicit existing formal sprite, never
 // inflate the canonical asset count or bypass the full-body contract.
-const canonicalSpriteIds = new Set(uniquePortraitItems.map(item => item.charId));
 for (const [alias, source] of Object.entries(manifest.spriteAliases ?? {})) {
   const canonicalSource = source.startsWith('it:entity/') ? source : `it:entity/${source}`;
   assert(canonicalSpriteIds.has(canonicalSource), `sprite alias references an unknown canonical character: ${alias} -> ${source}`);
@@ -202,9 +232,8 @@ try {
   const historicalParts = [];
   for (const [family, identities] of [['camp', campIdentities], ['court', courtIdentities]]) {
     const atlas = JSON.parse(await fs.readFile(path.join(packRoot, `paper-doll/${family}-provenance.json`), 'utf8'));
-    const source = await fs.readFile(path.resolve(projectRoot, '..', atlas.source.file));
+    await verifyArchive(atlas.source.file, atlas.source.sha256);
     assert(atlas.model === 'gpt-image-2' && atlas.generator === 'proxy-imagegen' && atlas.parts.length === Object.keys(identities).length * 6, `${family} requires six genuine generated parts per identity`);
-    assert(createHash('sha256').update(source).digest('hex') === atlas.source.sha256, `${family} source hash differs`);
     historicalParts.push(...atlas.parts);
     for (const [character, id] of Object.entries(identities)) for (const alias of [character, `it:entity/${character}`]) {
       assert(doll.characters[alias]?.headId === id && doll.characters[alias]?.outfitId === id, `historical identity missing: ${alias}`);
@@ -212,8 +241,7 @@ try {
     }
   }
   assert(provenance.model === 'gpt-image-2' && provenance.generator === 'proxy-imagegen', 'paper-doll source has incorrect generator provenance');
-  const source = await fs.readFile(path.resolve(projectRoot, '..', 'docs/art/source/gpt-image-2-pack/paper-doll/source-v1.png'));
-  assert(createHash('sha256').update(source).digest('hex') === provenance.source.sha256, 'paper-doll source hash differs from reviewed generation');
+  await verifyArchive(provenance.source.file, provenance.source.sha256);
   assert(provenance.parts?.length === 20, 'paper-doll atlas must derive exactly twenty distinct source parts');
   const expectedSizes = { head: [56, 56], torso: [60, 72], upperArm: [18, 39], forearm: [18, 39], thigh: [22, 46], shin: [22, 50] };
   assert(provenance.pixelRatio === 3, 'paper-doll textures must use 3x canonical resolution');
@@ -247,7 +275,7 @@ try {
     assert(record?.size?.[0] === width && record?.size?.[1] === height, `paper-doll provenance lacks actual texture dimensions: ${url}`);
   }
   for (const [id, sprite] of Object.entries(manifest.spritesByCharacter ?? {})) {
-    const nonhuman = /animals\/|\/(hive|dog|gosling|cat)(?:-idle)?\.png$/.test(sprite.src);
+    const nonhuman = Object.hasOwn(nonhumanSprites, id.replace(/^it:entity\//, ''));
     const character = doll?.characters?.[id];
     if (nonhuman) { assert(!character, `animal/nonhuman must not use a human paper-doll skeleton: ${id}`); continue; }
     assert(character?.height === 150 && sprite.height === 150, `human does not use canonical 150-unit geometry: ${id}`);
@@ -276,8 +304,7 @@ try {
   const root = path.join(packRoot, 'sideview/room-memory');
   const provenance = JSON.parse(await fs.readFile(path.join(root, 'provenance.json'), 'utf8'));
   assert(provenance.generator === 'proxy-imagegen' && provenance.model === 'gpt-image-2', 'room-memory artwork uses an unexpected image generator');
-  const prompts = await fs.readFile(path.resolve(projectRoot, '..', provenance.promptFile));
-  assert(createHash('sha256').update(prompts).digest('hex') === provenance.promptFileSha256, 'room-memory prompt archive hash differs');
+  await verifyArchive(provenance.promptFile, provenance.promptFileSha256);
   const roomHashes = new Set(), roomUrls = new Set();
   for (const id of ['antimeme_archive', 'antimeme_maproom', 'antimeme_conservatory']) {
     const room = provenance.rooms?.[id];
@@ -311,8 +338,7 @@ try {
   const root = path.join(packRoot, 'sideview/cyber-layers');
   const provenance = JSON.parse(await fs.readFile(path.join(root, 'provenance.json'), 'utf8'));
   assert(provenance.generator === 'proxy-imagegen' && provenance.model === 'gpt-image-2', 'cyber art generator provenance differs');
-  const prompts = await fs.readFile(path.resolve(projectRoot, '..', provenance.promptFile));
-  assert(createHash('sha256').update(prompts).digest('hex') === provenance.promptFileSha256, 'cyber prompt archive hash differs');
+  await verifyArchive(provenance.promptFile, provenance.promptFileSha256);
   const distinct = new Set();
   const expectedFloors = { cyber_reality_workshop: 692, cyber_outer_exchange: 766, cyber_inner_arrival: 719, cyber_inner_archive: 848 };
   assert(Object.keys(provenance.rooms ?? {}).length === 4, 'cyber art must have exactly four new rooms');
@@ -342,22 +368,25 @@ try {
   }
 } catch (error) { errors.push(`cyber production assets cannot be verified: ${error.message}`); }
 
-const hashes = new Map();
-for (const record of fileRecords) {
-  const duplicate = hashes.get(record.hash);
-  assert(!duplicate || duplicate === record.normalized, `duplicate image content: ${duplicate} and ${record.normalized}`);
-  hashes.set(record.hash, record.normalized);
-}
-
 // Side-view room geometry and animation anchors are part of the rendered asset
 // contract, not inferred from a successful image-generation response.
 try {
   const sideview = JSON.parse(await fs.readFile(path.join(packRoot, 'sideview/manifest.json'), 'utf8'));
   assert(sideview.model === 'gpt-image-2' && sideview.generator === 'proxy-imagegen', 'side-view asset provenance does not identify the requested generator');
+  assert(sideview.urlRoot === `${packUrl}sideview/`, 'invalid side-view URL root');
+  const chair = sideview.props.chair;
+  const chairImage = decodeRgbaPng(await fs.readFile(path.join(packRoot, 'sideview', chair.file)));
+  assert(chairImage.width === chair.size[0] && chairImage.height === chair.size[1], 'chair dimensions differ');
+  for (const [id, sprite] of Object.entries(manifest.spritesByCharacter)) {
+    if (sprite.chairSrc || (sprite.sittingSrc && manifest.paperDoll.characters[id])) {
+      assert(sprite.chairSrc === sideview.urlRoot + chair.file, `invalid chair mapping: ${id}`);
+    }
+  }
   for (const room of Object.values(sideview.backgrounds)) {
     if(room.source) {
+      await verifyArchive(room.source, room.sha256);
       const bytes=await fs.readFile(path.join(packRoot,'sideview',room.file));
-      assert(createHash('sha256').update(bytes).digest('hex')===room.sha256 && createHash('sha256').update(await fs.readFile(path.resolve(projectRoot,'..',room.source))).digest('hex')===room.sha256,`${room.file} generated source hash differs`);
+      assert(createHash('sha256').update(bytes).digest('hex') === room.sha256, `${room.file} generated image hash differs`);
     }
     for (const level of room.levels) {
       assert(manifest.backgrounds?.[level] === `${sideview.urlRoot}${room.file}`, `side-view room is not used by ${level}`);
@@ -365,28 +394,30 @@ try {
       assert(meta?.width === room.size[0] && meta?.height === room.size[1] && meta?.floorY === room.groundY, `side-view room floor mapping differs for ${level}`);
     }
   }
+  const frames = new Set();
   for (const [id, character] of Object.entries(sideview.characters)) {
+    assert(!('atlas' in character), `unexpected combined atlas reference: ${id}`);
     assert(character.frames.length === 6 && character.animations.walk.length === 4, `invalid six-pose animation: ${id}`);
     for (const frame of character.frames) {
+      const url = sideview.urlRoot + frame.file;
+      assert(spriteUrls.has(url) && !frames.has(url), `unmapped or duplicate animation frame: ${frame.file}`);
+      frames.add(url);
       const image = decodeRgbaPng(await fs.readFile(path.join(packRoot, 'sideview', frame.file)));
       assert(image.width === character.cellSize[0] && image.height === character.cellSize[1], `animation cell dimensions differ: ${frame.file}`);
       const bounds = alphaBounds(image, 16);
       assert(bounds && Math.abs(bounds.bottom - frame.anchor[1]) <= 2, `animation feet do not align with ground anchor: ${frame.file}`);
-      assert(spriteUrls.has(`${sideview.urlRoot}${frame.file}`), `generated animation is not connected to a playable character: ${frame.file}`);
     }
+  }
+  for (const url of spriteUrls) {
+    if (url.startsWith(sideview.urlRoot)) assert(frames.has(url), `missing animation frame metadata: ${url}`);
   }
 } catch (error) {
   errors.push(`side-view production assets cannot be verified: ${error.message}`);
 }
 
-const backgroundFiles = (await fs.readdir(path.join(packRoot, 'backgrounds'))).filter((name) => name.endsWith('.png'));
-const portraitFiles = (await fs.readdir(path.join(packRoot, 'portraits'))).filter((name) => name.endsWith('.png'));
-assert(backgroundFiles.length === levelIds.length, `background directory contains ${backgroundFiles.length} PNGs, expected ${levelIds.length}`);
-assert(portraitFiles.length === uniquePortraitItems.length, `portrait directory contains ${portraitFiles.length} PNGs, expected ${uniquePortraitItems.length}`);
-
 if (errors.length > 0) {
   process.stderr.write(`Production asset verification failed:\n- ${errors.join('\n- ')}\n`);
   process.exitCode = 1;
 } else {
-  process.stdout.write(`Production assets verified: bundled variable Noto Sans SC with OFL license, ${levelIds.length} backgrounds, ${uniquePortraitItems.length} legacy portraits, 60 mapped characters / ${spriteUrls.size} transparent full-body sprites, ten distinct resident rigs with matching head portraits, ${fileRecords.length} unique legacy PNG files.\n`);
+  process.stdout.write(`Production assets verified: bundled variable Noto Sans SC with OFL license, ${levelIds.length} levels / ${hashes.size} unique backgrounds, ${canonicalSpriteIds.size} characters with matching portraits / ${spriteUrls.size} transparent full-body sprites.\n`);
 }

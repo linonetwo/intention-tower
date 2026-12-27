@@ -60,9 +60,9 @@ pnpm test:mcp:levels
 
 ## 正式美术资源
 
-运行时默认加载 `public/mods/gpt-image-2-pack/manifest.json`。该正式素材包通过已安装的 `proxy-imagegen` 技能和当前 Codex Responses 上游调用 GPT Image 2 生成，包含 21 张关卡背景与 55 张角色头像。清单记录模型、生成方式、提示词与角色/关卡映射；`pnpm test:assets` 会检查全部 76 个 PNG 的签名、尺寸、数量、映射、唯一性和文件完整性。
+运行时默认加载 `public/mods/gpt-image-2-pack/manifest.json`。21 关使用横卷轴场景、共享纸娃娃与动物动作帧。运行 `pnpm test:assets` 校验关卡、房间、角色映射、贴图及制作源图。`pnpm gen:mod:gpt-image-2:portraits` 从已有头部和动物贴图重建头像映射。
 
-生产目录只保留正式素材。需要补齐缺失肖像时，`pnpm gen:mod:gpt-image-2:portraits` 读取正式清单中的角色与提示词，不覆盖现有贴图。早期 Qwen 原型可在 `demo-2026-12-02-hines` 的源码中查阅。
+旧 Mod 若直接引用 M1 的背景、肖像、整张图集或动物静态图，在 `intention-tower-game` 下运行 `bash scripts/export-legacy-art.sh /tmp/legacy-art.zip`，按需将压缩包内的 `mods/` 解到 `public/` 后构建。浅克隆先运行 `git fetch origin tag demo-2026-12-27-lab`。压缩包仅含旧图片，不覆盖现有清单。
 
 ## 构建与试玩包
 

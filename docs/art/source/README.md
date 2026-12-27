@@ -18,8 +18,9 @@ All paths below are relative to `gpt-image-2-pack/`:
 
 The production tools now read these paths. Runtime manifests use `sourceFile`
 or `spriteSourceFile` repository provenance, not downloadable source URLs.
-Derived frames, atlases, portraits, backgrounds and paper-doll parts stay in
-the production pack: they may be referenced dynamically and are not removed.
+The production pack contains individual frames, side-view rooms and paper-doll
+parts. To restore old URLs for a mod, run `bash scripts/export-legacy-art.sh
+legacy-art.zip` from `intention-tower-game` and extract the ZIP into `public`.
 
 Validate without regenerating any character mappings:
 `cd intention-tower-game && npm run test:assets`.
