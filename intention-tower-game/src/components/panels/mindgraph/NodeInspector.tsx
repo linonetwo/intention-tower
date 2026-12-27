@@ -1,5 +1,13 @@
 import CloseIcon from '@mui/icons-material/Close';
-import { Box, ButtonBase, Chip, Divider, IconButton, LinearProgress, Tab, Tabs, Typography } from '@mui/material';
+import Box from '@mui/material/Box';
+import ButtonBase from '@mui/material/ButtonBase';
+import Chip from '@mui/material/Chip';
+import Divider from '@mui/material/Divider';
+import IconButton from '@mui/material/IconButton';
+import LinearProgress from '@mui/material/LinearProgress';
+import Tab from '@mui/material/Tab';
+import Tabs from '@mui/material/Tabs';
+import Typography from '@mui/material/Typography';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { nodeTypeLabel } from '../../../i18n';
@@ -74,17 +82,18 @@ export function NodeInspector({
       sx={{
         width: variant === 'side' ? 310 : '100%',
         maxWidth: '100%',
-        height: variant === 'side' ? '100%' : 'min(52dvh, 390px, 100%)',
+        height: variant === 'side' ? '100%' : 'min(45%, 320px)',
+        flexShrink: 0,
         bgcolor: 'rgba(255,248,232,0.97)',
-        overflow: 'hidden',
-        display: 'flex',
+        overflowY: variant === 'drawer' ? 'auto' : 'hidden',
+        display: variant === 'drawer' ? 'block' : 'flex',
         flexDirection: 'column',
-        boxShadow: variant === 'drawer' ? '0 -12px 36px rgba(255,248,232,0.94)' : '-12px 0 30px rgba(255,248,232,0.94)',
+        borderTop: '1px solid #d9c8a8',
       }}
     >
       <Box sx={{ px: 1.25, pt: 1, display: 'flex', alignItems: 'center', gap: 0.8 }}>
         <Box sx={{ flex: 1, minWidth: 0 }}>
-          <Typography noWrap sx={{ fontSize: 16, fontWeight: 650, color: '#51432e' }}>{title}</Typography>
+          <Typography sx={{ overflowWrap: 'anywhere', fontSize: 16, fontWeight: 650, color: '#51432e' }}>{title}</Typography>
         </Box>
         {onClose && <IconButton sx={{ width: 44, height: 44 }} aria-label={t('inspector.close')} onClick={onClose}><CloseIcon fontSize='small' /></IconButton>}
       </Box>
@@ -162,7 +171,7 @@ export function NodeInspector({
                     onClick={() => node && onSelectNode?.(node.instance_id)}
                     sx={{ minWidth: 44, minHeight: 44, px: 0.8, py: 0.5, borderRadius: 1, bgcolor: 'rgba(149,112,64,0.055)' }}
                   >
-                    <Typography noWrap sx={{ maxWidth: 105, fontSize: 14, color: '#52616b' }}>{node ? graphNodeLabel(node) : t('graph.unknown')}</Typography>
+                    <Typography noWrap sx={{ maxWidth: 105, fontSize: 14, color: '#52616b' }}>{node && !node.isUnknown ? graphNodeLabel(node) : t('graph.unknown')}</Typography>
                   </ButtonBase>
                 </Box>
               ))}
@@ -192,7 +201,7 @@ export function NodeInspector({
               >
                 <Typography sx={{ color: edge.polarity === 'Excitatory' ? '#477c54' : '#a24e4b', fontSize: 15 }}>{incoming ? '←' : '→'}</Typography>
                 <Box sx={{ minWidth: 0, flex: 1 }}>
-                  <Typography noWrap sx={{ fontSize: 14, color: '#52616b' }}>{other ? graphNodeLabel(other) : t('graph.unknown')}</Typography>
+                  <Typography noWrap sx={{ fontSize: 14, color: '#52616b' }}>{other && !other.isUnknown ? graphNodeLabel(other) : t('graph.unknown')}</Typography>
                   <Typography sx={{ fontSize: 14, color: '#52616b' }}>{relationLabel(edge, nodeMap.get(edge.target_instance_id))} · {edge.weight.toFixed(2)}</Typography>
                 </Box>
                 {edge.learnable && <Chip label={t('graph.edge.learnable')} size='small' sx={{ height: 26, fontSize: 14 }} />}
@@ -211,7 +220,8 @@ export function NodeInspector({
           </>
         )}
 
-        {tab === 2 && selectedNode && (
+        {tab === 2 && selectedNode?.isUnknown && <Typography>{t('inspector.unknown')}</Typography>}
+        {tab === 2 && selectedNode && !selectedNode.isUnknown && (
           <>
             <Typography sx={{ fontSize: 14, color: '#75674f' }}>{t('inspector.createdAt', { value: selectedNode.created_at })}</Typography>
             <Typography sx={{ fontSize: 14, color: '#75674f' }}>{t('inspector.ttl', { value: selectedNode.ttl ?? '∞' })}</Typography>

@@ -127,50 +127,39 @@ describe('Smart cat tutorial uses real behavioral objectives', () => {
 });
 
 describe('Pavlov tutorial evidence and unobstructed graph', () => {
-  it('follows actual movement, the dog’s graph tab and return to the lab', async () => {
+  it('guides actual movement and ringing while the dog’s graph stays open', async () => {
     const pavlov = { id: 'pavlov', position: { x: 100 }, mind_graph: { edges: {} } };
     fixture.state.worldState = { characters: { pavlov }, pending_commands: [], progress: { objectives: [] } } as unknown as WorldState;
-    const view = (panel: boolean, graph = false) => <>
+    const view = (panel?: string) => <>
       <div data-tutorial="scene-joystick" />
-      {panel && <div data-tutorial="actor-panel"><button data-tutorial="graph-tab" aria-selected={graph} /></div>}
+      {panel && <div key={panel} data-tutorial="actor-panel" data-character={panel}><button data-tutorial="graph-tab" aria-selected /></div>}
       <TutorialGuidePanel />
     </>;
-    const { rerender } = render(view(false));
+    const { rerender } = render(view());
     const target = () => screen.getByTestId('tutorial-spotlight').dataset.target;
     expect(target()).toBe('scene-character-pavlov');
-    rerender(view(true));
-    await waitFor(() => expect(target()).toBe('actor-toggle'));
-    rerender(view(false));
+    rerender(view('pavlov'));
     await waitFor(() => expect(target()).toBe('scene-joystick'));
     fireEvent.keyDown(window, { key: 'd' });
     expect(target()).toBe('scene-joystick');
     pavlov.position.x += 8;
-    rerender(view(false));
+    rerender(view('pavlov'));
     await waitFor(() => expect(target()).toBe('scene-character-dog'));
-    fixture.state.selectedActorId = 'it:entity/dog';
-    rerender(view(true));
-    await waitFor(() => expect(target()).toBe('graph-tab'));
-    rerender(view(true, true));
-    await waitFor(() => expect(target()).toBe('actor-toggle'));
-    rerender(view(false));
-    await waitFor(() => expect(target()).toBe('scene-character-pavlov'));
-    fixture.state.selectedActorId = 'pavlov';
-    rerender(view(false));
-    expect(target()).toBe('command-ring-bell');
+    rerender(view('dog'));
+    await waitFor(() => expect(target()).toBe('command-ring-bell'));
   });
   it('shows slow-cue windows after independent fast response when command history expires', () => {
     fixture.state.worldState = { characters: {}, pending_commands: [], progress: { objectives: [{ objective_id: 'verify-bell-response', completed: true }] } } as unknown as WorldState;
     render(<TutorialGuidePanel />);
-    expect(screen.getByText(/播放慢声（40次\/分）/)).toBeTruthy();
-    expect(screen.getByText(/单步20次/)).toBeTruthy();
-    expect(screen.queryByText(/播放快节拍/)).toBeNull();
+    expect(screen.getByTestId('tutorial-spotlight').dataset.target).toBe('command-ring-slow-metronome');
+    expect(screen.getByText(/蓝色慢拍.*0\/2/)).toBeTruthy();
   });
   it('recognizes full RDF character ids and starts with only the current step', () => {
     render(<TutorialGuidePanel />);
     expect(screen.getByTestId('tutorial-guide').dataset.step).toBe('select');
-    expect(screen.queryByText(/播放慢声/)).toBeNull();
+    expect(screen.queryByText(/蓝色慢拍/)).toBeNull();
     fireEvent.click(screen.getByTestId('tutorial-expand'));
-    expect(screen.getByText(/播放慢声/)).toBeTruthy();
+    expect(screen.getByText(/蓝色慢拍/)).toBeTruthy();
   });
 
   it('does not complete learning or verification from repeated commands', () => {

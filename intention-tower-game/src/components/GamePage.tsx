@@ -38,6 +38,7 @@ export const GamePage: React.FC = () => {
   const clearError = useGameState((s) => s.clearError);
   const currentLevelId = useGameState((s) => s.currentLevelId);
   const actorId = useGameState(s => s.selectedActorId);
+  const inspectedId = useGameState(s => s.inspectedCharacterId);
   const graphMode = useGameState(s => s.uiMode === 'graph');
   const [panel, setPanel] = useState<HudPanel>(null);
   const [itemsVisible, setItemsVisible] = useState(false);
@@ -139,12 +140,13 @@ export const GamePage: React.FC = () => {
       {/* ── Layer 1: HUD overlay (pointer-events: none container) ── */}
       <Box sx={{
         position: 'absolute', inset: 0, zIndex: 10, pointerEvents: 'none',
+        display: 'grid', gridTemplateRows: 'minmax(0, 1fr) auto', gridTemplateColumns: '100%',
         // GameScene measures this element to put its movement rail above both controls.
         '& [data-testid="dialogue-hud"]': {
-          boxSizing: 'border-box', right: 'calc(304px + env(safe-area-inset-right))',
+          position: 'relative', gridRow: 2, boxSizing: 'border-box', marginRight: 'calc(304px + env(safe-area-inset-right))',
           minHeight: 'calc(66px + env(safe-area-inset-bottom))',
           '@media (max-width: 700px)': {
-            right: 0, pb: 'calc(66px + env(safe-area-inset-bottom))',
+            marginRight: 0, pb: 'calc(66px + env(safe-area-inset-bottom))',
             maxHeight: 'calc(30dvh + 66px + env(safe-area-inset-bottom))',
           },
         },
@@ -153,14 +155,12 @@ export const GamePage: React.FC = () => {
         '@media (max-width: 660px)': {
           '&:has([data-testid="tutorial-guide"]) > [data-testid="objective-hud"]': { display: 'none' },
         },
-        '@media (max-width: 740px) and (min-height: 541px)': {
-          '&:has([data-testid="tutorial-guide"]) > [data-tutorial="actor-panel"]': {
-            top: 'min(220px, 34dvh)', maxHeight: 'calc(100dvh - min(220px, 34dvh) - 76px - env(safe-area-inset-bottom))',
-          },
+        '&:has([data-testid="actor-panel"]) [data-testid="tutorial-spotlight"]': {
+          boxShadow: '0 0 0 3px #ffbd41, 0 0 16px 3px #ffdd77 !important',
         },
       }}>
         <TimeControlsHud panel={panel} onPanel={setPanel} hints={hints} onHints={setHints} />
-        {!graphMode && panel === 'actor' && <ActorStatusBar key={actorId} itemsVisible={itemsVisible}
+        {!graphMode && panel === 'actor' && <ActorStatusBar key={inspectedId} itemsVisible={itemsVisible}
           onItemsVisible={setItemsVisible} onClose={() => setPanel(null)} />}
         {panel === 'log' && <EventStrip onClose={() => setPanel(null)} />}
         <ObjectiveHud />

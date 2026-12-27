@@ -77,11 +77,6 @@ export function useKeyboardShortcuts() {
       return;
     }
 
-    // 0-4 → speed control outside micro mode. In micro mode 1-4 are
-    // command slots, matching the interaction specification.
-    if (uiMode !== 'micro' && ['1', '2', '3', '4'].includes(key)) { state.setTimeSpeed(parseInt(key)); return; }
-    if (key === '0') { state.setTimeSpeed(0); return; }
-
     // Ctrl+S → quick save
     if ((e.ctrlKey || e.metaKey) && key === 's') {
       e.preventDefault();
@@ -101,42 +96,33 @@ export function useKeyboardShortcuts() {
       e.preventDefault();
       const ws = state.worldState;
       if (!ws) return;
-      const charIds = Object.keys(ws.characters);
+      const charIds = Object.keys(ws.characters).filter(id => !ws.scene?.confined_characters?.[id]);
       if (charIds.length === 0) return;
       const currentIdx = charIds.indexOf(state.selectedActorId ?? '');
       const delta = key === 'arrowright' ? 1 : -1;
-      const nextIdx = (currentIdx + delta + charIds.length) % charIds.length;
-      state.selectActor(charIds[nextIdx]);
-      state.inspectCharacter(charIds[nextIdx]);
+      const nextIdx = currentIdx < 0 ? 0 : (currentIdx + delta + charIds.length) % charIds.length;
+      // Reselecting the same actor would replace the inspected subject.
+      if (nextIdx !== currentIdx) state.selectActor(charIds[nextIdx]);
       return;
     }
 
-    // ── Mode-specific shortcuts ──
-
-    if (uiMode === 'observe') {
-      // Hotkey-based command execution
-      const cmds = state.availableCommands;
-      const match = cmds.find((c) => c.hotkey?.toLowerCase() === key);
-      if (match) {
-        state.executeCommand(match.command_id);
+    // The displayed command binding takes precedence over speed and slot order.
+    if (uiMode !== 'graph') {
+      const command = state.availableCommands.find(c => c.hotkey?.toLowerCase() === key);
+      if (command) {
+        e.preventDefault();
+        void state.executeCommand(command.command_id);
         return;
       }
     }
 
+    if (key === '0') { state.setTimeSpeed(0); return; }
+    if (!/^[1-4]$/.test(key)) return;
     if (uiMode === 'micro') {
-      const skillKeys = ['1', '2', '3', '4'];
-      const skillIdx = skillKeys.indexOf(key);
-      if (skillIdx >= 0) {
-        const cmds = state.availableCommands;
-        if (cmds[skillIdx]) {
-          state.executeCommand(cmds[skillIdx].command_id);
-        }
-        return;
-      }
-    }
-
-    if (uiMode === 'graph') {
-      // Graph mode: qwer for graph operations (reserved for future)
+      const slot = state.availableCommands[Number(key) - 1];
+      if (slot) void state.executeCommand(slot.command_id);
+    } else {
+      void state.setTimeSpeed(Number(key));
     }
   }, [navigate]);
 

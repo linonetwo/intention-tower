@@ -1,10 +1,12 @@
-import { useState } from 'react';
-import { Box, Button, Dialog, IconButton, LinearProgress, Tab, Tabs, Typography } from '@mui/material';
+import { useEffect, useState } from 'react';
+import { Box, Button, IconButton, LinearProgress, Tab, Tabs, Typography } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
 import FullscreenIcon from '@mui/icons-material/Fullscreen';
 import FullscreenExitIcon from '@mui/icons-material/FullscreenExit';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
-import PersonIcon from '@mui/icons-material/Person';
+import HubIcon from '@mui/icons-material/Hub';
+import BackpackIcon from '@mui/icons-material/Backpack';
+import CheckroomIcon from '@mui/icons-material/Checkroom';
 import { useTranslation } from 'react-i18next';
 import { translateLabel } from '../../i18n';
 import { useGameState } from '../../store/useGameState';
@@ -20,49 +22,59 @@ type Props = {
 export function ActorStatusBar({ itemsVisible, onItemsVisible, onClose }: Props) {
   const { t } = useTranslation();
   const world = useGameState(s => s.worldState);
-  const actorId = useGameState(s => s.selectedActorId);
+  const actorId = useGameState(s => s.inspectedCharacterId);
   const actor = actorId && world?.characters[actorId];
   const manifest = useModAssets(s => s.manifest);
   const outfit = useModAssets(s => actorId ? s.selectedOutfits[actorId] : undefined);
   const changeOutfit = useModAssets(s => s.setCharacterOutfit);
-  const [tab, setTab] = useState<'outfit' | 'items' | 'graph'>('outfit');
+  const [tab, setTab] = useState<'outfit' | 'items' | 'graph'>('graph');
   const [full, setFull] = useState(false);
+  useEffect(() => {
+    if (!full) return;
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') { event.stopPropagation(); setFull(false); }
+    };
+    window.addEventListener('keydown', escape, true);
+    return () => window.removeEventListener('keydown', escape, true);
+  }, [full]);
   if (!actor || !world) return null;
 
   const name = translateLabel(actor.label);
   const doll = resolveCharacterSprite(manifest, actor.id, outfit)?.paperDoll;
   const items = Object.values(world.items).filter(item => item.owner_id === actor.id);
   const resources = Object.values(actor.mind_graph.nodes).filter(node => node.prior_instinct?.is_resource);
-  const panel = (
-    <Box data-testid="actor-panel" data-tutorial="actor-panel" sx={{
+  return (
+    <Box data-testid="actor-panel" data-tutorial="actor-panel" data-character={actor.id}
+      role={full ? 'dialog' : 'region'} aria-label={name} sx={{
+      position: 'absolute', gridRow: '1 / 2', gridColumn: '1 / 2',
       display: 'flex', flexDirection: 'column', boxSizing: 'border-box', pointerEvents: 'auto',
       overflow: 'hidden', bgcolor: '#fff9e9', color: '#593b27', '& button': { minHeight: 44 },
-      ...(full ? { height: '100%' } : {
-        position: 'absolute', top: 124, right: 8, zIndex: 22, width: 'min(374px, 100% - 16px)',
-        maxHeight: 'min(58dvh, 100dvh - 202px)', borderRadius: '20px', border: '2px solid #bd925d',
+      ...(full ? { inset: 0, zIndex: 30 } : {
+        top: 124, right: 8, bottom: 12, zIndex: 22, width: 'clamp(328px, 34vw, 512px)',
+        maxHeight: 610, borderRadius: '20px', border: '2px solid #bd925d',
         boxShadow: '0 3px #a67343, 0 10px 26px #6a3f2030',
-        '@media (max-height: 540px)': { top: 65, maxHeight: 'calc(100dvh - 140px)' },
+        '@media (max-height: 540px)': { top: 62, bottom: 3 },
+        '@media (max-width: 740px)': { top: 66, width: 'calc(100% - 16px)', maxHeight: 'clamp(250px, 56dvh - 148px, 380px)' },
       }),
     }}>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: .5, px: 1, py: .5, background: 'linear-gradient(115deg, #d1edcd, #fff1b9)' }}>
-        <PersonIcon sx={{ bgcolor: '#457558', color: '#fff9d9', borderRadius: '50%', p: .5, fontSize: 34 }} />
-        <Typography noWrap sx={{ fontWeight: 850, flex: 1 }}>{name}</Typography>
+        <Typography noWrap sx={{ fontWeight: 850, flex: 1, pl: .5 }}>{name}</Typography>
+        <Tabs value={tab} onChange={(_, next) => setTab(next)} aria-label={name}
+          sx={{ minHeight: 44, flexShrink: 0,
+            '& .MuiTab-root': { minWidth: 44, minHeight: 44, p: 1, borderRadius: 3, color: '#765538' },
+            '& .Mui-selected': { bgcolor: '#fff9ea', color: '#255c50' }, '& .MuiTabs-indicator': { display: 'none' } }}>
+          <Tab value="graph" data-testid="mode-graph" data-tutorial="graph-tab" aria-label={t('hud.graph')} title={t('hud.graph')} icon={<HubIcon />} />
+          <Tab value="items" data-testid="actor-items" aria-label={t('hud.items')} title={t('hud.items')} icon={<BackpackIcon />} />
+          {doll && <Tab value="outfit" data-testid="scene-wardrobe" aria-label={t('scene.wardrobe')} title={t('scene.wardrobe')} icon={<CheckroomIcon />} />}
+        </Tabs>
         <IconButton data-testid="actor-fullscreen" aria-label={t(full ? 'hud.exitFullscreen' : 'hud.fullscreen')}
           onClick={() => setFull(!full)} sx={{ width: 44, color: 'inherit' }}>
           {full ? <FullscreenExitIcon /> : <FullscreenIcon />}
         </IconButton>
         <IconButton aria-label={t('app.close')} onClick={onClose} sx={{ width: 44, color: 'inherit' }}><CloseIcon /></IconButton>
       </Box>
-      <Tabs value={tab} onChange={(_, next) => setTab(next)} variant="fullWidth" aria-label={name}
-        sx={{ minHeight: 44, flexShrink: 0, borderBottom: '1px solid #ecdab6',
-          '& .MuiTab-root': { minWidth: 0, px: .25, py: .5, textTransform: 'none', color: '#785b40', fontWeight: 750, fontSize: 13 },
-          '& .Mui-selected': { bgcolor: '#ffefc6', color: '#754626' }, '& .MuiTabs-indicator': { bgcolor: '#d58a39', height: 3 } }}>
-        <Tab value="outfit" data-testid="scene-wardrobe" label={t('scene.wardrobe')} />
-        <Tab value="items" data-testid="actor-items" label={t('hud.items')} />
-        <Tab value="graph" data-testid="mode-graph" data-tutorial="graph-tab" label={t('hud.graph')} />
-      </Tabs>
-      <Box role="tabpanel" sx={{ overflow: 'auto', flex: '1 1 auto', overscrollBehavior: 'contain', height: tab === 'graph' ? 430 : 'auto' }}>
-        {tab === 'graph' && <CharacterGraph character={actor} levelId={world.level_id} />}
+      <Box role="tabpanel" sx={{ overflow: 'auto', flex: 1, minHeight: 0, overscrollBehavior: 'contain' }}>
+        {tab === 'graph' && <CharacterGraph character={actor} levelId={world.level_id} compact={!full} />}
         {tab !== 'graph' && <Box sx={{ p: 1.5, maxWidth: 700, mx: 'auto' }}>
           {tab === 'outfit' && <Box data-testid="scene-outfits" sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(126px, 1fr))', gap: 1 }}>
             {!doll?.availableOutfits.length && <Typography variant="body2">{t('hud.noOutfits')}</Typography>}
@@ -100,8 +112,4 @@ export function ActorStatusBar({ itemsVisible, onItemsVisible, onClose }: Props)
     </Box>
   );
 
-  return full ? (
-    <Dialog open fullScreen aria-label={name} onClose={() => setFull(false)}
-      onKeyDown={event => event.stopPropagation()}>{panel}</Dialog>
-  ) : panel;
 }

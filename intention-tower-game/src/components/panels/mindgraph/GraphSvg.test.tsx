@@ -55,6 +55,23 @@ const edges: GraphEdge[] = [{
 afterEach(cleanup);
 
 describe('React-owned graph SVG', () => {
+  it('emphasizes only incident arrows on hover and separates reciprocal polarities', () => {
+    const reverse: GraphEdge = { ...edges[0], edge_id: 'reverse', source_instance_id: 'hunger',
+      target_instance_id: 'bell', polarity: 'Inhibitory' };
+    const { container } = render(<GraphSvg nodes={[...nodes, graphNode('other', 'Other', 300, 80)]}
+      edges={[...edges, reverse, { ...edges[0], edge_id: 'other-edge', source_instance_id: 'other' }]}
+      width={600} height={400} selectedNodeId={null} selectedEdgeId={null}
+      highlightedEdgeIds={new Set()} onSelectNode={vi.fn()} onSelectEdge={vi.fn()} onDeselect={vi.fn()} />);
+    const bell = screen.getByRole('button', { name: /^Bell，/ });
+    fireEvent.mouseEnter(bell);
+    const arrows = container.querySelectorAll('.graph-edge[data-adjacent=true] .edge-visible');
+    expect(arrows.length).toBe(2);
+    expect(arrows[0].getAttribute('stroke')).not.toBe(arrows[1].getAttribute('stroke'));
+    expect(arrows[0].getAttribute('marker-end')).not.toBe(arrows[1].getAttribute('marker-end'));
+    expect(container.querySelectorAll('.edge-flow').length).toBe(2);
+    fireEvent.mouseLeave(bell);
+    expect(container.querySelector('.edge-flow')).toBeNull();
+  });
   it('does not expose raw generated schema IDs as node names', () => {
     render(<GraphSvg nodes={[{ ...nodes[0], label: 'it:emergent/raw-test', node_type: 'Meme' }, { ...nodes[1], label: 'Real-World Learning Opportunity' }]} edges={[]} width={600} height={400}
       selectedNodeId={null} selectedEdgeId={null} highlightedEdgeIds={new Set()} onSelectNode={vi.fn()} onSelectEdge={vi.fn()} onDeselect={vi.fn()} />);

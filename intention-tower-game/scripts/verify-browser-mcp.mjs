@@ -896,25 +896,19 @@ try {
     assert.ok((after.x - before.x) * sign >= 56 && after.y === before.y, `${key}: walked on the lab floor`);
     report.pavlovWalk.push({ key, before, after });
   }
+  await clickControl('scene-character-dog');
   const inspectDog = async (name, creation) => {
-    await selectActor('dog');
-    await openActorGraph();
+    assert.ok(await evaluate(`window.__itSceneDebug().actorId==='pavlov' && window.__itSceneDebug().targetId==='dog'`));
+    assert.ok(await evaluate(`!!document.querySelector('[data-testid="actor-panel"][data-character="dog"] [data-testid="mind-graph-workbench"]')`));
     if (creation) {
-      const trace = await evaluate(`document.querySelector('[data-testid="graph-learning-trace"] [title^="${edgeId}:"]')?.parentElement.innerText`);
+      assert.ok(await evaluate(`!!document.querySelector('.graph-edge[data-current="true"][data-phase="created"]')`));
+      const trace = await evaluate(`document.querySelector('[data-testid="graph-learning-trace"][data-current="true"] [title^="${edgeId}:"]')?.parentElement.innerText`);
       assert.match(trace, /新建关系|New relation/);
       assert.match(trace, /多巴胺支出|Dopamine spent/);
       assert.ok(trace.includes(creation.dopamine_spent.toFixed(3)), 'The dog graph shows the paid creation cost');
       report.createdRelation = { ...creation, trace };
     }
     if (pavlovOnly) await shot(name);
-    await closeActorGraph();
-    await selectActor('pavlov');
-    await actorPanel(false);
-    if (await evaluate(`window.__itSceneDebug().targetId !== 'dog'`)) {
-      await clickControl('scene-select-target');
-      await clickControl('scene-character-dog');
-    }
-    assert.ok(await evaluate(`window.__itSceneDebug().actorId==='pavlov' && window.__itSceneDebug().targetId==='dog'`));
   };
   await inspectDog('learning-untrained-graph');
   await call('click', { selector: '[data-testid="experiment-menu-open"]' });
@@ -933,20 +927,24 @@ try {
     const useRow = trial === 1;
     await clickCommand('ring-bell', useRow ? 'command-ring-bell' : 'lab-fast-metronome');
     await advance(1);
-    if (trial === 0) await motionEvidence('pavlov', 'interact');
+    if (trial === 0) {
+      await motionEvidence('pavlov', 'interact');
+      const heard = await call('snapshot');
+      assert.ok(Object.values(graph(heard).nodes).some(node => node.node_type === 'Observation' && node.schema_id === 'it:concept/hear-metronome' && node.active));
+      assert.ok(await evaluate(`!!document.querySelector('.graph-node[data-change]')`), 'The live graph responds to hearing before food');
+      assert.equal(graph(heard).edges[edgeId], undefined);
+      await inspectDog('learning-heard');
+    }
     await clickCommand('feed', useRow ? 'command-feed' : 'lab-meat');
     learningEvents.push(...await advance(1));
     if (trial === 0) {
       await motionEvidence('dog', 'eat');
-      await shot('animation-dog-feeding');
-    }
-    learningEvents.push(...await advance(10));
-    if (trial === 0) {
       const creation = learningEvents.find(e => e.LearningUpdated?.edge_id === edgeId && e.LearningUpdated.phase === 'created')?.LearningUpdated;
       assert.ok(creation?.character_id === 'dog' && creation.old_weight === 0 && creation.new_weight > 0 && creation.dopamine_spent > 0,
         'The first paired reward creates a new dopamine-paid dog edge');
       await inspectDog('learning-new-edge', creation);
     }
+    learningEvents.push(...await advance(10));
     if (useRow) await shot('learning-real-command-buttons');
   }
   report.realCommandButtons = ['command-ring-bell', 'command-feed'];

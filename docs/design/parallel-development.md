@@ -6,7 +6,7 @@
 
 关卡 JSON-LD 描述初始世界、命令和判据，`src-tauri/src/level_loader.rs` 将其加载为 Rust `WorldState`。Rust 持有角色心智、物品、位置、行动记录和胜败；固定顺序的 `SimulationRunner` 结算命令和自主行动。`WorldEvent` 描述本次结果，完整快照用于展示与存档：事件日志不是重建世界的真源。
 
-`src/api/tauriApi.ts` 在 Tauri IPC 与浏览器 MCP 之间适配，同一 Rust 核心负责规则；Zustand 的 `useGameState` 镜像快照并管理选择和界面状态。`acceptWorld` 根据本次事件驱动短期动画，动画、图谱和提示均不反向结算世界。场景当前由 React DOM/CSS 和局部 SVG 绘制，纸娃娃分层采样；心智图谱由 React SVG 渲染，`d3-force` 只计算布局。
+`src/api/tauriApi.ts` 在 Tauri IPC 与浏览器 MCP 之间适配，同一 Rust 核心负责规则；Zustand 的 `useGameState` 镜像快照并管理选择和界面状态。`acceptWorld` 根据本次事件驱动短期动画，动画、图谱和提示均不反向结算世界。场景当前由 React DOM/CSS 和局部 SVG 绘制，纸娃娃分层采样；角色图谱由 React SVG 在意图分区内绘制节点与有向联结。
 
 聪明猫的双需求闭环是跨层契约的例子：训练者示范和奖励是输入；猫在需求严格主导时实际自主按下对应键，Rust 在行动记录中保存 `need_choice`，目标读取该证据。食物与猫薄荷奖励分别归属对应按键；按钮点击、主人示范或旧单键自主记录不能冒充双需求选择。旧档迁移保留学习和资源，更新所需配置并重新验证两个选择，不伪造历史。
 

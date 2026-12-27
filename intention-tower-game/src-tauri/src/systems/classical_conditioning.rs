@@ -165,11 +165,12 @@ impl System for ClassicalConditioningSystem {
                 cue_targets.dedup();
                 targets.extend(cue_targets.iter().cloned());
                 for target_id in &cue_targets {
-                    if graph
-                        .conditioning_trials
-                        .iter()
-                        .any(|trial| trial.source_id == source_id && trial.target_id == *target_id)
-                    {
+                    if graph.conditioning_trials.iter().any(|trial| {
+                        // A quiet probe can still await settlement after its window.
+                        trial.source_id == source_id
+                            && trial.target_id == *target_id
+                            && current_tick <= trial.deadline
+                    }) {
                         continue;
                     }
                     // Compound stimuli share ONE predicted outcome. Giving
@@ -285,8 +286,9 @@ impl System for ClassicalConditioningSystem {
             for trial in &mut graph.conditioning_trials {
                 // A quiet probe must remain isolated for its entire window.
                 if state.tick <= trial.deadline {
+                    // ActionExecution checks the response later this tick. The
+                    // target's current active flag still describes the previous tick.
                     trial.quiet_invalid |= audible_cues.iter().any(|id| id != &trial.source_id)
-                        || graph.nodes.get(&trial.target_id).is_some_and(|n| n.active)
                         || graph
                             .nodes
                             .get(&trial.source_id)
@@ -365,7 +367,24 @@ impl System for ClassicalConditioningSystem {
                     adjusted
                 };
                 let cost = (new_weight - old_weight).abs() * COST_PER_WEIGHT;
-                if cost < 1e-8 || !graph.consume_resource(DOPAMINE_SCHEMA, cost) {
+                if cost < 1e-8 {
+                    continue;
+                }
+                if !graph.consume_resource(DOPAMINE_SCHEMA, cost) {
+                    // The ID identifies the attempted association, not an existing edge.
+                    state.pending_events.push(WorldEvent::LearningUpdated {
+                        character_id: character.id.clone(),
+                        edge_id,
+                        source_id: trial.source_id,
+                        target_id: trial.target_id,
+                        reward: trial.reward,
+                        prediction: trial.prediction,
+                        prediction_error: error,
+                        dopamine_spent: 0.0,
+                        old_weight,
+                        new_weight: old_weight,
+                        phase: "budget_blocked".into(),
+                    });
                     continue;
                 }
                 let created = !graph.edges.contains_key(&edge_id);

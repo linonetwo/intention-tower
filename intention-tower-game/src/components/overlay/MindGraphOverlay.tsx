@@ -7,10 +7,11 @@ import type { WorldCharacter } from '../../types/backend';
 import { MindGraphWorkbench } from '../panels/mindgraph/MindGraphWorkbench';
 
 /** Measure the actual pane: it can be a small tab, a rotated phone or the full viewport. */
-export function CharacterGraph({ character, levelId }: { character: WorldCharacter; levelId: string }) {
+export function CharacterGraph({ character, levelId, compact = false }: { character: WorldCharacter; levelId: string; compact?: boolean }) {
   const host = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ width: 0, height: 0 });
   const recentEvents = useGameState(s => s.recentEvents);
+  const currentEvents = useGameState(s => s.currentEvents);
   useLayoutEffect(() => {
     const element = host.current!;
     const measure = () => setSize({ width: element.clientWidth, height: element.clientHeight });
@@ -22,15 +23,16 @@ export function CharacterGraph({ character, levelId }: { character: WorldCharact
 
   const mobile = size.width < 800;
   return (
-    <Box ref={host} sx={{ height: '100%', minHeight: 310 }}>
+    <Box ref={host} sx={{ height: '100%', minHeight: 0 }}>
       {size.width > 0 && <MindGraphWorkbench
         character={character}
         levelId={levelId}
         recentEvents={recentEvents}
+        currentEvents={currentEvents}
         graphWidth={Math.max(240, size.width - (mobile ? 0 : 310))}
         graphHeight={Math.max(180, size.height - (mobile ? 120 : 80))}
         mobile={mobile}
-        compact={mobile}
+        compact={compact}
       />}
     </Box>
   );
