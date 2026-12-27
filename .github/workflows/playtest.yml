@@ -35,6 +35,7 @@ jobs:
     timeout-minutes: ${{ inputs.draft_id && 90 || 5 }}
     outputs:
       sha256: ${{ steps.transfer.outputs.sha256 }}
+      native_id: ${{ steps.native.outputs.artifact-id }}
     defaults:
       run:
         shell: bash
@@ -58,13 +59,13 @@ jobs:
           fi
 
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        if: inputs.draft_id && inputs.host == 'linux'
+        if: inputs.draft_id != ''
         with:
           persist-credentials: false
           lfs: true
 
       - uses: ./.github/actions/game-toolchain
-        if: inputs.draft_id && inputs.host == 'linux'
+        if: inputs.draft_id != ''
         with:
           target: x86_64-pc-windows-msvc
 
@@ -75,25 +76,43 @@ jobs:
           path: ~/.cache/cargo-xwin/xwin/dl
           key: xwin-dl-${{ runner.arch }}-msvc-x64-v1
 
-      - name: Cross-compile and send the installer to the release job
+      - name: Build the installer and compute its digest
         id: transfer
-        if: inputs.draft_id && inputs.host == 'linux'
+        if: inputs.draft_id != ''
         working-directory: intention-tower-game
         run: |
           set -euo pipefail
           pnpm test:assets
-          ./scripts/build-windows-nsis.sh
+          if [[ "$RUNNER_OS" == Linux ]]; then
+            ./scripts/build-windows-nsis.sh
+          else
+            pnpm tauri build --target x86_64-pc-windows-msvc --bundles nsis -- --locked
+          fi
           target=$(cargo metadata --manifest-path src-tauri/Cargo.toml --no-deps --locked --format-version 1 | node -p 'JSON.parse(require("fs").readFileSync(0)).target_directory')
           mv "$target"/x86_64-pc-windows-msvc/release/bundle/nsis/*.exe "$INSTALLER"
           digest=$(sha256sum < "$INSTALLER" | cut -d ' ' -f1)
-          bash /opt/github-ci-hooks/ci-storage.sh put "$INSTALLER" "$INSTALLER" "$digest"
+          if [[ "$RUNNER_OS" == Linux ]]; then
+            bash /opt/github-ci-hooks/ci-storage.sh put "$INSTALLER" "$INSTALLER" "$digest"
+          fi
           echo "sha256=$digest" >> "$GITHUB_OUTPUT"
+
+      # Only the optional native host lacks the Linux cluster hook.
+      - name: Forward a native Windows build
+        id: native
+        if: inputs.draft_id && inputs.host == 'windows'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: native-${{ github.run_attempt }}
+          path: intention-tower-game/${{ env.INSTALLER }}
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
 
   stage:
     needs: build
     if: inputs.draft_id != ''
     runs-on: ${{ fromJSON(inputs.host == 'windows' && '["self-hosted","windows","x64"]' || '["k3s-staging-runner"]') }}
-    timeout-minutes: ${{ inputs.host == 'windows' && 90 || 10 }}
+    timeout-minutes: 10
     permissions:
       contents: write
     defaults:
@@ -104,28 +123,17 @@ jobs:
         if: inputs.host == 'linux'
         env:
           SHA256: ${{ needs.build.outputs.sha256 }}
-        run: |
-          bash /opt/github-ci-hooks/ci-storage.sh get "$INSTALLER" "$INSTALLER" "$SHA256"
-          echo "$SHA256  $INSTALLER" | sha256sum --check
+        run: bash /opt/github-ci-hooks/ci-storage.sh get "$INSTALLER" "$INSTALLER" "$SHA256"
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        if: inputs.host == 'windows'
+        with:
+          artifact-ids: ${{ needs.build.outputs.native_id }}
+          merge-multiple: true
 
-      # Native Windows runners have no cluster storage hook. Build and stage locally.
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        if: inputs.host == 'windows'
-        with:
-          persist-credentials: false
-          lfs: true
-      - uses: ./.github/actions/game-toolchain
-        if: inputs.host == 'windows'
-        with:
-          target: x86_64-pc-windows-msvc
-      - name: Build natively
-        if: inputs.host == 'windows'
-        working-directory: intention-tower-game
-        run: |
-          pnpm test:assets
-          pnpm tauri build --target x86_64-pc-windows-msvc --bundles nsis -- --locked
-          target=$(cargo metadata --manifest-path src-tauri/Cargo.toml --no-deps --locked --format-version 1 | node -p 'JSON.parse(require("fs").readFileSync(0)).target_directory')
-          mv "$target"/x86_64-pc-windows-msvc/release/bundle/nsis/*.exe "../$INSTALLER"
+      - name: Verify the installer before staging
+        env:
+          SHA256: ${{ needs.build.outputs.sha256 }}
+        run: echo "$SHA256  $INSTALLER" | sha256sum --check
 
       - name: Attach to the specified draft without publishing or replacing assets
         env:
@@ -135,7 +143,7 @@ jobs:
           set -euo pipefail
           auth=(-H "Authorization: Bearer $GH_TOKEN")
           curl -fsS "${auth[@]}" "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/releases/$DRAFT_ID" |
-            grep -Eq '"draft"[[:space:]]*:[[:space:]]*true'
+            grep -E '"draft"[[:space:]]*:[[:space:]]*true' > /dev/null
           curl -fsS "${auth[@]}" -H 'Content-Type: application/octet-stream' \
             --data-binary "@$INSTALLER" -o /dev/null \
             "https://uploads.github.com/repos/$GITHUB_REPOSITORY/releases/$DRAFT_ID/assets?name=$INSTALLER"
