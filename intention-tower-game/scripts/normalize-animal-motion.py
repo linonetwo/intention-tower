@@ -32,7 +32,6 @@ def cut(identity):
     cw=max(r-l for l,t,r,b in bounds)+32
     ch=max(b-t for l,t,r,b in bounds)+24
     anchor=[cw/2,ch-12]
-    atlas=[bytearray(cw*6*4) for _ in range(ch)]
     frames=[]
     for index,(left,top,right,bottom) in enumerate(bounds):
         output=[bytearray(cw*4) for _ in range(ch)]
@@ -46,11 +45,8 @@ def cut(identity):
                 output[y+dy][offset:offset+4]=rgba
         filename=f'animals/{identity}-{names[index]}.png'
         module.save(ROOT/filename,cw,ch,4,output)
-        for y,row in enumerate(output):
-            atlas[y][index*cw*4:(index+1)*cw*4]=row
-        frames.append({'name':names[index],'file':filename,'rect':[index*cw,0,cw,ch],'anchor':anchor,'sourceBounds':[left,top,right-left,bottom-top]})
-    module.save(ROOT/f'animals/{identity}-atlas.png',cw*6,ch,4,atlas)
-    return {'sourceFile':f'docs/art/source/gpt-image-2-pack/sideview/animals/{identity}-sheet.png','atlas':f'animals/{identity}-atlas.png','size':[cw*6,ch],'cellSize':[cw,ch],'anchor':anchor,'facing':'right','alphaRange':[min(row[i] for row in rows for i in range(3,len(row),4)),max(row[i] for row in rows for i in range(3,len(row),4))],'frames':frames,'animations':{'idle':[0],'walk':[1,2,3,4],'sit':[5]},'walkFps':7}
+        frames.append({'name':names[index],'file':filename,'anchor':anchor,'sourceBounds':[left,top,right-left,bottom-top]})
+    return {'sourceFile':f'docs/art/source/gpt-image-2-pack/sideview/animals/{identity}-sheet.png','cellSize':[cw,ch],'anchor':anchor,'facing':'right','alphaRange':[min(row[i] for row in rows for i in range(3,len(row),4)),max(row[i] for row in rows for i in range(3,len(row),4))],'frames':frames,'animations':{'idle':[0],'walk':[1,2,3,4],'sit':[5]},'walkFps':7}
 
 def patch_manifest(path,field,new):
     current=json.loads(path.read_text())
@@ -60,6 +56,7 @@ def patch_manifest(path,field,new):
     updated=json.dumps(current,ensure_ascii=False,indent=2)+'\n'
     import difflib
     diff=list(difflib.unified_diff(old.splitlines(),updated.splitlines(),n=3))
+    if not diff: return
     patch='*** Begin Patch\n*** Update File: '+str(path)+'\n'+'\n'.join(line if not line.startswith('@@') else '@@' for line in diff[2:])+'\n*** End Patch\n'
     print(patch)
 
@@ -70,10 +67,7 @@ if __name__=='__main__':
     root=json.loads(manifestpath.read_text())
     updates={}
     for name,character in characters.items():
-        prototype='/mods/gpt-image-2-pack/sprites/'+name+'.png'
-        prefix='/mods/gpt-image-2-pack/sideview/animals/'+name
-        for key,entry in root['spritesByCharacter'].items():
-            if entry.get('src')==prototype:
-                updates[key]={**entry,'src':prefix+'-idle.png','groundAnchor':character['anchor'][1]/character['cellSize'][1],'walkFrames':[prefix+f'-walk-{i}.png' for i in range(1,5)],'sittingSrc':prefix+'-sit.png'}
-                updates[key].pop('chairSrc',None)
+        actor='cat-billi' if name=='cat' else name
+        for key in [actor, f'it:entity/{actor}']:
+            updates[key]={**root['spritesByCharacter'][key], 'groundAnchor':character['anchor'][1]/character['cellSize'][1]}
     patch_manifest(manifestpath,'spritesByCharacter',updates)

@@ -6,6 +6,7 @@ import { createHash } from 'node:crypto';
 import { isolated, resize } from './lib/paper-doll-parts.mjs';
 import { applyCrowdIdentities } from './lib/crowd-identities.mjs';
 import { applyCampIdentities, applyCourtIdentities } from './lib/camp-identities.mjs';
+import { updatePortraits } from './generate-gpt-image-2-portraits.mjs';
 import { decodeRgbaPng, encodeRgbaPng, cropRgba, alphaBounds } from './lib/png-rgba.mjs';
 
 const pack = path.resolve(import.meta.dirname, '../public/mods/gpt-image-2-pack');
@@ -41,7 +42,7 @@ const heads = Object.fromEntries(['student-boy', 'student-girl', 'teacher', 'sci
 const outfits = Object.fromEntries(['student', 'teacher', 'scientist', 'teal'].map(id => [id, Object.fromEntries(['torso', 'upperArm', 'forearm', 'thigh', 'shin'].map(part => [part, url(['thigh', 'shin'].includes(part) ? `${['teacher', 'scientist'].includes(id) ? 'brown' : 'navy'}-${part}` : `${id}-${part}`)]))]));
 const characters = {};
 for (const [id, sprite] of Object.entries(manifest.spritesByCharacter)) {
-  if (/animals\/|\/(hive|dog|gosling|cat)(?:-idle)?\.png$/.test(sprite.src)) continue;
+  if (/\/animals\/|\/sprites\/hive\.png$/.test(sprite.src)) continue;
   const src = sprite.src;
   let headId = 'student-boy', outfitId = 'student';
   if (/researcher/.test(src)) { headId = 'scientist'; outfitId = 'scientist'; }
@@ -59,6 +60,7 @@ manifest.paperDoll = { version: 1, heads, outfits, characters };
 applyCrowdIdentities(manifest);
 applyCampIdentities(manifest);
 applyCourtIdentities(manifest);
+updatePortraits(manifest);
 manifest.backgrounds.pavlov_lab = manifest.backgrounds.pavlov;
 manifest.backgroundsMetadata.pavlov_lab = { ...manifest.backgroundsMetadata.pavlov };
 if (!manifest.backgrounds.pavlov_pantry) {

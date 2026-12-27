@@ -64,7 +64,6 @@ def sheets():
         assert len(groups)==6,(identity,groups)
         frames=[]
         canvas_w,canvas_h = 384,724
-        atlas = [bytearray(canvas_w*6*4) for _ in range(canvas_h)]
         alpha_min = min(row[i] for row in rows for i in range(3,len(row),4))
         alpha_max = max(row[i] for row in rows for i in range(3,len(row),4))
         for index,(left,right) in enumerate(groups):
@@ -84,13 +83,8 @@ def sheets():
                     output[y+dy][offset:offset+4]=rgba
             framepath=ROOT/f'{identity}-{names[index]}.png'
             save(framepath,canvas_w,canvas_h,4,output)
-            for y,row in enumerate(output):
-                begin=index*canvas_w*4
-                atlas[y][begin:begin+len(row)]=row
-            frames.append({'name':names[index],'file':framepath.name,'rect':[index*canvas_w,0,canvas_w,canvas_h], 'anchor':[canvas_w/2,700],'sourceBounds':[left,top,right-left,bottom-top]})
-        atlaspath=ROOT/f'{identity}-atlas.png'
-        save(atlaspath,canvas_w*6,canvas_h,4,atlas)
-        result[identity]={'sourceFile':f'docs/art/source/gpt-image-2-pack/sideview/{identity}-sheet.png','atlas':atlaspath.name,'size':[canvas_w*6,canvas_h],'cellSize':[canvas_w,canvas_h],'anchor':[192,700],'facing':'right','alphaRange':[alpha_min,alpha_max],'frames':frames,'animations':{'idle':[0],'walk':[1,2,3,4],'sit':[5]},'walkFps':7}
+            frames.append({'name':names[index],'file':framepath.name,'anchor':[canvas_w/2,700],'sourceBounds':[left,top,right-left,bottom-top]})
+        result[identity]={'sourceFile':f'docs/art/source/gpt-image-2-pack/sideview/{identity}-sheet.png','cellSize':[canvas_w,canvas_h],'anchor':[192,700],'facing':'right','alphaRange':[alpha_min,alpha_max],'frames':frames,'animations':{'idle':[0],'walk':[1,2,3,4],'sit':[5]},'walkFps':7}
         print(identity,groups,'alpha',alpha_min,alpha_max)
     return result
 

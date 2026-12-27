@@ -1,0 +1,16 @@
+tags: 试玩里程碑 研发知识
+title: 自托管构建与缓存
+
+!! 接入与验收
+
+参考 [[VerseTensor/runner-reference|https://github.com/VerseTensor/runner-reference/tree/36828145580beb3bee0461043dde573cd2a1a0c4]]。本项目属于个人账号，平台需在 linonetwo/intention-tower 范围注册、隔离执行器。仅在工作流里填写标签不会授予执行器。
+
+* Linux：使用 k3s-staging-runner，安装 Rust 1.95.0、Git LFS、Tauri 构建依赖；打包还需要 x86_64-pc-windows-msvc 目标、cargo-xwin、LLVM 和 NSIS。
+* Windows：可选原生主机，标签 self-hosted、windows、x64，预装 Rust 1.95.0、MSVC、Git Bash、Git LFS 和 NSIS。
+* 先在 master 手动运行 playtest.yml，选择对应 host，保持 package=false。确认任务被主机接收且工具检查通过，再安排里程碑构建。仅工具检查不读写依赖缓存。
+
+!! 成本与权限
+
+工作流只允许主线手动触发；不在 PR 或推送时自动运行。checkout 不留凭证。test.yml 检查前端、Rust、核心关卡和 Chromium 首课，不上传制品。发布时选择一台已验证主机运行 package=true，只保留一天的 Windows 安装中间件。里程碑公开下载走 Release。
+
+pnpm 按平台、架构和锁文件缓存依赖仓；Cargo 按平台、架构、仓库配置、任务和锁文件缓存索引和压缩包。Linux 交叉编译只复用 xwin 下载文件。不要缓存 target、工作树、登录凭据或整份用户目录。用同主机类型、同任务、同锁文件的后续构建核对缓存命中。

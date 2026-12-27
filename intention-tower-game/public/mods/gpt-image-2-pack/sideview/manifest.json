@@ -347,11 +347,6 @@
   "characters": {
     "student-male": {
       "sourceFile": "docs/art/source/gpt-image-2-pack/sideview/student-male-sheet.png",
-      "atlas": "student-male-atlas.png",
-      "size": [
-        2304,
-        724
-      ],
       "cellSize": [
         384,
         724
@@ -369,12 +364,6 @@
         {
           "name": "idle",
           "file": "student-male-idle.png",
-          "rect": [
-            0,
-            0,
-            384,
-            724
-          ],
           "anchor": [
             192,
             700
@@ -389,12 +378,6 @@
         {
           "name": "walk-1",
           "file": "student-male-walk-1.png",
-          "rect": [
-            384,
-            0,
-            384,
-            724
-          ],
           "anchor": [
             192,
             700
@@ -409,12 +392,6 @@
         {
           "name": "walk-2",
           "file": "student-male-walk-2.png",
-          "rect": [
-            768,
-            0,
-            384,
-            724
-          ],
           "anchor": [
             192,
             700
@@ -429,12 +406,6 @@
         {
           "name": "walk-3",
           "file": "student-male-walk-3.png",
-          "rect": [
-            1152,
-            0,
-            384,
-            724
-          ],
           "anchor": [
             192,
             700
@@ -449,12 +420,6 @@
         {
           "name": "walk-4",
           "file": "student-male-walk-4.png",
-          "rect": [
-            1536,
-            0,
-            384,
-            724
-          ],
           "anchor": [
             192,
             700
@@ -469,12 +434,6 @@
         {
           "name": "sit",
           "file": "student-male-sit.png",
-          "rect": [
-            1920,
-            0,
-            384,
-            724
-          ],
           "anchor": [
             192,
             700
@@ -505,11 +464,6 @@
     },
     "teacher": {
       "sourceFile": "docs/art/source/gpt-image-2-pack/sideview/teacher-sheet.png",
-      "atlas": "teacher-atlas.png",
-      "size": [
-        2304,
-        724
-      ],
       "cellSize": [
         384,
         724
@@ -527,12 +481,6 @@
         {
           "name": "idle",
           "file": "teacher-idle.png",
-          "rect": [
-            0,
-            0,
-            384,
-            724
-          ],
           "anchor": [
             192,
             700
@@ -547,12 +495,6 @@
         {
           "name": "walk-1",
           "file": "teacher-walk-1.png",
-          "rect": [
-            384,
-            0,
-            384,
-            724
-          ],
           "anchor": [
             192,
             700
@@ -567,12 +509,6 @@
         {
           "name": "walk-2",
           "file": "teacher-walk-2.png",
-          "rect": [
-            768,
-            0,
-            384,
-            724
-          ],
           "anchor": [
             192,
             700
@@ -587,12 +523,6 @@
         {
           "name": "walk-3",
           "file": "teacher-walk-3.png",
-          "rect": [
-            1152,
-            0,
-            384,
-            724
-          ],
           "anchor": [
             192,
             700
@@ -607,12 +537,6 @@
         {
           "name": "walk-4",
           "file": "teacher-walk-4.png",
-          "rect": [
-            1536,
-            0,
-            384,
-            724
-          ],
           "anchor": [
             192,
             700
@@ -627,12 +551,6 @@
         {
           "name": "sit",
           "file": "teacher-sit.png",
-          "rect": [
-            1920,
-            0,
-            384,
-            724
-          ],
           "anchor": [
             192,
             700
@@ -663,11 +581,6 @@
     },
     "researcher": {
       "sourceFile": "docs/art/source/gpt-image-2-pack/sideview/researcher-sheet.png",
-      "atlas": "researcher-atlas.png",
-      "size": [
-        2304,
-        724
-      ],
       "cellSize": [
         384,
         724
@@ -685,12 +598,6 @@
         {
           "name": "idle",
           "file": "researcher-idle.png",
-          "rect": [
-            0,
-            0,
-            384,
-            724
-          ],
           "anchor": [
             192,
             700
@@ -705,12 +612,6 @@
         {
           "name": "walk-1",
           "file": "researcher-walk-1.png",
-          "rect": [
-            384,
-            0,
-            384,
-            724
-          ],
           "anchor": [
             192,
             700
@@ -725,12 +626,6 @@
         {
           "name": "walk-2",
           "file": "researcher-walk-2.png",
-          "rect": [
-            768,
-            0,
-            384,
-            724
-          ],
           "anchor": [
             192,
             700
@@ -745,12 +640,6 @@
         {
           "name": "walk-3",
           "file": "researcher-walk-3.png",
-          "rect": [
-            1152,
-            0,
-            384,
-            724
-          ],
           "anchor": [
             192,
             700
@@ -765,12 +654,6 @@
         {
           "name": "walk-4",
           "file": "researcher-walk-4.png",
-          "rect": [
-            1536,
-            0,
-            384,
-            724
-          ],
           "anchor": [
             192,
             700
@@ -785,12 +668,6 @@
         {
           "name": "sit",
           "file": "researcher-sit.png",
-          "rect": [
-            1920,
-            0,
-            384,
-            724
-          ],
           "anchor": [
             192,
             700
@@ -821,11 +698,6 @@
     },
     "cat": {
       "sourceFile": "docs/art/source/gpt-image-2-pack/sideview/animals/cat-sheet.png",
-      "atlas": "animals/cat-atlas.png",
-      "size": [
-        2202,
-        351
-      ],
       "cellSize": [
         367,
         351
@@ -843,12 +715,6 @@
         {
           "name": "idle",
           "file": "animals/cat-idle.png",
-          "rect": [
-            0,
-            0,
-            367,
-            351
-          ],
           "anchor": [
             183.5,
             339
@@ -863,12 +729,6 @@
         {
           "name": "walk-1",
           "file": "animals/cat-walk-1.png",
-          "rect": [
-            367,
-            0,
-            367,
-            351
-          ],
           "anchor": [
             183.5,
             339
@@ -883,12 +743,6 @@
         {
           "name": "walk-2",
           "file": "animals/cat-walk-2.png",
-          "rect": [
-            734,
-            0,
-            367,
-            351
-          ],
           "anchor": [
             183.5,
             339
@@ -903,12 +757,6 @@
         {
           "name": "walk-3",
           "file": "animals/cat-walk-3.png",
-          "rect": [
-            1101,
-            0,
-            367,
-            351
-          ],
           "anchor": [
             183.5,
             339
@@ -923,12 +771,6 @@
         {
           "name": "walk-4",
           "file": "animals/cat-walk-4.png",
-          "rect": [
-            1468,
-            0,
-            367,
-            351
-          ],
           "anchor": [
             183.5,
             339
@@ -943,12 +785,6 @@
         {
           "name": "sit",
           "file": "animals/cat-sit.png",
-          "rect": [
-            1835,
-            0,
-            367,
-            351
-          ],
           "anchor": [
             183.5,
             339
@@ -979,11 +815,6 @@
     },
     "dog": {
       "sourceFile": "docs/art/source/gpt-image-2-pack/sideview/animals/dog-sheet.png",
-      "atlas": "animals/dog-atlas.png",
-      "size": [
-        2280,
-        343
-      ],
       "cellSize": [
         380,
         343
@@ -1001,12 +832,6 @@
         {
           "name": "idle",
           "file": "animals/dog-idle.png",
-          "rect": [
-            0,
-            0,
-            380,
-            343
-          ],
           "anchor": [
             190,
             331
@@ -1021,12 +846,6 @@
         {
           "name": "walk-1",
           "file": "animals/dog-walk-1.png",
-          "rect": [
-            380,
-            0,
-            380,
-            343
-          ],
           "anchor": [
             190,
             331
@@ -1041,12 +860,6 @@
         {
           "name": "walk-2",
           "file": "animals/dog-walk-2.png",
-          "rect": [
-            760,
-            0,
-            380,
-            343
-          ],
           "anchor": [
             190,
             331
@@ -1061,12 +874,6 @@
         {
           "name": "walk-3",
           "file": "animals/dog-walk-3.png",
-          "rect": [
-            1140,
-            0,
-            380,
-            343
-          ],
           "anchor": [
             190,
             331
@@ -1081,12 +888,6 @@
         {
           "name": "walk-4",
           "file": "animals/dog-walk-4.png",
-          "rect": [
-            1520,
-            0,
-            380,
-            343
-          ],
           "anchor": [
             190,
             331
@@ -1101,12 +902,6 @@
         {
           "name": "sit",
           "file": "animals/dog-sit.png",
-          "rect": [
-            1900,
-            0,
-            380,
-            343
-          ],
           "anchor": [
             190,
             331
@@ -1137,11 +932,6 @@
     },
     "gosling": {
       "sourceFile": "docs/art/source/gpt-image-2-pack/sideview/animals/gosling-sheet.png",
-      "atlas": "animals/gosling-atlas.png",
-      "size": [
-        2160,
-        446
-      ],
       "cellSize": [
         360,
         446
@@ -1159,12 +949,6 @@
         {
           "name": "idle",
           "file": "animals/gosling-idle.png",
-          "rect": [
-            0,
-            0,
-            360,
-            446
-          ],
           "anchor": [
             180,
             434
@@ -1179,12 +963,6 @@
         {
           "name": "walk-1",
           "file": "animals/gosling-walk-1.png",
-          "rect": [
-            360,
-            0,
-            360,
-            446
-          ],
           "anchor": [
             180,
             434
@@ -1199,12 +977,6 @@
         {
           "name": "walk-2",
           "file": "animals/gosling-walk-2.png",
-          "rect": [
-            720,
-            0,
-            360,
-            446
-          ],
           "anchor": [
             180,
             434
@@ -1219,12 +991,6 @@
         {
           "name": "walk-3",
           "file": "animals/gosling-walk-3.png",
-          "rect": [
-            1080,
-            0,
-            360,
-            446
-          ],
           "anchor": [
             180,
             434
@@ -1239,12 +1005,6 @@
         {
           "name": "walk-4",
           "file": "animals/gosling-walk-4.png",
-          "rect": [
-            1440,
-            0,
-            360,
-            446
-          ],
           "anchor": [
             180,
             434
@@ -1259,12 +1019,6 @@
         {
           "name": "sit",
           "file": "animals/gosling-sit.png",
-          "rect": [
-            1800,
-            0,
-            360,
-            446
-          ],
           "anchor": [
             180,
             434
@@ -1298,7 +1052,7 @@
     "reviewedWith": "view_image plus PNG channel validation",
     "rooms": "All 20 unique room PNGs visually inspected (17 additions via five reduced contact sheets using view_image), fully decoded, actual platform top baselines recorded per file; no drawn actors. Detailed horizontal front-elevation sets with open centers. Water-is-poison retains a shallow visible floor plane; small prop top surfaces and decorative symbols remain in some scenes.",
     "characters": "all three source sheets visually inspected; same identity and costume across six poses; walking contact frames can be similar rather than exact inverse strides; no claim of perfect authored gait",
-    "remainingLevels": "All 21 levels mapped to sideview backgrounds; legacy 21 background sources preserved."
+    "remainingLevels": "All 21 levels mapped to sideview backgrounds."
   },
   "props": {
     "chair": {
