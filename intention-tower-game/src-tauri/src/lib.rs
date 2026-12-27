@@ -41,6 +41,8 @@ pub fn run(context: tauri::Context<tauri::Wry>) {
             api::set_paused,
             api::step_tick,
             api::move_character,
+            api::take_item,
+            api::equip_item,
             api::traverse_connector,
             api::set_character_posture,
             api::save_game,

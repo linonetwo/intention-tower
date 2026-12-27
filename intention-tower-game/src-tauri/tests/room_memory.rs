@@ -239,6 +239,7 @@ fn direct_and_in_tick_command_movement_share_exact_memory_transition() {
         command_id: "test-walk".into(),
         label: "test-walk".into(),
         hotkey: None,
+        item_id: None,
         targeting: TargetingMode::NoTarget,
         preconditions: vec![],
         effect_templates: vec![CommandEffect::MoveCharacter {
@@ -271,6 +272,7 @@ fn a_later_effect_failure_rolls_back_crossing_memory_and_its_feedback() {
         command_id: "test-rollback".into(),
         label: "test-rollback".into(),
         hotkey: None,
+        item_id: None,
         targeting: TargetingMode::NoTarget,
         preconditions: vec![],
         effect_templates: vec![

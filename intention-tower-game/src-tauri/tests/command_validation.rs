@@ -22,6 +22,7 @@ mod dispatch_contract {
             command_id: "dispatch-contract".into(),
             label: "test".into(),
             hotkey: None,
+            item_id: None,
             targeting: TargetingMode::NoTarget,
             preconditions: vec![],
             effect_templates: effects,
@@ -128,6 +129,40 @@ mod dispatch_contract {
     }
 
     #[tokio::test]
+    async fn tool_queue_keeps_each_item_and_target_across_hand_changes() {
+        let state = TestServerState::new();
+        let mut world = load_level_from_path(&levels().join("pavlov")).unwrap();
+        world.paused = true;
+        *state.world.lock().unwrap() = world;
+        for (item, command, dog) in [
+            ("fast-metronome", "ring-bell", "dog"),
+            ("meat", "feed", "control-dog"),
+        ] {
+            let tool = json!({"actor_id": "pavlov", "item_id": item});
+            let cmd = json!({"actor_id": "pavlov", "target_id": dog, "command_id": command});
+            let taken = call_tool(&state, "take_item", &tool).await.unwrap();
+            assert_eq!(taken["items"][item]["owner_id"], "pavlov");
+            assert!(call_tool(&state, "execute_command", &cmd).await.is_err());
+            let equipped = call_tool(&state, "equip_item", &tool).await.unwrap();
+            assert_eq!(equipped["left_hand"]["pavlov"], item);
+            let queued = call_tool(&state, "execute_command", &cmd).await.unwrap();
+            assert_eq!(queued["queued"], true);
+        }
+        let empty = json!({"actor_id": "pavlov", "item_id": null});
+        let snapshot = call_tool(&state, "equip_item", &empty).await.unwrap();
+        assert_eq!(snapshot["tick"], 0);
+        assert_eq!(snapshot["left_hand"], json!({}));
+        assert_eq!(snapshot["pending_commands"].as_array().unwrap().len(), 2);
+        call_tool(&state, "step_tick", &json!({})).await.unwrap();
+        let world = state.world.lock().unwrap();
+        for id in ["dog", "control-dog"] {
+            let graph = &world.characters[id].mind_graph;
+            assert_eq!(graph.nodes.contains_key("obs_it_concept_hear-metronome"), id == "dog");
+            assert_eq!(graph.nodes["obs_it_concept_see-food"].active, id == "control-dog");
+        }
+    }
+
+    #[tokio::test]
     async fn accepted_queue_is_not_reported_as_executed() {
         let state = state(true, vec![observation()]);
         let response = call_tool(&state, "execute_command", &args()).await.unwrap();
@@ -191,6 +226,7 @@ fn all_twenty_one_bundled_levels_load() {
 fn declared_roles_reject_other_actors_targets_and_self_targeting() {
     let world = load_level_from_path(&levels().join("pavlov")).unwrap();
     let mut command = world.command_defs[0].clone();
+    command.item_id = None;
     command.preconditions = vec![
         Precondition::ActorIs {
             character_ids: vec!["pavlov".into()],
@@ -225,6 +261,12 @@ fn authored_roles_are_loaded_and_enforced_by_the_shared_api_rules() {
         ),
     ] {
         let mut world = load_level_from_path(&levels().join(level)).unwrap();
+        if level == "pavlov" {
+            for item in ["fast-metronome", "slow-metronome", "meat"] {
+                intention_tower_game_lib::command_rules::take_item(&mut world, actor, item).unwrap();
+            }
+            intention_tower_game_lib::command_rules::equip_item(&mut world, actor, Some("fast-metronome")).unwrap();
+        }
         assert_eq!(world.default_actor_id.as_deref(), Some(actor));
         let default_target = world.default_target_id.clone().unwrap();
         assert!(targets.contains(&default_target.as_str()));
@@ -250,7 +292,10 @@ fn authored_roles_are_loaded_and_enforced_by_the_shared_api_rules() {
         let mut outsider = world.characters[actor].clone();
         outsider.id = "outside-cohort".into();
         world.characters.insert(outsider.id.clone(), outsider);
-        for command in &world.command_defs {
+        for command in &world.command_defs.clone() {
+            if let Some(item) = command.item_id.as_deref() {
+                intention_tower_game_lib::command_rules::equip_item(&mut world, actor, Some(item)).unwrap();
+            }
             if level == "pavlov" && command.command_id == "probe-both" {
                 assert_eq!(command.targeting, TargetingMode::NoTarget);
                 assert!(command_available(command, actor, None, &world));
@@ -312,6 +357,7 @@ fn authored_roles_are_loaded_and_enforced_by_the_shared_api_rules() {
 fn no_target_checks_the_actor_and_ignores_supplied_target() {
     let world = load_level_from_path(&levels().join("pavlov")).unwrap();
     let command = CommandDef {
+        item_id: None,
         targeting: TargetingMode::NoTarget,
         preconditions: vec![Precondition::TargetIs {
             character_ids: vec!["pavlov".into()],

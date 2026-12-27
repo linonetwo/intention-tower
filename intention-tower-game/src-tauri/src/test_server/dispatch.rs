@@ -24,6 +24,24 @@ pub async fn call_tool(state: &TestServerState, name: &str, args: &Value) -> Res
             serde_json::to_value(&*world).map_err(|e| e.to_string())
         }
 
+        "take_item" | "equip_item" => {
+            let actor = str_arg!("actor_id");
+            let mut world = state.world.lock().map_err(|e| e.to_string())?;
+            match (name, args.get("item_id")) {
+                ("take_item", Some(Value::String(id))) => {
+                    crate::command_rules::take_item(&mut world, &actor, id)?;
+                }
+                ("equip_item", Some(Value::String(id))) => {
+                    crate::command_rules::equip_item(&mut world, &actor, Some(id))?;
+                }
+                ("equip_item", Some(Value::Null)) => {
+                    crate::command_rules::equip_item(&mut world, &actor, None)?;
+                }
+                _ => return Err("missing or invalid item_id".into()),
+            }
+            serde_json::to_value(&*world).map_err(|e| e.to_string())
+        }
+
         "get_progress" => {
             let world = state.world.lock().map_err(|e| e.to_string())?;
             serde_json::to_value(&world.progress).map_err(|e| e.to_string())

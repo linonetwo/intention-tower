@@ -89,6 +89,9 @@ pub struct WorldState {
     pub item_rooms: HashMap<String, String>,
     pub characters: HashMap<String, WorldCharacter>,
     pub items: HashMap<String, WorldItem>,
+    /// Equipped tool by actor. Ownership lives only on WorldItem.
+    #[serde(default)]
+    pub left_hand: HashMap<String, String>,
     pub event_log: Vec<WorldEvent>,
     /// Available command definitions for the current level
     pub command_defs: Vec<CommandDef>,
@@ -181,6 +184,7 @@ impl WorldState {
             item_rooms: HashMap::new(),
             characters: HashMap::new(),
             items: HashMap::new(),
+            left_hand: HashMap::new(),
             event_log: Vec::new(),
             command_defs: Vec::new(),
             pending_events: Vec::new(),

@@ -81,6 +81,7 @@ fn commands_reject_cross_room_target_and_explicit_recipient_atomically() {
         command_id: "test".into(),
         label: "test".into(),
         hotkey: None,
+        item_id: None,
         targeting: TargetingMode::RequiresTarget,
         preconditions: vec![],
         effect_templates: vec![CommandEffect::SpawnObservation {

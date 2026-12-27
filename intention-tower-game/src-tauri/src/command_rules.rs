@@ -109,13 +109,88 @@ pub fn check_precondition(
     }
 }
 
+fn can_handle_tools(world: &WorldState, actor: &str) -> bool {
+    world.progress.status == LevelStatus::InProgress
+        && world.characters.contains_key(actor)
+        && !world.scene.confined_characters.contains_key(actor)
+}
+
+// Only the actor role matters for pickup. A target or a transient experiment
+// precondition must not be required just to put a tool in the inventory.
+fn usable_tool(world: &WorldState, actor: &str, item: &str) -> bool {
+    !world.economy.assets.contains_key(item)
+        && world.command_defs.iter().any(|cmd| {
+            cmd.item_id.as_deref() == Some(item)
+                && cmd.preconditions.iter().all(|p| match p {
+                    Precondition::ActorIs { character_ids } => character_ids.iter().any(|id| id == actor),
+                    _ => true,
+                })
+        })
+}
+
+pub fn take_item(world: &mut WorldState, actor: &str, item: &str) -> Result<(), String> {
+    if !can_handle_tools(world, actor) || !usable_tool(world, actor, item)
+        || !world.same_room(actor, item)
+    {
+        return Err("tool unavailable to this actor in this room".into());
+    }
+    let tool = world.items.get_mut(item).ok_or("unknown tool")?;
+    if tool.owner_id.is_some() {
+        return Err("tool already owned".into());
+    }
+    tool.owner_id = Some(actor.to_owned());
+    Ok(())
+}
+
+pub(crate) fn owns_tool(world: &WorldState, actor: &str, item: &str) -> bool {
+    world.items.get(item).and_then(|it| it.owner_id.as_deref()) == Some(actor)
+        && usable_tool(world, actor, item)
+}
+
+pub fn equip_item(world: &mut WorldState, actor: &str, item: Option<&str>) -> Result<(), String> {
+    if !can_handle_tools(world, actor) {
+        return Err("actor cannot equip tools".into());
+    }
+    if let Some(item) = item {
+        if !owns_tool(world, actor, item) {
+            return Err("actor does not own this tool".into());
+        }
+        world.left_hand.insert(actor.to_owned(), item.to_owned());
+    } else {
+        world.left_hand.remove(actor);
+    }
+    Ok(())
+}
+
 pub fn command_available(
     command: &CommandDef,
     actor_id: &str,
     target_id: Option<&str>,
     world: &WorldState,
 ) -> bool {
+    command.item_id.as_ref().is_none_or(|id| world.left_hand.get(actor_id) == Some(id))
+        && queued_command_valid(command, actor_id, target_id, world)
+}
+
+// The authored command ID fixes the tool. Switching hands after enqueueing
+// must not invalidate it, but ownership and recipients are still live checks.
+pub(crate) fn queued_command_valid(
+    command: &CommandDef,
+    actor_id: &str,
+    target_id: Option<&str>,
+    world: &WorldState,
+) -> bool {
     let target_id = normalized_target_id(command.targeting, target_id);
+    if let Some(item) = &command.item_id {
+        if !can_handle_tools(world, actor_id) || !owns_tool(world, actor_id, item)
+            || command.effect_templates.iter().any(|effect| {
+                crate::systems::command_system::effect_recipient(effect, target_id, actor_id)
+                    .is_some_and(|id| !world.same_room(actor_id, id))
+            })
+        {
+            return false;
+        }
+    }
     if world.progress.status != LevelStatus::InProgress || !world.characters.contains_key(actor_id)
     {
         return false;

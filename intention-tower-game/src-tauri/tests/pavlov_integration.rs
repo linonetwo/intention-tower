@@ -14,27 +14,7 @@ const EDGE: &str = "learned_obs_it_concept_hear-metronome_dog-salivate";
 #[test]
 fn quiet_probes_require_trained_isolated_hearing_and_reset_on_pairing() {
     fn slow(state: &mut WorldState) {
-        let command_id = format!("probe-slow-{}", state.tick);
-        support::queue_fixture_command(
-            state,
-            CommandDTO {
-                command_id,
-                actor_id: "pavlov".into(),
-                target_id: Some("dog".into()),
-                effects: vec![CommandEffect::SpawnObservation {
-                    schema_id: "it:concept/hear-slow-metronome".into(),
-                    modality: Modality::Auditory,
-                    about: "test:slow-sound".into(),
-                    signal_type: None,
-                    group_context: None,
-                    action_credit: None,
-                    social_reward_scale: 1.0,
-                    ttl: 10,
-                    strength: 0.8,
-                    target_character_id: None,
-                }],
-            },
-        );
+        command(state, "ring-slow-metronome");
     }
     fn quiet(state: &WorldState) -> u32 {
         state.characters["dog"]
@@ -70,17 +50,20 @@ fn quiet_probes_require_trained_isolated_hearing_and_reset_on_pairing() {
             .nodes
             .get(&e.source_instance_id)
             .is_some_and(|n| n.schema_id == "it:concept/hear-slow-metronome")));
-    // Refreshing the same percept midway is not two complete isolated presentations.
-    slow(&mut state);
-    ticks(&mut state, 1);
-    slow(&mut state);
-    ticks(&mut state, 12);
-    assert_eq!(quiet(&state), 0);
-    slow(&mut state);
-    command(&mut state, "ring-bell");
-    ticks(&mut state, 12);
+    // Each invalidation starts with two quiet probes. The mixed beat can
+    // complete the last objective, so it must not gate the feeding case.
+    let mut refreshed = state.clone();
+    slow(&mut refreshed);
+    ticks(&mut refreshed, 1);
+    slow(&mut refreshed);
+    ticks(&mut refreshed, 12);
+    assert_eq!(quiet(&refreshed), 0);
+    let mut mixed = state.clone();
+    slow(&mut mixed);
+    command(&mut mixed, "ring-bell");
+    ticks(&mut mixed, 12);
     assert_eq!(
-        quiet(&state),
+        quiet(&mixed),
         0,
         "simultaneous fast and slow is not a quiet probe"
     );
@@ -89,6 +72,9 @@ fn quiet_probes_require_trained_isolated_hearing_and_reset_on_pairing() {
     command(&mut state, "feed");
     ticks(&mut state, 12);
     assert_eq!(quiet(&state), 0);
+    let slow_edge = "learned_obs_it_concept_hear-slow-metronome_dog-salivate";
+    let stats = &state.characters["dog"].mind_graph.conditioning_stats[slow_edge];
+    assert_eq!(stats.paired_trials, 1);
 }
 fn world() -> WorldState {
     load_level_from_path(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../assets/levels/pavlov"))
@@ -98,18 +84,24 @@ fn command(state: &mut WorldState, id: &str) {
     command_for(state, id, Some("dog"));
 }
 fn command_for(state: &mut WorldState, id: &str, target: Option<&str>) {
-    let effects = state
+    use intention_tower_game_lib::command_rules::{command_available, equip_item, take_item};
+    let command = state
         .command_defs
         .iter()
         .find(|def| def.command_id == id)
         .unwrap()
-        .effect_templates
         .clone();
+    let item = command.item_id.as_deref().unwrap();
+    if state.items[item].owner_id.is_none() {
+        take_item(state, "pavlov", item).unwrap();
+    }
+    equip_item(state, "pavlov", Some(item)).unwrap();
+    assert!(command_available(&command, "pavlov", target, state));
     state.pending_commands.push(CommandDTO {
         command_id: id.into(),
         actor_id: "pavlov".into(),
         target_id: target.map(str::to_owned),
-        effects,
+        effects: command.effect_templates,
     });
 }
 fn ticks(state: &mut WorldState, count: usize) -> Vec<WorldEvent> {
@@ -129,6 +121,25 @@ fn weight(state: &WorldState) -> f64 {
         .edges
         .get(EDGE)
         .map_or(0.0, |edge| edge.weight)
+}
+
+#[test]
+fn leaving_the_lab_blocks_even_a_queued_no_target_probe() {
+    use intention_tower_game_lib::command_rules::{command_available, take_item};
+    let mut state = world();
+    command_for(&mut state, "probe-both", None);
+    command(&mut state, "ring-bell");
+    for _ in 0..16 {
+        intention_tower_game_lib::movement::move_character(&mut state, "pavlov", 40.0, 0.0).unwrap();
+    }
+    assert_eq!(state.entity_room("pavlov"), Some("pantry"));
+    assert!(take_item(&mut state, "pavlov", "meat").is_err());
+    assert!(!state.command_defs.iter().any(|cmd| command_available(cmd, "pavlov", Some("dog"), &state)));
+    let events = ticks(&mut state, 1);
+    assert_eq!(events.iter().filter(|e| matches!(e, WorldEvent::CommandRejected { .. })).count(), 2);
+    for id in ["dog", "control-dog"] {
+        assert!(!state.characters[id].mind_graph.nodes.contains_key("obs_it_concept_hear-metronome"));
+    }
 }
 
 #[test]
@@ -567,6 +578,24 @@ fn save_roundtrip_preserves_pending_trial_and_learned_memory() {
     ).unwrap();
     assert_eq!(weight(&restored), 0.2);
     assert!(!restored.characters["control-dog"].mind_graph.edges.contains_key(EDGE));
+    assert_eq!(restored.left_hand["pavlov"], "meat");
+
+    // The preceding two-dog release stored unbound commands and no inventory.
+    let mut old = serde_json::to_value(restored).unwrap();
+    old.as_object_mut().unwrap().remove("left_hand");
+    for cmd in old["command_defs"].as_array_mut().unwrap() {
+        cmd.as_object_mut().unwrap().remove("item_id");
+    }
+    for item in old["items"].as_object_mut().unwrap().values_mut() {
+        item["owner_id"] = serde_json::Value::Null;
+    }
+    let migrated = intention_tower_game_lib::save_slots::prepare_restored_world_with_authoring(
+        serde_json::from_value(old).unwrap(),
+        Some(world()),
+    ).unwrap();
+    assert_eq!(weight(&migrated), 0.2);
+    assert!(migrated.left_hand.is_empty());
+    assert_eq!(migrated.command_defs[1].item_id.as_deref(), Some("meat"));
 }
 
 #[test]

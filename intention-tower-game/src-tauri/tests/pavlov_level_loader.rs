@@ -15,6 +15,7 @@ use std::path::PathBuf;
 mod tests {
     use super::*;
     use intention_tower_game_lib::level_loader;
+    use intention_tower_game_lib::command_rules::{command_available, equip_item, take_item};
     use intention_tower_game_lib::models::commands::*;
     use intention_tower_game_lib::models::mind_node::*;
     use intention_tower_game_lib::models::world_state::WorldState;
@@ -122,11 +123,16 @@ mod tests {
         let world = level_loader::load_level_from_path(&pavlov_level_dir())
             .expect("Should load pavlov level");
 
-        assert_eq!(
-            world.command_defs.len(),
-            4,
-            "Should have fast beat, slow beat, feed and simultaneous probe"
-        );
+        assert_eq!(serde_json::to_value(&world).unwrap()["left_hand"], serde_json::json!({}));
+        let bindings: Vec<_> = world.command_defs.iter()
+            .map(|cmd| (cmd.command_id.as_str(), cmd.item_id.as_deref().unwrap()))
+            .collect();
+        assert_eq!(bindings, [
+            ("ring-bell", "fast-metronome"),
+            ("feed", "meat"),
+            ("ring-slow-metronome", "slow-metronome"),
+            ("probe-both", "fast-metronome"),
+        ]);
 
         let ring_bell = world
             .command_defs
@@ -186,6 +192,8 @@ mod tests {
 
         // Phase 2: Ring bell + present food (simulate classical conditioning)
         // Ring bell → spawns auditory observation on dog
+        take_item(&mut world, "pavlov", "fast-metronome").unwrap();
+        equip_item(&mut world, "pavlov", Some("fast-metronome")).unwrap();
         let bell_cmd = command(&world, "ring-bell");
         world.pending_commands.push(bell_cmd);
         runner.tick(&mut world, 1.0);
@@ -203,6 +211,8 @@ mod tests {
         );
 
         // Present food → spawns olfactory observation + reduces hunger
+        take_item(&mut world, "pavlov", "meat").unwrap();
+        equip_item(&mut world, "pavlov", Some("meat")).unwrap();
         let food_cmd = command(&world, "feed");
         world.pending_commands.push(food_cmd);
         runner.tick(&mut world, 1.0);
@@ -229,8 +239,9 @@ mod tests {
             .find(|c| c.command_id == "ring-bell")
             .unwrap()
             .clone();
-        assert!(ring_bell.preconditions.iter().any(|condition| matches!(condition,
-            Precondition::EnvHasItem { item_schema_id } if item_schema_id == "it:entity-type/fast-metronome")));
+        assert_eq!(ring_bell.item_id.as_deref(), Some("fast-metronome"));
+        assert!(world.command_defs.iter().all(|cmd| cmd.hotkey.is_none()
+            && !cmd.preconditions.iter().any(|p| matches!(p, Precondition::EnvHasItem { .. }))));
         assert!(ring_bell
             .preconditions
             .iter()
@@ -246,7 +257,13 @@ mod tests {
             .iter()
             .any(|condition| matches!(condition, Precondition::TargetIsNotActor)));
 
-        use intention_tower_game_lib::command_rules::command_available;
+        assert!(take_item(&mut world, "dog", "fast-metronome").is_err());
+        assert!(equip_item(&mut world, "pavlov", Some("fast-metronome")).is_err());
+        take_item(&mut world, "pavlov", "fast-metronome").unwrap();
+        assert!(take_item(&mut world, "pavlov", "fast-metronome").is_err());
+        assert!(world.left_hand.is_empty());
+        assert!(!command_available(&ring_bell, "pavlov", Some("dog"), &world));
+        equip_item(&mut world, "pavlov", Some("fast-metronome")).unwrap();
         assert!(command_available(&ring_bell, "pavlov", Some("dog"), &world));
         assert!(!command_available(
             &ring_bell,
@@ -263,14 +280,15 @@ mod tests {
         assert!(!command_available(&ring_bell, "pavlov", None, &world));
 
         let slow = world.command_defs.iter().find(|c| c.command_id == "ring-slow-metronome").unwrap().clone();
-        assert!(command_available(&slow, "pavlov", Some("dog"), &world));
-        let mut without_fast = world.clone();
-        without_fast.items.remove("fast-metronome");
-        assert!(!command_available(&ring_bell, "pavlov", Some("dog"), &without_fast));
-        assert!(command_available(&slow, "pavlov", Some("dog"), &without_fast));
-        world.items.remove("slow-metronome");
-        assert!(command_available(&ring_bell, "pavlov", Some("dog"), &world));
+        take_item(&mut world, "pavlov", "slow-metronome").unwrap();
         assert!(!command_available(&slow, "pavlov", Some("dog"), &world));
+        equip_item(&mut world, "pavlov", Some("slow-metronome")).unwrap();
+        assert!(command_available(&slow, "pavlov", Some("dog"), &world));
+        assert!(!command_available(&ring_bell, "pavlov", Some("dog"), &world));
+        equip_item(&mut world, "pavlov", None).unwrap();
+        assert!(world.left_hand.is_empty());
+        assert!(!command_available(&slow, "pavlov", Some("dog"), &world));
+        assert_eq!(world.tick, 0);
     }
 
     #[test]
