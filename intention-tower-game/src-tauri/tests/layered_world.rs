@@ -678,6 +678,7 @@ fn compound_layer_availability_uses_the_exact_sequential_staged_effects() {
         command_id: "walk-enter".into(),
         label: "test".into(),
         hotkey: None,
+        item_id: None,
         targeting: TargetingMode::NoTarget,
         preconditions: vec![],
         effect_templates: vec![
@@ -701,6 +702,7 @@ fn compound_layer_availability_uses_the_exact_sequential_staged_effects() {
         command_id: "duplicate-note".into(),
         label: "test".into(),
         hotkey: None,
+        item_id: None,
         targeting: TargetingMode::NoTarget,
         preconditions: vec![],
         effect_templates: vec![CommandEffect::ObserveLayer, CommandEffect::ObserveLayer],
@@ -734,6 +736,7 @@ fn virtual_meme_provenance_is_authored_and_new_injection_is_actor_local() {
         command_id: "inject-test".into(),
         label: "test".into(),
         hotkey: None,
+        item_id: None,
         targeting: TargetingMode::NoTarget,
         preconditions: vec![],
         effect_templates: vec![

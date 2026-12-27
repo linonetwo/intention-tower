@@ -16,6 +16,7 @@ pub fn queue_fixture_command(world: &mut WorldState, command: CommandDTO) {
         command_id: command.command_id.clone(),
         label: format!("test.{}", command.command_id),
         hotkey: None,
+        item_id: None,
         targeting: if command.target_id.is_some() {
             TargetingMode::RequiresTarget
         } else {

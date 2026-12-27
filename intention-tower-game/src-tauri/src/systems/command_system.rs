@@ -54,7 +54,7 @@ impl System for CommandSystem {
                 reject_command(state, &cmd, "action_credit_invalid");
                 continue;
             }
-            if !crate::command_rules::command_available(
+            if !crate::command_rules::queued_command_valid(
                 &definition,
                 &cmd.actor_id,
                 cmd.target_id.as_deref(),
@@ -132,13 +132,11 @@ fn reject_command(state: &mut WorldState, cmd: &crate::models::commands::Command
         reason: reason.to_owned(),
     });
 }
-pub(crate) fn apply_effect(
-    state: &mut WorldState,
-    cmd: &crate::models::commands::CommandDTO,
-    effect: &CommandEffect,
-) -> EffectOutcome {
-    // Explicit character references are authoritative too; a missing recipient
-    // is a hard failure, not a silently dropped effect.
+pub(crate) fn effect_recipient<'a>(
+    effect: &'a CommandEffect,
+    target: Option<&'a str>,
+    actor: &'a str,
+) -> Option<&'a str> {
     let explicit = match effect {
         CommandEffect::MoveCharacter {
             target_character_id,
@@ -167,20 +165,24 @@ pub(crate) fn apply_effect(
         | CommandEffect::ModifyResourceRegen {
             target_character_id,
             ..
-        } => Some(target_character_id.as_deref()),
+        } => target_character_id.as_deref(),
         CommandEffect::ReinforceEdge { character_id, .. }
-        | CommandEffect::WeakenEdge { character_id, .. } => Some(character_id.as_deref()),
-        _ => None,
+        | CommandEffect::WeakenEdge { character_id, .. } => character_id.as_deref(),
+        _ => return None,
     };
-    if let Some(explicit) = explicit {
-        if resolve_target(explicit, cmd.target_id.as_deref(), &cmd.actor_id)
-            .is_some_and(|id| !state.same_room(&cmd.actor_id, id))
-        {
+    resolve_target(explicit, target, actor)
+}
+
+pub(crate) fn apply_effect(
+    state: &mut WorldState,
+    cmd: &crate::models::commands::CommandDTO,
+    effect: &CommandEffect,
+) -> EffectOutcome {
+    if let Some(id) = effect_recipient(effect, cmd.target_id.as_deref(), &cmd.actor_id) {
+        if !state.same_room(&cmd.actor_id, id) {
             return EffectOutcome::Rejected("recipient_in_different_room");
         }
-        if !resolve_target(explicit, cmd.target_id.as_deref(), &cmd.actor_id)
-            .is_some_and(|id| state.characters.contains_key(id))
-        {
+        if !state.characters.contains_key(id) {
             return EffectOutcome::Rejected("character_not_found");
         }
     }

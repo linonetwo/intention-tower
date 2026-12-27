@@ -592,13 +592,6 @@ pub fn prepare_restored_world_with_authoring(
             };
             old.schema_type = new.schema_type.clone();
         }
-        for id in ["ring-bell", "ring-slow-metronome"] {
-            let Some(command) = fresh.command_defs.iter().find(|c| c.command_id == id) else {
-                return Err("This Pavlov save needs updated commands; please restart the level. The original save was not changed.".into());
-            };
-            saved.command_defs.retain(|c| c.command_id != id);
-            saved.command_defs.push(command.clone());
-        }
         saved.progress.objectives.push(objective.clone());
         if saved.progress.status == crate::models::progress::LevelStatus::Won {
             saved.progress.status = crate::models::progress::LevelStatus::InProgress;
@@ -617,7 +610,34 @@ pub fn prepare_restored_world_with_authoring(
         reflex.silent = true;
         saved.characters.insert("control-dog".into(), control.clone());
         saved.scene = fresh.scene.clone();
+    }
+    if saved.level_id == "pavlov" {
+        // Even two-dog saves may predate tools. Restore authored bindings and
+        // hotbar order, not the old hotkeys, without resetting learned state.
+        let legacy = !saved.command_defs.is_empty()
+            && saved.command_defs.iter().all(|cmd| cmd.item_id.is_none());
         saved.command_defs = fresh.command_defs.clone();
+        if legacy {
+            // Previously accepted queue entries selected the tool implicitly.
+            // Carry only those tools, never equip them or replay the commands.
+            for pending in &saved.pending_commands {
+                let Some(id) = saved.command_defs.iter()
+                    .find(|cmd| cmd.command_id == pending.command_id)
+                    .and_then(|cmd| cmd.item_id.as_deref())
+                else {
+                    continue;
+                };
+                let actor = &pending.actor_id;
+                let item = saved.items.get_mut(id).ok_or("missing queued tool")?;
+                item.owner_id.get_or_insert_with(|| actor.clone());
+                if !saved.characters.contains_key(actor)
+                    || saved.scene.confined_characters.contains_key(actor)
+                    || !crate::command_rules::owns_tool(&saved, actor, id)
+                {
+                    return Err(format!("invalid owner for queued tool {id}"));
+                }
+            }
+        }
     }
     if saved.level_id == "smart-cat" && !saved.progress.objectives.iter().any(|o| o.objective_id == "verify-catnip-choice") {
         let restart = || "This Billi save cannot be upgraded; please restart the level. The original save was not changed.".to_owned();
@@ -862,6 +882,18 @@ pub fn prepare_restored_world(
         return Err(crowd_restart());
     }
     world.scene.validate()?;
+    for id in world.command_defs.iter().filter_map(|cmd| cmd.item_id.as_deref()) {
+        if !world.items.contains_key(id) {
+            return Err(format!("missing command tool {id}"));
+        }
+    }
+    if world.left_hand.iter().any(|(actor, item)| {
+        !world.characters.contains_key(actor)
+            || world.scene.confined_characters.contains_key(actor)
+            || !crate::command_rules::owns_tool(&world, actor, item)
+    }) {
+        return Err("invalid equipped tool or owner".into());
+    }
     if let Some(receipt) = &world.layered_world_migration {
         if world.scene.layered_world.is_none()
             || receipt.level_id != world.level_id

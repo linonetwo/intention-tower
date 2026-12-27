@@ -386,6 +386,8 @@ struct CommandsJson {
 
 #[derive(Deserialize, Debug)]
 struct CommandDefJson {
+    #[serde(rename = "itemId")]
+    item_id: Option<String>,
     #[serde(rename = "commandId")]
     command_id: String,
     label: Option<String>,
@@ -722,6 +724,11 @@ fn extract_local_id(full_id: &str) -> String {
 fn apply_level_metadata(world: &mut WorldState, level: &LevelJson) -> Result<(), LoadError> {
     crate::models::lamp_lab::initialize(world, level.lamp_lab.as_ref()).map_err(LoadError::InvalidAction)?;
     for command in &world.command_defs {
+        if let Some(id) = &command.item_id {
+            if !world.items.contains_key(id) {
+                return Err(LoadError::InvalidCommand(format!("{} references missing tool {id}", command.command_id)));
+            }
+        }
         if command.effect_templates.iter().any(|e| matches!(e, CommandEffect::SetLampPlate { .. }))
             && (world.lamp_lab.is_none() || command.targeting != TargetingMode::NoTarget) {
             return Err(LoadError::InvalidCommand(format!("{} requires a lampLab and NoTarget fitting", command.command_id)));
@@ -1309,6 +1316,7 @@ fn parse_command_defs(cmd_json: &CommandsJson) -> Result<Vec<CommandDef>, LoadEr
             };
 
             Ok(CommandDef {
+                item_id: cd.item_id.as_deref().map(extract_local_id),
                 command_id: cd.command_id.clone(),
                 label: cd.label.clone().unwrap_or_default(),
                 hotkey: cd.hotkey.clone(),

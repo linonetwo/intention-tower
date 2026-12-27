@@ -57,7 +57,8 @@ export function labFraming(width: number, height: number, ground: number, table:
   const visibleWidth = width - side;
   // The researcher starts 40 units before the bench. Leave space for arms and labels.
   const left = table.x_min - 100, right = table.x_max + 8;
-  const scale = Math.min(visibleWidth / (right - left), Math.max(.55, (ground - overhead - 6) / 150));
+  // Leave room for the researcher's name between the head and the open graph.
+  const scale = Math.min(visibleWidth / (right - left), Math.max(.55, (ground - overhead - 30) / 150));
   return { visibleWidth, center: (left + right) / 2, scale };
 }
 export function clampCameraX(width: number, focusX: number, scale: number, minX: number, maxX: number) {

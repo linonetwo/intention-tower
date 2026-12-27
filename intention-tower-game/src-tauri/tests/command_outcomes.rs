@@ -20,6 +20,7 @@ fn queue(world: &mut WorldState, effects: Vec<CommandEffect>) {
         command_id: "outcome-test".into(),
         label: "test".into(),
         hotkey: None,
+        item_id: None,
         targeting: TargetingMode::NoTarget,
         preconditions: vec![],
         effect_templates: effects,

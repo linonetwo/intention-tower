@@ -88,6 +88,7 @@ export interface WorldState {
   layered_world?: Record<string, LayeredState>;
   layered_world_migration?: LayerMigrationReceipt | null;
   items: Record<string, WorldItem>;
+  left_hand: Record<string, string | undefined>;
   event_log: WorldEvent[];
   command_defs: CommandDef[];
   pending_commands: PendingCommand[];
@@ -548,6 +549,7 @@ export interface Evidence {
 
 export interface CommandDef {
   command_id: string;
+  item_id?: string | null;
   label: string;
   hotkey: string | null;
   targeting: 'RequiresTarget' | 'NoTarget' | 'OptionalTarget';

@@ -5,13 +5,12 @@
     {
       "commandId": "ring-bell",
       "label": "command.ring-bell.label",
-      "hotkey": "1",
+      "itemId": "fast-metronome",
       "targeting": "RequiresTarget",
       "preconditions": [
         { "type": "ActorIs", "characterIds": ["pavlov"] },
         { "type": "TargetIs", "characterIds": ["dog", "control-dog"] },
-        { "type": "TargetIsNotActor" },
-        { "type": "EnvHasItem", "itemSchemaId": "it:entity-type/fast-metronome" }
+        { "type": "TargetIsNotActor" }
       ],
       "effects": [
         {
@@ -25,28 +24,14 @@
       ]
     },
     {
-      "commandId": "ring-slow-metronome",
-      "label": "command.ring-slow-metronome.label",
-      "hotkey": "3",
-      "targeting": "RequiresTarget",
-      "preconditions": [
-        { "type": "ActorIs", "characterIds": ["pavlov"] },
-        { "type": "TargetIs", "characterIds": ["dog", "control-dog"] },
-        { "type": "TargetIsNotActor" },
-        { "type": "EnvHasItem", "itemSchemaId": "it:entity-type/slow-metronome" }
-      ],
-      "effects": [{ "type": "SpawnObservation", "schemaId": "it:concept/hear-slow-metronome", "modality": "Auditory", "about": "it:entity/slow-metronome", "ttl": 10, "strength": 0.8 }]
-    },
-    {
       "commandId": "feed",
       "label": "command.feed.label",
-      "hotkey": "2",
+      "itemId": "meat",
       "targeting": "RequiresTarget",
       "preconditions": [
         { "type": "ActorIs", "characterIds": ["pavlov"] },
         { "type": "TargetIs", "characterIds": ["dog", "control-dog"] },
-        { "type": "TargetIsNotActor" },
-        { "type": "EnvHasItem", "itemSchemaId": "schema:Food" }
+        { "type": "TargetIsNotActor" }
       ],
       "effects": [
         {
@@ -66,13 +51,24 @@
       ]
     },
     {
-      "commandId": "probe-both",
-      "label": "command.probe-both.label",
-      "hotkey": "4",
-      "targeting": "NoTarget",
+      "commandId": "ring-slow-metronome",
+      "label": "command.ring-slow-metronome.label",
+      "itemId": "slow-metronome",
+      "targeting": "RequiresTarget",
       "preconditions": [
         { "type": "ActorIs", "characterIds": ["pavlov"] },
-        { "type": "EnvHasItem", "itemSchemaId": "it:entity-type/fast-metronome" }
+        { "type": "TargetIs", "characterIds": ["dog", "control-dog"] },
+        { "type": "TargetIsNotActor" }
+      ],
+      "effects": [{ "type": "SpawnObservation", "schemaId": "it:concept/hear-slow-metronome", "modality": "Auditory", "about": "it:entity/slow-metronome", "ttl": 10, "strength": 0.8 }]
+    },
+    {
+      "commandId": "probe-both",
+      "label": "command.probe-both.label",
+      "itemId": "fast-metronome",
+      "targeting": "NoTarget",
+      "preconditions": [
+        { "type": "ActorIs", "characterIds": ["pavlov"] }
       ],
       "effects": [
         { "type": "SpawnObservation", "targetCharacterId": "dog", "schemaId": "it:concept/hear-metronome", "modality": "Auditory", "about": "it:entity/fast-metronome", "ttl": 10, "strength": 0.8 },

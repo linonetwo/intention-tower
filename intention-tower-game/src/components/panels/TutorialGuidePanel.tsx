@@ -8,6 +8,7 @@ import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import { useTranslation } from 'react-i18next';
 import { useGameState } from '../../store/useGameState';
 import { fastAssociation, labDog } from '../../store/pavlov';
+import { isAtLab } from '../../store/inventory';
 import { TutorialSpotlight } from './TutorialGuidePanelSpotlight';
 import { BilliObservationButton } from './BilliObservationButton';
 
@@ -114,8 +115,8 @@ function Guide({ currentLevelId, enabled }: { currentLevelId: string; enabled: b
 
   const steps = useMemo<GuideStep[]>(() => {
     if (currentLevelId === 'pavlov') {
-      const viewingControl = shortId(selectedTargetId) === 'control-dog';
-      const introDone = started || visitedGraph || viewingControl;
+      const held = worldState?.left_hand.pavlov;
+      const introDone = started || visitedGraph || !!held;
       const trained = pairedDone && edgeDone || responseDone;
       const waiting = !!pending || probing || fastActive || slowActive || foodActive || comparisonBusy;
       const step = (id: string, done: boolean, highlightTarget: string, key = id): GuideStep => ({
@@ -124,20 +125,27 @@ function Guide({ currentLevelId, enabled }: { currentLevelId: string; enabled: b
         }),
       });
       const pairDone = paired > 0 || trained || pairedDone;
+      const useTool = (id: string, done: boolean, item: string, key = id) => {
+        if (!done && worldState?.items[item]?.owner_id !== 'pavlov') {
+          return step(id, false, `lab-${item}`, `take-${item}`);
+        }
+        if (!done && held !== item) return step(id, false, `inventory-${item}`, `equip-${item}`);
+        return step(id, done, id === 'verify' ? 'lab-table-both' : 'scene-character-dog', key);
+      };
       return [
         step('select', introDone || moved || (selected && actor === 'pavlov'), 'scene-character-pavlov'),
         step('move', introDone || moved, joystick ? 'scene-joystick' : 'scene-movement', joystick ? 'joystick' : 'move'),
-        step('inspect-dog', introDone && (sharedBeat || shortId(selectedTargetId) === 'dog'),
-          viewingControl ? 'lab-target-dog' : 'scene-character-dog', viewingControl ? 'control' : 'inspect-dog'),
+        step('inspect-dog', introDone, 'scene-character-dog'),
         step('pause', paused, 'time-controls'),
-        step('ring', pairDone || fastActive || !!pending, 'command-ring-bell'),
+        useTool('ring', pairDone || fastActive || !!pending, 'fast-metronome'),
         step('unpause', pairDone || fastActive || pending === 'feed', 'step-button'),
-        step('pair', pairDone || pending === 'feed', 'command-feed'),
+        useTool('pair', pairDone || pending === 'feed', 'meat'),
         step('settle', pairDone, 'step-button'),
-        step('repeat', trained, pending || foodActive ? 'step-button' : fastActive ? 'command-feed' : 'command-ring-bell',
-          pending ? 'advance' : foodActive ? 'wait-food' : fastActive ? 'feed-again' : 'repeat'),
-        step('verify', responseDone, waiting ? 'step-button' : 'command-probe-both', waiting ? 'wait-fast' : 'verify'),
-        step('slow-probe', quietProbes >= 2, waiting ? 'step-button' : 'command-ring-slow-metronome', waiting ? 'wait-slow' : 'slow-probe'),
+        pending || foodActive ? step('repeat', trained, 'step-button', pending ? 'advance' : 'wait-food')
+          : fastActive ? useTool('repeat', trained, 'meat', 'feed-again') : useTool('repeat', trained, 'fast-metronome'),
+        waiting ? step('verify', responseDone, 'step-button', 'wait-fast') : useTool('verify', responseDone, 'fast-metronome'),
+        waiting ? step('slow-probe', quietProbes >= 2, 'step-button', 'wait-slow')
+          : useTool('slow-probe', quietProbes >= 2, 'slow-metronome'),
       ];
     }
 
@@ -199,7 +207,7 @@ function Guide({ currentLevelId, enabled }: { currentLevelId: string; enabled: b
     catnipPairs,
     conditionedWeight,
     currentLevelId,
-    actor, started, moved, selected, visitedGraph, joystick, sharedBeat,
+    actor, started, moved, selected, visitedGraph, joystick, worldState,
     paired, probing, paused, pending, fastActive, slowActive,
     foodActive, comparisonBusy,
     pairedDone,
@@ -216,12 +224,14 @@ function Guide({ currentLevelId, enabled }: { currentLevelId: string; enabled: b
   ]);
 
   let activeStep = steps.find(s => !s.done);
-  if (sharedBeat && worldState && currentLevelId === 'pavlov') {
+  if (currentLevelId === 'pavlov' && worldState?.character_rooms && !isAtLab(worldState, actor)) {
+    activeStep = { id: 'return', done: false, highlightTarget: joystick ? 'scene-joystick' : 'scene-movement', text: t('lab.return') };
+  } else if (sharedBeat && worldState && currentLevelId === 'pavlov') {
     const reaction = (id: string) => {
       const dog = labDog(worldState, id);
       return t(dog.salivating ? 'lab.salivating' : dog.heard ? 'lab.heard' : 'lab.quiet');
     };
-    activeStep = { id: 'compare', done: false, highlightTarget: 'step-button',
+    activeStep = { id: 'compare', done: false, highlightTarget: worldState.left_hand.pavlov ? 'inventory-hand' : 'step-button',
       text: t('tutorial.pavlov.step.compare', { a: reaction('dog'), b: reaction('control-dog') }) };
   }
 

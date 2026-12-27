@@ -117,6 +117,9 @@ export const GamePage: React.FC = () => {
     return () => observer.disconnect();
   }, [updateSize]);
 
+  const isLab = worldState?.level_id === 'pavlov';
+  const timeControls = <TimeControlsHud panel={panel} onPanel={setPanel} hints={hints} onHints={setHints} />;
+
   return (
     <Box
       ref={containerRef}
@@ -141,8 +144,14 @@ export const GamePage: React.FC = () => {
       <Box sx={{
         position: 'absolute', inset: 0, zIndex: 10, pointerEvents: 'none',
         display: 'grid', gridTemplateRows: 'minmax(0, 1fr) auto', gridTemplateColumns: '100%',
-        // GameScene measures this element to put its movement rail above both controls.
-        '& [data-testid="dialogue-hud"]': {
+        '& [data-testid="dialogue-hud"]': isLab ? {
+          // At 360px: 198px inventory + 6px gap + 144px clock + two 6px margins.
+          gridRow: 2, display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center',
+          gap: '6px', pt: '6px', pb: 'calc(6px + env(safe-area-inset-bottom))',
+          pl: 'max(6px, env(safe-area-inset-left))', pr: 'max(6px, env(safe-area-inset-right))',
+          // Leave the wrapper static so the top bar stays anchored to the viewport.
+          '& [data-testid="game-dock"]': { position: 'relative', inset: 'auto', flexShrink: 0 },
+        } : {
           position: 'relative', gridRow: 2, boxSizing: 'border-box', marginRight: 'calc(304px + env(safe-area-inset-right))',
           minHeight: 'calc(66px + env(safe-area-inset-bottom))',
           '@media (max-width: 700px)': {
@@ -159,13 +168,16 @@ export const GamePage: React.FC = () => {
           boxShadow: '0 0 0 3px #ffbd41, 0 0 16px 3px #ffdd77 !important',
         },
       }}>
-        <TimeControlsHud panel={panel} onPanel={setPanel} hints={hints} onHints={setHints} />
+        {!isLab && timeControls}
         {!graphMode && panel === 'actor' && <ActorStatusBar itemsVisible={itemsVisible}
           onItemsVisible={setItemsVisible} onClose={() => setPanel(null)} />}
         {panel === 'log' && <EventStrip onClose={() => setPanel(null)} />}
         <ObjectiveHud />
-        {worldState?.level_id === 'pavlov'
-          ? <LabControls onInspect={() => setPanel('actor')} />
+        {isLab
+          ? <Box data-testid="dialogue-hud" data-expanded="true">
+              <LabControls />
+              {timeControls}
+            </Box>
           : <DialogueBox />}
         <TutorialGuidePanel enabled={hints} />
       </Box>
@@ -174,7 +186,7 @@ export const GamePage: React.FC = () => {
       <MindGraphOverlay />
 
       {/* ── Layer 3: Context menus ── */}
-      <SceneContextMenu />
+      {!isLab && <SceneContextMenu />}
 
       {/* ── Terminal level result ── */}
       <LevelOutcomeOverlay />

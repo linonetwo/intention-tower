@@ -4,6 +4,12 @@ pub fn tool_list(has_webview: bool) -> Value {
     let mut tools = vec![
         json!({ "name": "health", "description": "检查服务器状态", "inputSchema": { "type": "object" } }),
         json!({ "name": "snapshot", "description": "获取完整 WorldState", "inputSchema": { "type": "object" } }),
+        json!({ "name": "take_item", "description": "拿取同室无主工具，不装备，不推进时间，返回 WorldState", "inputSchema": {
+            "type": "object", "properties": { "actor_id": { "type": "string" }, "item_id": { "type": "string" } }, "required": ["actor_id", "item_id"]
+        }}),
+        json!({ "name": "equip_item", "description": "左手装备本人持有的工具，null 表示卸下，不推进时间，返回 WorldState", "inputSchema": {
+            "type": "object", "properties": { "actor_id": { "type": "string" }, "item_id": { "type": ["string", "null"] } }, "required": ["actor_id", "item_id"]
+        }}),
         json!({ "name": "get_progress", "description": "获取关卡目标、完成状态与胜负结果", "inputSchema": { "type": "object" } }),
         json!({ "name": "tick", "description": "推进仿真", "inputSchema": {
             "type": "object", "properties": { "count": { "type": "integer" }, "dt": { "type": "number" } }

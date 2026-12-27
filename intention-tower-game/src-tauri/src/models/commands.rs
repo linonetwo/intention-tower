@@ -151,6 +151,8 @@ pub enum CommandEffect {
 /// Static definition of a command available in a level, loaded from JSON-LD.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct CommandDef {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub item_id: Option<String>,
     pub command_id: String,
     pub label: String, // i18n key
     pub hotkey: Option<String>,

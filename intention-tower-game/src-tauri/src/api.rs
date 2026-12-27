@@ -68,6 +68,28 @@ pub fn set_time_speed(speed: u8, sim: State<'_, SimulationState>) -> Result<(), 
     Ok(())
 }
 
+#[tauri::command]
+pub fn take_item(
+    actor_id: String,
+    item_id: String,
+    sim: State<'_, SimulationState>,
+) -> Result<WorldState, String> {
+    let mut world = sim.world.lock().map_err(|e| e.to_string())?;
+    crate::command_rules::take_item(&mut world, &actor_id, &item_id)?;
+    Ok(world.clone())
+}
+
+#[tauri::command]
+pub fn equip_item(
+    actor_id: String,
+    item_id: Option<String>,
+    sim: State<'_, SimulationState>,
+) -> Result<WorldState, String> {
+    let mut world = sim.world.lock().map_err(|e| e.to_string())?;
+    crate::command_rules::equip_item(&mut world, &actor_id, item_id.as_deref())?;
+    Ok(world.clone())
+}
+
 /// List available commands for a given actor targeting a given entity.
 #[tauri::command]
 pub fn list_commands(

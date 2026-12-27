@@ -11,11 +11,11 @@ export function TutorialSpotlight({ target, guide }: {
     let frame: number;
     let previous = '';
     let lastControl: Element | null = null;
-    const attribute = /^(scene-character-|scene-select-target|command-|dialogue-toggle)/.test(target) ? 'data-testid' : 'data-tutorial';
+    const selector = `[data-tutorial="${target}"], [data-testid="${target}"]`;
     // Sprites move via transforms even when neither their size nor the DOM changes.
     const track = () => {
       frame = requestAnimationFrame(track);
-      const control = document.querySelector(`[${attribute}="${target}"]`);
+      const control = document.querySelector(selector);
       const scroller = control?.closest('[data-testid="dialogue-scroll-content"]');
       const bounds = scroller?.getBoundingClientRect();
       if (control !== lastControl && control && scroller && bounds) {

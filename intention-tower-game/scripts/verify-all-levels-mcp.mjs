@@ -271,7 +271,21 @@ async function playLevel(levelId) {
     return;
   }
   if (levelId === 'pavlov') {
-    const execute = command_id => call('execute_command', { command_id, actor_id: 'pavlov', target_id: 'dog' });
+    const actor_id = 'pavlov';
+    const initial = await call('snapshot');
+    const tools = new Map(initial.command_defs.map(cmd => [cmd.command_id, cmd.item_id]));
+    for (const item_id of new Set(tools.values())) {
+      const taken = await call('take_item', { actor_id, item_id });
+      assert.equal(taken.items[item_id].owner_id, actor_id);
+      assert.equal(taken.left_hand[actor_id], undefined);
+      assert.equal(taken.tick, initial.tick);
+    }
+    const execute = async command_id => {
+      const item_id = tools.get(command_id);
+      const equipped = await call('equip_item', { actor_id, item_id });
+      assert.equal(equipped.left_hand[actor_id], item_id);
+      await call('execute_command', { command_id, actor_id, target_id: 'dog' });
+    };
     const advance = async count => { for (let tick = 0; tick < count; tick++) await call('step_tick'); };
     for (let trial = 0; trial < 3; trial++) {
       await execute('ring-bell'); await advance(1);
@@ -280,8 +294,7 @@ async function playLevel(levelId) {
     await execute('ring-bell'); await advance(11);
     const beforeSlow = await call('snapshot');
     assert.equal(beforeSlow.progress.status, 'InProgress', 'unplayed slow cue cannot prove discrimination');
-    await advance(30);
-    for (let probe = 0; probe < 2; probe++) { await execute('ring-slow-metronome'); await advance(20); }
+    for (let probe = 0; probe < 2; probe++) { await execute('ring-slow-metronome'); await advance(12); }
     const trained = await call('snapshot');
     if (trained.progress.status !== 'Won') throw new Error('pavlov: real independent conditioned response did not win');
     results.push({ levelId, tick: trained.tick, status: trained.progress.status, conditioning: trained.characters.dog.mind_graph.conditioning_stats });
@@ -321,13 +334,6 @@ async function playLevel(levelId) {
     }
 
     if (!executed && world.progress.status === 'InProgress') {
-      if (levelId === 'pavlov') {
-        // Feeding lowers hunger by design; recovery time is part of this level,
-        // not a reason to spam another command immediately.
-        for (let tick = 0; tick < 50; tick += 1) await call('step_tick');
-        world = await call('snapshot');
-      }
-      if (world.progress.status !== 'InProgress') break;
       // A physical predicate may need another reinforcement after the minimum
       // command count. Only repeat commands belonging to incomplete objectives.
       const reinforcement = new Set();

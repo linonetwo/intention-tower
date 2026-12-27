@@ -151,7 +151,15 @@ export async function moveCharacter(
   });
 }
 
-// ── Save / Load ──
+export function takeItem(actorId: string, itemId: string): Promise<WorldState> {
+  return isTauri() ? invoke<WorldState>('take_item', { actorId, itemId })
+    : mcpCall<WorldState>('take_item', { actor_id: actorId, item_id: itemId });
+}
+
+export function equipItem(actorId: string, itemId: string | null): Promise<WorldState> {
+  return isTauri() ? invoke<WorldState>('equip_item', { actorId, itemId })
+    : mcpCall<WorldState>('equip_item', { actor_id: actorId, item_id: itemId });
+}
 
 export async function setCharacterPosture(characterId: string, posture: 'standing' | 'sitting'): Promise<void> {
   if (isTauri()) return invoke<void>('set_character_posture', { characterId, posture });

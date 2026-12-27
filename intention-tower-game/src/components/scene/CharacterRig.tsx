@@ -28,9 +28,10 @@ export function useReducedMotion() {
   return reducedMotion;
 }
 
-export function CharacterRig({ doll, characterId, revision, pose, clip, facing, onError, height, reducedMotion }: {
+export function CharacterRig({ doll, characterId, revision, pose, clip, facing, onError, height, reducedMotion, heldSrc }: {
   doll: ResolvedPaperDoll; characterId: string; revision: number; pose: CharacterPose; clip: MotionClip; reducedMotion: boolean;
   facing: 'left' | 'right'; onError?: () => void; height: number;
+  heldSrc?: string;
 }) {
   const { width, height: rigHeight, standingHeight, foot, torso, head, bleed, thigh, shin, shoe, upperArm, forearm, legWidth, armWidth } = HUMANOID_RIG;
   const scale = height / standingHeight;
@@ -62,6 +63,11 @@ export function CharacterRig({ doll, characterId, revision, pose, clip, facing, 
               `inset(${ankleY - shoe.overlap}px 0 0 round 8px 8px 0 0)`)}
           </span>
         </> : image(parts.forearm, `${name}-lower`, armWidth, forearm + bleed.elbow, -armWidth / 2, -bleed.elbow, forearmClip)}
+        {heldSrc && name === 'left-arm' && <span data-testid="scene-held-item" aria-hidden style={{
+          position: 'absolute', left: -22, top: forearm - 49, width: 44, height: 46,
+          background: `url("${heldSrc}") center bottom / contain no-repeat`, filter: 'drop-shadow(0 1px 2px #fff7cc)',
+          transformOrigin: '50% 100%', transform: `rotate(${-pose.torso - joint.upper - joint.lower}deg)`,
+        }} />}
       </span>
     </span>;
   };
