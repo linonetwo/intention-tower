@@ -5,13 +5,14 @@ import { useTranslation } from 'react-i18next';
 import { gameStore, useGameState } from '../../store/useGameState';
 import { useModAssets, resolveCharacterSprite, canCharacterSit } from '../../store/useModAssets';
 import { translateLabel } from '../../i18n';
+import { isAtLab } from '../../store/inventory';
 import { useResponsiveLayout } from '../../hooks/useResponsiveLayout';
 import { WorldCharacterSprite } from './WorldCharacterSprite';
 import { evaluateCharacterPose, HUMANOID_RIG } from './characterRig';
 import courtBench from '../../../public/mods/gpt-image-2-pack/sideview/props/court-rest-bench.json';
 import { GuildProps } from './GuildProps';
 import { InkShopProps } from './InkShopProps';
-import { labCage, labDogs, LabProps } from './LabProps';
+import { labCage, labDogs, labInstrument, LabProps } from './LabProps';
 import { BoardBody, boardBodySnapshot } from './BoardBody';
 import { RoomMemoryNotes } from './RoomMemoryNotes';
 import { LayeredWorldActionRail, LayeredWorldHotspots, LayeredWorldStatus } from './LayeredWorldUI';
@@ -83,12 +84,14 @@ export const GameScene: React.FC<GameSceneProps> = ({ width, height, itemsVisibl
   const isLab = world?.level_id === 'pavlov';
   const labTable = isLab ? platforms.find(p => p.id === 'lab_table') : undefined;
   const labSubject = (id: string) => isLab && labDogs.some(dog => dog === id);
+  const heldId = isLab && actorId ? world.left_hand?.[actorId] : undefined;
+  const held = heldId && world?.items[heldId];
   const spriteFor = (id: string) => resolveCharacterSprite(manifest, labSubject(id) ? 'dog' : id, selectedOutfits[id]);
   const actorAsset = spriteFor(actorId ?? '');
-  const initialBar = labTable ? 105 + (width <= 700 ? 65 : 0) : height * layout.dialogueHeight / 100;
+  const initialBar = isLab ? 60 : height * layout.dialogueHeight / 100;
   const stageHeight = Math.max(1, height - (dialoguePixels ?? initialBar));
   const showPad = (touch || layout.isMobile || layout.isTablet) && !observingLower && !remoteDreamer;
-  const padSize = !showPad ? 0 : labTable && height <= 700 ? 44 : height <= 500 ? 64 : 88;
+  const padSize = !showPad ? 0 : isLab ? (height <= 540 ? 44 : 64) : height <= 500 ? 64 : 88;
   // Reserve the stick's footprint even when movement is temporarily disabled.
   const dockHeight = Math.max(dockPixels, padSize, 44);
   const controlsHeight = dockHeight + 14;
@@ -165,7 +168,8 @@ export const GameScene: React.FC<GameSceneProps> = ({ width, height, itemsVisibl
   const shadeFloor = shadeMarker ? platforms.filter(p => shadeMarker.position.x >= p.x_min && shadeMarker.position.x <= p.x_max && p.y >= shadeMarker.position.y).sort((a,b) => a.y-b.y)[0] : undefined;
   // Support the opaque underside of the padded 22-unit thigh, not its texture edge.
   const benchScale = (HUMANOID_RIG.foot.y - evaluateCharacterPose('sitting',0,true).hip.y - 8) * 150 / HUMANOID_RIG.standingHeight * scale / (courtBench.groundY - courtBench.seatY);
-  const items = Object.values(world?.items ?? {}).filter(item => item.id !== alarm?.id && !item.owner_id && inStrip(world?.item_rooms, item.id) && !presentationFor(world?.item_rooms?.[item.id] ?? fallbackRoom)?.hidden);
+  const items = Object.values(world?.items ?? {}).filter(item => item.id !== alarm?.id && !item.owner_id
+    && !(isLab && labInstrument(item.id)) && inStrip(world?.item_rooms, item.id) && !presentationFor(world?.item_rooms?.[item.id] ?? fallbackRoom)?.hidden);
   const itemGroups: typeof items[] = [];
   for (const item of [...items].sort((a, b) => a.position.x - b.position.x)) {
     const last = itemGroups[itemGroups.length - 1];
@@ -174,6 +178,7 @@ export const GameScene: React.FC<GameSceneProps> = ({ width, height, itemsVisibl
   }
   const posture = actorId ? world?.character_postures?.[actorId] ?? 'standing' : 'standing';
   const enabled = !observingLower && !remoteDreamer && !!actor && world?.progress.status === 'InProgress';
+  const canUseLab = isLab && enabled && !!actorId && isAtLab(world, actorId);
   const connectors = (world?.scene?.connectors ?? []).filter(c => platforms.some(p => p.id === c.from_platform) && platforms.some(p => p.id === c.to_platform));
   const nearbyConnector = connectors.find(c => {
     if (!actor) return false;
@@ -183,8 +188,6 @@ export const GameScene: React.FC<GameSceneProps> = ({ width, height, itemsVisibl
   const canWalk = enabled && !confined && !compactNotes;
   const movement = useSceneMovement(canWalk, actorId, levelId, layerState?.context_id);
   const dockPortal = isLab && width <= 740;
-  const dockName = isLab && showPad && actor;
-  const dockRight = dockPortal ? 58 : lab && showPad ? width - lab.visibleWidth : 'max(8px, env(safe-area-inset-right))';
   useEffect(() => { setTargetSelection(false); }, [levelId, actorId]);
   useEffect(() => { setInspectedItem(null); }, [levelId, actorId, itemsVisible, layerState?.context_id]);
   useEffect(() => { if (!boardBody || boardBody.phase === 'awake') setWatchLower(false); }, [boardBody?.phase]);
@@ -226,11 +229,12 @@ export const GameScene: React.FC<GameSceneProps> = ({ width, height, itemsVisibl
         return <img key={r.id} data-testid={r.id === room?.id ? 'scene-background' : `scene-background-room-${r.id}`} data-room-id={r.id} data-memory-phase={view.phase} src={`${src}?rev=${revision}`} alt="" draggable={false} style={{ position: 'absolute', left: r.x_min * worldScale + cameraX, top: meta ? ground - meta.floorY * artScale : 0, width: (r.x_max - r.x_min) * worldScale, height: meta ? meta.height * artScale : stageHeight, filter: view.filter, opacity: view.opacity, objectFit: 'cover', objectPosition: 'center bottom', pointerEvents: 'none' }} />;
       }) : background && <img data-testid="scene-background" src={`${background}?rev=${revision}`} alt="" draggable={false} style={metadata ? { position: 'absolute', left: worldMin * worldScale + cameraX, top: backgroundTop, width: metadata.width * backgroundScale, height: metadata.height * backgroundScale, pointerEvents: 'none' } : { width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center bottom', pointerEvents: 'none' }} />}
       {room && !(isLab && height <= 540) && <div data-testid="scene-room-title" style={{ position: 'absolute', left: 8, top: 68, maxWidth: Math.max(0, width - 144), padding: '5px 12px', borderRadius: 12, background: '#fff7dcd9', color: '#755731', fontSize: 14, pointerEvents: 'none' }}>{activeView?.labelKey ? t(activeView.labelKey, { defaultValue: translateLabel(room.label) }) : translateLabel(room.label)}</div>}
-      <div data-testid="scene-ground" data-ground-y={ground} style={{ position: 'absolute', top: ground, left: 0, right: 0, height: toolHeight, background: '#e9cf8d44', borderTop: '2px solid #bda06b66', pointerEvents: 'none' }} />
+      <div data-testid="scene-ground" data-ground-y={ground} style={{ position: 'absolute', top: ground, left: 0, right: 0, height: toolHeight,
+        ...(!isLab && { background: '#e9cf8d44', borderTop: '2px solid #bda06b66' }), pointerEvents: 'none' }} />
       <div data-testid="scene-world" data-camera-x={cameraX} data-context-id={layerState?.context_id} style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
         {world && <GuildProps world={world} visible={id=>inStrip(world.item_rooms,id)} worldScale={worldScale} artScale={scale} cameraX={cameraX} projectY={projectY}/>}
         {world && <InkShopProps world={world} visible={id=>inStrip(world.item_rooms,id)} worldScale={worldScale} artScale={scale} cameraX={cameraX} projectY={projectY}/>}
-        {world?.level_id === 'pavlov' && <LabProps world={world} scale={worldScale} cameraX={cameraX} ground={ground} />}
+        {world?.level_id === 'pavlov' && <LabProps world={world} active={canUseLab} heldId={heldId} scale={worldScale} cameraX={cameraX} ground={ground} />}
         {shadeMarker && shadeFloor && <img data-testid="scene-court-rest-bench" data-world-x={shadeMarker.position.x} data-world-y={shadeFloor.y}
           data-seat-y={projectY(shadeFloor.y) - (courtBench.groundY-courtBench.seatY)*benchScale} data-ground-y={projectY(shadeFloor.y)}
           src={courtBench.image} alt="" draggable={false} style={{position:'absolute',left:shadeMarker.position.x*worldScale+cameraX-courtBench.width*benchScale/2,
@@ -293,8 +297,10 @@ export const GameScene: React.FC<GameSceneProps> = ({ width, height, itemsVisibl
         {boardBodyVisible && <BoardBody actorId={boardBody.actorId} phase={boardBody.phase} asset={resolveCharacterSprite(manifest, boardBody.actorId, selectedOutfits[boardBody.actorId])} revision={revision}
           x={boardBody.position.x * worldScale + cameraX} ground={projectY(boardBody.position.y)} scale={scale} />}
         {characters.map(character => <div key={`${levelId}:${character.id}`} style={{ position: 'absolute', inset: 0, pointerEvents: 'none', filter: presentationFor(world?.character_rooms?.[character.id] ?? fallbackRoom)?.filter, opacity: presentationFor(world?.character_rooms?.[character.id] ?? fallbackRoom)?.opacity }}><WorldCharacterSprite character={character} readOnly={observingLower} asset={spriteFor(character.id)} revision={revision} posture={world?.character_postures?.[character.id] ?? 'standing'}
-          cage={labSubject(character.id) ? labCage : undefined}
-          showName={!dockName || character.id !== actorId}
+          cage={labSubject(character.id) ? { ...labCage, mark: character.id === 'dog' ? 'A' : 'B' } : undefined}
+          heldSrc={held && character.id === actorId ? labInstrument(held.id)?.src : undefined}
+          aimLabel={held && canUseLab && labSubject(character.id) ? t('lab.useOn', { dog: translateLabel(character.label), item: translateLabel(held.label) }) : undefined}
+          nameAbove={isLab && character.id === 'pavlov'}
           x={character.position.x * worldScale + cameraX} ground={projectY(character.position.y)} scale={scale} worldScale={worldScale} motion={sceneMotions[character.id]} selected={character.id === actorId} targeted={character.id === targetId}
           onRenderX={following === character.id ? onRenderX : undefined}
           onSelect={e => {
@@ -302,7 +308,8 @@ export const GameScene: React.FC<GameSceneProps> = ({ width, height, itemsVisibl
             const state = gameStore.getState();
             const subject = isLab ? labSubject(character.id) : world?.scene?.confined_characters?.[character.id];
             const pickingTarget = !isLab && (e.shiftKey || targetSelection);
-            if (subject || pickingTarget) state.selectTarget(character.id);
+            if (subject && heldId && canUseLab) void state.useHeldItemOn(character.id);
+            else if (subject || pickingTarget) state.selectTarget(character.id);
             else state.selectActor(character.id);
             if (subject || !pickingTarget) onActorSelect?.();
             setTargetSelection(false);
@@ -327,9 +334,12 @@ export const GameScene: React.FC<GameSceneProps> = ({ width, height, itemsVisibl
     </div>
       {/* Focusing a distant character can scroll the clipped world viewport.
           Keep the control dock in screen space, below the reserved floor line. */}
-      <div ref={dockRef} data-testid="scene-selected-info" data-tutorial="scene-movement" style={{ position: 'absolute', bottom: height - stageHeight + 5, left: 'max(8px, env(safe-area-inset-left))', right: dockRight, display: 'flex', flexWrap: 'wrap', justifyContent: 'center', alignContent: 'center', paddingLeft: showPad ? padSize + 6 : 0, minHeight: padSize, gap: 5 }}>
+      <div ref={dockRef} data-testid="scene-selected-info" data-tutorial="scene-movement" style={{ position: 'absolute',
+        bottom: height - stageHeight + 5, left: 'max(8px, env(safe-area-inset-left))',
+        ...(isLab ? { width: 'max-content' } : { right: 'max(8px, env(safe-area-inset-right))' }),
+        display: 'flex', flexWrap: 'wrap', justifyContent: 'center', alignContent: 'center',
+        paddingLeft: showPad ? padSize + 6 : 0, minHeight: padSize, gap: 5 }}>
         {showPad && canWalk && <MicroControlPad key={actorId} size={padSize} steer={movement.steer} />}
-        {dockName && <span style={{ alignSelf: 'center', fontSize: 14, color: '#654b31', padding: '3px 7px', borderRadius: 10, background: '#fff4d9ed' }}>▸ {translateLabel(dockName.label)}</span>}
         {remoteDreamer && dreamer && <button ref={awakeControl} data-testid="scene-illusion-control" data-tutorial="illusion-control"
           style={controlStyle} onClick={() => { movement.stop(); gameStore.getState().selectActor(dreamer); }}>{t('illusion.controlDreamer')}</button>}
         {boardBody && boardBody.phase !== 'awake' && <button data-testid="scene-board-view" style={{ ...controlStyle, fontSize: 13 }} onClick={() => {

@@ -7,6 +7,7 @@ import { useNavigate } from 'react-router-dom';
 import { gameStore } from '../store/useGameState';
 import type { UiMode } from '../store/useGameState';
 import { modAssetsStore } from '../store/useModAssets';
+import { inventorySlots } from '../store/inventory';
 
 /**
  * Mode-cycle order: observe → micro → graph → observe
@@ -103,6 +104,16 @@ export function useKeyboardShortcuts() {
       const nextIdx = currentIdx < 0 ? 0 : (currentIdx + delta + charIds.length) % charIds.length;
       // Reselecting the same actor would replace the inspected subject.
       if (nextIdx !== currentIdx) state.selectActor(charIds[nextIdx]);
+      return;
+    }
+
+    const { worldState: world, selectedActorId: actor } = state;
+    if (uiMode !== 'graph' && world?.level_id === 'pavlov' && actor && /^[1-9]$/.test(key)) {
+      e.preventDefault();
+      const item = inventorySlots(world, actor)[Number(key) - 1];
+      if (item && !e.repeat && world.progress.status === 'InProgress') {
+        void state.equipItem(world.left_hand[actor] === item.id ? null : item.id);
+      }
       return;
     }
 

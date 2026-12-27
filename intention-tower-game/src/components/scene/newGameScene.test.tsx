@@ -276,7 +276,7 @@ describe('continuous multi-room scene', () => {
     expect(screen.getByTestId('scene-portal-door').style.minWidth).toBe('44px');
     expect(Number(screen.getByTestId('scene-portal-door').style.zIndex)).toBeGreaterThan(300);
   });
-  it('inspects either caged dog without transferring control or retargeting to Pavlov', () => {
+  function setupLab() {
     const world = makeWorld();
     world.level_id = 'pavlov';
     world.scene!.platforms.push({ id: 'lab_table', x_min: 240, x_max: 632, y: 232 });
@@ -285,9 +285,15 @@ describe('continuous multi-room scene', () => {
     const dog = (id: string, x: number) => ({ ...person(id, x), position: { x, y: 232 } });
     world.characters = { pavlov: person('pavlov', 200), dog: dog('dog', 400), 'control-dog': dog('control-dog', 548) };
     world.character_rooms = { pavlov: 'lab', dog: 'lab', 'control-dog': 'lab' };
+    world.left_hand = {};
+    world.pending_commands = [];
     gameStore.setState({ worldState: world, selectedActorId: 'pavlov', selectedTargetId: 'dog' });
-    vi.spyOn(gameStore.getState(), 'refreshCommands').mockResolvedValue();
     modAssetsStore.setState({ manifest: { ...modAssetsStore.getState().manifest!, spritesByCharacter: { dog: { src: '/dog.png', height: 54 } } } });
+    return world;
+  }
+  it('inspects either caged dog without transferring control or retargeting to Pavlov', () => {
+    setupLab();
+    vi.spyOn(gameStore.getState(), 'refreshCommands').mockResolvedValue();
     const inspect = vi.fn();
     render(<GameScene width={1440} height={900} onActorSelect={inspect} />);
     expect(screen.queryByTestId('scene-select-target')).toBeNull();
@@ -303,6 +309,61 @@ describe('continuous multi-room scene', () => {
     expect(inspect).toHaveBeenCalledTimes(2);
     fireEvent.click(screen.getByTestId('scene-character-pavlov'), { shiftKey: true });
     expect(gameStore.getState()).toMatchObject({ selectedActorId: 'pavlov', selectedTargetId: 'dog', inspectedCharacterId: 'pavlov' });
+  });
+  it('picks up only on the bench, then routes held tools to one dog or both', ({ onTestFinished }) => {
+    const world = setupLab();
+    const tool = (id: string, x: number) => ({ id, label: id, position: { x, y: 232 }, owner_id: null,
+      schema_type: 'schema:Product', abstract_type: null, quantity: 1, unit_price: 0 });
+    world.items = { 'fast-metronome': tool('fast-metronome', 264), 'slow-metronome': tool('slow-metronome', 312), meat: tool('meat', 482) };
+    const inspect = vi.fn();
+    const { takeItem, equipItem, useHeldItemOn, selectTarget } = gameStore.getState();
+    onTestFinished(() => gameStore.setState({ takeItem, equipItem, useHeldItemOn, selectTarget }));
+    const take = vi.fn(), equip = vi.fn(), use = vi.fn(), select = vi.fn();
+    gameStore.setState({ takeItem: take, equipItem: equip, useHeldItemOn: use, selectTarget: select });
+    render(<GameScene width={360} height={740} itemsVisible onActorSelect={inspect} />);
+    expect(screen.queryByTestId('lab-table-both')).toBeNull();
+    for (const id of Object.keys(world.items)) {
+      expect(screen.queryByTestId(`scene-item-${id}`)).toBeNull();
+      fireEvent.click(screen.getByTestId(`lab-${id}`));
+      expect(take).toHaveBeenLastCalledWith(id);
+    }
+    expect(take).toHaveBeenCalledTimes(3);
+    expect(equip).not.toHaveBeenCalled();
+    expect(use).not.toHaveBeenCalled();
+    const items = Object.fromEntries(Object.entries(world.items).map(([id, item]) => [id, { ...item, owner_id: 'pavlov' }]));
+    const hold = (id?: string) => act(() => gameStore.setState({ worldState: { ...world, items, left_hand: { pavlov: id } } }));
+    hold();
+    expect(screen.queryByTestId('lab-fast-metronome')).toBeNull();
+    expect(screen.queryByTestId('lab-table-both')).toBeNull();
+    hold('meat');
+    expect(screen.queryByTestId('lab-table-both')).toBeNull();
+    expect(screen.getByTestId('lab-cage').dataset.aiming).toBe('true');
+    fireEvent.click(screen.getByTestId('scene-character-control-dog'));
+    expect(use).toHaveBeenCalledWith('control-dog');
+    expect(inspect).toHaveBeenCalledTimes(1);
+    expect(select).not.toHaveBeenCalled();
+    hold('fast-metronome');
+    fireEvent.click(screen.getByTestId('lab-table-both'));
+    expect(use).toHaveBeenLastCalledWith(null);
+    act(() => gameStore.setState({ worldState: { ...world, character_rooms: { ...world.character_rooms, pavlov: 'pantry' },
+      items: { ...items, meat: world.items.meat }, left_hand: { pavlov: 'fast-metronome' } } }));
+    expect(screen.queryByTestId('lab-meat')).toBeNull();
+    expect(screen.queryByTestId('lab-table-both')).toBeNull();
+    expect(screen.getByTestId('lab-cage').dataset.aiming).toBe('false');
+    const dog = screen.getByTestId('scene-character-dog');
+    expect(dog.getAttribute('title')).toBeNull();
+    fireEvent.click(dog);
+    expect(select).toHaveBeenCalledWith('dog');
+    expect(inspect).toHaveBeenCalledTimes(2);
+    expect(use).toHaveBeenCalledTimes(2);
+    hold('slow-metronome');
+    expect(screen.queryByTestId('lab-table-both')).toBeNull();
+    hold();
+    expect(screen.getByTestId('lab-cage').dataset.aiming).toBe('false');
+    act(() => gameStore.setState({ worldState: { ...world, items, pending_commands: [
+      { actor_id: 'pavlov', command_id: 'probe-both', target_id: null },
+    ] } }));
+    expect(screen.getAllByRole('status', { name: 'command.queued' })).toHaveLength(2);
   });
   it('notifies the HUD on actor reselection, but not target selection', () => {
     const onActorSelect = vi.fn();

@@ -896,6 +896,34 @@ try {
     assert.ok((after.x - before.x) * sign >= 56 && after.y === before.y, `${key}: walked on the lab floor`);
     report.pavlovWalk.push({ key, before, after });
   }
+  // Pickup and equipment are real pointer actions, not simulation steps.
+  const inventoryClick = async (control, condition) => {
+    await clickControl(control);
+    await evaluate(`(async()=>{
+      const start=performance.now();
+      while(true) {
+        const world=window.__INTENTION_TEST__.state();
+        if (${condition}) return true;
+        if (performance.now()-start>5000) throw new Error('Inventory did not update after ${control}');
+        await new Promise(requestAnimationFrame);
+      }
+    })()`);
+  };
+  const equip = async item => {
+    if ((await call('snapshot')).left_hand.pavlov === item) return;
+    await inventoryClick(item ? `inventory-${item}` : 'inventory-hand',
+      item ? `world.left_hand.pavlov === '${item}'` : `!('pavlov' in world.left_hand)`);
+  };
+  const tools = ['fast-metronome', 'meat', 'slow-metronome'];
+  const pickupTick = (await call('snapshot')).tick;
+  for (const item of tools) {
+    await inventoryClick(`lab-${item}`, `world.items['${item}'].owner_id === 'pavlov'`);
+  }
+  const stocked = await call('snapshot');
+  assert.equal(stocked.tick, pickupTick);
+  assert.deepEqual(stocked.left_hand, {}, 'Picking up tools leaves the hand empty');
+  assert.equal(stocked.pending_commands.length, 0);
+  report.labInventory = tools;
   await clickControl('scene-character-dog');
   const inspectDog = async (name, creation) => {
     assert.ok(await evaluate(`window.__itSceneDebug().actorId==='pavlov' && window.__itSceneDebug().targetId==='dog'`));
@@ -914,18 +942,17 @@ try {
   await call('click', { selector: '[data-testid="experiment-menu-open"]' });
   if (await evaluate(`document.querySelector('[data-testid="auto-step-command"]').className.includes('contained')`)) await call('click', { selector: '[data-testid="auto-step-command"]' });
   await closeNotebook();
-  if (await evaluate(`document.querySelector('[data-testid="dialogue-hud"]').dataset.expanded==='false'`)) await clickControl('dialogue-toggle');
-  await clickCommand('ring-bell', 'lab-fast-metronome'); await advance(12);
+  await equip('fast-metronome');
+  await clickCommand('ring-bell', 'scene-character-dog'); await advance(12);
   const baseline = await captureLearning('untrained');
   assert.equal(weight(baseline), 0, 'Untrained bell must not create association');
   assert.equal(graph(baseline).edges[edgeId], undefined);
   assert.notEqual(baseline.progress.status, 'Won');
   const learningEvents = [];
-  // Three forward pairs, one 12-tick window each. Exercise both the lab props
-  // and the command row; both must enqueue exactly the same authored actions.
+  // Three forward pairs, one 12-tick window each.
   for (let trial = 0; trial < 3; trial++) {
-    const useRow = trial === 1;
-    await clickCommand('ring-bell', useRow ? 'command-ring-bell' : 'lab-fast-metronome');
+    await equip('fast-metronome');
+    await clickCommand('ring-bell', 'scene-character-dog');
     await advance(1);
     if (trial === 0) {
       await motionEvidence('pavlov', 'interact');
@@ -935,7 +962,8 @@ try {
       assert.equal(graph(heard).edges[edgeId], undefined);
       await inspectDog('learning-heard');
     }
-    await clickCommand('feed', useRow ? 'command-feed' : 'lab-meat');
+    await equip('meat');
+    await clickCommand('feed', 'scene-character-dog');
     learningEvents.push(...await advance(1));
     if (trial === 0) {
       await motionEvidence('dog', 'eat');
@@ -945,9 +973,7 @@ try {
       await inspectDog('learning-new-edge', creation);
     }
     learningEvents.push(...await advance(10));
-    if (useRow) await shot('learning-real-command-buttons');
   }
-  report.realCommandButtons = ['command-ring-bell', 'command-feed'];
   const trained = await captureLearning('trained');
   assert.ok(weight(trained) >= 0.3, 'Paired training must establish real association');
   const edge = graph(trained).edges[edgeId];
@@ -961,7 +987,8 @@ try {
   await advance(1);
   const resting = await call('snapshot');
   for (const id of ['dog', 'control-dog']) assert.equal(resting.characters[id].mind_graph.nodes['dog-salivate'].active, false);
-  await clickCommand('probe-both', 'command-probe-both');
+  await equip('fast-metronome');
+  await clickCommand('probe-both', 'lab-table-both');
   await advance(1);
   const probe = await call('snapshot');
   report.pairedDogs = ['dog', 'control-dog'].map(id => {
@@ -971,20 +998,23 @@ try {
     return { id, salivating: nodes['dog-salivate'].active, weight: edges[edgeId]?.weight ?? 0 };
   });
   await shot('learning-paired-dogs');
+  await equip(null);
   await clickControl('scene-character-control-dog');
   assert.ok(await evaluate(`!!document.querySelector('[data-character="control-dog"] [data-testid="mind-graph-workbench"]')`));
   assert.equal(await evaluate(`document.querySelectorAll('[data-testid="graph-learning-trace"]').length`), 0);
   await shot('learning-control-graph');
-  await clickControl('lab-target-dog');
+  await clickControl('scene-character-dog');
+  assert.equal((await call('snapshot')).pending_commands.length, 0, 'Empty-hand inspection must not queue a stimulus');
   await advance(11);
   const independent = await captureLearning('independent-bell');
   assert.ok(graph(independent).conditioning_stats[edgeId].independent_responses >= 1);
   assert.notEqual(independent.progress.status, 'Won', 'Fast positive response alone cannot establish slow-cue discrimination');
   let discrimination = independent;
   let quiet = 0;
+  await equip('slow-metronome');
   for (let probe = 1; probe <= 2; probe++) {
     const start = discrimination.tick;
-    await clickCommand('ring-slow-metronome', 'lab-slow-metronome');
+    await clickCommand('ring-slow-metronome', 'scene-character-dog');
     await advance(12);
     discrimination = await captureLearning(`slow-window-${probe}`);
     assert.ok(discrimination.tick - start >= 12, 'Slow probe needs a completed observation window');
@@ -1214,13 +1244,9 @@ try {
       })()`);
       assert.equal(visible.projection.clipping, 'clip', 'World strip is clipped by the actual scene viewport');
       for (const actor of visible.projection.actors) assert.ok(Math.abs(actor.actualX - actor.expectedX) < 1, `${actor.id}: connected actors use global world positions, never clamp to screen edges`);
-      await showSceneItems(true);
-      const hotspots = await evaluate(`[...document.querySelectorAll('button[data-testid^="scene-item-"]')].map(el=>el.dataset.testid.slice('scene-item-'.length))`);
       const localItems = Object.values(world.items).filter(item => !item.owner_id && strip.has(world.item_rooms[item.id] ?? firstRoom));
-      assert.ok(hotspots.every(id => localItems.some(item => item.id === id)), 'Every displayed item hotspot belongs to the connected room strip');
-      assert.equal(hotspots.length > 0, localItems.length > 0, 'Connected-strip items remain available through real item controls');
-      await showSceneItems(false);
-      visible.items = hotspots;
+      visible.items = await evaluate(`[...document.querySelectorAll('button[data-testid^="lab-"]')].map(el=>el.dataset.testid.slice(4))`);
+      assert.deepEqual(visible.items.sort(), localItems.map(item => item.id).sort(), 'Lab pickup controls match the unowned tools on the connected strip');
       assert.ok(visible.background.loaded);
       const manifest = await evaluate(`fetch('/mods/gpt-image-2-pack/manifest.json').then(r=>r.json())`);
       const expected = manifest.backgrounds[world.scene.rooms.find(room => room.id === roomId).background_key];

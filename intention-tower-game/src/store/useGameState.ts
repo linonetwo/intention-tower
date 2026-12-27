@@ -68,7 +68,10 @@ interface GameActions {
   setUiMode: (mode: UiMode) => void;
   setAutoStepOnCommand: (enabled: boolean) => void;
   refreshCommands: () => Promise<void>;
-  executeCommand: (commandId: string) => Promise<void>;
+  takeItem: (itemId: string) => Promise<void>;
+  equipItem: (itemId: string | null) => Promise<void>;
+  useHeldItemOn: (targetId: string | null) => Promise<void>;
+  executeCommand: (commandId: string, targetId?: string | null) => Promise<void>;
   toggleCommand: (commandId: string) => Promise<void>;
   stepTick: () => Promise<void>;
   moveSelectedActor: (deltaX: number, deltaY: number) => Promise<void>;
@@ -89,6 +92,39 @@ interface GameActions {
 
 export type GameStore = GameState & GameActions;
 let commandsRequest = 0;
+let itemInput = Promise.resolve();
+
+// Resolve the next tap against the preceding tap's committed hand and queue.
+function itemTurn(action: () => Promise<void>) {
+  itemInput = itemInput.then(action);
+  return itemInput;
+}
+
+async function changeInventory(action: (actor: string) => Promise<WorldState>) {
+  const { selectedActorId, acceptWorld, refreshCommands } = gameStore.getState();
+  if (!selectedActorId) return;
+  try {
+    acceptWorld(await action(selectedActorId));
+    await refreshCommands();
+  } catch (err) {
+    gameStore.setState({ error: t('app.error.executeCommand', { message: String(err) }) });
+  }
+}
+
+async function toggleAction(command: CommandDef, target: string | null) {
+  const { worldState, selectedActorId, executeCommand, acceptWorld } = gameStore.getState();
+  if (!selectedActorId) return;
+  const targetId = command.targeting === 'NoTarget' ? null : target;
+  const queued = worldState?.pending_commands.some(c =>
+    c.command_id === command.command_id && c.actor_id === selectedActorId && c.target_id === targetId);
+  if (!queued) return executeCommand(command.command_id, targetId);
+  try {
+    await api.cancelPendingCommand(command.command_id, selectedActorId, targetId);
+    acceptWorld(await api.snapshot());
+  } catch (err) {
+    gameStore.setState({ error: t('app.error.executeCommand', { message: String(err) }) });
+  }
+}
 
 function pickInitialSelection(state: WorldState): {
   actorId: string | null;
@@ -220,11 +256,26 @@ export const gameStore = createStore<GameStore>()((set, get) => ({
     }
   },
 
-  executeCommand: async (commandId) => {
-    const { selectedActorId, selectedTargetId, autoStepOnCommand, worldState } = get();
+  takeItem: itemId => itemTurn(() => changeInventory(actor => api.takeItem(actor, itemId))),
+  equipItem: itemId => itemTurn(() => changeInventory(actor => api.equipItem(actor, itemId))),
+
+  useHeldItemOn: targetId => itemTurn(async () => {
+    const { selectedActorId, worldState } = get();
+    if (!selectedActorId || !worldState) return;
+    const held = worldState.left_hand[selectedActorId];
+    if (!held) return;
+    const targeting = targetId === null ? 'NoTarget' : 'RequiresTarget';
+    const command = worldState.command_defs.find(c => c.item_id === held && c.targeting === targeting);
+    if (!command) return;
+    if (targetId) set({ selectedTargetId: targetId, inspectedCharacterId: targetId });
+    await toggleAction(command, targetId);
+  }),
+
+  executeCommand: async (commandId, targetId = get().selectedTargetId) => {
+    const { selectedActorId, autoStepOnCommand, worldState } = get();
     if (!selectedActorId || worldState?.progress.status !== 'InProgress') return;
     try {
-      const events = await api.executeCommand(commandId, selectedActorId, selectedTargetId);
+      const events = await api.executeCommand(commandId, selectedActorId, targetId);
       // After executing/queueing, refresh the full state
       const state = await api.snapshot();
       get().acceptWorld(state, events);
@@ -247,20 +298,9 @@ export const gameStore = createStore<GameStore>()((set, get) => ({
   },
 
   toggleCommand: async (commandId) => {
-    const { availableCommands, selectedActorId, selectedTargetId, worldState } = get();
+    const { availableCommands, selectedTargetId } = get();
     const command = availableCommands.find(cmd => cmd.command_id === commandId);
-    if (!selectedActorId || !command) return;
-    const targetId = command.targeting === 'NoTarget' ? null : selectedTargetId;
-    const queued = worldState?.pending_commands.some(c =>
-      c.command_id === commandId && c.actor_id === selectedActorId && c.target_id === targetId);
-    if (!queued) return get().executeCommand(commandId);
-    try {
-      await api.cancelPendingCommand(commandId, selectedActorId, targetId);
-      const state = await api.snapshot();
-      get().acceptWorld(state);
-    } catch (err) {
-      set({ error: t('app.error.executeCommand', { message: String(err) }) });
-    }
+    if (command) await toggleAction(command, selectedTargetId);
   },
 
   stepTick: async () => {

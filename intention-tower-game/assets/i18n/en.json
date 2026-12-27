@@ -440,7 +440,7 @@
   "level.pavlov.character.control-dog.label": "Control B",
   "level.pavlov.item.fast-metronome.label": "Fast Metronome",
   "level.pavlov.item.slow-metronome.label": "Slow Metronome",
-  "level.pavlov.item.meat.label": "Meat",
+  "level.pavlov.item.meat.label": "Food tray",
   "level.smart-cat.name": "Smart Cat",
   "level.smart-cat.description": "Thorndike's puzzle-box experiment: use operant conditioning to teach a cat to press the right button for food.",
   "level.smart-cat.objective.0": "Pair the button sound with food at least three times",

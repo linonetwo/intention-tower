@@ -129,7 +129,10 @@ describe('Smart cat tutorial uses real behavioral objectives', () => {
 describe('Pavlov tutorial evidence and unobstructed graph', () => {
   it('guides actual movement and ringing while the dog’s graph stays open', async () => {
     const pavlov = { id: 'pavlov', position: { x: 100 }, mind_graph: { edges: {} } };
-    fixture.state.worldState = { characters: { pavlov }, pending_commands: [], progress: { objectives: [] } } as unknown as WorldState;
+    const fast = { owner_id: null as string | null };
+    const hand: Record<string, string> = {};
+    fixture.state.worldState = { characters: { pavlov }, items: { 'fast-metronome': fast }, left_hand: hand,
+      pending_commands: [], progress: { objectives: [] } } as unknown as WorldState;
     const view = (panel?: string) => <>
       <div data-tutorial="scene-joystick" />
       {panel && <div key={panel} data-tutorial="actor-panel" data-character={panel}><button data-tutorial="graph-tab" aria-selected /></div>}
@@ -146,12 +149,20 @@ describe('Pavlov tutorial evidence and unobstructed graph', () => {
     rerender(view('pavlov'));
     await waitFor(() => expect(target()).toBe('scene-character-dog'));
     rerender(view('dog'));
-    await waitFor(() => expect(target()).toBe('command-ring-bell'));
+    await waitFor(() => expect(target()).toBe('lab-fast-metronome'));
+    fast.owner_id = 'pavlov';
+    fixture.state.worldState = { ...fixture.state.worldState };
+    rerender(view('dog'));
+    expect(target()).toBe('inventory-fast-metronome');
+    hand.pavlov = 'fast-metronome';
+    fixture.state.worldState = { ...fixture.state.worldState };
+    rerender(view('dog'));
+    expect(target()).toBe('scene-character-dog');
   });
   it('shows slow-cue windows after independent fast response when command history expires', () => {
-    fixture.state.worldState = { characters: {}, pending_commands: [], progress: { objectives: [{ objective_id: 'verify-bell-response', completed: true }] } } as unknown as WorldState;
+    fixture.state.worldState = { characters: {}, items: {}, left_hand: {}, pending_commands: [], progress: { objectives: [{ objective_id: 'verify-bell-response', completed: true }] } } as unknown as WorldState;
     render(<TutorialGuidePanel />);
-    expect(screen.getByTestId('tutorial-spotlight').dataset.target).toBe('command-ring-slow-metronome');
+    expect(screen.getByTestId('tutorial-spotlight').dataset.target).toBe('lab-slow-metronome');
     expect(screen.getByText(/蓝色慢拍.*0\/2/)).toBeTruthy();
   });
   it('recognizes full RDF character ids and starts with only the current step', () => {

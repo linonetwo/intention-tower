@@ -29,6 +29,7 @@ function world(): WorldState {
     items: {},
     event_log: [],
     command_defs: [],
+    left_hand: {},
     pending_commands: [],
     in_virtual_context: false,
     virtual_context_stack: [],
