@@ -80,10 +80,7 @@ function Guide({ currentLevelId, enabled }: { currentLevelId: string; enabled: b
   const [moved, setMoved] = useState(false);
   const [selected, setSelected] = useState(false);
   const [visitedGraph, setVisitedGraph] = useState(false);
-  const [panelOpen, setPanelOpen] = useState(false);
   const [joystick, setJoystick] = useState(false);
-  const [targeting, setTargeting] = useState(false);
-  const [commandsHidden, setCommandsHidden] = useState(false);
   const actor = shortId(selectedActorId);
   useEffect(() => {
     if (actor === 'pavlov' && startX != null && x != null && x !== startX) setMoved(true);
@@ -92,16 +89,13 @@ function Guide({ currentLevelId, enabled }: { currentLevelId: string; enabled: b
     if (currentLevelId !== 'pavlov') return;
     const sync = () => {
       const panel = document.querySelector('[data-tutorial="actor-panel"]');
-      setPanelOpen(!!panel);
       setJoystick(!!document.querySelector('[data-tutorial="scene-joystick"]'));
-      setTargeting(!!document.querySelector('[data-testid="scene-select-target"][aria-pressed="true"]'));
-      setCommandsHidden(!!document.querySelector('[data-testid="dialogue-hud"][data-expanded="false"]'));
-      if (panel && actor === 'pavlov') setSelected(true);
-      if (panel && actor === 'dog' && panel.querySelector('[data-tutorial="graph-tab"][aria-selected="true"]')) setVisitedGraph(true);
+      if (panel?.getAttribute('data-character') === 'pavlov') setSelected(true);
+      if (panel?.getAttribute('data-character') === 'dog' && panel.querySelector('[data-tutorial="graph-tab"][aria-selected="true"]')) setVisitedGraph(true);
     };
     sync();
     const observer = new MutationObserver(sync);
-    observer.observe(document.body, { childList: true, subtree: true, attributeFilter: ['aria-selected', 'aria-pressed', 'data-expanded'] });
+    observer.observe(document.body, { childList: true, subtree: true, attributeFilter: ['aria-selected'] });
     return () => observer.disconnect();
   }, [actor, currentLevelId]);
   const paired = Object.values(dog?.mind_graph.conditioning_stats ?? {}).find(stats =>
@@ -138,23 +132,18 @@ function Guide({ currentLevelId, enabled }: { currentLevelId: string; enabled: b
           weight: conditionedWeight.toFixed(2), paired, count: quietProbes,
         }),
       });
-      const closePanel = panelOpen && (actor !== 'dog' || introDone);
       const pairDone = paired > 0 || trained || pairedDone;
       return [
         step('select', introDone || moved || (selected && actor === 'pavlov'), 'scene-character-pavlov'),
-        ...(closePanel ? [step('close-panel', false, 'actor-toggle')] : []),
         step('move', introDone || moved, joystick ? 'scene-joystick' : 'scene-movement', joystick ? 'joystick' : 'move'),
-        step('inspect-dog', introDone || actor === 'dog', 'scene-character-dog'),
-        step('graph', introDone, panelOpen ? 'graph-tab' : 'actor-toggle', panelOpen ? 'graph' : 'open-panel'),
-        step('return', actor === 'pavlov' && introDone, 'scene-character-pavlov'),
-        step('target', shortId(selectedTargetId) === 'dog' && !targeting, targeting ? 'scene-character-dog' : 'scene-select-target', targeting ? 'target-dog' : 'target'),
+        step('inspect-dog', introDone && shortId(selectedTargetId) === 'dog', 'scene-character-dog'),
         step('pause', paused, 'time-controls'),
-        ...(commandsHidden ? [step('commands', false, 'dialogue-toggle')] : []),
         step('ring', pairDone || fastActive || !!pending, 'command-ring-bell'),
         step('unpause', pairDone || fastActive || pending === 'feed', 'step-button'),
         step('pair', pairDone || pending === 'feed', 'command-feed'),
         step('settle', pairDone, 'step-button'),
-        step('repeat', trained, pending || foodActive ? 'step-button' : fastActive ? 'command-feed' : 'command-ring-bell'),
+        step('repeat', trained, pending || foodActive ? 'step-button' : fastActive ? 'command-feed' : 'command-ring-bell',
+          pending ? 'advance' : foodActive ? 'wait-food' : fastActive ? 'feed-again' : 'repeat'),
         step('verify', responseDone, waiting ? 'step-button' : 'command-ring-bell', waiting ? 'wait-fast' : 'verify'),
         step('slow-probe', quietProbes >= 2, waiting ? 'step-button' : 'command-ring-slow-metronome', waiting ? 'wait-slow' : 'slow-probe'),
       ];
@@ -218,7 +207,7 @@ function Guide({ currentLevelId, enabled }: { currentLevelId: string; enabled: b
     catnipPairs,
     conditionedWeight,
     currentLevelId,
-    actor, started, moved, selected, visitedGraph, panelOpen, joystick, targeting, commandsHidden,
+    actor, started, moved, selected, visitedGraph, joystick,
     paired, probing, paused, pending, fastActive, slowActive,
     foodActive,
     pairedDone,
@@ -260,6 +249,15 @@ function Guide({ currentLevelId, enabled }: { currentLevelId: string; enabled: b
         zIndex: 26,
         width: 'min(340px, 100% - 16px - env(safe-area-inset-left) - env(safe-area-inset-right))',
         pointerEvents: 'none',
+        ...(currentLevelId === 'pavlov' && !expanded && {
+          '@media (max-width: 740px), (max-height: 540px)': {
+            top: '0 !important', left: 56, width: 'calc(100% - 56px)',
+            '& > .MuiPaper-root': { display: 'flex', flexDirection: 'row-reverse', alignItems: 'center', minHeight: 58, px: .5, pb: 0, borderRadius: 0 },
+            '& > .MuiPaper-root > :first-child > .MuiTypography-root': { display: 'none' },
+            '& > .MuiPaper-root > :last-child': { flex: 1 },
+            '& .MuiTypography-root': { fontSize: 14, lineHeight: 1.3 },
+          },
+        }),
         '& button': { pointerEvents: 'auto', minWidth: 44, minHeight: 44 },
       }}
     >

@@ -2,8 +2,8 @@ import { cleanup, fireEvent, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const fixture = vi.hoisted(() => ({ state: {
-  uiMode: 'observe', selectedActorId: 'lorenz', availableCommands: [],
-  worldState: { time_speed: 0, characters: { lorenz: {}, gosling: {} } },
+  uiMode: 'observe', selectedActorId: 'lorenz', availableCommands: [] as { command_id: string; hotkey?: string }[],
+  worldState: { time_speed: 0, characters: { lorenz: {}, gosling: {} }, scene: { confined_characters: {} as Record<string, string> } },
   setUiMode: vi.fn(), selectActor: vi.fn(), inspectCharacter: vi.fn(),
   setTimeSpeed: vi.fn(), saveGame: vi.fn(), executeCommand: vi.fn(), reset: vi.fn(),
 }, navigate: vi.fn(), reload: vi.fn() }));
@@ -12,10 +12,36 @@ vi.mock('../store/useGameState', () => ({ gameStore: { getState: () => fixture.s
 vi.mock('../store/useModAssets', () => ({ modAssetsStore: { getState: () => ({ reload: fixture.reload }) } }));
 import { useKeyboardShortcuts } from './useKeyboardShortcuts';
 
-beforeEach(() => { vi.clearAllMocks(); fixture.state.uiMode = 'observe'; });
+beforeEach(() => {
+  vi.clearAllMocks();
+  fixture.state.uiMode = 'observe';
+  fixture.state.availableCommands = [];
+  fixture.state.worldState.scene.confined_characters = {};
+});
 afterEach(cleanup);
 
 describe('micro-control shortcuts', () => {
+  it.each(['observe', 'micro'])('uses declared hotkeys before speed or slot order in %s', mode => {
+    fixture.state.uiMode = mode;
+    fixture.state.availableCommands = [
+      { command_id: 'ring-bell', hotkey: '1' },
+      { command_id: 'ring-slow-metronome', hotkey: '3' },
+      { command_id: 'feed', hotkey: '2' },
+    ];
+    renderHook(useKeyboardShortcuts);
+    for (const key of ['1', '2', '3']) fireEvent.keyDown(window, { key });
+    expect(fixture.state.executeCommand.mock.calls).toEqual([['ring-bell'], ['feed'], ['ring-slow-metronome']]);
+    expect(fixture.state.setTimeSpeed).not.toHaveBeenCalled();
+  });
+
+  it('preserves the inspected subject when only the current actor can be controlled', () => {
+    fixture.state.worldState.scene.confined_characters = { gosling: 'pen' };
+    renderHook(useKeyboardShortcuts);
+    for (const key of ['ArrowLeft', 'ArrowRight']) fireEvent.keyDown(window, { key, altKey: true });
+    expect(fixture.state.selectActor).not.toHaveBeenCalled();
+    expect(fixture.state.inspectCharacter).not.toHaveBeenCalled();
+  });
+
   it('enters Micro with Q or F2, toggles Q back, and never changes the actor', () => {
     renderHook(useKeyboardShortcuts);
     fireEvent.keyDown(window, { key: 'q' });
@@ -60,6 +86,5 @@ describe('micro-control shortcuts', () => {
     expect(fixture.state.saveGame).toHaveBeenCalledOnce();
     fireEvent.keyDown(window, { key: 'ArrowRight', altKey: true });
     expect(fixture.state.selectActor).toHaveBeenCalledWith('gosling');
-    expect(fixture.state.inspectCharacter).toHaveBeenCalledWith('gosling');
   });
 });

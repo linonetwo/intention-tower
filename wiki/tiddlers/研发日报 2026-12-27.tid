@@ -23,3 +23,9 @@ title: 研发日报 2026-12-27
 !! M2 · 脚踝与鞋底
 
 * 鞋和小腿独立旋转，屈膝时大腿遮住小腿切边。纸娃娃与场景角色测试 20/20 通过。[[Chromium 关节对照|https://github.com/linonetwo/intention-tower/blob/master/docs/playtest/ankle-motion.webp]]覆盖 11 套衣装的待机、八相步态、坐姿和攀爬，1,452 个部件全部加载。215 像素角色高度下，行走采样的可见鞋底离水平线最多 1 像素。
+
+!! M2 · 关节衔接与实验反馈
+
+* [[纸娃娃关节修正|https://github.com/linonetwo/intention-tower/pull/25]]后，在实验室采集[[双向行走 16 帧|https://github.com/linonetwo/intention-tower/blob/master/docs/playtest/lab-walk.webp]]并检查坐姿，肩肘、髋膝和头身保持衔接。
+* [[第一课图解|https://github.com/linonetwo/intention-tower/blob/master/docs/playtest/lab.md]]：选犬直接打开分层的有向图，研究员仍能操作。第一声快拍只生成观察。配对后同屏显示预期、实际奖励、误差、支出与新箭头。检查节点、暂停或坐下仍保留本刻结果。
+* 修复两轮慢拍紧接时丢失观察与沿用上刻反应的问题。Rust 集成测试 16 项通过，预算不足时联结不变。浏览器 MCP 维持同一观察对象完成三次配对、一次快拍验证和两次慢拍辨别，第 84 刻获胜。

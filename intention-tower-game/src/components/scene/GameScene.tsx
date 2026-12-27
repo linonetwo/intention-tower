@@ -144,7 +144,8 @@ export const GameScene: React.FC<GameSceneProps> = ({ width, height, itemsVisibl
       const distance = world.characters[following === 'dog' ? 'pavlov' : 'dog'].position.x - x;
       // Let go of the bench gradually before reaching the pantry door.
       const framing = Math.min(1, Math.max(0, (360 - Math.abs(distance)) / 120));
-      focusX = x + framing * Math.max(-margin, Math.min(margin, distance / 2));
+      const roomForPair = Math.max(0, (width / 2 - 44) / worldScale);
+      focusX = x + framing * Math.max(-roomForPair, Math.min(roomForPair, distance / 2));
     } else {
       focusX = courtInterview ? Math.max(x - margin, Math.min(x + margin, (x + focusX) / 2)) : x;
     }
@@ -285,12 +286,10 @@ export const GameScene: React.FC<GameSceneProps> = ({ width, height, itemsVisibl
           onSelect={e => {
             movement.stop();
             const state = gameStore.getState();
-            if (e.shiftKey || targetSelection) state.selectTarget(character.id);
-            else {
-              state.selectActor(character.id);
-              onActorSelect?.();
-            }
-            state.inspectCharacter(character.id);
+            const subject = world?.scene?.confined_characters?.[character.id];
+            if (e.shiftKey || targetSelection || subject) state.selectTarget(character.id);
+            else state.selectActor(character.id);
+            if (subject || !(e.shiftKey || targetSelection)) onActorSelect?.();
             setTargetSelection(false);
           }} /></div>)}
         {itemsVisible && !observingLower && !remoteDreamer && itemGroups.map(group => {

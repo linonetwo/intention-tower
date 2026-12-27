@@ -42,6 +42,7 @@ interface GameState {
 
   // Events (newest first)
   recentEvents: WorldEvent[];
+  currentEvents: WorldEvent[];
 
   // Tick loop
   tickIntervalId: number | null;
@@ -120,6 +121,7 @@ function installSnapshot(state: WorldState, levelId: string | null) {
     availableCommands: [],
     uiMode: state.initial_mode ?? 'observe',
     recentEvents: [],
+    currentEvents: [],
     page: 'game',
     loading: false,
   });
@@ -136,6 +138,7 @@ export const gameStore = createStore<GameStore>()((set, get) => ({
   inspectedCharacterId: null,
   availableCommands: [],
   recentEvents: [],
+  currentEvents: [],
   tickIntervalId: null,
   saves: [],
   uiMode: 'observe',
@@ -153,6 +156,9 @@ export const gameStore = createStore<GameStore>()((set, get) => ({
     set(previous => ({
       worldState: state,
       sceneMotions: deriveSceneMotions(previous.worldState, state, events, previous.sceneMotions, performance.now(), options),
+      currentEvents: previous.worldState?.tick === state.tick && previous.worldState.level_id === state.level_id
+        ? [...previous.currentEvents, ...meaningful].slice(-500)
+        : meaningful,
       recentEvents: [...meaningful, ...previous.recentEvents].slice(0, 500),
     }));
   },
@@ -177,13 +183,13 @@ export const gameStore = createStore<GameStore>()((set, get) => ({
   },
 
   selectActor: (id) => {
-    set({ selectedActorId: id, availableCommands: [] });
+    set({ selectedActorId: id, inspectedCharacterId: id, availableCommands: [] });
     // Fire-and-forget refresh
     get().refreshCommands();
   },
 
   selectTarget: (id) => {
-    set({ selectedTargetId: id, availableCommands: [] });
+    set({ selectedTargetId: id, inspectedCharacterId: id ?? get().selectedActorId, availableCommands: [] });
     get().refreshCommands();
   },
 
@@ -422,6 +428,7 @@ export const gameStore = createStore<GameStore>()((set, get) => ({
       inspectedCharacterId: null,
       availableCommands: [],
       recentEvents: [],
+      currentEvents: [],
       saves: [],
       uiMode: 'observe',
       autoStepOnCommand: true,

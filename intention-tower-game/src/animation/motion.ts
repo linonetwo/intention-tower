@@ -162,7 +162,7 @@ export function deriveSceneMotions(before: WorldState | null, after: WorldState,
       }
     } else if ('LayeredWorldChanged' in event && event.LayeredWorldChanged.kind === 'rewarded') {
       emit(event.LayeredWorldChanged.actor_id, 'celebrate', null, 1);
-    } else if ('LearningUpdated' in event && event.LearningUpdated.reward > 0) {
+    } else if ('LearningUpdated' in event && event.LearningUpdated.new_weight > event.LearningUpdated.old_weight) {
       emit(event.LearningUpdated.character_id, 'celebrate', null, 1);
     } else if ('NodeValueChanged' in event) {
       const change = event.NodeValueChanged;

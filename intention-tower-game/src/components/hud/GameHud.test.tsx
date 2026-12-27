@@ -23,7 +23,7 @@ beforeEach(() => {
     characters: { boy: { id: 'boy', label: 'Boy', mind_graph: { nodes: {}, edges: {} } } },
     items: { book: { id: 'book', label: 'Book', owner_id: 'boy' }, ball: { id: 'ball', label: 'Ball', owner_id: 'dog' } },
   } as unknown as WorldState;
-  gameStore.setState({ worldState: world, selectedActorId: 'boy', inspectedCharacterId: 'dog' });
+  gameStore.setState({ worldState: world, selectedActorId: 'boy', inspectedCharacterId: 'boy' });
   modAssetsStore.setState({ selectedOutfits: {}, manifest: { id: 'test', backgrounds: {}, paperDoll: {
     version: 1, heads: { boy: '/head.png' }, outfits: { student: parts, teal: parts },
     characters: { boy: { headId: 'boy', outfitId: 'student' } },
@@ -39,7 +39,7 @@ afterEach(() => {
 
 it('keeps command choices, log and tutorial controls independent', () => {
   expect(screen.queryByTestId('event-log')).toBeNull();
-  expect(getComputedStyle(screen.getByTestId('dialogue-events')).display).toBe('none');
+  expect(screen.queryByTestId('dialogue-events')).toBeNull();
   expect(screen.getByTestId('guide')).toBeTruthy();
   expect(screen.getByTestId('game-dock').contains(screen.getByTestId('step-tick'))).toBe(true);
   fireEvent.click(screen.getByTestId('toggle-log'));
@@ -55,6 +55,8 @@ it('reopens on actor reselect, changes only cosmetics and keeps the active tab i
   const world = gameStore.getState().worldState;
   fireEvent.click(screen.getByTestId('select-boy'));
   expect(screen.getAllByRole('tab')).toHaveLength(3);
+  expect(screen.getByTestId('mode-graph').getAttribute('aria-selected')).toBe('true');
+  fireEvent.click(screen.getByTestId('scene-wardrobe'));
   fireEvent.click(screen.getByTestId('scene-outfit-teal'));
   expect(modAssetsStore.getState().selectedOutfits.boy).toBe('teal');
   expect(gameStore.getState().worldState).toBe(world);

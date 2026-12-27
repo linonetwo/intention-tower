@@ -110,6 +110,29 @@ export const DialogueBox: React.FC = () => {
 
   const leftPadding = layout.statusBarWidth;
 
+  if (worldState?.level_id === 'pavlov') {
+    return <Box data-testid="dialogue-hud" data-expanded="true" sx={{
+      display: 'flex', alignItems: 'center', gap: .75, px: 1, py: 1, pointerEvents: 'auto',
+      bgcolor: '#fff6df', borderTop: '1px solid #d3ad74',
+    }}>
+      {availableCommands.map(cmd => {
+        const queued = pendingIds.has(cmd.command_id);
+        const label = translateLabel(cmd.label);
+        const [color, bg] = cmd.command_id === 'ring-bell' ? ['#973a2e', '#ffe1cc']
+          : cmd.command_id === 'ring-slow-metronome' ? ['#295b7d', '#daedf6'] : ['#52632a', '#eaf0c4'];
+        return <Button key={cmd.command_id} data-testid={`command-${cmd.command_id}`}
+          aria-pressed={queued} aria-label={label} title={label} onClick={() => handleExecute(cmd.command_id)}
+          sx={{ minWidth: 0, flex: 1, height: 48, px: .5, whiteSpace: 'nowrap', fontSize: 15, fontWeight: 800,
+            color, bgcolor: queued ? '#ffe3a2' : bg, borderRadius: '15px', border: '1px solid #0002',
+            boxShadow: '0 2px #bfa17b', textTransform: 'none', '&:hover': { bgcolor: bg, filter: 'brightness(.97)' } }}>
+          {queued && <HourglassEmptyIcon sx={{ fontSize: 17 }} />}
+          {layout.isDesktop ? label : t(`lab.action.${cmd.command_id}`)}
+          {layout.isDesktop && <kbd style={{ marginLeft: 12 }}>{cmd.hotkey}</kbd>}
+        </Button>;
+      })}
+    </Box>;
+  }
+
   return (
     <Box
       data-testid="dialogue-hud"

@@ -13,13 +13,7 @@ export type GraphEdge = AssociationEdge & {
   target: string;
 };
 
-export type GraphViewport = {
-  x: number;
-  y: number;
-  scale: number;
-};
-
-export type GraphLayoutMode = 'network' | 'tower';
+export type NodeChange = 'up' | 'down' | 'spawn' | 'attention';
 
 export type NormalizedGraphPosition = {
   x: number;

@@ -129,6 +129,43 @@ fn weight(state: &WorldState) -> f64 {
 }
 
 #[test]
+fn first_tick_after_each_window_accepts_a_new_slow_probe() {
+    let mut state = world();
+    for _ in 0..3 {
+        pair(&mut state);
+    }
+    assert_eq!(state.tick, 36);
+    command(&mut state, "ring-bell");
+    ticks(&mut state, 11);
+    assert_eq!(state.tick, 47);
+    command(&mut state, "ring-slow-metronome");
+    ticks(&mut state, 11);
+    assert_eq!(state.tick, 58);
+    command(&mut state, "ring-slow-metronome");
+    ticks(&mut state, 1);
+    assert_eq!(state.tick, 59);
+    let slow = "learned_obs_it_concept_hear-slow-metronome_dog-salivate";
+    let graph = &state.characters["dog"].mind_graph;
+    assert_eq!(graph.conditioning_stats[slow].quiet_probes, 1);
+    assert!(!graph.edges.contains_key(slow));
+
+    let mut quiet = state.clone();
+    ticks(&mut quiet, 10);
+    assert_eq!(quiet.progress.status, LevelStatus::InProgress);
+    ticks(&mut quiet, 1);
+    assert_eq!(quiet.tick, 70);
+    let graph = &quiet.characters["dog"].mind_graph;
+    assert_eq!(graph.conditioning_stats[slow].quiet_probes, 2);
+    assert_eq!(quiet.progress.status, LevelStatus::Won);
+
+    command(&mut state, "feed");
+    ticks(&mut state, 1);
+    let graph = &state.characters["dog"].mind_graph;
+    assert_eq!(graph.conditioning_stats[slow].quiet_probes, 0);
+    assert_eq!(graph.edges[slow].weight, 0.2);
+}
+
+#[test]
 fn hungry_untrained_bell_does_not_learn_or_salivate_or_win() {
     let mut state = world();
     ticks(&mut state, 100);
@@ -312,10 +349,20 @@ fn dopamine_is_required_and_no_stale_reward_is_reused() {
     dopamine.value = 0.0;
     dopamine.value_velocity = 0.0;
     let events = pair(&mut state);
-    assert_eq!(weight(&state), 0.0);
-    assert!(!events
-        .iter()
-        .any(|event| matches!(event, WorldEvent::LearningUpdated { .. })));
+    assert!(!state.characters["dog"].mind_graph.edges.contains_key(EDGE));
+    assert!(events.iter().any(|event| matches!(event,
+        WorldEvent::LearningUpdated {
+            edge_id, phase, reward: 1.0, prediction: 0.0, prediction_error: 1.0,
+            old_weight: 0.0, new_weight: 0.0, dopamine_spent: 0.0, ..
+        } if edge_id == EDGE && phase == "budget_blocked"
+    )));
+    assert!(!events.iter().any(|event| match event {
+        WorldEvent::EdgeCreated { edge_id, .. } => edge_id == EDGE,
+        WorldEvent::ResourceConsumed {
+            resource_schema_id, ..
+        } => resource_schema_id == "it:concept/dopamine",
+        _ => false,
+    }));
     state
         .characters
         .get_mut("dog")
@@ -331,6 +378,33 @@ fn dopamine_is_required_and_no_stale_reward_is_reused() {
         weight(&state),
         0.0,
         "old food cannot reward a new presentation"
+    );
+}
+
+#[test]
+fn blocked_compound_omission_reports_only_the_edge_that_could_weaken() {
+    let mut state = world();
+    pair(&mut state);
+    let graph = &mut state.characters.get_mut("dog").unwrap().mind_graph;
+    let dopamine = graph.nodes.get_mut("dog-dopamine").unwrap();
+    dopamine.value = 0.001;
+    dopamine.value_velocity = 0.0;
+    command(&mut state, "ring-bell");
+    command(&mut state, "ring-slow-metronome");
+    let events = ticks(&mut state, 12);
+    let updates: Vec<_> = events
+        .iter()
+        .filter(|event| matches!(event, WorldEvent::LearningUpdated { .. }))
+        .collect();
+    assert_eq!(updates.len(), 1);
+    assert!(matches!(updates[0], WorldEvent::LearningUpdated {
+        edge_id, phase, reward: 0.0, prediction: 0.2, prediction_error: -0.2,
+        old_weight: 0.2, new_weight: 0.2, dopamine_spent: 0.0, ..
+    } if edge_id == EDGE && phase == "budget_blocked"));
+    assert_eq!(weight(&state), 0.2);
+    assert_eq!(
+        state.characters["dog"].mind_graph.nodes["dog-dopamine"].value,
+        0.001
     );
 }
 
