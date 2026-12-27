@@ -18,7 +18,7 @@ import { LayeredWorldActionRail, LayeredWorldHotspots, LayeredWorldStatus } from
 import { roomMemoryPresentation } from './roomMemory';
 import { activeSceneRoom, connectedSceneRooms, entityInRoom, characterArtScale, clampCameraX, connectorReachable, projectPlatformY, sceneCameraGeometry } from './sceneGeometry';
 import { MicroControlPad } from '../hud/MicroControlPad';
-import { useSceneFall, useSceneMovement } from './useSceneMovement';
+import { useSceneMovement } from './useSceneMovement';
 import { locomotion, useWalkingCamera } from './sceneMotionPlayer';
 import { useReducedMotion } from './CharacterRig';
 
@@ -32,11 +32,7 @@ interface GameSceneProps {
 export const GameScene: React.FC<GameSceneProps> = ({ width, height, itemsVisible = false, onActorSelect }) => {
   const { t } = useTranslation();
   const world = useGameState(s => s.worldState);
-  const motions = useGameState(s => s.sceneMotions);
-  const fall = useSceneFall();
-  const landing = fall && world?.characters[fall.id]?.position;
-  const sceneMotions = fall && !motions[fall.id] && landing?.x === fall.motion.to.x && landing.y === fall.motion.to.y
-    ? { ...motions, [fall.id]: fall.motion } : motions;
+  const sceneMotions = useGameState(s => s.sceneMotions);
   const levelId = useGameState(s => s.currentLevelId);
   const actorId = useGameState(s => s.selectedActorId);
   const targetId = useGameState(s => s.selectedTargetId);
@@ -176,8 +172,7 @@ export const GameScene: React.FC<GameSceneProps> = ({ width, height, itemsVisibl
     if (!actor) return false;
     return connectorReachable(actor.position, c, world?.scene?.platforms ?? []);
   });
-  const scene: (NonNullable<typeof world>['scene'] & { confined_characters?: Record<string, string> }) | undefined = world?.scene;
-  const confined = actorId && scene?.confined_characters?.[actorId];
+  const confined = actorId && world?.scene?.confined_characters?.[actorId];
   const canWalk = enabled && !confined && !compactNotes;
   const movement = useSceneMovement(canWalk, actorId, levelId, layerState?.context_id);
   useEffect(() => { setTargetSelection(false); }, [levelId, actorId]);
@@ -219,7 +214,7 @@ export const GameScene: React.FC<GameSceneProps> = ({ width, height, itemsVisibl
         const artScale = meta ? worldScale * (r.x_max - r.x_min) / meta.width : 1;
         return <img key={r.id} data-testid={r.id === room?.id ? 'scene-background' : `scene-background-room-${r.id}`} data-room-id={r.id} data-memory-phase={view.phase} src={`${src}?rev=${revision}`} alt="" draggable={false} style={{ position: 'absolute', left: r.x_min * worldScale + cameraX, top: meta ? ground - meta.floorY * artScale : 0, width: (r.x_max - r.x_min) * worldScale, height: meta ? meta.height * artScale : stageHeight, filter: view.filter, opacity: view.opacity, objectFit: 'cover', objectPosition: 'center bottom', pointerEvents: 'none' }} />;
       }) : background && <img data-testid="scene-background" src={`${background}?rev=${revision}`} alt="" draggable={false} style={metadata ? { position: 'absolute', left: worldMin * worldScale + cameraX, top: backgroundTop, width: metadata.width * backgroundScale, height: metadata.height * backgroundScale, pointerEvents: 'none' } : { width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center bottom', pointerEvents: 'none' }} />}
-      {room && <div data-testid="scene-room-title" style={{ position: 'absolute', left: 72, bottom: toolHeight + 8, maxWidth: Math.max(0, width - 144), padding: '5px 12px', borderRadius: 12, background: '#fff7dcd9', color: '#755731', fontSize: 13, pointerEvents: 'none' }}>{activeView?.labelKey ? t(activeView.labelKey, { defaultValue: translateLabel(room.label) }) : translateLabel(room.label)}</div>}
+      {room && <div data-testid="scene-room-title" style={{ position: 'absolute', left: 8, top: 68, maxWidth: Math.max(0, width - 144), padding: '5px 12px', borderRadius: 12, background: '#fff7dcd9', color: '#755731', fontSize: 14, pointerEvents: 'none' }}>{activeView?.labelKey ? t(activeView.labelKey, { defaultValue: translateLabel(room.label) }) : translateLabel(room.label)}</div>}
       <div data-testid="scene-ground" data-ground-y={ground} style={{ position: 'absolute', top: ground, left: 0, right: 0, height: toolHeight, background: '#e9cf8d44', borderTop: '2px solid #bda06b66', pointerEvents: 'none' }} />
       <div data-testid="scene-world" data-camera-x={cameraX} data-context-id={layerState?.context_id} style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
         {world && <GuildProps world={world} visible={id=>inStrip(world.item_rooms,id)} worldScale={worldScale} artScale={scale} cameraX={cameraX} projectY={projectY}/>}
@@ -330,11 +325,11 @@ export const GameScene: React.FC<GameSceneProps> = ({ width, height, itemsVisibl
         {!observingLower && !remoteDreamer && <>
         {hasRoomMemory && <button data-testid="scene-memory-map" aria-label={t('memory.notes')} aria-expanded={notesVisible} onClick={() => setNotesVisible(!notesVisible)} style={{ ...controlStyle, fontSize: 13 }}>{t('memory.map')}</button>}
         {hasLayers && <button data-testid="scene-layer-map" aria-label={t('layer.notebook')} aria-expanded={notesVisible} onClick={() => setNotesVisible(!notesVisible)} style={{ ...controlStyle, fontSize: 13 }}>{t('layer.map')}</button>}
-        <button data-testid="scene-move-left" aria-label={t('scene.moveLeft')} disabled={!canWalk} onClick={() => movement.step('left')} style={controlStyle}>◀</button>
+        {!showPad && <button data-testid="scene-move-left" aria-label={t('scene.moveLeft')} disabled={!canWalk} onClick={() => movement.step('left')} style={controlStyle}>◀</button>}
         <button data-testid="scene-select-target" aria-label={t('scene.selectTarget')} aria-pressed={targetSelection} onClick={() => setTargetSelection(!targetSelection)} style={controlStyle}>◎</button>
         <button data-testid="scene-posture" aria-label={t(posture === 'sitting' ? 'scene.stand' : 'scene.sit')} disabled={!enabled || (posture !== 'sitting' && !canCharacterSit(actorAsset))} onClick={() => { movement.stop(); void gameStore.getState().setSelectedPosture(posture === 'sitting' ? 'standing' : 'sitting'); }} style={controlStyle}>{posture === 'sitting' ? '↟' : '▱'}</button>
-        {connectors.length > 0 && <button data-testid="scene-traverse" aria-label={t('scene.traverse')} disabled={!canWalk || !nearbyConnector} onClick={() => { if (nearbyConnector) movement.traverse(nearbyConnector.id); }} style={controlStyle}>⇅</button>}
-        <button data-testid="scene-move-right" aria-label={t('scene.moveRight')} disabled={!canWalk} onClick={() => movement.step('right')} style={controlStyle}>▶</button>
+        {nearbyConnector && canWalk && <button data-testid="scene-traverse" aria-label={t('scene.traverse')} onClick={() => movement.traverse(nearbyConnector.id)} style={controlStyle}>⇅</button>}
+        {!showPad && <button data-testid="scene-move-right" aria-label={t('scene.moveRight')} disabled={!canWalk} onClick={() => movement.step('right')} style={controlStyle}>▶</button>}
         </>}
       </div>
   </div>;

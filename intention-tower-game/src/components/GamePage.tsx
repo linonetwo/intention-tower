@@ -129,7 +129,7 @@ export const GamePage: React.FC = () => {
       }}
     >
       {!artError && (!manifest || readyLevel !== currentLevelId) &&
-        <Box role="status" sx={{ position: 'absolute', inset: 0, zIndex: 100, display: 'grid', placeItems: 'center', bgcolor: '#fff6de' }}>{t('app.loading')}</Box>}
+        <Box role="status" data-testid="scene-loading" sx={{ position: 'absolute', inset: 0, zIndex: 100, display: 'grid', placeItems: 'center', bgcolor: '#fff6de' }}>{t('app.loading')}</Box>}
       {/* ── Layer 0: world stage; safe area excludes status and dialogue HUDs ── */}
       <Box sx={{ position: 'absolute', inset: 0, zIndex: 1 }}>
         <GameScene width={canvasSize.width} height={canvasSize.height}

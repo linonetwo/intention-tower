@@ -1,6 +1,5 @@
 import { useLayoutEffect, useMemo } from 'react';
 import { gameStore, useGameState } from '../../store/useGameState';
-import type { SceneMotion } from '../../animation/motion';
 import { activeSceneRoom, connectorReachable } from './sceneGeometry';
 
 export type Direction = 'left' | 'right' | 'up' | 'down';
@@ -10,24 +9,6 @@ const keys: Record<string, Direction> = {
 };
 const STEP = 28;
 const STEP_MS = 110;
-const fallDuration = (height: number) => Math.sqrt(height) * 36;
-
-// Only an explicit movement receipt proves a fall. Loading a save or changing
-// context may also change Y, but must never play a physical descent.
-export function useSceneFall() {
-  const event = useGameState(s => s.recentEvents[0]);
-  return useMemo(() => {
-    if (!event || !('CharacterMoved' in event)) return;
-    const { character_id: id, from_x, from_y, to_x, to_y } = event.CharacterMoved;
-    if (to_y <= from_y || to_x === from_x) return;
-    const motion: SceneMotion = {
-      clip: 'walk', sequence: 1, startedAt: performance.now(), durationMs: fallDuration(to_y - from_y),
-      from: { x: from_x, y: from_y }, to: { x: to_x, y: to_y },
-      fromPosture: 'standing', toPosture: 'standing', facing: to_x > from_x ? 'right' : 'left',
-    };
-    return { id, motion };
-  }, [event]);
-}
 const controls = 'input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="textbox"], [role="slider"], [role="combobox"]';
 const overlays = 'dialog[open], [role="dialog"], [role="alertdialog"], [aria-modal="true"], [role="menu"], [role="listbox"]';
 function blocked(target?: EventTarget | null) {
@@ -104,7 +85,6 @@ function movementController() {
     if (to.y !== from.y) {
       const motion = after.sceneMotions[id];
       if (motion) nextStep = motion.startedAt + motion.durationMs;
-      else if (to.y > from.y) nextStep = performance.now() + fallDuration(to.y - from.y);
     }
     if (current === intent && (connector || ('once' in current && current.once) || to.x === from.x ||
         Math.abs(to.x - from.x) > 40 || ('target' in current && (to.y !== from.y || Math.abs(current.target - to.x) < 1)))) {

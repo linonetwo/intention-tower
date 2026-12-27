@@ -334,14 +334,14 @@ describe('continuous multi-room scene', () => {
     expect(screen.getByTestId('scene-room-title').textContent).toBe('Laboratory');
     expect(load).not.toHaveBeenCalled();
   });
-  it('ignores empty ground clicks but keeps explicit step controls', async () => {
+  it('ignores empty ground clicks and uses the stick instead of duplicate touch arrows', async () => {
     const move = vi.spyOn(gameStore.getState(), 'moveSelectedActor').mockResolvedValue();
     render(<GameScene width={390} height={800} />);
     await act(async () => { fireEvent.click(screen.getByTestId('scene-viewport'), { clientX: 10 }); });
     expect(move).not.toHaveBeenCalled();
-    await act(async () => { fireEvent.click(screen.getByTestId('scene-move-left')); });
-    expect(move).toHaveBeenCalledOnce();
-    expect(move).toHaveBeenCalledWith(-28, 0);
+    expect(screen.getByTestId('scene-joystick')).toBeTruthy();
+    expect(screen.queryByTestId('scene-move-left')).toBeNull();
+    expect(screen.queryByTestId('scene-move-right')).toBeNull();
   });
   it('retains implicit legacy rooms and authoritative floor projection', () => {
     expect(activeSceneRoom({ scene: { platforms: [], connectors: [] } } as unknown as WorldState, 'boy')).toBeUndefined();

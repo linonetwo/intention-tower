@@ -41,7 +41,16 @@ export interface LayerComparison { sequence: number; observation_ids: string[]; 
 export interface LayerNeedReceipt { sequence: number; item_id: string; room_id: string; position: Position; before: number; after: number; satisfied_at_tick: number }
 export interface LayerMigrationReceipt { level_id: string; migrated_at_tick: number; legacy_in_virtual_context: boolean; legacy_virtual_context_stack: string[]; legacy_progress: LevelProgress; message_key: string }
 export interface LayeredState { board_piece_erased_at?: number | null; next_sequence: number; context_id: string; stack: { context_id: string; room_id: string; position: Position; entered_at_tick: number }[]; observations: Record<string, LayerObservation>; comparison: LayerComparison | null; max_depth: number; unwind_count: number; transitions: LayerTransition[]; need_receipt: LayerNeedReceipt | null; rewards: Record<string, number>; legacy_virtual_context_stack: string[]; legacy_in_virtual_context: boolean }
-export interface SceneDefinition { platforms: ScenePlatform[]; connectors: SceneConnector[]; rooms?: SceneRoom[]; portals?: ScenePortal[]; non_blocking_characters?: string[]; room_memory?: SceneRoomMemoryConfig | null; layered_world?: LayeredConfig | null }
+export interface SceneDefinition {
+  platforms: ScenePlatform[];
+  connectors: SceneConnector[];
+  rooms?: SceneRoom[];
+  portals?: ScenePortal[];
+  non_blocking_characters?: string[];
+  confined_characters?: Record<string, string>;
+  room_memory?: SceneRoomMemoryConfig | null;
+  layered_world?: LayeredConfig | null;
+}
 
 // ── World State ──
 

@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react';
-import type { MotionClip, MotionPoint, SceneMotion } from '../../animation/motion';
+import { isFall, type MotionClip, type MotionPoint, type SceneMotion } from '../../animation/motion';
 import { blendCharacterPose, ease, sampleCharacterPose, type CharacterPose } from './characterRig';
 
 export const locomotion = (clip: MotionClip) => clip === 'walk' || clip === 'stairs' || clip === 'climb';
@@ -37,7 +37,10 @@ export function acceptMotion(player: Playback, motion: SceneMotion | undefined, 
     ? Math.max(0, player.postureDuration - (now - player.postureStartedAt))
     : motion.clip === 'sit-down' || motion.clip === 'stand-up' ? motion.durationMs : 100;
   player.postureStartedAt = now;
-  player.startedAt = Math.max(motion.startedAt, now);
+  // Gravity uses the same landing deadline as the reducer and input controller,
+  // regardless of how far the displayed actor lagged behind the previous step.
+  const falling = isFall(motion);
+  player.startedAt = falling ? motion.startedAt : Math.max(motion.startedAt, now);
   // Retarget from the displayed point. A short final step or a slow response
   // must not stretch a single stride into seconds of drift after release.
   const authoredDistance = pathDistance(motion.from, motion);
@@ -49,7 +52,7 @@ export function acceptMotion(player: Playback, motion: SceneMotion | undefined, 
   // the measured cadence instead of finishing before the next expected update.
   player.duration = continuing && motion.clip === 'walk' && previous?.clip === 'walk' && !motion.destinationTravel && motion.from.y === motion.to.y && inputDistance > 0 && inputInterval > 0
     ? Math.min(motion.durationMs, Math.max(inputInterval, remainingDistance * inputInterval / inputDistance))
-    : locomotion(motion.clip) && authoredDistance > 0 ? motion.durationMs * remainingDistance / authoredDistance : motion.durationMs;
+    : !falling && locomotion(motion.clip) && authoredDistance > 0 ? motion.durationMs * remainingDistance / authoredDistance : motion.durationMs;
   if (now >= motion.startedAt + motion.durationMs) {
     player.from = motion.to; player.startedAt = motion.startedAt; player.duration = motion.durationMs; player.fromPose = undefined;
   }
@@ -101,7 +104,7 @@ export function samplePlayback(player: Playback, now: number, reducedMotion = fa
     if (!approaching && approachLength > 0) connectorBlend = ease((elapsed - player.duration * approachLength / (approachLength + connectorLength)) / 80);
   }
   // A confirmed walk off a ledge reaches the edge before accelerating downward.
-  const airborne = clip === 'walk' && motion?.clip === 'walk' && target.y > motion.from.y;
+  const airborne = clip === 'walk' && !!motion && isFall(motion);
   if (airborne) {
     const fall = Math.max(0, (progress - .25) / .75);
     position.y = player.from.y + (target.y - player.from.y) * fall * fall;
