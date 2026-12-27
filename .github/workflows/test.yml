@@ -32,6 +32,8 @@ jobs:
           persist-credentials: false
           lfs: true
       - uses: ./.github/actions/game-toolchain
+        with:
+          target: x86_64-unknown-linux-gnu
 
       - name: Art, UI and production build
         run: |
