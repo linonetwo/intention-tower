@@ -20,6 +20,7 @@ beforeEach(() => {
   vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} });
   const world = {
     level_id: 'internet-addict', tick: 0, paused: true, progress: { status: 'InProgress', objectives: [] },
+    command_defs: [], pending_commands: [], left_hand: {},
     characters: { boy: { id: 'boy', label: 'Boy', mind_graph: { nodes: {}, edges: {} } } },
     items: { book: { id: 'book', label: 'Book', owner_id: 'boy' }, ball: { id: 'ball', label: 'Ball', owner_id: 'dog' } },
   } as unknown as WorldState;
@@ -39,7 +40,8 @@ afterEach(() => {
 
 it('keeps command choices, log and tutorial controls independent', () => {
   expect(screen.queryByTestId('event-log')).toBeNull();
-  expect(getComputedStyle(screen.getByTestId('dialogue-events')).display).toBe('none');
+  expect(screen.queryByTestId('story-card')).toBeNull();
+  expect(screen.getByTestId('scene-actions')).toBeTruthy();
   expect(screen.getByTestId('guide')).toBeTruthy();
   expect(screen.getByTestId('game-dock').contains(screen.getByTestId('step-tick'))).toBe(true);
   fireEvent.click(screen.getByTestId('toggle-log'));

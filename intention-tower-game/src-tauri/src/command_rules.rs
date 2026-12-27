@@ -118,7 +118,10 @@ fn can_handle_tools(world: &WorldState, actor: &str) -> bool {
 // Only the actor role matters for pickup. A target or a transient experiment
 // precondition must not be required just to put a tool in the inventory.
 fn usable_tool(world: &WorldState, actor: &str, item: &str) -> bool {
-    !world.economy.assets.contains_key(item)
+    // Counted consumables also have an asset record. Do not take market
+    // goods or reassign economic ownership through the inventory.
+    !world.economy.markets.contains_key(item)
+        && !world.economy.assets.get(item).is_some_and(|asset| asset.owner_id.is_some())
         && world.command_defs.iter().any(|cmd| {
             cmd.item_id.as_deref() == Some(item)
                 && cmd.preconditions.iter().all(|p| match p {

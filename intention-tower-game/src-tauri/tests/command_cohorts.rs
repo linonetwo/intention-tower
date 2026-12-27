@@ -476,9 +476,12 @@ fn refill_needs_a_live_funded_opportunity_and_personal_binding_at_arrival() {
     assert!(!intention_tower_game_lib::systems::economy::profit_evidence(&w, ITEM, 3, 41.));
 }
 
+#[path = "support/tools.rs"]
+mod tools;
+
 #[test]
 fn persuasion_only_targets_luddites_without_overconstraining_bci() {
-    let world = load("destroy-hive-mind");
+    let mut world = load("destroy-hive-mind");
     let persuade = world
         .command_defs
         .iter()
@@ -501,6 +504,7 @@ fn persuasion_only_targets_luddites_without_overconstraining_bci() {
             &world
         ));
     }
+    tools::equip(&mut world, "player-agent", "hack-bci");
     let hack = world
         .command_defs
         .iter()

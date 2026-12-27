@@ -45,9 +45,10 @@ export function useKeyboardShortcuts() {
       return;
     }
 
-    // ESC: if in graph mode → back to observe; else → menu
     if (key === 'escape') {
-      if (uiMode === 'graph') {
+      if (state.interaction) {
+        state.closeInteraction();
+      } else if (uiMode === 'graph') {
         state.setUiMode('observe');
       } else {
         state.reset();
@@ -108,33 +109,19 @@ export function useKeyboardShortcuts() {
     }
 
     const { worldState: world, selectedActorId: actor } = state;
-    if (uiMode !== 'graph' && world?.level_id === 'pavlov' && actor && /^[1-9]$/.test(key)) {
-      e.preventDefault();
-      const item = inventorySlots(world, actor)[Number(key) - 1];
-      if (item && !e.repeat && world.progress.status === 'InProgress') {
-        void state.equipItem(world.left_hand[actor] === item.id ? null : item.id);
-      }
-      return;
-    }
-
-    // The displayed command binding takes precedence over speed and slot order.
-    if (uiMode !== 'graph') {
-      const command = state.availableCommands.find(c => c.hotkey?.toLowerCase() === key);
-      if (command) {
+    if (uiMode !== 'graph' && world && actor && /^[1-9]$/.test(key)) {
+      const slots = inventorySlots(world, actor);
+      if (slots.length) {
         e.preventDefault();
-        if (!e.repeat) void state.toggleCommand(command.command_id);
+        const item = slots[Number(key) - 1];
+        if (item && !e.repeat && world.progress.status === 'InProgress') {
+          void state.equipItem(world.left_hand[actor] === item.id ? null : item.id);
+        }
         return;
       }
     }
 
-    if (key === '0') { state.setTimeSpeed(0); return; }
-    if (!/^[1-4]$/.test(key)) return;
-    if (uiMode === 'micro') {
-      const slot = state.availableCommands[Number(key) - 1];
-      if (slot && !e.repeat) void state.toggleCommand(slot.command_id);
-    } else {
-      void state.setTimeSpeed(Number(key));
-    }
+    if (/^[0-4]$/.test(key)) void state.setTimeSpeed(Number(key));
   }, [navigate]);
 
   useEffect(() => {

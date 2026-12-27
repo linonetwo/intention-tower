@@ -16,6 +16,7 @@ import { campIdentities } from './lib/camp-identities.mjs';
 import { rigPartCount } from './lib/rig.mjs';
 
 const endpoint = process.env.BROWSER_MCP_URL ?? 'http://127.0.0.1:9233/mcp';
+const fixtureFor = JSON.parse(await readFile(new URL('../assets/fixtures.json', import.meta.url), 'utf8'));
 const output = resolve(process.env.EVIDENCE_DIR ?? 'verification-evidence');
 const pavlovOnly = process.argv.includes('--pavlov-tempo');
 const billiOnly = process.argv.includes('--billi-choice');
@@ -98,8 +99,8 @@ async function waitScene() {
   })`);
 }
 async function load(level) {
-  await closeNotebook();
-  await evaluate(`window.__INTENTION_TEST__.loadLevel(${JSON.stringify(level)})`);
+  await call('open_main_menu');
+  await clickControl(`level-card-${level}`);
   await waitScene();
 }
 const edgeId = 'learned_obs_it_concept_hear-metronome_dog-salivate';
@@ -113,9 +114,34 @@ async function captureLearning(label) {
   return world;
 }
 const clickControl = id => call('click', { selector: `[data-testid="${id}"]` });
+const visible = id => evaluate(`!!document.querySelector('[data-testid="${id}"]')?.getClientRects().length`);
+async function waitUI(condition, message) {
+  return evaluate(`new Promise((resolve,reject)=>{const start=performance.now();function poll(){
+    const world=window.__INTENTION_TEST__.state(), result=(${condition});
+    if(result)resolve(result);
+    else if(performance.now()-start>5000)reject(Error(${JSON.stringify(message)}));
+    else requestAnimationFrame(poll);
+  }poll()})`);
+}
+async function closeStory() {
+  if (await visible('story-close')) await clickControl('story-close');
+}
+const visibleFeedback = () => evaluate(`['[role="dialog"]','[data-testid="story-line"]','[data-testid="tutorial-guide"]','[data-testid="objective-hud"]']
+  .map(selector=>document.querySelector(selector)).find(e=>e?.getClientRects().length)?.innerText`);
+const storyLines = locale => readFile(new URL(`../src/i18n/locales/${locale}-story.json`, import.meta.url), 'utf8').then(JSON.parse);
+async function autoStep(enabled) {
+  await clickControl('experiment-menu-open');
+  if (await evaluate(`document.querySelector('[data-testid="auto-step-command"]').getAttribute('aria-pressed')`) !== String(enabled)) {
+    await clickControl('auto-step-command');
+  }
+  await closeNotebook();
+}
 async function actorPanel(open) {
-  if (await evaluate(`document.querySelector('[data-testid="toggle-actor"]').getAttribute('aria-pressed')`) !== String(open)) {
+  if (await visible('actor-panel') !== open) {
+    const compact = await visible('dock-more');
+    if (compact) await clickControl('dock-more');
     await clickControl('toggle-actor');
+    if (compact) await waitUI(`!document.querySelector('[data-testid="toggle-actor"]')`, 'Dock menu did not close');
   }
   assert.equal(await evaluate(`!!document.querySelector('[data-testid="actor-panel"]')`), open);
 }
@@ -146,10 +172,80 @@ async function showSceneItems(visible) {
   assert.equal(await evaluate(`document.querySelector('${selector}').getAttribute('aria-pressed')`), String(visible));
   await actorPanel(false);
 }
-async function clickCommand(commandId, control = `command-${commandId}`) {
+async function clickCommand(commandId, control) {
   await closeNotebook();
   await clickControl(control);
   await evaluate(`new Promise((resolve,reject)=>{let n=0;const timer=setInterval(()=>{if(window.__INTENTION_TEST__.state().pending_commands.some(command=>command.command_id===${JSON.stringify(commandId)})){clearInterval(timer);resolve(true)}else if(++n>100){clearInterval(timer);reject(new Error('Real command button did not queue ${commandId}'))}},50)})`);
+}
+async function press(id, reach) {
+  if (reach) await reach(id);
+  await clickControl(id);
+}
+async function emptyHand(actor, reach) {
+  await press('inventory-hand', reach);
+  await waitUI(`!world.left_hand['${actor}']`, `${actor}: hand still occupied`);
+}
+async function switchActor(actor, selector, reach) {
+  await closeStory();
+  const current = await evaluate('window.__itSceneDebug().actorId');
+  if (current === actor) return;
+  if (await evaluate(`!!window.__INTENTION_TEST__.state().left_hand['${current}']`)) await emptyHand(current, reach);
+  if (selector) await press(selector, reach);
+  else {
+    await clickControl(`scene-character-${actor}`);
+    await press('story-control', reach);
+  }
+  await waitUI(`window.__itSceneDebug().actorId==='${actor}'`, `Could not take control of ${actor}`);
+}
+async function equip(world, actor, item, reach) {
+  const held = world.left_hand[actor];
+  if (held && held !== item) await emptyHand(actor, reach);
+  if (!item || held === item) return;
+  const owner = world.items[item].owner_id;
+  if (!owner) {
+    await press(`scene-tool-${item}`, reach);
+    await waitUI(`world.items['${item}'].owner_id==='${actor}'`, `${actor} did not pick up ${item}`);
+  } else assert.equal(owner, actor, `${item} belongs to another character`);
+  await press(`inventory-${item}`, reach);
+  await waitUI(`world.left_hand['${actor}']==='${item}'`, `${actor} did not equip ${item}`);
+}
+// The scene decides which commands are legal. A held tool may execute directly
+// or offer several choices; clicking a single queued choice again cancels it.
+async function playCommand(id, { actor, target, reach, auto = false, keepStory = false, actorSelector, targetSelector }) {
+  await switchActor(actor, actorSelector, reach);
+  const before = await call('snapshot');
+  const cmd = before.command_defs.find(c => c.command_id === id);
+  assert.ok(cmd, `${before.level_id}: missing command ${id}`);
+  const recipient = cmd.targeting === 'NoTarget' ? null : target;
+  if (cmd.targeting !== 'NoTarget') assert.ok(recipient, `${id}: missing target`);
+  await equip(before, actor, cmd.item_id, reach);
+  const station = fixtureFor[id];
+  const control = `command-${id}`;
+  const queued = `world.pending_commands.some(c=>c.command_id==='${id}'&&c.actor_id==='${actor}'&&c.target_id===${JSON.stringify(recipient)})`;
+  const advanced = `world.tick>${before.tick} && world.progress.command_counts['${id}']>${before.progress.command_counts[id] ?? 0}`;
+  const menu = `document.querySelector('[data-testid="${control}"]')`;
+  let choose = true;
+  if (cmd.item_id) {
+    await clickControl(`scene-character-${recipient ?? actor}`);
+    const result = await waitUI(`(${queued}) || (${advanced}) ? 'used' :
+      ${menu} && document.querySelectorAll('[data-testid="story-card"] [data-testid^="command-"]').length>1 && 'choose'`,
+      `${id}: ${cmd.item_id} neither used nor offered a choice`);
+    choose = result === 'choose';
+  } else if (station) await press(`scene-fixture-${station}`, reach);
+  else if (!recipient || recipient === actor) await press('scene-actions', reach);
+  else {
+    if (targetSelector) await press(targetSelector, reach);
+    await clickControl(`scene-character-${recipient}`);
+  }
+  if (choose) {
+    await waitUI(`!!${menu}`, `${id}: missing option for ${recipient ?? station ?? actor}`);
+    await press(control, reach);
+  }
+  await waitUI(auto ? advanced : queued, `${id}: command did not ${auto ? 'advance' : 'queue'}`);
+  const [selected, addressed] = await evaluate('(()=>{const d=window.__itSceneDebug();return [d.actorId,d.targetId]})()');
+  assert.equal(selected, actor);
+  if (recipient) assert.equal(addressed, recipient);
+  if (!keepStory) await closeStory();
 }
 async function closeNotebook() {
   if (await evaluate(`!!document.querySelector('[data-testid="experiment-menu-close"]')?.getClientRects().length`)) {
@@ -240,9 +336,10 @@ try {
   await evaluate(`localStorage.setItem('it-language', ${JSON.stringify(language)})`);
   await call('open_main_menu');
   await waitReady();
-  if (guildOnly) report.guildLamp = await guildBrowser({call,evaluate,waitScene,closeNotebook,clickCommand,advance,shot,settle,language});
-  if (inkOnly) report.inkRefills = await inkBrowser({call,evaluate,waitScene,closeNotebook,clickCommand,advance,shot,settle,language});
-  if (courtOnly) report.courtRecess = await courtBrowser({ call, evaluate, waitScene, closeNotebook, clickCommand, advance, shot, settle, language });
+  const controls = { call, evaluate, waitScene, autoStep, playCommand, switchActor, closeStory, advance, shot, settle, language };
+  if (guildOnly) report.guildLamp = await guildBrowser(controls);
+  if (inkOnly) report.inkRefills = await inkBrowser(controls);
+  if (courtOnly) report.courtRecess = await courtBrowser(controls);
   if (campOnly) {
     const clicks = [], views = [], motion = [], cn = language === 'zh-CN';
     report.campChoice = { clicks, views, motion, bundle: await evaluate(`new URL(document.querySelector('script[type="module"]').src).pathname`) };
@@ -257,9 +354,7 @@ try {
       clicks.push(target);
     };
     await click('level-card-chen-sheng-uprising'); await waitScene();
-    await click('experiment-menu-open');
-    if (await evaluate(`document.querySelector('[data-testid="auto-step-command"]').className.includes('contained')`)) await click('auto-step-command');
-    await closeNotebook();
+    await autoStep(false);
     // Capture the actual rendered movement at its source, including a terminal
     // step where the outcome dialog can mount before a remote screenshot arrives.
     await evaluate(`(()=>{window.campMotion={};const sample=()=>{for(const id of ['soldier-1','soldier-2','soldier-3']){
@@ -275,20 +370,8 @@ try {
       step: async () => { await reachable('step-tick'); await advance(1); },
       execute: async (command, actor, target) => {
         const narrow = await evaluate('innerWidth===390');
-        if (narrow) {
-          assert.equal(target, 'soldier-1');
-          const control = `camp-speaker-${actor}`;
-          await reachable(control); await click(control);
-        } else {
-          if (await evaluate('window.__itSceneDebug().actorId') !== actor) {
-            await click(`scene-character-${actor}`);
-          }
-          if (await evaluate('window.__itSceneDebug().targetId') !== target) {
-            await click('scene-select-target'); await click(`scene-character-${target}`);
-          }
-        }
-        assert.deepEqual(await evaluate('(()=>{const d=window.__itSceneDebug();return[d.actorId,d.targetId]})()'), [actor, target]);
-        await reachable(`command-${command}`); await clickCommand(command);
+        if (narrow) assert.equal(target, 'soldier-1');
+        await playCommand(command, { actor, target, reach:reachable, actorSelector:narrow ? `camp-speaker-${actor}` : undefined });
         clicks.at(-1).actor = actor; clicks.at(-1).target = target;
       },
       record: async (stage, world) => {
@@ -297,7 +380,7 @@ try {
         const view = await evaluate(`(()=>{const root=document.querySelector('[data-testid="${terminal ? 'camp-outcome' : 'camp-roll'}"]'),bg=document.querySelector('[data-testid="scene-background"]'),floor=document.querySelector('[data-testid="scene-ground"]').getBoundingClientRect().top;
           return {stage:${JSON.stringify(stage)},tick:window.__INTENTION_TEST__.state().tick,width:innerWidth,height:innerHeight,text:root.innerText,receipts:[...root.querySelectorAll('[data-testid="camp-choice-receipt"]')].map(e=>({text:e.innerText,rect:e.getBoundingClientRect().toJSON()})),
             outcome:document.querySelector('[role="dialog"]')?.innerText,overflow:document.documentElement.scrollWidth>innerWidth+1,background:{path:new URL(bg.currentSrc).pathname,width:bg.naturalWidth,height:bg.naturalHeight},floor,
-            actors:[...document.querySelectorAll('button[data-world-x]')].map(e=>({id:e.dataset.testid.slice(16),outfit:e.querySelector('[data-rig]')?.dataset.outfit,feet:e.getBoundingClientRect().bottom,parts:[...e.querySelectorAll('[data-rig-part]')].filter(p=>p.naturalWidth>0&&p.naturalHeight>0).length}))}})()`);
+            actors:[...document.querySelectorAll('button[data-testid^="scene-character-"][data-world-x]')].map(e=>({id:e.dataset.testid.slice(16),outfit:e.querySelector('[data-rig]')?.dataset.outfit,feet:e.getBoundingClientRect().bottom,parts:[...e.querySelectorAll('[data-rig-part]')].filter(p=>p.naturalWidth>0&&p.naturalHeight>0).length}))}})()`);
         assert.equal(view.tick, world.tick); assert.equal(view.overflow, false); assert.equal(view.actors.length, 5);
         assert.match(view.background.path, /chen-sheng-uprising\.png$/); assert.ok(view.background.width > 0 && view.background.height > 0);
         for (const actor of view.actors) {
@@ -348,9 +431,7 @@ try {
     report.crowdMarket = { clicks, views, bundle: await evaluate(`new URL(document.querySelector('script[type="module"]').src).pathname`) };
     const click = testId => call('click', { selector: `[data-testid="${testId}"]` });
     await click('level-card-crowd'); await waitScene();
-    await click('experiment-menu-open');
-    if (await evaluate(`document.querySelector('[data-testid="auto-step-command"]').className.includes('contained')`)) await click('auto-step-command');
-    await closeNotebook();
+    await autoStep(false);
     const seller = 'player-capitalist';
     const reach = async testId => {
       const target = await evaluate(`(()=>{const el=document.querySelector('[data-testid="${testId}"]');el.scrollIntoView({block:'nearest'});const r=el.getBoundingClientRect();
@@ -365,7 +446,7 @@ try {
       const view = await evaluate(`(async()=>{const stage=document.querySelector('[data-testid="scene-viewport"]'),floor=document.querySelector('[data-testid="scene-ground"]').getBoundingClientRect().top;
         const manifest=await fetch('/mods/gpt-image-2-pack/manifest.json').then(r=>r.json()),w=window.__INTENTION_TEST__.state();
         const rooms=[...stage.querySelectorAll('img[data-room-id]')].map(img=>{const id=img.dataset.roomId,r=img.getBoundingClientRect(),key=w.scene.rooms.find(room=>room.id===id).background_key,meta=manifest.backgroundsMetadata[key];return {id,asset:new URL(img.currentSrc).pathname,expected:manifest.backgrounds[key],width:img.naturalWidth,height:img.naturalHeight,paintedFloor:r.top+meta.floorY*r.width/meta.width}});
-        const actors=[...stage.querySelectorAll('button[data-world-x]')].map(el=>{const img=el.querySelector('[data-rig-part="head"]'),rig=el.querySelector('[data-rig]'),r=el.getBoundingClientRect(),parts=[...el.querySelectorAll('[data-rig-part]')];return {id:el.dataset.testid.slice('scene-character-'.length),feet:r.bottom,worldY:Number(el.dataset.worldY),head:img&&new URL(img.currentSrc).pathname,outfit:rig?.dataset.outfit,decodedParts:parts.filter(p=>p.complete&&p.naturalWidth>0&&p.naturalHeight>0).length}});
+        const actors=[...stage.querySelectorAll('button[data-testid^="scene-character-"][data-world-x]')].map(el=>{const img=el.querySelector('[data-rig-part="head"]'),rig=el.querySelector('[data-rig]'),r=el.getBoundingClientRect(),parts=[...el.querySelectorAll('[data-rig-part]')];return {id:el.dataset.testid.slice('scene-character-'.length),feet:r.bottom,worldY:Number(el.dataset.worldY),head:img&&new URL(img.currentSrc).pathname,outfit:rig?.dataset.outfit,decodedParts:parts.filter(p=>p.complete&&p.naturalWidth>0&&p.naturalHeight>0).length}});
         return {name:${JSON.stringify(name)},width:innerWidth,height:innerHeight,room:w.character_rooms['player-capitalist'],floor,rooms,actors,overflow:document.documentElement.scrollWidth>innerWidth+1}})()`);
       assert.equal(view.overflow, false); assert.equal(view.actors.length, Object.keys(world.characters).length);
       assert.deepEqual(view.rooms.map(r => r.id).sort(), ['market-street','riverside']);
@@ -408,7 +489,7 @@ try {
     };
     const journey = await crowdRoute({
       snapshot: () => call('snapshot'),
-      execute: async command => { await reach(`command-${command}`); await clickCommand(command); },
+      execute: command => playCommand(command, { actor:seller, reach }),
       step: async () => { await reach('step-tick'); await advance(1); },
       record: async (name, world) => {
         await ledger(name, world, name === 'sold-out');
@@ -421,7 +502,7 @@ try {
           await waitPosition(seller, 828, 300);
           const riverside = await call('snapshot');
           assert.equal(riverside.character_rooms[seller], 'riverside');
-          assert.equal(await evaluate(`!!document.querySelector('[data-testid="command-build-factory"]')`), false);
+          assert.equal(await visible(`scene-fixture-${fixtureFor['build-factory']}`), false);
           assert.equal(await evaluate(`!!document.querySelector('[data-testid="bakery-poster"]')`), false);
           await scene('riverside', riverside); await shot('desktop-riverside');
           await reach('scene-portal-river-crossing'); await click('scene-portal-river-crossing');
@@ -443,9 +524,7 @@ try {
   if (waveOnly) {
     const click = testId => call('click', { selector: `[data-testid="${testId}"]` });
     await click('level-card-the-wave'); await waitScene();
-    await click('experiment-menu-open');
-    if (await evaluate(`document.querySelector('[data-testid="auto-step-command"]').className.includes('contained')`)) await click('auto-step-command');
-    await closeNotebook();
+    await autoStep(false);
     const commands = [], steps = [], views = [];
     let checkpoint;
     report.waveDismissal = { commands, stepButtonTicks: steps, views };
@@ -463,13 +542,7 @@ try {
       snapshot: () => call('snapshot'),
       step: async () => { await advance(1); steps.push((await call('snapshot')).tick); },
       execute: async (command, actor, target) => {
-        if (await evaluate(`window.__itSceneDebug().actorId`) !== actor) await click(`scene-character-${actor}`);
-        if (target && await evaluate(`window.__itSceneDebug().targetId`) !== target) {
-          await click('scene-select-target'); await click(`scene-character-${target}`);
-        }
-        assert.equal(await evaluate(`window.__itSceneDebug().actorId`), actor);
-        if (target) assert.equal(await evaluate(`window.__itSceneDebug().targetId`), target);
-        await clickCommand(command); commands.push({ command, actor, target });
+        await playCommand(command, { actor, target }); commands.push({ command, actor, target });
       },
       record: async (stage, world) => {
         if (stage === 'before-dismissal') { checkpoint = world; return; }
@@ -545,15 +618,15 @@ try {
       },
       lastStep: () => advance(1),
     });
-    const ended = await evaluate(`(()=>{const d=document.querySelector('[role="dialog"]'),icon=d.querySelector('#level-outcome-title svg');return {text:d.innerText,hud:document.querySelector('[data-testid="dialogue-hud"]').textContent,
+    const ended = await evaluate(`(()=>{const d=document.querySelector('[role="dialog"]'),icon=d.querySelector('#level-outcome-title svg');return {text:d.innerText,heading:d.querySelector('#level-outcome-title').innerText,
       iconColor:getComputedStyle(icon).color,iconPath:icon.querySelector('path').getAttribute('d'),receipts:[...d.querySelectorAll('[data-testid^="wave-kept-member-"]')].map(e=>({actor:e.dataset.testid.slice('wave-kept-member-'.length),text:e.innerText})),
       overflow:document.documentElement.scrollWidth>innerWidth+1}})()`);
     assert.equal(ended.iconColor, 'rgb(84, 112, 125)'); assert.match(ended.iconPath, /^M12 6c3.79/); // rendered blue-grey eye, not the red error icon
     assert.equal(ended.overflow, false);
     assert.match(ended.text, language === 'en' ? /Observation (complete|ended)/i : /观察结束/);
     assert.doesNotMatch(ended.text, /失败|下次.*避[免开]|avoid.*next time|failure condition/i);
-    assert.doesNotMatch(ended.hud, /挑战失败|challenge failed|level lost/i);
-    assert.match(ended.hud, language === 'en' ? /Observation (complete|ended)/i : /观察结束/);
+    assert.doesNotMatch(ended.text, /挑战失败|challenge failed|level lost/i);
+    assert.match(ended.heading, language === 'en' ? /Observation (complete|ended)/i : /观察结束/);
     assert.deepEqual(ended.receipts.map(r => r.actor), ['student-b']);
     assert.ok(ended.receipts[0].text.includes(String(observationEnd.gestures[0].episode.executed_at)));
     await shot('narrow-observation-ended');
@@ -569,22 +642,22 @@ try {
       await waitScene(); await clickMode('observe');
       assert.equal(await evaluate(`window.__itSceneDebug().actorId`), 'illusionist');
       assert.equal(await evaluate(`window.__itSceneDebug().targetId`), 'trapped-person');
-      await call('click', { selector: '[data-testid="experiment-menu-open"]' });
-      if (!await evaluate(`document.querySelector('[data-testid="auto-step-command"]').className.includes('contained')`)) await call('click', { selector: '[data-testid="auto-step-command"]' });
-      await closeNotebook();
+      await autoStep(true);
       let commandClicks = 0, stepClicks = 0;
       const journey = await illusionAwakeningRoute({
         snapshot: () => call('snapshot'), step: async () => { stepClicks++; await advance(1); },
-        execute: async (commandId, actorId) => {
-          if (actorId === 'trapped-person') await call('click', { selector: '[data-testid="scene-illusion-control"]' });
-          assert.equal(await evaluate(`window.__itSceneDebug().actorId`), actorId);
-          const before = (await call('snapshot')).tick; commandClicks++;
-          await call('click', { selector: actorId === 'trapped-person' ? '[data-testid="scene-illusion-alarm"]' : `[data-testid="command-${commandId}"]` });
-          await evaluate(`new Promise((resolve,reject)=>{const start=performance.now();const poll=()=>{if(window.__INTENTION_TEST__.state().tick>${before})resolve(true);else if(performance.now()-start>5000)reject(new Error('Illusion command did not advance'));else requestAnimationFrame(poll)};poll()})`);
+        execute: async (commandId, actor, target) => {
+          commandClicks++;
+          if (actor === 'trapped-person') {
+            await switchActor(actor, 'scene-illusion-control');
+            const before = await call('snapshot');
+            await clickControl('scene-illusion-alarm');
+            await waitUI(`world.tick>${before.tick}`, 'Alarm did not advance');
+          } else await playCommand(commandId, { actor, target, auto:true });
         },
         record: async stage => {
           await settle(stage.label);
-          stage.visible = await evaluate(`(()=>{const image=document.querySelector('[data-testid="scene-background"]');return {scene:window.__itSceneDebug(),background:{src:image.currentSrc,width:image.naturalWidth,height:image.naturalHeight},room:document.querySelector('[data-testid="scene-room-title"]')?.textContent,tutorial:document.querySelector('[data-testid="tutorial-guide"]')?.textContent,hud:document.querySelector('[data-testid="dialogue-hud"]')?.textContent.slice(0,650),alarm:!!document.querySelector('[data-testid="scene-illusion-alarm"]'),overflow:document.documentElement.scrollWidth>innerWidth+1}})()`);
+          stage.visible = await evaluate(`(()=>{const image=document.querySelector('[data-testid="scene-background"]');return {scene:window.__itSceneDebug(),background:{src:image.currentSrc,width:image.naturalWidth,height:image.naturalHeight},room:document.querySelector('[data-testid="scene-room-title"]')?.textContent,tutorial:document.querySelector('[data-testid="tutorial-guide"]')?.textContent,alarm:!!document.querySelector('[data-testid="scene-illusion-alarm"]'),overflow:document.documentElement.scrollWidth>innerWidth+1}})()`);
           assert.ok(stage.visible.background.width > 0 && stage.visible.background.height > 0);
           assert.equal(stage.visible.overflow, false);
           if (stage.label === 'stays-in-illusion' && viewport.name === 'desktop') await shot('desktop-stays-in-illusion');
@@ -617,25 +690,19 @@ try {
       await call('open_main_menu');
       await call('click', { selector: '[data-testid="level-card-trigger-addiction"]' });
       await waitScene(); await clickMode('observe');
-      await call('click', { selector: '[data-testid="scene-character-player-agent"]' });
-      await call('click', { selector: '[data-testid="scene-select-target"]' });
-      await call('click', { selector: '[data-testid="scene-character-enemy-target"]' });
       assert.equal(await evaluate(`window.__itSceneDebug().actorId`), 'player-agent');
-      await call('click', { selector: '[data-testid="experiment-menu-open"]' });
-      if (!await evaluate(`document.querySelector('[data-testid="auto-step-command"]').className.includes('contained')`)) await call('click', { selector: '[data-testid="auto-step-command"]' });
-      await closeNotebook();
+      await autoStep(true);
       let commandClicks = 0, stepClicks = 0;
       const journey = await triggerDuelRoute({
         snapshot: () => call('snapshot'),
         step: async () => { stepClicks++; await advance(1); },
         execute: async commandId => {
-          commandClicks++; const before = (await call('snapshot')).tick;
-          await call('click', { selector: `[data-testid="command-${commandId}"]` });
-          await evaluate(`new Promise((resolve,reject)=>{const start=performance.now();const poll=()=>{if(window.__INTENTION_TEST__.state().tick>${before})resolve(true);else if(performance.now()-start>5000)reject(new Error('Story command did not advance'));else requestAnimationFrame(poll)};poll()})`);
+          commandClicks++;
+          await playCommand(commandId, { actor:'player-agent', target:'enemy-target', auto:true });
         },
         record: async stage => {
           await settle(stage.label);
-          stage.visibleFeedback = await evaluate(`document.querySelector('[data-testid="dialogue-hud"]')?.textContent.slice(0,320)`);
+          stage.visibleFeedback = await visibleFeedback();
           stage.background = await backgroundEvidence(false);
           stage.board = await evaluate(`(()=>{const marker=document.querySelector('[data-testid="scene-board-body-enemy-target"]'),rig=marker?.querySelector('[data-testid="scene-character-rig-board-body-enemy-target"]');return{phase:marker?.dataset.phase,label:marker?.getAttribute('aria-label'),rect:marker?.getBoundingClientRect().toJSON(),parts:[...(rig?.querySelectorAll('[data-rig-part]')??[])].map(i=>({part:i.dataset.rigPart,width:i.naturalWidth,height:i.naturalHeight})),playerVisible:!!document.querySelector('[data-testid="scene-character-player-agent"]')?.getClientRects().length}})()`);
           assert.equal(stage.board.phase, stage.label === 'piece-erased' ? 'removed' : stage.label === 'enters-story' ? 'absent' : 'awake');
@@ -687,6 +754,7 @@ try {
       await waitScene(); await clickMode('observe');
       const friendRig = await rigEvidence('real-friend');
       assert.ok(friendRig.headSrc.includes('student-girl'), 'Real friend uses formal identity head, not a placeholder');
+      await switchActor('addict-teen');
       await selectActor('addict-teen');
       await openActorGraph();
       await settle('teen-virtual-graph');
@@ -696,27 +764,23 @@ try {
       assert.ok(graphLabels.some(n => /Real-World Learning|现实学习/.test(n.label)), 'Reality and virtual nodes share the rendered graph');
       if (viewport.name === 'narrow') await shot('narrow-virtual-green-markers');
       await closeActorGraph();
-      await selectActor('real-friend');
-      await actorPanel(false);
-      await call('click', { selector: '[data-testid="scene-select-target"]' });
-      await call('click', { selector: '[data-testid="scene-character-addict-teen"]' });
-      assert.equal(await evaluate(`window.__itSceneDebug().actorId`), 'real-friend', 'Explicit target selection preserves friend as actor');
-      await call('click', { selector: '[data-testid="experiment-menu-open"]' });
-      if (!await evaluate(`document.querySelector('[data-testid="auto-step-command"]').className.includes('contained')`)) await call('click', { selector: '[data-testid="auto-step-command"]' });
-      await closeNotebook();
+      await switchActor('real-friend');
+      await autoStep(true);
+      const story = await storyLines(viewport.language);
       let commandClicks = 0, stepClicks = 0;
       const journey = await teenRealityRoute({
         snapshot: () => call('snapshot'),
         step: async () => { stepClicks++; await advance(1); },
         execute: async commandId => {
-          commandClicks++; const before = (await call('snapshot')).tick;
-          await call('click', { selector: `[data-testid="command-${commandId}"]` });
-          await evaluate(`new Promise((resolve,reject)=>{const start=performance.now();const poll=()=>{if(window.__INTENTION_TEST__.state().tick>${before})resolve(true);else if(performance.now()-start>5000)reject(new Error('Real invitation/meaning command did not advance'));else requestAnimationFrame(poll)};poll()})`);
+          commandClicks++;
+          await playCommand(commandId, { actor:'real-friend', target:'addict-teen', auto:true, keepStory:true });
         },
         record: async stage => {
           if (stage.label === 'baseline-game' || stage.label === 'first-real-study') await motionEvidence('addict-teen', stage.label === 'baseline-game' ? 'game' : 'read');
-          stage.visibleFeedback = await evaluate(`document.querySelector('[data-testid="dialogue-hud"]')?.textContent.slice(0,320)`);
-          assert.match(stage.visibleFeedback, viewport.language === 'en' ? /game invitation/i : /游戏邀请/);
+          stage.visibleFeedback = await visibleFeedback();
+          if (stage.status === 'InProgress') assert.equal(stage.visibleFeedback, story['story.reply.game-invitation']);
+          else assert.match(stage.visibleFeedback, viewport.language === 'en' ? /game invitation/i : /游戏邀请/);
+          await closeStory();
           if (viewport.name === 'desktop' && ['baseline-game', 'repeat-real-study-2'].includes(stage.label)) await shot(`desktop-${stage.label}`);
         },
       });
@@ -728,6 +792,19 @@ try {
   }
   if (billiOnly) {
     report.billiChoices = [];
+    const trainer = 'trainer', cat = 'cat-billi';
+    const selectCat = async () => {
+      await switchActor(trainer);
+      await clickControl(`scene-character-${cat}`);
+      assert.equal(await evaluate(`window.__itSceneDebug().targetId`), cat);
+      await closeStory();
+    };
+    const pairSupply = async route => {
+      const world = await call('snapshot');
+      const supply = route === 'food' ? 'feed' : 'offer-catnip';
+      const cmd = world.command_defs.find(c => c.command_id === supply);
+      await equip(world, trainer, cmd.item_id);
+    };
     const clickBilliButton = async testid => {
       const before = (await call('snapshot')).tick;
       await call('click', { selector: `[data-testid="${testid}"]` });
@@ -741,52 +818,51 @@ try {
       await evaluate(`(()=>{const NativeAudio=window.Audio;window.__billiMedia=[];window.Audio=function(...args){const audio=new NativeAudio(...args);for(const type of ['playing','error'])audio.addEventListener(type,()=>window.__billiMedia.push({type,src:audio.currentSrc,readyState:audio.readyState,muted:audio.muted,error:audio.error?.message??null}));return audio};window.Audio.prototype=NativeAudio.prototype})()`);
       await call('click', { selector: '[data-testid="level-card-smart-cat"]' });
       await waitScene(); await clickMode('observe');
-      await call('click', { selector: '[data-testid="scene-character-trainer"]' });
-      await call('click', { selector: '[data-testid="scene-select-target"]' });
-      await call('click', { selector: '[data-testid="scene-character-cat-billi"]' });
       let toolbarGeometry;
       if (viewport.name === 'narrow') {
-        await call('click', { selector: '[data-testid="scene-character-cat-billi"]' });
+        const toolbar = async () => {
+          const geometry = await evaluate(`(()=>{const top=id=>document.querySelector('[data-testid="'+id+'"]').getBoundingClientRect().top;
+            return {viewport:innerWidth,groundTop:top('scene-ground'),dockTop:Math.min(top('game-dock'),top('scene-actions')),
+              buttons:[...document.querySelectorAll('[data-testid="scene-selected-info"] button')].filter(b=>b.getClientRects().length)
+                .map(b=>({testid:b.dataset.testid,rect:b.getBoundingClientRect().toJSON()}))}})()`);
+          assert.ok(geometry.buttons.length > 0);
+          for (const { testid, rect:r } of geometry.buttons) {
+            assert.ok(r.width >= 44 && r.height >= 44, `${testid}: 44px touch target`);
+            assert.ok(r.left >= 0 && r.right <= geometry.viewport, `${testid}: toolbar stays on screen`);
+            assert.ok(r.top >= geometry.groundTop && r.bottom <= geometry.dockTop, `${testid}: toolbar stays between ground and controls`);
+          }
+          return geometry;
+        };
+        await switchActor(cat);
         await settle('billi-narrow-selected-cat');
-        toolbarGeometry = await evaluate(`(()=>{const ground=document.querySelector('[data-testid="scene-ground"]').getBoundingClientRect(),dialogue=document.querySelector('[data-testid="dialogue-hud"]').getBoundingClientRect();return{viewport:innerWidth,ground:ground.toJSON(),dialogue:dialogue.toJSON(),buttons:[...document.querySelectorAll('[data-testid="scene-selected-info"] button')].filter(b=>b.getClientRects().length).map(b=>({text:b.textContent,testid:b.dataset.testid,rect:b.getBoundingClientRect().toJSON()}))}})()`);
-        assert.ok(toolbarGeometry.buttons.length > 0);
-        for (const button of toolbarGeometry.buttons) {
-          const r = button.rect;
-          assert.ok(r.width >= 44 && r.height >= 44, `${button.testid}: 44px touch target`);
-          assert.ok(r.left >= 0 && r.right <= toolbarGeometry.viewport, `${button.testid}: toolbar stays on screen`);
-          assert.ok(r.top >= toolbarGeometry.ground.top && r.bottom <= toolbarGeometry.dialogue.top, `${button.testid}: toolbar stays between ground and dialogue`);
-        }
+        toolbarGeometry = await toolbar();
         await shot('billi-narrow-selected-cat');
-        await call('click', { selector: '[data-testid="scene-character-trainer"]' });
+        await switchActor(trainer);
+        await selectActor(trainer);
         await settle('billi-narrow-selected-trainer');
-        toolbarGeometry.trainer = await evaluate(`(()=>{const ground=document.querySelector('[data-testid="scene-ground"]').getBoundingClientRect(),dialogue=document.querySelector('[data-testid="dialogue-hud"]').getBoundingClientRect();return{groundTop:ground.top,dialogueTop:dialogue.top,buttons:[...document.querySelectorAll('[data-testid="scene-selected-info"] button')].filter(b=>b.getClientRects().length).map(b=>({testid:b.dataset.testid,rect:b.getBoundingClientRect().toJSON()}))}})()`);
+        toolbarGeometry.trainer = await toolbar();
         assert.ok(await evaluate(`!!document.querySelector('[data-testid="actor-panel"] [data-testid="scene-wardrobe"]')`));
         await actorPanel(false);
-        for (const button of toolbarGeometry.trainer.buttons) {
-          const r = button.rect;
-          assert.ok(r.width >= 44 && r.height >= 44 && r.left >= 0 && r.right <= viewport.width && r.top >= toolbarGeometry.trainer.groundTop && r.bottom <= toolbarGeometry.trainer.dialogueTop, `${button.testid}: trainer toolbar touch target stays above dialogue and below ground`);
-        }
       }
-      await call('click', { selector: '[data-testid="experiment-menu-open"]' });
-      if (!await evaluate(`document.querySelector('[data-testid="auto-step-command"]').className.includes('contained')`)) await call('click', { selector: '[data-testid="auto-step-command"]' });
-      await closeNotebook();
+      await selectCat();
+      await autoStep(true);
       const started = Date.now();
       let directCommandClicks = 0, demonstrationClicks = 0, observationClicks = 0;
       const journey = await billiChoiceRoute({
         snapshot: () => call('snapshot'),
         execute: async commandId => {
           directCommandClicks++;
-          await closeNotebook();
-          const before = (await call('snapshot')).tick;
-          await call('click', { selector: `[data-testid="command-${commandId}"]` });
-          await evaluate(`new Promise((resolve,reject)=>{let n=0;const timer=setInterval(()=>{if(window.__INTENTION_TEST__.state().tick>${before}){clearInterval(timer);resolve(true)}else if(++n>250){clearInterval(timer);reject(new Error('Command auto-step did not complete'))}},20)})`);
+          await playCommand(commandId, { actor:trainer, target:cat, auto:true });
         },
         observe: async () => {
           observationClicks++; await clickBilliButton('billi-observe');
         },
-        demonstrate: async () => { demonstrationClicks++; await clickBilliButton('billi-demonstrate'); },
+        demonstrate: async ({ pairing, route }) => {
+          if (pairing) await pairSupply(route);
+          demonstrationClicks++; await clickBilliButton('billi-demonstrate');
+        },
         record: async stage => {
-          stage.visibleFeedback = await evaluate(`document.querySelector('[data-testid="dialogue-hud"]')?.textContent.slice(0,260)`);
+          stage.visibleFeedback = await visibleFeedback();
           if ((viewport.name === 'narrow' && stage.label === 'food-autonomous') || (viewport.name === 'desktop' && stage.label === 'catnip-autonomous')) await shot(`billi-${viewport.name}-${stage.label}`);
         },
       });
@@ -801,12 +877,10 @@ try {
     }
     await call('open_main_menu');
     await call('click', { selector: '[data-testid="level-card-smart-cat"]' }); await waitScene(); await clickMode('observe');
-    await call('click', { selector: '[data-testid="scene-character-trainer"]' });
-    await call('click', { selector: '[data-testid="scene-select-target"]' });
-    await call('click', { selector: '[data-testid="scene-character-cat-billi"]' });
-    await call('click', { selector: '[data-testid="experiment-menu-open"]' });
-    if (await evaluate(`document.querySelector('[data-testid="auto-step-command"]').className.includes('contained')`)) await call('click', { selector: '[data-testid="auto-step-command"]' });
-    await closeNotebook(); await clickBilliButton('billi-demonstrate');
+    await selectCat();
+    await autoStep(false);
+    await pairSupply('food');
+    await clickBilliButton('billi-demonstrate');
     const once = await call('snapshot');
     assert.equal(once.progress.command_counts['demonstrate-press'], 1); assert.equal(once.progress.command_counts.feed, 1);
     await advance(2); const later = await call('snapshot');
@@ -818,24 +892,27 @@ try {
     await call('click', { selector: '[data-testid="level-card-water-is-poison"]' });
     await waitScene();
     await clickMode('observe');
-    await call('click', { selector: '[data-testid="scene-character-hines"]' });
-    await call('click', { selector: '[data-testid="scene-select-target"]' });
-    await call('click', { selector: '[data-testid="scene-character-subject"]' });
-    await call('click', { selector: '[data-testid="experiment-menu-open"]' });
-    if (await evaluate(`document.querySelector('[data-testid="auto-step-command"]').className.includes('contained')`)) await call('click', { selector: '[data-testid="auto-step-command"]' });
-    await closeNotebook();
+    await autoStep(false);
+    const story = await storyLines(language);
     report.waterBread = await waterBreadRoute({
       snapshot: () => call('snapshot'), step: () => advance(1),
-      execute: async commandId => { await clickCommand(commandId); await advance(1); },
+      execute: async id => { await playCommand(id, { actor:'hines', target:'subject' }); await advance(1); },
       record: async stage => {
         if (stage.label === 'water-consumed') await shot('subject-complete-not-won');
-        stage.visibleFeedback = await evaluate(`document.querySelector('[data-testid="dialogue-hud"]')?.textContent`);
-        if (stage.label === 'wet-refused') assert.match(stage.visibleFeedback, language === 'en' ? /declined/ : /拒绝了/);
-        if (stage.label === 'dry-consumed') assert.match(stage.visibleFeedback, language === 'en' ? /\bate\b/ : /吃下了/);
+        const objective = { 'wet-refused':'wet-bread-refused', 'dry-consumed':'dry-food-consumed' }[stage.label];
+        if (objective) {
+          await equip(await call('snapshot'), 'hines', null);
+          await clickControl('scene-character-subject');
+          stage.visibleFeedback = await visibleFeedback();
+          assert.equal(stage.visibleFeedback, story[`story.water-is-poison.after.${objective}`]);
+          await closeStory();
+        } else stage.visibleFeedback = await visibleFeedback();
       },
     });
     assert.equal(await evaluate(`!!document.querySelector('[role="dialog"]')`), false, 'Subject completion has no victory dialog');
-    await call('click', { selector: '[data-testid="scene-character-hines"]' });
+    await equip(await call('snapshot'), 'hines', null);
+    await selectActor('hines');
+    await actorPanel(false);
     await evaluate(`(()=>{
       const actor=document.querySelector('[data-testid="scene-character-hines"]');
       window.__hinesMotion=[];
@@ -846,16 +923,19 @@ try {
     })()`);
     report.hinesSelfExperiment = await hinesSelfExperimentRoute({
       snapshot: () => call('snapshot'), step: () => advance(1),
-      execute: async commandId => { await clickCommand(commandId); await advance(1); },
+      execute: async id => { await playCommand(id, { actor:'hines' }); await advance(1); },
       record: async stage => {
-        stage.visibleFeedback = await evaluate(`document.querySelector('[data-testid="dialogue-hud"]')?.textContent`);
+        stage.visibleFeedback = await visibleFeedback();
         if (stage.label === 'hines-stamped') {
           await openActorGraph();
           await shot('hines-stamped-graph');
           await closeActorGraph();
         }
+        if (stage.label === 'hines-drank') {
+          await waitUI(`window.__hinesMotion.some(frame=>frame.clip==='drink')`, 'Missing Hines drinking motion');
+          assert.equal(stage.episode.physical_outcome.decision, 'Consume');
+        }
         if (stage.label === 'hines-drank' || stage.label === 'hines-vomited') await shot(stage.label);
-        if (stage.label === 'hines-drank') assert.match(stage.visibleFeedback, language === 'en' ? /\bdrank\b/ : /饮用了/);
         if (stage.label === 'hines-vomited') assert.match(stage.visibleFeedback, language === 'en' ? /vomited up/ : /吐出了/);
       },
     });
@@ -1044,7 +1124,7 @@ try {
   if (!pavlovOnly) {
   try {
     await load('smart-cat');
-    await evaluate(`window.__INTENTION_TEST__.setAutoStep(false)`);
+    await autoStep(false);
     // Regression: reselecting an already-active exclusive mode used to emit
     // null and leave the modal notebook intercepting all subsequent input.
     await clickMode('observe');
@@ -1063,7 +1143,7 @@ try {
     assert.ok(await evaluate(`document.querySelectorAll('[data-testid^="scene-item-"]').length`) > 0, 'Players can reveal authored item hotspots');
     await showSceneItems(false);
     assert.equal(await evaluate(`document.querySelectorAll('[data-testid^="scene-item-"]').length`), 0);
-    await call('click', { selector: '[data-testid="scene-character-cat-billi"]' });
+    await switchActor('cat-billi');
     const initial = await call('snapshot');
     assert.equal(initial.characters['cat-billi'].position.x, 400);
     await clickWorldX(460, .2); await waitPosition('cat-billi', 460, 300);
@@ -1088,7 +1168,7 @@ try {
     const wave = await call('snapshot');
     assert.deepEqual([...new Set(Object.values(wave.characters).map(c => c.position.y))], [300], 'All classroom characters share one authored floor');
     await clickMode('observe');
-    await call('click', { selector: '[data-testid="scene-character-tim"]' });
+    await switchActor('tim');
     await call('click', { selector: '[data-testid="scene-posture"]' });
     assert.equal((await call('snapshot')).character_postures.tim, 'sitting');
     await waitFinalPosture('tim', 'sitting');
@@ -1112,12 +1192,13 @@ try {
     for (const viewport of [{ name: 'desktop', width: 1440, height: 900 }, { name: 'mobile', width: 390, height: 844 }]) {
       await call('set_viewport', { width: viewport.width, height: viewport.height });
       await load('the-wave');
-      await evaluate(`window.__INTENTION_TEST__.setAutoStep(false);window.__INTENTION_TEST__.selectActor('tim')`);
+      await autoStep(false);
+      await switchActor('tim');
       await clickMode('micro');
       await settle(`rig-${viewport.name}-standing`);
       const standing = await rigEvidence('tim');
       assert.equal(standing.pose, 'standing');
-      await evaluate(`window.__INTENTION_TEST__.selectActor('outsider')`);
+      await switchActor('outsider');
       await evaluate(`new Promise((resolve,reject)=>{let n=0;const timer=setInterval(()=>{if(window.__itSceneDebug().actorId==='outsider'){clearInterval(timer);requestAnimationFrame(()=>requestAnimationFrame(resolve))}else if(++n>100){clearInterval(timer);reject(new Error('Outsider camera selection did not render'))}},20)})`);
       const outsiderRig = await rigEvidence('outsider');
       const outsider = await evaluate(`(async()=>{const manifest=await fetch('/mods/gpt-image-2-pack/manifest.json').then(r=>r.json()),asset=manifest.paperDoll.characters.outsider,img=document.querySelector('[data-testid="scene-character-sprite-outsider"]'),actor=document.querySelector('[data-testid="scene-character-outsider"]');return{src:img.currentSrc,expectedSrc:new URL(manifest.paperDoll.heads[asset.headId],location.href).href,width:img.naturalWidth,height:img.naturalHeight,missing:actor.dataset.assetMissing,worldY:Number(actor.dataset.worldY)}})()`);
@@ -1125,7 +1206,7 @@ try {
       assert.ok(outsider.width > 0 && outsider.height > 0 && outsider.missing === 'false');
       assert.ok(outsiderRig.bounds.left >= outsiderRig.stage.left - 1 && outsiderRig.bounds.right <= outsiderRig.stage.right + 1 && outsiderRig.bounds.top >= outsiderRig.stage.top - 1 && outsiderRig.bounds.bottom <= outsiderRig.stage.bottom + 1, 'Full outsider body is in the visible scene');
       assert.equal(outsider.worldY, 300);
-      await evaluate(`window.__INTENTION_TEST__.selectActor('tim')`);
+      await switchActor('tim');
       await evaluate(`new Promise((resolve,reject)=>{let n=0;const timer=setInterval(()=>{if(window.__itSceneDebug().actorId==='tim'){clearInterval(timer);requestAnimationFrame(()=>requestAnimationFrame(resolve))}else if(++n>100){clearInterval(timer);reject(new Error('Tim camera selection did not render'))}},20)})`);
       await shot(`rig-${viewport.name}-standing`);
       const beforeCosmetic = await call('snapshot');
@@ -1194,7 +1275,7 @@ try {
   try {
     await call('set_viewport', { width: roomViewport.width, height: roomViewport.height });
     await load('pavlov');
-    await evaluate(`window.__INTENTION_TEST__.setAutoStep(false)`);
+    await autoStep(false);
     await selectActor('pavlov');
     await actorPanel(false);
     const touchControl = async testId => {
@@ -1343,7 +1424,7 @@ try {
     for (const level of levels) {
       try {
       await load(level);
-      await evaluate(`window.__INTENTION_TEST__.setUiMode('observe')`);
+      await clickMode('observe');
       // Capture both views before assessing assets: missing art must not hide the
       // independent graph/layout evidence needed for human aesthetic review.
       if (viewport.name !== 'desktop') await shot(`${viewport.name}-${level}-scene`);
@@ -1363,7 +1444,7 @@ try {
         assert.equal(afterMove.y, 300, 'Mobile movement remains on the ground platform');
         (report.mobileInteraction ??= []).push({ viewport: viewport.name, touchTargets, beforeMove, afterMove, passed: true });
       }
-      await evaluate(`window.__INTENTION_TEST__.setUiMode('graph')`);
+      await openActorGraph();
       const scene = await evaluate(`(()=>({viewport:{width:innerWidth,height:innerHeight},characters:[...document.querySelectorAll('[data-testid^="scene-character-sprite-"]')].map(img=>({id:img.dataset.testid,src:img.currentSrc,width:img.naturalWidth,height:img.naturalHeight,assetMissing:img.closest('button')?.dataset.assetMissing,rect:img.getBoundingClientRect().toJSON()})),overflow:document.documentElement.scrollWidth>innerWidth+1}))()`);
       const assetFailures = [];
       if (!scene.characters.length) assetFailures.push('No real character sprites');

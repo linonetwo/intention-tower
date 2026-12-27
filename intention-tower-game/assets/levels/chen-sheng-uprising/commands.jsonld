@@ -15,13 +15,12 @@
       }]
     },
     {
-      "commandId": "read-delay-notice", "label": "command.read-delay-notice.label", "hotkey": "2",
+      "commandId": "read-delay-notice", "label": "command.read-delay-notice.label", "itemId": "rain-delay",
       "targeting": "RequiresTarget",
       "preconditions": [
         { "type": "ActorIs", "characterIds": ["chen-sheng"] },
         { "type": "TargetIs", "characterIds": ["soldier-1", "soldier-2", "soldier-3"] },
-        { "type": "ObjectiveComplete", "objectiveId": "camp-first-report" },
-        { "type": "EnvHasItem", "itemSchemaId": "it:entity-type/delayed-roll" }
+        { "type": "ObjectiveComplete", "objectiveId": "camp-first-report" }
       ],
       "effects": [{
         "type": "SpawnObservation", "schemaId": "it:concept/certain-death-if-late", "modality": "Visual",

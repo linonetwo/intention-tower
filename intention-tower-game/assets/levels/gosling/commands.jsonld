@@ -68,13 +68,12 @@
     {
       "commandId": "show-decoy",
       "label": "command.show-decoy.label",
-      "hotkey": "4",
+      "itemId": "mother-goose-decoy",
       "targeting": "RequiresTarget",
       "preconditions": [
         { "type": "ActorIs", "characterIds": ["lorenz"] },
         { "type": "TargetIs", "characterIds": ["gosling"] },
-        { "type": "TargetIsNotActor" },
-        { "type": "EnvHasItem", "itemSchemaId": "schema:Product" }
+        { "type": "TargetIsNotActor" }
       ],
       "effects": [
         {

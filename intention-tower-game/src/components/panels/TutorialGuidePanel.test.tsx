@@ -1,10 +1,12 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Interaction } from '../../store/useGameState';
 import type { WorldEvent, WorldState } from '../../types/backend';
 import '../../i18n';
 
 const fixture = vi.hoisted(() => ({ state: {
   currentLevelId: 'pavlov', selectedActorId: 'it:entity/pavlov', selectedTargetId: 'it:entity/dog',
+  interaction: null as Interaction | null, availableCommands: [] as { command_id: string }[],
   inspectedCharacterId: 'it:entity/dog', uiMode: 'observe', recentEvents: [] as WorldEvent[], currentEvents: [] as WorldEvent[], worldState: null as WorldState | null,
 } }));
 vi.mock('../../store/useGameState', () => ({ useGameState: (selector: (state: typeof fixture.state) => unknown) => selector(fixture.state) }));
@@ -15,6 +17,8 @@ beforeEach(() => {
   fixture.state.selectedActorId = 'it:entity/pavlov';
   fixture.state.selectedTargetId = 'it:entity/dog';
   fixture.state.uiMode = 'observe';
+  fixture.state.interaction = null;
+  fixture.state.availableCommands = [];
   fixture.state.recentEvents = [];
   fixture.state.worldState = null;
 });
@@ -52,6 +56,63 @@ describe('Stage guide visibility', () => {
     expect(screen.queryByTestId('tutorial-guide')).toBeNull();
   });
 
+  it('points to scene characters and hides both guide and spotlight throughout a conversation', () => {
+    fixture.state.currentLevelId = 'internet-addict';
+    fixture.state.selectedActorId = 'addict-teen';
+    const { rerender } = render(<TutorialGuidePanel />);
+    expect(spotlight()).toBe('scene-character-real-friend');
+    fixture.state.interaction = { kind: 'person', id: 'real-friend' };
+    rerender(<TutorialGuidePanel />);
+    expect(screen.queryByTestId('tutorial-guide')).toBeNull();
+    expect(screen.queryByTestId('tutorial-spotlight')).toBeNull();
+    fixture.state.selectedActorId = 'real-friend';
+    fixture.state.interaction = null;
+    rerender(<TutorialGuidePanel />);
+    expect(spotlight()).toBe('scene-character-addict-teen');
+  });
+});
+
+const spotlight = () => screen.getByTestId('tutorial-spotlight').dataset.target;
+
+it('follows the live token from the scene to the hand, then back to conversation and actions', () => {
+  fixture.state.currentLevelId = 'trigger-addiction';
+  fixture.state.selectedActorId = 'player-agent';
+  fixture.state.selectedTargetId = 'enemy-target';
+  const token = { owner_id: null as string | null, label: '故事信物' };
+  const hand: Record<string, string> = {};
+  const held = { objective_id: 'guard-holds-post', completed: false };
+  const entered = { objective_id: 'guard-enters-story', completed: false };
+  const counts = { 'cast-game-meme': 0 };
+  const queue: { command_id: string }[] = [];
+  fixture.state.worldState = {
+    characters: {}, items: { token }, left_hand: hand, pending_commands: queue,
+    command_defs: [{ command_id: 'present-story-token', item_id: 'token' }],
+    progress: { objectives: [held, entered], command_counts: counts },
+  } as unknown as WorldState;
+  const { rerender } = render(<TutorialGuidePanel />);
+  expect(spotlight()).toBe('scene-tool-token');
+  token.owner_id = 'player-agent';
+  rerender(<TutorialGuidePanel />);
+  expect(spotlight()).toBe('inventory-token');
+  hand['player-agent'] = 'token';
+  rerender(<TutorialGuidePanel />);
+  expect(spotlight()).toBe('scene-character-enemy-target');
+  queue.push({ command_id: 'present-story-token' });
+  rerender(<TutorialGuidePanel />);
+  expect(spotlight()).toBe('step-button');
+  queue.pop();
+  held.completed = true;
+  rerender(<TutorialGuidePanel />);
+  expect(spotlight()).toBe('inventory-hand');
+  delete hand['player-agent'];
+  rerender(<TutorialGuidePanel />);
+  expect(spotlight()).toBe('scene-character-enemy-target');
+  counts['cast-game-meme']++;
+  rerender(<TutorialGuidePanel />);
+  expect(spotlight()).toBe('inventory-token');
+  entered.completed = true;
+  rerender(<TutorialGuidePanel />);
+  expect(spotlight()).toBe('scene-actions');
 });
 
 describe('Gosling tutorial follows real imprinting objectives', () => {
@@ -59,11 +120,11 @@ describe('Gosling tutorial follows real imprinting objectives', () => {
     fixture.state.currentLevelId = 'gosling';
     fixture.state.selectedActorId = 'it:entity/lorenz';
     fixture.state.selectedTargetId = 'it:entity/gosling';
-    fixture.state.uiMode = 'micro';
     fixture.state.recentEvents = Array.from({ length: 12 }, (_, index) => ({ CommandExecuted: {
       actor_id: 'lorenz', target_id: 'gosling', command_id: index % 2 ? 'make-sound' : 'approach-gosling',
     } }));
     render(<TutorialGuidePanel />);
+    expect(spotlight()).toBe('scene-character-gosling');
     expect(screen.getByText('1/4')).toBeTruthy();
     expect(screen.getByText(/关键期内「靠近雏鹅」/)).toBeTruthy();
   });
@@ -88,6 +149,39 @@ describe('Gosling tutorial follows real imprinting objectives', () => {
 afterEach(cleanup);
 
 describe('Smart cat tutorial uses real behavioral objectives', () => {
+  it('requires the matching supply before a paired demonstration and points to Billi for a reward', () => {
+    fixture.state.currentLevelId = 'smart-cat';
+    fixture.state.selectedActorId = 'trainer';
+    fixture.state.selectedTargetId = 'cat-billi';
+    const hand: Record<string, string> = {};
+    const paired = { objective_id: 'demonstrate-button', completed: false };
+    const foodDone = { objective_id: 'verify-cat-action', completed: false };
+    fixture.state.worldState = {
+      level_id: 'smart-cat', paused: true, pending_commands: [], left_hand: hand,
+      characters: { 'cat-billi': { mind_graph: { nodes: { 'cat-hunger': { value: .7 }, 'cat-curiosity': { value: .3 } } } } },
+      items: { food: { owner_id: 'trainer' }, catnip: { owner_id: null } },
+      command_defs: [
+        { command_id: 'feed', item_id: 'food' }, { command_id: 'feed-after-press', item_id: 'food' },
+        { command_id: 'offer-catnip', item_id: 'catnip' },
+      ],
+      progress: { status: 'InProgress', objectives: [paired, foodDone] },
+    } as unknown as WorldState;
+    const { rerender } = render(<TutorialGuidePanel />);
+    expect(spotlight()).toBe('inventory-food');
+    expect(screen.queryByTestId('billi-demonstrate')).toBeNull();
+    hand.trainer = 'food';
+    rerender(<TutorialGuidePanel />);
+    expect(screen.getByTestId('billi-demonstrate')).toBeTruthy();
+    paired.completed = true;
+    fixture.state.availableCommands = [{ command_id: 'feed-after-press' }];
+    rerender(<TutorialGuidePanel />);
+    expect(spotlight()).toBe('scene-character-cat-billi');
+    foodDone.completed = true;
+    rerender(<TutorialGuidePanel />);
+    expect(spotlight()).toBe('scene-tool-catnip');
+    expect(screen.queryByTestId('billi-demonstrate')).toBeNull();
+  });
+
   it('does not mistake repeated training commands for learned or autonomous behavior', () => {
     fixture.state.currentLevelId = 'smart-cat';
     fixture.state.selectedActorId = 'trainer';

@@ -2,8 +2,8 @@
   "@context": {"@import":"../../schema/context.jsonld"},
   "@id":"it:level/antimeme-division/commands",
   "commands":[
-    {"commandId":"take-memory-drug","label":"command.take-memory-drug.label","hotkey":"1","targeting":"NoTarget",
-      "preconditions":[{"type":"ActorIs","characterIds":["antimeme-agent"]},{"type":"EnvHasItem","itemSchemaId":"schema:Product"}],
+    {"commandId":"take-memory-drug","label":"command.take-memory-drug.label","itemId":"memory-drug","targeting":"NoTarget",
+      "preconditions":[{"type":"ActorIs","characterIds":["antimeme-agent"]}],
       "effects":[{"type":"ApplyMemoryDrug"}]},
     {"commandId":"remember-this-place","label":"command.remember-this-place.label","hotkey":"2","targeting":"NoTarget",
       "preconditions":[{"type":"ActorIs","characterIds":["antimeme-agent"]}],

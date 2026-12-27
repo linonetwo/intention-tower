@@ -13,6 +13,7 @@ import { readdir, mkdir, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { layeredRoute } from './layered-route.mjs';
 import { waterBreadRoute, hinesSelfExperimentRoute } from './water-bread-route.mjs';
+import { prepareCommandItem } from './mcp-command-item.mjs';
 
 const endpoint = process.env.MCP_URL ?? 'http://127.0.0.1:9222/mcp';
 const output = resolve(process.env.EVIDENCE_DIR ?? 'verification-evidence');
@@ -21,6 +22,7 @@ const results = [];
 const failures = [];
 
 async function call(name, args = {}) {
+  if (name === 'execute_command') await prepareCommandItem(call, args.actor_id, args.command_id);
   const response = await fetch(endpoint, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
@@ -71,8 +73,7 @@ function collectCommandRequirements(condition, output) {
 }
 
 async function findTarget(world, commandId, actorId, distinctTargets) {
-  const command = world.command_defs.find((candidate) => candidate.command_id === commandId);
-  if (!command) throw new Error(`${world.level_id}: missing ${commandId}`);
+  const command = await prepareCommandItem(call, actorId, commandId, world);
   if (command.targeting === 'NoTarget') {
     const available = await call('list_commands', { actor_id: actorId });
     return available.some((candidate) => candidate.command_id === commandId) ? null : undefined;
@@ -272,20 +273,7 @@ async function playLevel(levelId) {
   }
   if (levelId === 'pavlov') {
     const actor_id = 'pavlov';
-    const initial = await call('snapshot');
-    const tools = new Map(initial.command_defs.map(cmd => [cmd.command_id, cmd.item_id]));
-    for (const item_id of new Set(tools.values())) {
-      const taken = await call('take_item', { actor_id, item_id });
-      assert.equal(taken.items[item_id].owner_id, actor_id);
-      assert.equal(taken.left_hand[actor_id], undefined);
-      assert.equal(taken.tick, initial.tick);
-    }
-    const execute = async command_id => {
-      const item_id = tools.get(command_id);
-      const equipped = await call('equip_item', { actor_id, item_id });
-      assert.equal(equipped.left_hand[actor_id], item_id);
-      await call('execute_command', { command_id, actor_id, target_id: 'dog' });
-    };
+    const execute = command_id => call('execute_command', { command_id, actor_id, target_id: 'dog' });
     const advance = async count => { for (let tick = 0; tick < count; tick++) await call('step_tick'); };
     for (let trial = 0; trial < 3; trial++) {
       await execute('ring-bell'); await advance(1);

@@ -24,7 +24,11 @@ fn close(actual: f64, expected: f64) {
     assert!((actual - expected).abs() < 1e-12, "{actual} != {expected}");
 }
 
+#[path = "support/tools.rs"]
+mod tools;
+
 fn queue(state: &mut WorldState, command_id: &str, target: &str) {
+    tools::equip(state, "teacher-wenger", command_id);
     let definition = state
         .command_defs
         .iter()

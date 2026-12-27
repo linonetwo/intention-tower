@@ -4,6 +4,7 @@
   "commands": [
     {
       "commandId": "self-drink-water", "label": "command.self-drink-water.label", "targeting": "NoTarget",
+      "itemId": "hines-water",
       "preconditions": [{ "type": "ActorIs", "characterIds": ["hines"] }],
       "effects": [{ "type": "SpawnObservation", "schemaId": "it:concept/prepare-self-drink", "modality": "Visual", "about": "it:entity/hines-water", "ttl": 10, "strength": 0.8, "targetCharacterId": "hines" }]
     },
@@ -41,7 +42,7 @@
     {
       "commandId": "offer-water",
       "label": "command.offer-water.label",
-      "hotkey": "2",
+      "itemId": "water",
       "targeting": "RequiresTarget",
       "preconditions": [],
       "effects": [
@@ -59,6 +60,7 @@
     },
     {
       "commandId": "offer-wet-bread",
+      "itemId": "wet-bread",
       "label": "command.offer-wet-bread.label",
       "targeting": "RequiresTarget",
       "preconditions": [
@@ -79,7 +81,7 @@
     {
       "commandId": "offer-dry-food",
       "label": "command.offer-dry-food.label",
-      "hotkey": "3",
+      "itemId": "dry-food",
       "targeting": "RequiresTarget",
       "preconditions": [
         { "type": "ActorIs", "characterIds": ["hines"] },

@@ -15,6 +15,9 @@ fn levels_dir() -> PathBuf {
         .join("assets/levels")
 }
 
+#[path = "support/tools.rs"]
+mod tools;
+
 fn act(
     world: &mut WorldState,
     runner: &SimulationRunner,
@@ -37,13 +40,7 @@ fn act(
             .find(|command| command.command_id == command_id)
             .unwrap_or_else(|| panic!("{}: missing command {}", world.level_id, command_id))
             .clone();
-        if let Some(item) = command.item_id.as_deref() {
-            use intention_tower_game_lib::command_rules::{equip_item, take_item};
-            if world.items[item].owner_id.is_none() {
-                take_item(world, actor, item).unwrap();
-            }
-            equip_item(world, actor, Some(item)).unwrap();
-        }
+        tools::equip(world, actor, command_id);
         assert!(
             command_available(&command, actor, target, world),
             "{}: command {} unavailable for actor={} target={:?}",

@@ -1,0 +1,13 @@
+{
+  "guide.control": "Tap {{name}} in the scene and choose “Control {{name}}”.",
+  "guide.stow": "Tap the hand icon to put the item away before talking.",
+  "guide.equip": "Tap {{item}} in the inventory below to hold it in your left hand.",
+  "guide.target": "Tap {{name}}. {{text}}",
+  "guide.fixture": "Tap {{item}} in the scene. {{text}}",
+  "guide.actions": "Tap “Act” below. {{text}}",
+  "guide.tokenAgain": "Show the token again and step forward to see if the guard enters the story.",
+  "guide.invite": "Invite him to play a round, then step forward to see what he chooses.",
+  "guide.selectCat": "Tap Billi with an empty hand, then close the conversation to start training.",
+  "guide.reward": "Billi just pressed the button. Choose “{{reward}}” now.",
+  "guide.separate": "Once the gosling imprints, choose “Move Away” to move Lorenz left. Step forward and watch whether the gosling follows."
+}

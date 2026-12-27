@@ -338,6 +338,12 @@ describe('continuous multi-room scene', () => {
     hold('meat');
     expect(screen.queryByTestId('lab-table-both')).toBeNull();
     expect(screen.getByTestId('lab-cage').dataset.aiming).toBe('true');
+    fireEvent.contextMenu(screen.getByTestId('scene-character-dog'));
+    expect(use).not.toHaveBeenCalled();
+    expect(select).toHaveBeenCalledWith('dog');
+    expect(inspect).toHaveBeenCalledTimes(1);
+    select.mockClear();
+    inspect.mockClear();
     fireEvent.click(screen.getByTestId('scene-character-control-dog'));
     expect(use).toHaveBeenCalledWith('control-dog');
     expect(inspect).toHaveBeenCalledTimes(1);
@@ -377,9 +383,73 @@ describe('continuous multi-room scene', () => {
       expect(gameStore.getState()).toMatchObject({ selectedActorId: 'boy', selectedTargetId: 'dog' });
     } finally { refresh.mockRestore(); }
   });
-  it('reserves touch space above the HUD and renders item markers only on request', () => {
+  it('opens person interactions locally, honors explicit targeting and allows use on self', ({ onTestFinished }) => {
+    const world = makeWorld();
+    world.level_id = 'water-is-poison';
+    world.characters.friend = person('friend', 1080);
+    world.character_rooms = { ...world.character_rooms, friend: 'pantry' };
+    world.items.water = { id: 'water', label: 'Water', position: { x: 950, y: 300 }, owner_id: 'boy',
+      schema_type: 'schema:Product', abstract_type: null, quantity: 1, unit_price: 0 };
+    const { openInteraction, useHeldItemOn, selectTarget } = gameStore.getState();
+    onTestFinished(() => gameStore.setState({ openInteraction, useHeldItemOn, selectTarget }));
+    const open = vi.fn(), use = vi.fn(), target = vi.fn(), inspect = vi.fn();
+    gameStore.setState({ worldState: world, openInteraction: open, useHeldItemOn: use, selectTarget: target });
+    render(<GameScene width={960} height={720} onActorSelect={inspect} />);
+    const friend = screen.getByTestId('scene-character-friend');
+    fireEvent.click(friend);
+    expect(open).toHaveBeenCalledWith('person', 'friend');
+    expect(gameStore.getState().selectedActorId).toBe('boy');
+    expect(inspect).not.toHaveBeenCalled();
+    act(() => gameStore.setState({ worldState: { ...world, left_hand: { boy: 'water' } } }));
+    expect(screen.getByTestId('scene-held-item')).toBeTruthy();
+    fireEvent.click(friend, { shiftKey: true });
+    expect(target).toHaveBeenCalledWith('friend');
+    fireEvent.click(friend);
+    fireEvent.click(screen.getByTestId('scene-character-boy'));
+    fireEvent.click(screen.getByTestId('scene-character-dog'));
+    expect(use.mock.calls).toEqual([['friend'], ['boy']]);
+    expect(open).toHaveBeenCalledTimes(1);
+    expect(inspect).toHaveBeenCalledTimes(1);
+    fireEvent.contextMenu(friend);
+    expect(open).toHaveBeenLastCalledWith('person', 'friend');
+    fireEvent.contextMenu(screen.getByTestId('scene-character-boy'));
+    expect(open).toHaveBeenLastCalledWith('actions', 'boy');
+    fireEvent.contextMenu(screen.getByTestId('scene-character-dog'));
+    expect(open).toHaveBeenCalledTimes(3);
+    expect(inspect).toHaveBeenCalledTimes(2);
+    expect(use).toHaveBeenCalledTimes(2);
+  });
+  it('separates co-located tools and fixtures without showing remote controls', ({ onTestFinished }) => {
+    const world = makeWorld();
+    world.level_id = 'water-is-poison';
+    const ids = ['water', 'wet-bread', 'dry-food', 'hines-water'];
+    world.items = Object.fromEntries(ids.map(id => [id, { id, label: id, position: { x: 950, y: 300 },
+      owner_id: null, schema_type: 'schema:Product', abstract_type: null, quantity: 1, unit_price: 0 }]));
+    world.item_rooms = { water: 'pantry', 'wet-bread': 'pantry', 'dry-food': 'pantry', 'hines-water': 'lab' };
+    world.command_defs = ids.map(id => ({ command_id: id === 'dry-food' ? 'dry-bread' : `use-${id}`,
+      item_id: id === 'dry-food' ? null : id, label: id, targeting: 'NoTarget', hotkey: null, preconditions: [], effect_templates: [] }));
+    const { takeItem, openInteraction } = gameStore.getState();
+    onTestFinished(() => gameStore.setState({ takeItem, openInteraction }));
+    const take = vi.fn(), open = vi.fn();
+    gameStore.setState({ worldState: world, takeItem: take, openInteraction: open });
+    render(<GameScene width={360} height={720} />);
+    const buttons = ['tool-water', 'tool-wet-bread', 'fixture-dry-food'].map(id => screen.getByTestId(`scene-${id}`));
+    expect(screen.queryByTestId('scene-tool-hines-water')).toBeNull();
+    for (const [i, button] of buttons.entries()) {
+      for (const other of buttons.slice(0, i)) {
+        const dx = parseFloat(button.style.left) - parseFloat(other.style.left);
+        const dy = parseFloat(button.style.top) - parseFloat(other.style.top);
+        expect(Math.max(Math.abs(dx), Math.abs(dy))).toBeGreaterThanOrEqual(44);
+      }
+      fireEvent.click(button);
+    }
+    expect(take.mock.calls).toEqual([['water'], ['wet-bread']]);
+    expect(open).toHaveBeenCalledWith('fixture', 'dry-food');
+  });
+  it('reserves touch space above the HUD and renders passive item markers only on request', () => {
     const world = makeWorld();
     world.items.clue = { id: 'clue', label: 'Clue', position: { x: 950, y: 300 } } as WorldState['items'][string];
+    world.item_rooms = { clue: 'pantry' };
     gameStore.setState({ worldState: world });
     const { rerender } = render(<GameScene width={320} height={640} />);
     const dock = screen.getByTestId('scene-selected-info');

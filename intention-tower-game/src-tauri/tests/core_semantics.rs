@@ -24,6 +24,9 @@ fn level_dir(level_id: &str) -> PathBuf {
         .join(level_id)
 }
 
+#[path = "support/tools.rs"]
+mod tools;
+
 fn command(
     world: &intention_tower_game_lib::models::world_state::WorldState,
     id: &str,
@@ -50,6 +53,7 @@ fn self_drink_regurgitation_requires_historical_conflict_and_cannot_reuse_water(
     use intention_tower_game_lib::systems::runner::SimulationRunner;
     let runner = SimulationRunner::new();
     let step_command = |world: &mut intention_tower_game_lib::models::world_state::WorldState, id: &str| {
+        tools::equip(world, "hines", id);
         let mut cmd = command(world, id); cmd.target_id = None;
         world.pending_commands.push(cmd); runner.tick(world, 0.5);
     };
@@ -91,6 +95,7 @@ fn bread_choices_use_real_offer_receipts_and_only_eating_relivers_hunger() {
     use intention_tower_game_lib::systems::runner::SimulationRunner;
     let runner = SimulationRunner::new();
     let act = |world: &mut intention_tower_game_lib::models::world_state::WorldState, id: &str| {
+        tools::equip(world, "hines", id);
         world.pending_commands.push(command(world, id));
         runner.tick(world, 0.5); runner.tick(world, 0.5);
     };
@@ -139,6 +144,7 @@ fn water_exhaustion_loses_unfinished_water_experiment_but_keeps_bread_experiment
     use intention_tower_game_lib::systems::runner::SimulationRunner;
     let runner = SimulationRunner::new();
     let act = |world: &mut intention_tower_game_lib::models::world_state::WorldState, id: &str| {
+        tools::equip(world, "hines", id);
         world.pending_commands.push(command(world, id));
         runner.tick(world, 0.5);
         runner.tick(world, 0.5);
@@ -175,6 +181,7 @@ fn offered_water_settles_once_and_cannot_consume_without_need_or_stock() {
     use intention_tower_game_lib::systems::action_execution::ActionExecutionSystem;
     let mut world = load_level_from_path(&level_dir("water-is-poison")).unwrap();
     let quantity = world.items["water"].quantity;
+    tools::equip(&mut world, "hines", "offer-water");
     world.pending_commands.push(command(&world, "offer-water"));
     CommandSystem.run(&mut world, 0.0);
     ActionSelectionSystem.run(&mut world, 0.0);
@@ -492,6 +499,7 @@ fn movement_is_authoritative_rate_limited_and_bounded() {
 #[test]
 fn identity_memes_form_a_cross_character_social_group() {
     let mut world = load_level_from_path(&level_dir("the-wave")).expect("load the-wave");
+    tools::equip(&mut world, "teacher-wenger", "introduce-uniform");
     for target in ["tim", "student-a", "student-b"] {
         let mut introduce = command(&world, "introduce-uniform");
         introduce.target_id = Some(target.to_owned());
@@ -710,6 +718,7 @@ fn informed_choice_needs_both_personal_perspectives_before_a_fresh_roll_call() {
     let discuss = "discuss-uncertain-future";
     let mut start = load_level_from_path(&level_dir("chen-sheng-uprising")).unwrap();
     let issue = |world: &mut WorldState, id: &str, actor: &str, target: &str| {
+        tools::equip(world, actor, id);
         let mut cmd = command(world, id);
         cmd.actor_id = actor.into();
         cmd.target_id = Some(target.into());

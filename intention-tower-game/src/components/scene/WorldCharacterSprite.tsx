@@ -1,6 +1,7 @@
 import React, { useEffect, useLayoutEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { WorldCharacter } from '../../types/backend';
+import type { WorldCharacter, WorldItem } from '../../types/backend';
+import { ItemGlyph } from '../hud/ItemGlyph';
 import type { CharacterSpriteAsset } from '../../store/useModAssets';
 import { translateLabel } from '../../i18n';
 import { CharacterRig, useReducedMotion } from './CharacterRig';
@@ -8,14 +9,16 @@ import { airbornePose, projectWalkPose } from './characterRig';
 import type { SceneMotion } from '../../animation/motion';
 import { locomotion, useSceneMotion } from './sceneMotionPlayer';
 
-export function WorldCharacterSprite({ character, asset, revision, x, ground, scale, worldScale = 1, motion, selected, targeted, onSelect, onRenderX, posture = 'standing', readOnly = false, cage, nameAbove, heldSrc, aimLabel }: {
+export function WorldCharacterSprite({ character, asset, revision, x, ground, scale, worldScale = 1, motion, selected, targeted, onSelect, onRenderX, posture = 'standing', readOnly = false, cage, nameAbove, heldSrc, heldItem, aimLabel, interactLabel }: {
   character: WorldCharacter; asset?: CharacterSpriteAsset; revision: number; x: number; ground: number;
   scale: number; selected: boolean; targeted: boolean; onSelect: (event: React.MouseEvent) => void;
   posture?: 'standing' | 'sitting'; readOnly?: boolean;
   worldScale?: number; motion?: SceneMotion; onRenderX?: (x: number) => void;
   cage?: { width: number; height: number; mark: string };
   heldSrc?: string;
+  heldItem?: WorldItem;
   aimLabel?: string;
+  interactLabel?: string;
   nameAbove?: boolean;
 }) {
   const { t } = useTranslation();
@@ -51,8 +54,10 @@ export function WorldCharacterSprite({ character, asset, revision, x, ground, sc
   const imageSource = (src: string | undefined) => `${src}${src?.includes('?') ? '&' : '?'}rev=${revision}`;
   return <button data-testid={`scene-character-${character.id}`} data-world-x={character.position.x} data-world-y={character.position.y}
     data-motion-clip={frame.clip} data-motion-sequence={motion?.sequence ?? 0} data-motion-progress={frame.progress} data-gait-phase={frame.phase} data-render-x={frame.position.x} data-render-y={frame.position.y}
-    data-facing={facing} data-moving={moving} data-posture={posture} data-ground-y={ground} data-asset-missing={!asset || failed} aria-label={aimLabel ?? translateLabel(character.label)} title={aimLabel}
-    disabled={readOnly} aria-pressed={cage ? targeted : selected} onClick={onSelect} onContextMenu={event => { event.preventDefault(); if (!readOnly) window.dispatchEvent(new CustomEvent('scene-context-menu', { detail: { charId: character.id, clientX: event.clientX, clientY: event.clientY } })); }}
+    data-facing={facing} data-moving={moving} data-posture={posture} data-ground-y={ground} data-asset-missing={!asset || failed}
+    aria-label={aimLabel ?? interactLabel ?? translateLabel(character.label)} title={aimLabel ?? interactLabel}
+    disabled={readOnly} aria-pressed={cage ? targeted : selected} onClick={onSelect}
+    onContextMenu={event => { event.preventDefault(); if (!readOnly) onSelect(event); }}
     data-airborne={frame.airborne}
     style={{ position: 'absolute', left: renderedX, top: renderedGround - hitHeight, transform: 'translateX(-50%)',
       width: cage ? cage.width * worldScale : artHeight * (asset?.paperDoll ? rigAspect : aspect), minWidth: 44, height: hitHeight,
@@ -61,8 +66,8 @@ export function WorldCharacterSprite({ character, asset, revision, x, ground, sc
     {!frame.airborne && <span style={{ position: 'absolute', left: '15%', width: '70%', height: 12, bottom: -5, background: '#0007', borderRadius: '50%', boxShadow: selected || targeted ? `0 0 0 2px ${color}99` : undefined }} />}
     {frame.sitting > 0 && asset?.chairSrc && <img data-testid={`scene-chair-${character.id}`} src={`${asset.chairSrc}?rev=${revision}`} alt="" style={{ position: 'absolute', bottom: 0, left: '10%', width: '80%', height: '55%', objectFit: 'contain', opacity: frame.sitting }} />}
     {asset?.paperDoll && !failed ? <CharacterRig doll={asset.paperDoll} characterId={character.id} revision={revision}
-      heldSrc={heldSrc}
-      pose={heldSrc && !frame.airborne && (frame.clip === 'idle' || moving)
+      heldSrc={heldSrc} heldItem={heldItem}
+      pose={(heldSrc || heldItem) && !frame.airborne && (frame.clip === 'idle' || moving)
         ? { ...pose, leftArm: { ...pose.leftArm, upper: -22 + pose.leftArm.upper * .15, lower: -66 } } : pose}
       clip={frame.clip} reducedMotion={reducedMotion} facing={facing} height={artHeight} onError={() => setFailed(true)} /> : asset && !failed ? <span style={{ position: 'absolute', bottom: -(1 - anchor) * artHeight, left: 0, width: '100%', height: artHeight, transform: `scaleX(${facing === (asset.facing ?? 'right') ? 1 : -1})` }}>
       <span data-animal-motion={hiveMind ? 'pulse' : frame.clip} style={{ position: 'absolute', inset: 0, transformOrigin: `50% ${anchor * 100}%`, transform: `rotate(${animalAngle}deg) scale(${1 - stretch * .35},${1 + breath + stretch})` }}>
@@ -70,10 +75,16 @@ export function WorldCharacterSprite({ character, asset, revision, x, ground, sc
         {asset.sittingSrc && !hiveMind && frame.sitting > 0 && frame.sitting < 1 && <img src={imageSource(asset.sittingSrc)} alt="" draggable={false} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'contain', opacity: frame.sitting }} />}
       </span>
     </span> : <span style={{ position: 'absolute', bottom: 16, left: 0, right: 0, padding: 12, border: `1px dashed ${color}88`, background: '#fff2d9', color: '#755731', borderRadius: 16, fontSize: 11 }}>{t('scene.missingArt', { name: translateLabel(character.label) })}</span>}
+    {heldItem && (!asset?.paperDoll || failed) && <span data-testid="scene-held-item" style={{ position: 'absolute',
+      bottom: 0, [facing === 'right' ? 'right' : 'left']: -6, pointerEvents: 'none', filter: 'drop-shadow(0 1px 2px #fff7cc)' }}>
+      <ItemGlyph item={heldItem} size={28} />
+    </span>}
     <span style={{ position: 'absolute', left: '50%', bottom: nameAbove ? 'calc(100% + 4px)' : cage ? -29 : -26, transform: 'translateX(-50%)', whiteSpace: 'nowrap',
       marginLeft: nameAbove ? Math.max(0, 46 - renderedX) : undefined,
       fontSize: (nameAbove || cage) && worldScale < 1 ? 12 : 14, color: '#654b31', padding: '2px 7px', borderRadius: 10, background: '#fff4d9ed',
       ...(cage && { fontWeight: 800, border: '2px solid #fff3bd', background: targeted ? '#116958' : '#fff4d9', color: targeted ? '#fff' : '#654b31' }),
-    }}>{cage ? (targeted ? '✓ ' : '') : selected ? '▸ ' : targeted ? '◇ ' : ''}{cage && worldScale < .75 ? cage.mark : translateLabel(character.label)}</span>
+      ...(interactLabel && { color: '#16584d', background: '#e6fff0', boxShadow: '0 0 0 1px #39816c' }),
+      ...(!cage && aimLabel && { color: '#fff9c7', background: '#7b431c', boxShadow: '0 0 0 2px #ffcd68' }),
+    }}>{cage ? (targeted ? '✓ ' : '') : selected ? '▸ ' : targeted ? '◇ ' : interactLabel ? '⋯ ' : aimLabel ? '◎ ' : ''}{cage && worldScale < .75 ? cage.mark : translateLabel(character.label)}</span>
   </button>;
 }

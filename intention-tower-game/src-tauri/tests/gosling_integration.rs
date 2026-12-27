@@ -18,7 +18,11 @@ fn world() -> WorldState {
     load_level_from_path(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../assets/levels/gosling"))
         .unwrap()
 }
+#[path = "support/tools.rs"]
+mod tools;
+
 fn command(state: &mut WorldState, id: &str) {
+    tools::equip(state, "lorenz", id);
     let def = state
         .command_defs
         .iter()

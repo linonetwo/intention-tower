@@ -136,7 +136,6 @@ function movementController() {
       window.addEventListener('keyup', keyUp);
       window.addEventListener('blur', stop);
       window.addEventListener('focusin', focus);
-      window.addEventListener('scene-context-menu', stop);
       document.addEventListener('visibilitychange', stop);
       return () => {
         stop();
@@ -144,7 +143,6 @@ function movementController() {
         window.removeEventListener('keyup', keyUp);
         window.removeEventListener('blur', stop);
         window.removeEventListener('focusin', focus);
-        window.removeEventListener('scene-context-menu', stop);
         document.removeEventListener('visibilitychange', stop);
       };
     },
