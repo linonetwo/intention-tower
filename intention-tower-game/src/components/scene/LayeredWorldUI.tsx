@@ -47,7 +47,7 @@ export const LayeredWorldStatus: React.FC<{ world: WorldState; actorId: string; 
   </section>;
 };
 
-export const LayeredWorldHotspots: React.FC<{ world: WorldState; actorId: string; roomId: string; available: CommandDef[]; cameraX: number; scale: number; ground: number; width: number; enabled: boolean; execute: (id: string) => void; walkTo: (x: number) => void }> = ({ world, actorId, roomId, cameraX, scale, ground, width, enabled, walkTo }) => {
+export const LayeredWorldHotspots: React.FC<{ world: WorldState; actorId: string; roomId: string; cameraX: number; scale: number; ground: number; width: number; enabled: boolean; walkTo: (x: number) => void }> = ({ world, actorId, roomId, cameraX, scale, ground, width, enabled, walkTo }) => {
   const { t } = useTranslation();
   return <>{layeredHotspots(world, actorId, roomId).map(marker => {
     const x = marker.item.position.x * scale + cameraX;

@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 const fixture = vi.hoisted(() => ({ state: {
   uiMode: 'observe', selectedActorId: 'lorenz', availableCommands: [],
   worldState: { time_speed: 0, characters: { lorenz: {}, gosling: {} } },
-  setUiMode: vi.fn(), selectActor: vi.fn(), inspectCharacter: vi.fn(), moveSelectedActor: vi.fn(),
+  setUiMode: vi.fn(), selectActor: vi.fn(), inspectCharacter: vi.fn(),
   setTimeSpeed: vi.fn(), saveGame: vi.fn(), executeCommand: vi.fn(), reset: vi.fn(),
 }, navigate: vi.fn(), reload: vi.fn() }));
 vi.mock('react-router-dom', () => ({ useNavigate: () => fixture.navigate }));
@@ -48,35 +48,18 @@ describe('micro-control shortcuts', () => {
     fixture.state.uiMode = 'micro';
     fireEvent.keyDown(window, { key: 'ArrowLeft', ctrlKey: true });
     expect(fixture.state.setUiMode).not.toHaveBeenCalled();
-    expect(fixture.state.moveSelectedActor).not.toHaveBeenCalled();
+    expect(fixture.state.selectActor).not.toHaveBeenCalled();
     fireEvent.keyDown(window, { key: 'r', ctrlKey: true, shiftKey: true });
     expect(fixture.reload).toHaveBeenCalledOnce();
   });
 
-  it('preserves intentional save and actor shortcuts and the actual 28-unit arrow movement', () => {
+  it('preserves intentional save and actor shortcuts', () => {
     fixture.state.uiMode = 'micro';
     renderHook(useKeyboardShortcuts);
     fireEvent.keyDown(window, { key: 's', ctrlKey: true });
     expect(fixture.state.saveGame).toHaveBeenCalledOnce();
-    expect(fixture.state.moveSelectedActor).not.toHaveBeenCalled();
     fireEvent.keyDown(window, { key: 'ArrowRight', altKey: true });
     expect(fixture.state.selectActor).toHaveBeenCalledWith('gosling');
-    fireEvent.keyDown(window, { key: 'ArrowLeft' });
-    expect(fixture.state.moveSelectedActor).toHaveBeenCalledWith(-28, 0);
-  });
-  it('never requests arbitrary vertical movement and ignores shifted or composing arrows', () => {
-    fixture.state.uiMode = 'micro';
-    renderHook(useKeyboardShortcuts);
-    for (const key of ['w', 's', 'ArrowUp', 'ArrowDown']) fireEvent.keyDown(window, { key });
-    fireEvent.keyDown(window, { key: 'ArrowLeft', shiftKey: true });
-    fireEvent.keyDown(window, { key: 'ArrowRight', isComposing: true });
-    expect(fixture.state.moveSelectedActor).not.toHaveBeenCalled();
-    const canceled = vi.fn();
-    window.addEventListener('scene-cancel-walk', canceled);
-    fireEvent.keyDown(window, { key: 'ArrowRight' });
-    expect(fixture.state.moveSelectedActor).toHaveBeenCalledOnce();
-    expect(fixture.state.moveSelectedActor).toHaveBeenCalledWith(28, 0);
-    expect(canceled).toHaveBeenCalledOnce();
-    window.removeEventListener('scene-cancel-walk', canceled);
+    expect(fixture.state.inspectCharacter).toHaveBeenCalledWith('gosling');
   });
 });

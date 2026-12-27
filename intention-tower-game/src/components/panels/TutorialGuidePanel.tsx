@@ -1,5 +1,5 @@
-import React, { useMemo, useEffect, useRef, useState } from 'react';
-import { Box, Chip, Paper, Typography, IconButton, useMediaQuery } from '@mui/material';
+import { useMemo, useEffect, useRef, useState } from 'react';
+import { Box, Paper, Typography, IconButton } from '@mui/material';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import ExpandLessIcon from '@mui/icons-material/ExpandLess';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
@@ -7,8 +7,7 @@ import RadioButtonUncheckedIcon from '@mui/icons-material/RadioButtonUnchecked';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import { useTranslation } from 'react-i18next';
 import { useGameState } from '../../store/useGameState';
-import { eventPayload, eventType } from '../../types/backend';
-import { useResponsiveLayout } from '../../hooks/useResponsiveLayout';
+import { TutorialSpotlight } from './TutorialGuidePanelSpotlight';
 import { BilliObservationButton } from './BilliObservationButton';
 
 interface GuideStep {
@@ -20,62 +19,30 @@ interface GuideStep {
 }
 
 const TUTORIAL_LEVELS = new Set(['pavlov', 'smart-cat', 'gosling', 'internet-addict', 'trigger-addiction', 'illusion-trap']);
-export const SHORT_LANDSCAPE_QUERY = '(min-width: 600px) and (max-width: 1100px) and (max-height: 500px)';
 const shortId = (id: string | null) => id?.split('/').pop() ?? '';
 
-// CSS keyframe injected once for the tutorial highlight class
-let _styleInjected = false;
-function ensureHighlightStyle() {
-  if (_styleInjected || typeof document === 'undefined') return;
-  _styleInjected = true;
-  const style = document.createElement('style');
-  style.textContent = `
-    [data-tutorial] {
-      transition: box-shadow 0.3s, border-color 0.3s;
-    }
-    .tutorial-highlight {
-      animation: tutorial-pulse 1.4s ease-in-out infinite;
-      outline: 2px solid rgba(255,167,38,0.8) !important;
-      outline-offset: 2px;
-    }
-    @keyframes tutorial-pulse {
-      0%   { box-shadow: 0 0 0 0 rgba(255, 167, 38, 0.7); }
-      60%  { box-shadow: 0 0 0 8px rgba(255, 167, 38, 0.0); }
-      100% { box-shadow: 0 0 0 0 rgba(255, 167, 38, 0.0); }
-    }
-  `;
-  document.head.appendChild(style);
+export function TutorialGuidePanel({ enabled = true }: { enabled?: boolean }) {
+  const level = useGameState(s => s.currentLevelId);
+  if (!level || !TUTORIAL_LEVELS.has(level)) return null;
+  return <Guide key={level} currentLevelId={level} enabled={enabled} />;
 }
 
-export const TutorialGuidePanel: React.FC<{ embedded?: boolean }> = ({ embedded = false }) => {
+function Guide({ currentLevelId, enabled }: { currentLevelId: string; enabled: boolean }) {
   const { t } = useTranslation();
-  const layout = useResponsiveLayout();
-  const shortLandscape = useMediaQuery(SHORT_LANDSCAPE_QUERY);
-  const currentLevelId = useGameState((s) => s.currentLevelId);
   const selectedActorId = useGameState((s) => s.selectedActorId);
   const selectedTargetId = useGameState((s) => s.selectedTargetId);
-  const inspectedCharacterId = useGameState((s) => s.inspectedCharacterId);
   const recentEvents = useGameState((s) => s.recentEvents);
   const worldState = useGameState((s) => s.worldState);
   const uiMode = useGameState((s) => s.uiMode);
   const [expanded, setExpanded] = useState(false);
-  const visible = !!currentLevelId && TUTORIAL_LEVELS.has(currentLevelId) && (embedded || uiMode !== 'graph') && (embedded || !shortLandscape);
-
-  const scrollRef = useRef<HTMLDivElement>(null);
+  const guide = useRef<HTMLDivElement>(null);
   const stepEls = useRef<Map<string, HTMLDivElement>>(new Map());
 
-  useEffect(() => { ensureHighlightStyle(); }, []);
-
-  const commandHistory = useMemo(() => {
-    return recentEvents
-      .filter((event) => eventType(event) === 'CommandExecuted')
-      .map((event) => eventPayload(event).command_id as string);
-  }, [recentEvents]);
-
-  const hasRing = commandHistory.includes('ring-bell') || (worldState?.pending_commands ?? []).some((command) => command.command_id === 'ring-bell' && shortId(command.target_id) === 'dog');
-  const hasFeed = commandHistory.some((id) => id.includes('feed')) || (worldState?.pending_commands ?? []).some((command) => command.command_id === 'feed' && shortId(command.target_id) === 'dog');
+  const pending = worldState?.pending_commands.find(cmd => shortId(cmd.target_id) === 'dog')?.command_id;
+  const pavlov = Object.values(worldState?.characters ?? {}).find(c => shortId(c.id) === 'pavlov');
   const dog = Object.values(worldState?.characters ?? {}).find((character) => shortId(character.id) === 'dog');
-  const cueRegistered = Object.values(dog?.mind_graph.nodes ?? {}).some((node) => node.schema_id === 'it:concept/hear-metronome');
+  const fastActive = Object.values(dog?.mind_graph.nodes ?? {}).some(node => node.schema_id === 'it:concept/hear-metronome' && node.active);
+  const slowActive = Object.values(dog?.mind_graph.nodes ?? {}).some(node => node.schema_id === 'it:concept/hear-slow-metronome' && node.active);
   const foodActive = Object.values(dog?.mind_graph.nodes ?? {}).some((node) => node.schema_id === 'it:concept/see-food' && node.active);
   const objectiveDone = (id: string) => worldState?.progress.objectives.some((objective) => objective.objective_id === id && objective.completed) ?? false;
   const pairedDone = objectiveDone('pair-bell-and-food');
@@ -108,7 +75,42 @@ export const TutorialGuidePanel: React.FC<{ embedded?: boolean }> = ({ embedded 
   const paidCatnip = paidPresses('it:concept/press-catnip-button');
   const catnipPairs = Object.values(catGraph?.conditioning_stats ?? {}).find(s => s.source_schema_id === 'it:concept/hear-catnip-button-sound' && s.target_schema_id === 'it:concept/press-catnip-button')?.paired_trials ?? 0;
   const currentButtonPaired = catAutonomous ? catnipPairs >= 3 : catPaired;
-  const settled = recentEvents.some((event) => 'LearningUpdated' in event && shortId(event.LearningUpdated.character_id) === 'dog' && event.LearningUpdated.reward > 0);
+  const x = pavlov?.position.x;
+  const [startX] = useState(x);
+  const [moved, setMoved] = useState(false);
+  const [selected, setSelected] = useState(false);
+  const [visitedGraph, setVisitedGraph] = useState(false);
+  const [panelOpen, setPanelOpen] = useState(false);
+  const [joystick, setJoystick] = useState(false);
+  const [targeting, setTargeting] = useState(false);
+  const [commandsHidden, setCommandsHidden] = useState(false);
+  const actor = shortId(selectedActorId);
+  useEffect(() => {
+    if (actor === 'pavlov' && startX != null && x != null && x !== startX) setMoved(true);
+  }, [actor, x, startX]);
+  useEffect(() => {
+    if (currentLevelId !== 'pavlov') return;
+    const sync = () => {
+      const panel = document.querySelector('[data-tutorial="actor-panel"]');
+      setPanelOpen(!!panel);
+      setJoystick(!!document.querySelector('[data-tutorial="scene-joystick"]'));
+      setTargeting(!!document.querySelector('[data-testid="scene-select-target"][aria-pressed="true"]'));
+      setCommandsHidden(!!document.querySelector('[data-testid="dialogue-hud"][data-expanded="false"]'));
+      if (panel && actor === 'pavlov') setSelected(true);
+      if (panel && actor === 'dog' && panel.querySelector('[data-tutorial="graph-tab"][aria-selected="true"]')) setVisitedGraph(true);
+    };
+    sync();
+    const observer = new MutationObserver(sync);
+    observer.observe(document.body, { childList: true, subtree: true, attributeFilter: ['aria-selected', 'aria-pressed', 'data-expanded'] });
+    return () => observer.disconnect();
+  }, [actor, currentLevelId]);
+  const paired = Object.values(dog?.mind_graph.conditioning_stats ?? {}).find(stats =>
+    stats.source_schema_id === 'it:concept/hear-metronome' && stats.target_schema_id === 'it:concept/salivate')?.paired_trials ?? 0;
+  const probing = dog?.mind_graph.conditioning_trials?.some(trial => trial.target_schema_id === 'it:concept/salivate') ?? false;
+  const started = pairedDone || edgeDone || responseDone || paired > 0 || probing || fastActive || foodActive || !!pending ||
+    recentEvents.some(event => 'CommandExecuted' in event && shortId(event.CommandExecuted.actor_id) === 'pavlov' &&
+      shortId(event.CommandExecuted.target_id) === 'dog');
+  const paused = worldState?.paused ?? true;
 
   const conditionedWeight = useMemo(() => {
     if (!worldState) return 0;
@@ -128,61 +130,33 @@ export const TutorialGuidePanel: React.FC<{ embedded?: boolean }> = ({ embedded 
 
   const steps = useMemo<GuideStep[]>(() => {
     if (currentLevelId === 'pavlov') {
+      const introDone = started || visitedGraph;
+      const trained = pairedDone && edgeDone || responseDone;
+      const waiting = !!pending || probing || fastActive || slowActive || foodActive;
+      const step = (id: string, done: boolean, highlightTarget: string, key = id): GuideStep => ({
+        id, done, highlightTarget, text: t(`tutorial.pavlov.step.${key}`, {
+          weight: conditionedWeight.toFixed(2), paired, count: quietProbes,
+        }),
+      });
+      const closePanel = panelOpen && (actor !== 'dog' || introDone);
+      const pairDone = paired > 0 || trained || pairedDone;
       return [
-        {
-          id: 'select',
-          done: shortId(selectedActorId) === 'pavlov' && shortId(selectedTargetId) === 'dog',
-          text: t('tutorial.pavlov.step.select'),
-          highlightTarget: 'actor-selector',
-        },
-        {
-          id: 'inspect-dog',
-          done: shortId(inspectedCharacterId) === 'dog',
-          text: t('tutorial.pavlov.step.inspect-dog'),
-          highlightTarget: 'character-dog',
-        },
-        {
-          id: 'ring',
-          done: hasRing,
-          text: t('tutorial.pavlov.step.ring'),
-          highlightTarget: 'command-ring-bell',
-        },
-        {
-          id: 'unpause',
-          done: cueRegistered,
-          text: t('tutorial.pavlov.step.unpause'),
-          highlightTarget: 'step-button',
-        },
-        {
-          id: 'pair',
-          done: hasFeed,
-          text: t('tutorial.pavlov.step.pair'),
-          highlightTarget: 'command-feed',
-        },
-        {
-          id: 'settle',
-          done: settled || pairedDone,
-          text: t('tutorial.pavlov.step.settle'),
-          highlightTarget: 'step-button',
-        },
-        {
-          id: 'repeat',
-          done: pairedDone && edgeDone,
-          text: t('tutorial.pavlov.step.repeat', { weight: conditionedWeight.toFixed(2) }),
-          highlightTarget: conditionedWeight > 0 ? 'command-feed' : 'command-ring-bell',
-        },
-        {
-          id: 'wait-food',
-          done: pairedDone && edgeDone && !foodActive,
-          text: t('tutorial.pavlov.step.wait-food'),
-          highlightTarget: 'step-button',
-        },
-        {
-          id: 'verify',
-          done: responseDone,
-          text: t('tutorial.pavlov.step.verify', { weight: conditionedWeight.toFixed(2) }),
-        },
-        { id: 'slow-probe', done: quietProbes >= 2, text: t('tutorial.pavlov.step.slow-probe', { count: quietProbes }), highlightTarget: responseDone ? 'command-ring-slow-metronome' : 'command-ring-bell' },
+        step('select', introDone || moved || (selected && actor === 'pavlov'), 'scene-character-pavlov'),
+        ...(closePanel ? [step('close-panel', false, 'actor-toggle')] : []),
+        step('move', introDone || moved, joystick ? 'scene-joystick' : 'scene-movement', joystick ? 'joystick' : 'move'),
+        step('inspect-dog', introDone || actor === 'dog', 'scene-character-dog'),
+        step('graph', introDone, panelOpen ? 'graph-tab' : 'actor-toggle', panelOpen ? 'graph' : 'open-panel'),
+        step('return', actor === 'pavlov' && introDone, 'scene-character-pavlov'),
+        step('target', shortId(selectedTargetId) === 'dog' && !targeting, targeting ? 'scene-character-dog' : 'scene-select-target', targeting ? 'target-dog' : 'target'),
+        step('pause', paused, 'time-controls'),
+        ...(commandsHidden ? [step('commands', false, 'dialogue-toggle')] : []),
+        step('ring', pairDone || fastActive || !!pending, 'command-ring-bell'),
+        step('unpause', pairDone || fastActive || pending === 'feed', 'step-button'),
+        step('pair', pairDone || pending === 'feed', 'command-feed'),
+        step('settle', pairDone, 'step-button'),
+        step('repeat', trained, pending || foodActive ? 'step-button' : fastActive ? 'command-feed' : 'command-ring-bell'),
+        step('verify', responseDone, waiting ? 'step-button' : 'command-ring-bell', waiting ? 'wait-fast' : 'verify'),
+        step('slow-probe', quietProbes >= 2, waiting ? 'step-button' : 'command-ring-slow-metronome', waiting ? 'wait-slow' : 'slow-probe'),
       ];
     }
 
@@ -244,7 +218,8 @@ export const TutorialGuidePanel: React.FC<{ embedded?: boolean }> = ({ embedded 
     catnipPairs,
     conditionedWeight,
     currentLevelId,
-    cueRegistered,
+    actor, started, moved, selected, visitedGraph, panelOpen, joystick, targeting, commandsHidden,
+    paired, probing, paused, pending, fastActive, slowActive,
     foodActive,
     pairedDone,
     edgeDone,
@@ -254,99 +229,69 @@ export const TutorialGuidePanel: React.FC<{ embedded?: boolean }> = ({ embedded 
     imprintFollowingDone,
     imprintVerified,
     uiMode,
-    settled,
-    hasFeed,
-    hasRing,
-    inspectedCharacterId,
     selectedActorId,
     selectedTargetId,
     t,
   ]);
 
-  // Highlight the target element of the first incomplete step
-  const activeStep = currentLevelId === 'pavlov' && responseDone
-    ? steps.find(step => step.id === 'slow-probe' && !step.done)
-    : steps.find((s) => !s.done);
-  useEffect(() => {
-    document.querySelectorAll('.tutorial-highlight').forEach((el) => {
-      el.classList.remove('tutorial-highlight');
-    });
-    if (visible && activeStep?.highlightTarget) {
-      const el = document.querySelector(`[data-tutorial="${activeStep.highlightTarget}"]`);
-      if (el) el.classList.add('tutorial-highlight');
-    }
-    return () => {
-      document.querySelectorAll('.tutorial-highlight').forEach((el) => {
-        el.classList.remove('tutorial-highlight');
-      });
-    };
-  }, [activeStep?.highlightTarget, visible]);
+  const activeStep = steps.find(s => !s.done);
 
   // Auto-scroll the active step into view
   useEffect(() => {
-    if (!activeStep) return;
+    if (!expanded || !activeStep) return;
     const el = stepEls.current.get(activeStep.id);
     if (el) {
       el.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' });
     }
-  }, [activeStep?.id]);
+  }, [activeStep?.id, expanded]);
 
-  if (!visible) {
+  if (!enabled || uiMode === 'graph' || (worldState?.progress.status && worldState.progress.status !== 'InProgress')) {
     return null;
   }
 
   const doneCount = steps.filter((step) => step.done).length;
-  const panelTop = 72;
-  const panelLeft = 12;
-  const panelRight = layout.isMobile ? 8 : undefined;
-
-  return (
+  return (<>
     <Box
+      ref={guide}
       data-testid='tutorial-guide'
+      data-step={activeStep?.id}
       sx={{
-        position: embedded ? 'relative' : 'absolute',
-        top: embedded ? undefined : panelTop,
-        left: embedded ? undefined : panelLeft,
-        right: embedded ? undefined : panelRight,
-        zIndex: 18,
-        width: embedded ? '100%' : layout.isMobile ? 'auto' : 280,
-        mb: embedded ? 2 : 0,
-        pointerEvents: 'auto',
+        position: 'absolute', top: 74, left: 'max(8px, env(safe-area-inset-left))',
+        zIndex: 26,
+        width: 'min(340px, 100% - 16px - env(safe-area-inset-left) - env(safe-area-inset-right))',
+        pointerEvents: 'none',
+        '& button': { pointerEvents: 'auto', minWidth: 44, minHeight: 44 },
       }}
     >
       <Paper
         elevation={0}
         sx={{
-          p: expanded ? 1 : 0.65,
+          px: 1.5, pb: 1.25,
           bgcolor: '#fffdf4',
-          border: '2px solid #ead9ab',
           borderRadius: 3,
-          boxShadow: '0 5px 0 #ead9ab, 0 10px 24px rgba(104,85,41,0.12)',
+          boxShadow: '0 4px 18px #49351a26',
         }}
       >
         <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: expanded ? 0.6 : 0 }}>
-          <Typography sx={{ fontSize: 12, fontWeight: 800, color: '#594628' }}>
+          <Typography sx={{ fontSize: 15, fontWeight: 800, color: '#594628', flex: 1 }}>
             {t('tutorial.title')}
           </Typography>
-          <Chip
-            size='small'
-            label={t('tutorial.progress', { done: doneCount, total: steps.length })}
-            sx={{ height: 22, fontSize: 11, fontWeight: 800, color: '#655329', bgcolor: '#ffeab0' }}
-          />
-          <IconButton size='small' data-testid='tutorial-expand' aria-label={expanded ? t('tutorial.collapse') : t('tutorial.expand')} onClick={() => setExpanded((value) => !value)}>
-            {expanded ? <ExpandLessIcon sx={{ fontSize: 16 }} /> : <ExpandMoreIcon sx={{ fontSize: 16 }} />}
+          <Typography sx={{ fontSize: 14, color: '#655329' }}>{t('tutorial.progress', { done: doneCount, total: steps.length })}</Typography>
+          <IconButton size='small' aria-expanded={expanded} data-testid='tutorial-expand' aria-label={expanded ? t('tutorial.collapse') : t('tutorial.expand')} onClick={() => setExpanded((value) => !value)}>
+            {expanded ? <ExpandLessIcon /> : <ExpandMoreIcon />}
           </IconButton>
         </Box>
 
       {/* Scrollable steps list — auto-scrolls to active step */}
         <Box
-          ref={scrollRef}
+          aria-live={expanded ? 'off' : 'polite'}
           sx={{
             display: 'flex',
             flexDirection: 'column',
             gap: 0.4,
-            maxHeight: expanded ? 220 : 90,
-            overflowY: 'auto',
+            maxHeight: expanded ? 'min(320px, 45dvh)' : undefined,
+            overflowY: expanded ? 'auto' : undefined,
+            pointerEvents: expanded ? 'auto' : 'none',
             pr: 0.3,
             '&::-webkit-scrollbar': { width: 3 },
             '&::-webkit-scrollbar-thumb': { bgcolor: '#dac89f', borderRadius: 2 },
@@ -369,12 +314,7 @@ export const TutorialGuidePanel: React.FC<{ embedded?: boolean }> = ({ embedded 
                   px: 0.5,
                   py: expanded ? 0.4 : 0.2,
                   borderRadius: 2,
-                  bgcolor: step.done
-                    ? '#edf5d9'
-                    : isActive
-                      ? '#fff0c6'
-                      : 'transparent',
-                  border: isActive ? '1px solid rgba(255,167,38,0.35)' : '1px solid transparent',
+                  bgcolor: expanded && isActive ? '#fff0c6' : 'transparent',
                 }}
               >
                 <Box sx={{ mt: 0.15, flexShrink: 0 }}>
@@ -384,7 +324,7 @@ export const TutorialGuidePanel: React.FC<{ embedded?: boolean }> = ({ embedded 
                       ? <ArrowForwardIcon sx={{ fontSize: 13, color: '#a46815' }} />
                       : <RadioButtonUncheckedIcon sx={{ fontSize: 13, color: '#9b947f' }} />}
                 </Box>
-                <Typography title={step.text} sx={{ fontSize: 11, color: step.done ? '#536a32' : isActive ? '#735019' : '#746b59', lineHeight: 1.5 }}>
+                <Typography sx={{ fontSize: 15, color: step.done ? '#536a32' : isActive ? '#543918' : '#675b48', lineHeight: 1.45 }}>
                   {step.text}
                 </Typography>
               </Box>
@@ -407,5 +347,6 @@ export const TutorialGuidePanel: React.FC<{ embedded?: boolean }> = ({ embedded 
         </>}
       </Paper>
     </Box>
-  );
-};
+    {activeStep?.highlightTarget && <TutorialSpotlight key={activeStep.highlightTarget} guide={guide} target={activeStep.highlightTarget} />}
+  </>);
+}

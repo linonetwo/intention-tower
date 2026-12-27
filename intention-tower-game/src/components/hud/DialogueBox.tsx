@@ -194,20 +194,20 @@ export const DialogueBox: React.FC = () => {
             </Box>
 
             {/* Command buttons as dialogue choices */}
-            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}>
+            <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 245px), 1fr))', gap: 0.8 }}>
               {!selectedActorId && (
-                <Typography sx={{ fontSize: 11, color: '#666', fontStyle: 'italic' }}>
+                <Typography sx={{ fontSize: 14, color: '#68543f' }}>
                   {t('command.noActor')}
                 </Typography>
               )}
 
               {selectedActorId && availableCommands.length === 0 && (
-                <Typography sx={{ fontSize: 11, color: '#666', fontStyle: 'italic' }}>
+                <Typography sx={{ fontSize: 14, color: '#68543f' }}>
                   {t('command.noneAvailable')}
                 </Typography>
               )}
 
-              {availableCommands.map((cmd, idx) => {
+              {availableCommands.map(cmd => {
                 const label = translateLabel(cmd.label);
                 const needsTarget = cmd.targeting === 'RequiresTarget';
                 const disabled = needsTarget && !selectedTargetId;
@@ -234,7 +234,7 @@ export const DialogueBox: React.FC = () => {
                       sx={{
                         justifyContent: 'flex-start',
                         textTransform: 'none',
-                        fontSize: layout.isMobile ? 13 : 12,
+                        fontSize: 15,
                         py: layout.isMobile ? 1 : 0.6,
                         px: 1.5,
                         color: isQueued ? '#92622f' : '#68543f',
@@ -246,28 +246,24 @@ export const DialogueBox: React.FC = () => {
                         border: '1px solid',
                         borderColor: isQueued || wasExecuted ? '#c79d55' : '#cfb68d',
                         boxShadow: '0 2px 0 #bfa17b',
-                        borderRadius: 2,
+                        borderRadius: '12px',
                         '&:hover': { bgcolor: 'rgba(154,113,62,0.18)' },
                         '&.Mui-disabled': { color: '#8f7f69', bgcolor: 'rgba(149,112,64,0.02)', borderColor: '#d5c8b4', boxShadow: 'none' },
                         minHeight: layout.touchTarget,
                       }}
                     >
                       <Box sx={{ display: 'flex', alignItems: 'center', width: '100%', gap: 0.5 }}>
-                        {/* Number prefix */}
-                        <Typography sx={{ fontSize: 10, color: '#9b693b', fontFamily: 'monospace', mr: 0.5 }}>
-                          {idx + 1}.
-                        </Typography>
-                        <Typography sx={{ fontSize: 12, flex: 1, textAlign: 'left' }}>
+                        <Typography sx={{ fontSize: 15, fontWeight: 600, flex: 1, textAlign: 'left' }}>
                           {label}
                         </Typography>
-                        {cmd.hotkey && (
-                          <Chip label={cmd.hotkey.toUpperCase()} size="small" sx={{ height: 16, fontSize: 8, fontFamily: 'monospace', bgcolor: 'rgba(149,112,64,0.08)' }} />
+                        {cmd.hotkey && !layout.isMobile && (
+                          <Chip label={cmd.hotkey.toUpperCase()} size="small" sx={{ height: 24, fontSize: 14, fontFamily: 'monospace', bgcolor: 'rgba(149,112,64,0.12)' }} />
                         )}
-                        {needsTarget && (
-                          <Chip label={t('command.needTargetTag')} size="small" variant="outlined" sx={{ height: 14, fontSize: 7, borderColor: '#555' }} />
+                        {disabled && (
+                          <Chip label={t('command.needTargetTag')} size="small" variant="outlined" sx={{ height: 24, fontSize: 13 }} />
                         )}
                         {isQueued && (
-                          <Chip label={t('command.queued')} size="small" sx={{ height: 14, fontSize: 7, bgcolor: 'rgba(255,167,38,0.3)', color: '#92622f' }} />
+                          <Chip label={t('command.queued')} size="small" sx={{ height: 24, fontSize: 13, bgcolor: '#ffe5ad', color: '#704514' }} />
                         )}
                       </Box>
                     </Button>
@@ -276,7 +272,7 @@ export const DialogueBox: React.FC = () => {
                     <Collapse in={isHovered && !disabled} timeout={100}>
                       <Box sx={{ pl: 4, pr: 1, py: 0.2 }}>
                         {cmd.effect_templates?.map((eff, i) => (
-                          <Typography key={i} sx={{ fontSize: 9, color: '#7986cb', lineHeight: 1.3 }}>
+                          <Typography key={i} sx={{ fontSize: 14, color: '#614e3d', lineHeight: 1.4 }}>
                             • {describeEffect(eff, t, worldState)}
                           </Typography>
                         ))}
@@ -287,10 +283,6 @@ export const DialogueBox: React.FC = () => {
               })}
             </Box>
 
-            {/* Keyboard hint */}
-            <Typography sx={{ fontSize: 8, color: '#444', mt: 0.5, textAlign: 'center' }}>
-              {t('command.tip')}
-            </Typography>
           </>
         )}
       </Box>

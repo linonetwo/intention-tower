@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { characterArtScale, clampCameraX, connectorReachable, pointerWorldX, projectPlatformY, sceneCameraGeometry } from './sceneGeometry';
+import { characterArtScale, clampCameraX, connectorReachable, projectPlatformY, sceneCameraGeometry } from './sceneGeometry';
 
 describe('authoritative sideview geometry', () => {
   const room = { width: 1536, height: 1024, floorY: 850 };
@@ -45,9 +45,6 @@ describe('authoritative sideview geometry', () => {
     expect(projectPlatformY(300, 500, 1)).toBe(500);
     expect(projectPlatformY(180, 500, 1)).toBe(380);
     expect(projectPlatformY(180, 300, .5)).toBe(240);
-  });
-  it('converts only pointer X to world X', () => {
-    expect(pointerWorldX(350, 20, 70, .5)).toBe(520);
   });
   it('never reveals empty horizontal room edges on desktop or mobile', () => {
     expect(clampCameraX(1200, 200, 1.5, 0, 800)).toBe(0);

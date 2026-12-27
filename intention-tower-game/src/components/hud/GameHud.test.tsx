@@ -1,0 +1,73 @@
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { GamePage } from '../GamePage';
+import { gameStore } from '../../store/useGameState';
+import { modAssetsStore } from '../../store/useModAssets';
+import type { WorldState } from '../../types/backend';
+
+vi.mock('../scene/GameScene', () => ({
+  GameScene: ({ itemsVisible, onActorSelect }: { itemsVisible: boolean; onActorSelect: () => void }) =>
+    <button data-testid="select-boy" data-items={itemsVisible} onClick={onActorSelect} />,
+}));
+vi.mock('../panels/TutorialGuidePanel', () => ({
+  TutorialGuidePanel: ({ enabled }: { enabled: boolean }) => enabled ? <div data-testid="guide" /> : null,
+}));
+
+const parts = { torso: '/torso.png', upperArm: '/arm.png', forearm: '/forearm.png', thigh: '/thigh.png', shin: '/shin.png' };
+
+beforeEach(() => {
+  vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} });
+  const world = {
+    level_id: 'pavlov', tick: 0, paused: true, progress: { status: 'InProgress', objectives: [] },
+    characters: { boy: { id: 'boy', label: 'Boy', mind_graph: { nodes: {}, edges: {} } } },
+    items: { book: { id: 'book', label: 'Book', owner_id: 'boy' }, ball: { id: 'ball', label: 'Ball', owner_id: 'dog' } },
+  } as unknown as WorldState;
+  gameStore.setState({ worldState: world, selectedActorId: 'boy', inspectedCharacterId: 'dog' });
+  modAssetsStore.setState({ selectedOutfits: {}, manifest: { id: 'test', backgrounds: {}, paperDoll: {
+    version: 1, heads: { boy: '/head.png' }, outfits: { student: parts, teal: parts },
+    characters: { boy: { headId: 'boy', outfitId: 'student' } },
+  } } });
+  render(<MemoryRouter><GamePage /></MemoryRouter>);
+});
+
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+  localStorage.removeItem('it-paper-doll-outfits');
+});
+
+it('keeps command choices, log and tutorial controls independent', () => {
+  expect(screen.queryByTestId('event-log')).toBeNull();
+  expect(getComputedStyle(screen.getByTestId('dialogue-events')).display).toBe('none');
+  expect(screen.getByTestId('guide')).toBeTruthy();
+  expect(screen.getByTestId('game-dock').contains(screen.getByTestId('step-tick'))).toBe(true);
+  fireEvent.click(screen.getByTestId('toggle-log'));
+  expect(screen.getByTestId('event-log')).toBeTruthy();
+  fireEvent.click(screen.getByTestId('toggle-hints'));
+  expect(screen.queryByTestId('guide')).toBeNull();
+  fireEvent.click(screen.getByTestId('toggle-log'));
+  expect(screen.queryByTestId('event-log')).toBeNull();
+  expect(screen.getByTestId('dialogue-hud')).toBeTruthy();
+});
+
+it('reopens on actor reselect, changes only cosmetics and keeps the active tab in full screen', () => {
+  const world = gameStore.getState().worldState;
+  fireEvent.click(screen.getByTestId('select-boy'));
+  expect(screen.getAllByRole('tab')).toHaveLength(3);
+  fireEvent.click(screen.getByTestId('scene-outfit-teal'));
+  expect(modAssetsStore.getState().selectedOutfits.boy).toBe('teal');
+  expect(gameStore.getState().worldState).toBe(world);
+  fireEvent.click(screen.getByTestId('actor-items'));
+  expect(screen.getByText(/Book/)).toBeTruthy();
+  expect(screen.queryByText(/Ball/)).toBeNull();
+  fireEvent.click(screen.getByTestId('scene-toggle-items'));
+  expect(screen.getByTestId('select-boy').getAttribute('data-items')).toBe('true');
+  fireEvent.click(screen.getByTestId('toggle-actor'));
+  expect(screen.queryByTestId('actor-panel')).toBeNull();
+  fireEvent.click(screen.getByTestId('select-boy'));
+  fireEvent.click(screen.getByTestId('mode-graph'));
+  fireEvent.click(screen.getByTestId('actor-fullscreen'));
+  expect(screen.getByRole('dialog')).toBeTruthy();
+  expect(screen.getByTestId('mode-graph').getAttribute('aria-selected')).toBe('true');
+});

@@ -8,6 +8,7 @@ const pathDistance = (from: MotionPoint, motion: SceneMotion) => motion.via
   ? pointDistance(from, motion.via) + pointDistance(motion.via, motion.to) : pointDistance(from, motion.to);
 export interface MotionFrame {
   position: MotionPoint; pose: CharacterPose; clip: MotionClip; phase: number; progress: number; sitting: number; facing: 'left' | 'right';
+  airborne: boolean;
 }
 interface Playback {
   motion?: SceneMotion; from: MotionPoint; startedAt: number; duration: number; lastAt: number;
@@ -16,7 +17,7 @@ interface Playback {
 }
 export function createPlayback(position: MotionPoint, sitting: boolean, facing: 'left' | 'right', now: number): Playback {
   return { from: position, startedAt: now, duration: 0, lastAt: now, phase: 0, fromSitting: Number(sitting), postureStartedAt: now, postureDuration: 0,
-    frame: { position, pose: sampleCharacterPose('idle', 0, 0, Number(sitting)), clip: 'idle', phase: 0, progress: 1, sitting: Number(sitting), facing } };
+    frame: { position, pose: sampleCharacterPose('idle', 0, 0, Number(sitting)), clip: 'idle', phase: 0, progress: 1, sitting: Number(sitting), facing, airborne: false } };
 }
 export function acceptMotion(player: Playback, motion: SceneMotion | undefined, position: MotionPoint, sitting: boolean, now: number) {
   if (!motion) {
@@ -28,15 +29,17 @@ export function acceptMotion(player: Playback, motion: SceneMotion | undefined, 
   if (motion === player.motion) return;
   const continuing = player.motion && locomotion(player.motion.clip) && locomotion(motion.clip) && player.frame.clip !== 'idle';
   player.from = player.frame.position;
-  player.fromPose = player.frame.pose;
+  const sameStride = continuing && motion.clip === 'walk' && player.frame.clip === 'walk'
+    && motion.facing === player.frame.facing && player.frame.sitting === 0;
+  player.fromPose = sameStride ? undefined : player.frame.pose;
   player.fromSitting = player.frame.sitting;
   player.postureDuration = continuing && player.motion?.toPosture === motion.toPosture
     ? Math.max(0, player.postureDuration - (now - player.postureStartedAt))
     : motion.clip === 'sit-down' || motion.clip === 'stand-up' ? motion.durationMs : 100;
   player.postureStartedAt = now;
   player.startedAt = Math.max(motion.startedAt, now);
-  // Repeated input targets arrive every 65ms. Preserve speed while chasing the
-  // latest target from the current displayed world point, not the old snapshot.
+  // Retarget from the displayed point. A short final step or a slow response
+  // must not stretch a single stride into seconds of drift after release.
   const authoredDistance = pathDistance(motion.from, motion);
   const remainingDistance = pathDistance(player.from, motion);
   const previous = player.motion;
@@ -44,8 +47,8 @@ export function acceptMotion(player: Playback, motion: SceneMotion | undefined, 
   const inputInterval = previous ? motion.startedAt - previous.startedAt : 0;
   // A short reversal target still represents one input step: distribute it over
   // the measured cadence instead of finishing before the next expected update.
-  player.duration = continuing && motion.clip === 'walk' && previous?.clip === 'walk' && inputDistance > 0 && inputInterval > 0
-    ? Math.max(inputInterval, remainingDistance * inputInterval / inputDistance)
+  player.duration = continuing && motion.clip === 'walk' && previous?.clip === 'walk' && !motion.destinationTravel && motion.from.y === motion.to.y && inputDistance > 0 && inputInterval > 0
+    ? Math.min(motion.durationMs, Math.max(inputInterval, remainingDistance * inputInterval / inputDistance))
     : locomotion(motion.clip) && authoredDistance > 0 ? motion.durationMs * remainingDistance / authoredDistance : motion.durationMs;
   if (now >= motion.startedAt + motion.durationMs) {
     player.from = motion.to; player.startedAt = motion.startedAt; player.duration = motion.durationMs; player.fromPose = undefined;
@@ -97,7 +100,13 @@ export function samplePlayback(player: Playback, now: number, reducedMotion = fa
     facing = to.x < from.x ? 'left' : to.x > from.x ? 'right' : facing;
     if (!approaching && approachLength > 0) connectorBlend = ease((elapsed - player.duration * approachLength / (approachLength + connectorLength)) / 80);
   }
-  const distance = Math.hypot(position.x - player.frame.position.x, position.y - player.frame.position.y);
+  // A confirmed walk off a ledge reaches the edge before accelerating downward.
+  const airborne = clip === 'walk' && motion?.clip === 'walk' && target.y > motion.from.y;
+  if (airborne) {
+    const fall = Math.max(0, (progress - .25) / .75);
+    position.y = player.from.y + (target.y - player.from.y) * fall * fall;
+  }
+  const distance = Math.hypot(position.x - player.frame.position.x, airborne ? 0 : position.y - player.frame.position.y);
   player.phase += locomotion(clip) ? distance * Math.PI / 24 : Math.max(0, now - player.lastAt) / 1000 * Math.PI * 2;
   const sitting = courtSitting ?? (motion
     ? reducedMotion || progress === 1 ? Number(motion.toPosture === 'sitting')
@@ -108,7 +117,7 @@ export function samplePlayback(player: Playback, now: number, reducedMotion = fa
   const blendDuration = locomotion(clip) ? 50 : 100;
   if (player.fromPose && elapsed < blendDuration && !reducedMotion) pose = blendCharacterPose(player.fromPose, pose, ease(elapsed / blendDuration));
   player.lastAt = now;
-  player.frame = { position, pose, phase: player.phase, clip, progress, sitting, facing };
+  player.frame = { position, pose, phase: player.phase, clip, progress, sitting, facing, airborne: airborne && progress > .25 };
   return player.frame;
 }
 
@@ -127,7 +136,27 @@ function subscribeFrame(listener: (now: number) => void) {
   };
 }
 
-/** One animation clock for position, rig joints and animal frames. Camera and clothes never enter it. */
+/** Ease the camera toward the rendered actor, never toward a future IPC endpoint. */
+export function useWalkingCamera(target: number, follow: boolean, actorId: string | null) {
+  const [offset, setOffset] = useState(target);
+  const aim = useRef(target);
+  const moving = follow && target !== offset;
+  useLayoutEffect(() => { aim.current = target; }, [target]);
+  useLayoutEffect(() => { setOffset(aim.current); }, [follow, actorId]);
+  useLayoutEffect(() => {
+    if (!moving) return;
+    let last = performance.now();
+    return subscribeFrame(now => {
+      const goal = aim.current;
+      const fraction = 1 - Math.exp(-Math.max(0, now - last) / 90);
+      last = now;
+      setOffset(x => Math.abs(goal - x) < .25 ? goal : x + (goal - x) * fraction);
+    });
+  }, [moving]);
+  return follow ? offset : target;
+}
+
+/** One animation clock for position, camera, rig joints and animal frames. */
 export function useSceneMotion(motion: SceneMotion | undefined, position: MotionPoint, sitting: boolean, facing: 'left' | 'right', reduced: boolean) {
   const player = useRef<Playback>(createPlayback(position, sitting, facing, performance.now()));
   const [frame, setFrame] = useState(player.current.frame);

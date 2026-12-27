@@ -39,12 +39,11 @@ describe('observer-owned antimemetic room presentation', () => {
   });
   it('hides forgotten images, people and items even when selecting a witness who remembers', () => {
     gameStore.setState({ worldState: memoryWorld('forgotten'), selectedActorId: 'bystander' });
-    render(<GameScene width={390} height={800} />);
+    render(<GameScene width={390} height={800} itemsVisible />);
     expect(screen.queryByTestId('scene-background')).toBeNull();
     expect(screen.queryByTestId('scene-character-bystander')).toBeNull();
     expect(screen.getByTestId('scene-memory-fog-archive').getAttribute('data-memory-phase')).toBe('forgotten');
     expect(screen.getByTestId('scene-memory-fog-conservatory')).toBeTruthy();
-    fireEvent.click(screen.getByTestId('scene-toggle-items'));
     expect(screen.queryByTestId('scene-item-clue')).toBeNull();
     expect(document.querySelector('img[src^="/archive.png"]')).toBeNull();
     expect(screen.getByTestId('scene-portal-door').style.minHeight).toBe('44px');

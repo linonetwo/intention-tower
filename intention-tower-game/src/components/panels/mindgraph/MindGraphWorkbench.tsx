@@ -1,7 +1,8 @@
 import AccountTreeIcon from '@mui/icons-material/AccountTree';
 import SearchIcon from '@mui/icons-material/Search';
 import ViewStreamIcon from '@mui/icons-material/ViewStream';
-import { Box, Button, Chip, Divider, InputAdornment, TextField, ToggleButton, ToggleButtonGroup, Tooltip, Typography } from '@mui/material';
+import TuneIcon from '@mui/icons-material/Tune';
+import { Box, Chip, IconButton, InputAdornment, TextField, ToggleButton, ToggleButtonGroup, Tooltip, Typography } from '@mui/material';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { nodeTypeLabel, translateLabel } from '../../../i18n';
@@ -204,43 +205,23 @@ export function MindGraphWorkbench({
   }, []);
 
   const selectNode = useCallback((id: string) => {
+    setShowTools(false);
     setSelectedNodeId(id);
     setSelectedEdgeId(null);
   }, []);
   const selectEdge = useCallback((id: string) => {
+    setShowTools(false);
     setSelectedEdgeId(id);
     setSelectedNodeId(null);
   }, []);
   const clearSelection = useCallback(() => {
+    setShowTools(false);
     setSelectedNodeId(null);
     setSelectedEdgeId(null);
   }, []);
 
-  return (
-    <Box data-testid='mind-graph-workbench' sx={{ height: '100%', display: 'flex', flexDirection: 'column', overflow: 'hidden', bgcolor: 'rgba(255,248,232,0.94)' }}>
-      <Box sx={{ px: mobile ? 1 : 1.4, pt: compact ? 0.7 : 1, pb: 0.65 }}>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.8, flexWrap: 'wrap', pr: mobile ? 5 : 0 }}>
-          <Typography sx={{ fontSize: compact ? 13 : 14.5, fontWeight: 750, color: '#594733' }}>
-            {t('graph.title', { name: translateLabel(character.label) })}
-          </Typography>
-          <Chip label={t('graph.nodes', { count: fogNodes.length - hiddenNodeIds.size })} size='small' sx={{ height: 19, fontSize: 9 }} />
-          <Chip label={t('graph.edges', { count: edges.length })} size='small' sx={{ height: 19, fontSize: 9 }} />
-          <Box sx={{ flex: 1 }} />
-          <Button onClick={() => setShowTools(value => !value)} aria-expanded={showTools} startIcon={<SearchIcon />} sx={{ fontSize: 12 }}>{t('graph.tools')}</Button>
-          <ToggleButtonGroup
-            exclusive
-            size='small'
-            value={layoutMode}
-            onChange={(_, next: GraphLayoutMode | null) => next && setLayoutMode(next)}
-            aria-label={t('graph.layout.aria')}
-            sx={{ minHeight: 44, '& .MuiToggleButton-root': { px: mobile ? 0.7 : 1, fontSize: 11, gap: 0.45 } }}
-          >
-            <ToggleButton value='network' aria-label={t('graph.layout.network')}><AccountTreeIcon sx={{ fontSize: 15 }} />{!mobile && t('graph.layout.network')}</ToggleButton>
-            <ToggleButton value='tower' aria-label={t('graph.layout.tower')}><ViewStreamIcon sx={{ fontSize: 15 }} />{!mobile && t('graph.layout.tower')}</ToggleButton>
-          </ToggleButtonGroup>
-        </Box>
-
-        <Box sx={{ display: showTools ? 'flex' : 'none', alignItems: 'center', gap: 0.6, mt: 0.7, flexWrap: 'wrap', maxHeight: '28dvh', overflowY: 'auto', '& .MuiChip-clickable': { minHeight: 44, fontSize: 11 } }}>
+  const filters = showTools && (
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, p: 1.25, flexWrap: 'wrap', '& .MuiChip-clickable': { minHeight: 44, fontSize: 14 } }}>
           <TextField
             value={query}
             onChange={(event) => setQuery(event.target.value)}
@@ -248,15 +229,15 @@ export function MindGraphWorkbench({
             size='small'
             inputProps={{ 'aria-label': t('graph.search.aria') }}
             InputProps={{ startAdornment: <InputAdornment position='start'><SearchIcon sx={{ fontSize: 15, color: '#718696' }} /></InputAdornment> }}
-            sx={{ width: mobile ? '100%' : 220, '& .MuiInputBase-root': { minHeight: 44, fontSize: 12, bgcolor: 'rgba(149,112,64,0.035)' } }}
+            fullWidth
+            sx={{ '& .MuiInputBase-root': { minHeight: 44, fontSize: 16 } }}
           />
           <Chip
             clickable
-            variant={activeOnly ? 'filled' : 'outlined'}
+            aria-pressed={activeOnly}
             color={activeOnly ? 'success' : 'default'}
             label={t('graph.filter.activeOnly')}
             onClick={() => setActiveOnly((value) => !value)}
-            sx={{ height: 24, fontSize: 9.5 }}
           />
           {ALL_TYPES.map((type) => {
             const hidden = hiddenTypes.has(type);
@@ -267,33 +248,55 @@ export function MindGraphWorkbench({
                   onClick={() => toggleType(type)}
                   label={nodeTypeLabel(type)}
                   size='small'
-                  sx={{ height: 24, fontSize: 9, bgcolor: hidden ? '#eee5d4' : NODE_TYPE_COLORS[type], color: hidden ? '#725f48' : '#443627' }}
+                  aria-pressed={!hidden}
+                  sx={{ textDecoration: hidden ? 'line-through' : 'none', bgcolor: hidden ? '#eee5d4' : NODE_TYPE_COLORS[type], color: '#443627' }}
                 />
               </Tooltip>
             );
           })}
           {matchedNodeIds !== null && (
-            <Typography sx={{ fontSize: 9.5, color: matchedNodeIds.size > 0 ? '#356578' : '#9a453a' }}>
+            <Typography sx={{ fontSize: 14, color: matchedNodeIds.size > 0 ? '#356578' : '#9a453a' }}>
               {t('graph.search.results', { count: matchedNodeIds.size })}
             </Typography>
           )}
+          <Typography sx={{ fontSize: 14 }}>{t('graph.pan.hint')}</Typography>
+        </Box>
+  );
+  return (
+    <Box data-testid='mind-graph-workbench' sx={{ height: '100%', position: 'relative', display: 'flex', flexDirection: 'column', overflow: 'hidden', bgcolor: '#fff8e8' }}>
+      <Box sx={{ px: 1.25, py: 0.75, color: '#594733', maxHeight: '38%', overflowY: 'auto' }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: compact ? 0.5 : 1, flexWrap: 'wrap', pr: 5 }}>
+          <Typography noWrap sx={{ fontSize: 16, fontWeight: 750 }}>
+            {t('graph.title', { name: translateLabel(character.label) })}
+          </Typography>
+          <ToggleButtonGroup exclusive size='small' value={layoutMode}
+            onChange={(_, next: GraphLayoutMode | null) => next && setLayoutMode(next)}
+            aria-label={t('graph.layout.aria')}
+            sx={{ bgcolor: '#f2e8d5', '& .MuiToggleButton-root': { minHeight: 44, border: 0, fontSize: 14, gap: 0.6, color: '#594733', '&.Mui-selected': { bgcolor: '#dbe7d2', color: '#314e35' } } }}>
+            <ToggleButton value='network'><AccountTreeIcon fontSize="small" />{t('graph.layout.network')}</ToggleButton>
+            <ToggleButton value='tower'><ViewStreamIcon fontSize="small" />{t('graph.layout.tower')}</ToggleButton>
+          </ToggleButtonGroup>
+          <Typography sx={{ fontSize: 14 }}>{t(`graph.layout.${layoutMode}Hint`)}</Typography>
         </Box>
         {compactInstinctIds.size > 0 && (
-          <Box sx={{ display: 'flex', gap: 0.5, alignItems: 'center', flexWrap: 'wrap', mt: 0.6 }}>
+          <Box sx={{ display: 'flex', gap: 0.5, alignItems: 'center', flexWrap: 'wrap' }}>
             {fogNodes.filter((node) => compactInstinctIds.has(node.instance_id) && !node.isUnknown).map((node) => (
               <Chip key={node.instance_id} title={nodeTypeLabel(node.node_type)} label={`${translateLabel(node.label)} ${node.value.toFixed(2)}`} size='small'
-                sx={{ height: 22, fontSize: 10, color: '#7f5d8d', bgcolor: 'rgba(171,71,188,0.10)', border: '1px solid rgba(171,71,188,0.24)', fontVariantNumeric: 'tabular-nums' }} />
+                sx={{ fontSize: 14, color: '#674977', bgcolor: 'transparent', fontVariantNumeric: 'tabular-nums', '& .MuiChip-label': { px: .35 } }} />
             ))}
-            <Chip clickable data-testid='graph-toggle-resources' variant='outlined' size='small' onClick={() => setShowResources((value) => !value)}
-              label={t(showResources ? 'graph.resources.hide' : 'graph.resources.show')} sx={{ minHeight: 44, fontSize: 11 }} />
+            <Chip clickable data-testid='graph-toggle-resources' size='small' onClick={() => setShowResources((value) => !value)}
+              label={t(showResources ? 'graph.resources.hide' : 'graph.resources.show')} sx={{ minHeight: 44, fontSize: 14 }} />
           </Box>
         )}
       </Box>
-      <Divider sx={{ borderColor: 'rgba(154,113,62,0.17)' }} />
       <LearningTrace updates={learningUpdates.slice(0, 3)} nodes={fogNodes} />
 
-      <Box sx={{ display: 'flex', flex: 1, minHeight: 0, position: 'relative' }}>
+      <Box sx={{ display: 'flex', flex: 1, minHeight: 0 }}>
         <GraphSvg
+          filterButton={<Tooltip title={t('graph.tools')}><IconButton aria-label={t('graph.tools')} aria-expanded={showTools}
+            color={showTools || normalizedQuery || activeOnly || hiddenTypes.size ? 'primary' : 'default'}
+            onClick={() => setShowTools(value => !value)}><TuneIcon /></IconButton></Tooltip>}
+          filters={filters}
           nodes={fogNodes}
           edges={edges}
           width={graphWidth}
@@ -325,7 +328,7 @@ export function MindGraphWorkbench({
           />
         )}
         {(selectedNode || selectedEdge) && mobile && (
-          <Box sx={{ position: 'absolute', zIndex: 3, left: 0, right: 0, bottom: 0 }}>
+          <Box sx={{ position: 'absolute', zIndex: 3, left: 0, right: 0, bottom: 0, height: 'min(100%, 52dvh, 390px)' }}>
             <NodeInspector
               variant='drawer'
               selectedNode={selectedNode}

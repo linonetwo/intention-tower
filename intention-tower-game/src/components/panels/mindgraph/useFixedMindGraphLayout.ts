@@ -1,14 +1,3 @@
-import {
-  forceCenter,
-  forceCollide,
-  forceLink,
-  forceManyBody,
-  forceSimulation,
-  forceX,
-  forceY,
-  type SimulationLinkDatum,
-  type SimulationNodeDatum,
-} from 'd3-force';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { AssociationEdge, MindNode, NodeType } from '../../../types/backend';
 import type {
@@ -19,33 +8,11 @@ import type {
 } from './types';
 
 const STORAGE_VERSION = 1;
-const NODE_PADDING = 26;
 
 type PersistedLayout = {
   version: number;
   positions: Record<string, NormalizedGraphPosition>;
 };
-
-type SimNode = SimulationNodeDatum & {
-  id: string;
-  r: number;
-  targetX: number;
-  targetY: number;
-  clusterId: string;
-};
-
-type SimLink = SimulationLinkDatum<SimNode> & {
-  edge: AssociationEdge;
-};
-
-function hashString(input: string): number {
-  let hash = 2166136261;
-  for (let index = 0; index < input.length; index += 1) {
-    hash ^= input.charCodeAt(index);
-    hash = Math.imul(hash, 16777619);
-  }
-  return hash >>> 0;
-}
 
 function fallbackCell(nodeType: NodeType): number {
   switch (nodeType) {
@@ -115,78 +82,61 @@ export function computeMindGraphLayout(
 ): GraphNode[] {
   const safeWidth = Math.max(240, width);
   const safeHeight = Math.max(220, height);
-  const networkRadius = Math.min(safeWidth, safeHeight) * 0.28;
-  const towerLayerY = [safeHeight * 0.78, safeHeight * 0.50, safeHeight * 0.22];
-  const towerLaneSpread = Math.min(210, safeWidth * 0.23);
-
-  const simNodes: SimNode[] = nodesInput.map((node, index) => {
+  const network = layoutMode === 'network';
+  const positions = new Map<string, { x: number; y: number }>();
+  const neighbors = new Map(nodesInput.map(node => [node.instance_id, new Set<string>()]));
+  for (const edge of edgesInput) {
+    neighbors.get(edge.source_instance_id)?.add(edge.target_instance_id);
+    neighbors.get(edge.target_instance_id)?.add(edge.source_instance_id);
+  }
+  const entries = nodesInput.map(node => {
     const cell = schemaToCell.get(node.schema_id) ?? fallbackCell(node.node_type);
     const layer = clamp(Math.floor(cell / 3), 0, 2);
-    const lane = cell % 3;
-    const typeIndex = Math.max(0, nodeTypeIndex(node.node_type));
-    const clusterId = layoutMode === 'network' ? `type:${node.node_type}` : `layer:${layer}`;
-    const anchorAngle = (typeIndex / 5) * Math.PI * 2 - Math.PI / 2;
-    const targetX = layoutMode === 'network'
-      ? safeWidth / 2 + Math.cos(anchorAngle) * networkRadius
-      : safeWidth / 2 + (lane - 1) * towerLaneSpread;
-    const targetY = layoutMode === 'network'
-      ? safeHeight / 2 + Math.sin(anchorAngle) * networkRadius * 0.74
-      : towerLayerY[layer];
-    const seed = hashString(node.instance_id);
-    const jitterAngle = ((seed % 360) / 180) * Math.PI;
-    const jitterRadius = 18 + ((seed >>> 9) % 44);
     const pinned = pinnedPositions[node.instance_id];
-    const radius = 21;
-
-    return {
-      id: node.instance_id,
-      index,
-      x: pinned ? pinned.x * safeWidth : targetX + Math.cos(jitterAngle) * jitterRadius,
-      y: pinned ? pinned.y * safeHeight : targetY + Math.sin(jitterAngle) * jitterRadius,
-      fx: pinned ? pinned.x * safeWidth : undefined,
-      fy: pinned ? pinned.y * safeHeight : undefined,
-      r: radius,
-      targetX,
-      targetY,
-      clusterId,
-    };
+    if (pinned) positions.set(node.instance_id, {
+      x: clamp(pinned.x * safeWidth, 18, safeWidth - 18),
+      y: clamp(pinned.y * safeHeight, 18, safeHeight - 18),
+    });
+    return { node, layer, lane: cell % 3 };
   });
-
-  const nodeIds = new Set(simNodes.map((node) => node.id));
-  const simLinks: SimLink[] = edgesInput
-    .filter((edge) => nodeIds.has(edge.source_instance_id) && nodeIds.has(edge.target_instance_id))
-    .map((edge) => ({ source: edge.source_instance_id, target: edge.target_instance_id, edge }));
-
-  const simulation = forceSimulation<SimNode>(simNodes)
-    .randomSource(() => 0.517_093)
-    .force('center', forceCenter(safeWidth / 2, safeHeight / 2))
-    .force('charge', forceManyBody<SimNode>().strength((node) => -115 - node.r * 3.5).distanceMax(420))
-    .force(
-      'link',
-      forceLink<SimNode, SimLink>(simLinks)
-        .id((node) => node.id)
-        .distance((link) => 125 + (1 - clamp(Math.abs(link.edge.weight), 0, 1)) * 45)
-        .strength((link) => 0.2 + clamp(Math.abs(link.edge.weight), 0, 1) * 0.5),
-    )
-    .force('cluster-x', forceX<SimNode>((node) => node.targetX).strength(layoutMode === 'network' ? 0.055 : 0.11))
-    .force('cluster-y', forceY<SimNode>((node) => node.targetY).strength(layoutMode === 'network' ? 0.055 : 0.14))
-    .force('collision', forceCollide<SimNode>().radius((node) => node.r + 32).strength(0.92).iterations(3))
-    .stop();
-
-  for (let tickIndex = 0; tickIndex < 260; tickIndex += 1) simulation.tick();
-
-  const simById = new Map(simNodes.map((node) => [node.id, node]));
-  return nodesInput.map((node) => {
-    const positioned = simById.get(node.instance_id);
-    const r = positioned?.r ?? 14;
-    return {
-      ...node,
-      x: clamp(positioned?.x ?? safeWidth / 2, NODE_PADDING + r, safeWidth - NODE_PADDING - r),
-      y: clamp(positioned?.y ?? safeHeight / 2, NODE_PADDING + r, safeHeight - NODE_PADDING - r),
-      r,
-      cluster_id: positioned?.clusterId ?? `type:${node.node_type}`,
-    };
-  });
+  // Reserve pins first. Network hubs get first pick near their type anchor;
+  // tower nodes share a horizontal band and are ordered by semantic lane.
+  const degree = (node: MindNode) => neighbors.get(node.instance_id)!.size;
+  for (const band of network ? [entries] : [2, 1, 0].map(layer => entries.filter(e => e.layer === layer))) {
+    if (!band.length) continue;
+    const h = network ? safeHeight : safeHeight / 3;
+    const top = network ? 0 : (2 - band[0].layer) * h;
+    const cols = Math.max(Math.floor(safeWidth / 128), Math.ceil(Math.sqrt(band.length * safeWidth / h)));
+    const rows = Math.max(Math.floor(h / 104), Math.ceil(band.length / cols));
+    const slots = Array.from({ length: rows * cols }, (_, i) => ({
+      x: (i % cols + 0.5) * safeWidth / cols,
+      y: top + (Math.floor(i / cols) + 0.5) * h / rows,
+      blocked: false,
+    }));
+    for (const slot of slots) {
+      slot.blocked = Array.from(positions.values()).some(p => Math.abs(p.x - slot.x) < 100 && Math.abs(p.y - slot.y) < 86);
+    }
+    const ordered = band.filter(e => !positions.has(e.node.instance_id)).sort((a, b) =>
+      degree(b.node) - degree(a.node) || a.node.instance_id.localeCompare(b.node.instance_id));
+    for (const { node, lane } of ordered) {
+      const angle = nodeTypeIndex(node.node_type) * Math.PI * 2 / 5 - Math.PI / 2;
+      const x = safeWidth * (network ? 0.5 + 0.28 * Math.cos(angle) : (lane + 0.5) / 3);
+      const y = top + h * (network ? 0.5 + 0.28 * Math.sin(angle) : 0.5);
+      const linked = network ? [...neighbors.get(node.instance_id)!].map(id => positions.get(id)) : [];
+      const score = (slot: typeof slots[number]) => {
+        let cost = Math.hypot(slot.x - x, slot.y - y) + (slot.blocked ? safeWidth + safeHeight : 0);
+        for (const p of linked) if (p) cost += 0.65 * Math.hypot(slot.x - p.x, slot.y - p.y);
+        return cost;
+      };
+      const best = slots.reduce((a, b) => score(a) <= score(b) ? a : b);
+      slots.splice(slots.indexOf(best), 1);
+      positions.set(node.instance_id, { x: best.x, y: best.y });
+    }
+  }
+  return entries.map(({ node, layer }) => ({
+    ...node, ...positions.get(node.instance_id)!, r: 21,
+    cluster_id: network ? `type:${node.node_type}` : `layer:${layer}`,
+  }));
 }
 
 export function useFixedMindGraphLayout(

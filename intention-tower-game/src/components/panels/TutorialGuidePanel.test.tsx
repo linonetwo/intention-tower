@@ -1,19 +1,16 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { WorldEvent, WorldState } from '../../types/backend';
 import '../../i18n';
 
-const fixture = vi.hoisted(() => ({ shortLandscape: false, state: {
+const fixture = vi.hoisted(() => ({ state: {
   currentLevelId: 'pavlov', selectedActorId: 'it:entity/pavlov', selectedTargetId: 'it:entity/dog',
   inspectedCharacterId: 'it:entity/dog', uiMode: 'observe', recentEvents: [] as WorldEvent[], worldState: null as WorldState | null,
 } }));
 vi.mock('../../store/useGameState', () => ({ useGameState: (selector: (state: typeof fixture.state) => unknown) => selector(fixture.state) }));
-vi.mock('../../hooks/useResponsiveLayout', () => ({ useResponsiveLayout: () => ({ isMobile: true, statusBarWidth: 0 }) }));
-vi.mock('@mui/material', async (importOriginal) => ({ ...await importOriginal<typeof import('@mui/material')>(), useMediaQuery: () => fixture.shortLandscape }));
 import { TutorialGuidePanel } from './TutorialGuidePanel';
 
 beforeEach(() => {
-  fixture.shortLandscape = false;
   fixture.state.currentLevelId = 'pavlov';
   fixture.state.selectedActorId = 'it:entity/pavlov';
   fixture.state.selectedTargetId = 'it:entity/dog';
@@ -22,33 +19,39 @@ beforeEach(() => {
   fixture.state.worldState = null;
 });
 
-describe('Short landscape tutorial notebook placement', () => {
-  it('hides the stage guide in short landscape', () => {
-    fixture.shortLandscape = true;
-    render(<TutorialGuidePanel />);
+describe('Stage guide visibility', () => {
+  it('tracks transformed controls and drops the mask when the control leaves the viewport', async () => {
+    const { unmount } = render(<>
+      <button data-testid="scene-character-pavlov" />
+      <TutorialGuidePanel />
+    </>);
+    const control = screen.getByTestId('scene-character-pavlov');
+    const mask = screen.getByTestId('tutorial-spotlight');
+    let x = 70;
+    control.getBoundingClientRect = () => new DOMRect(x, 240, 52, 80);
+    await waitFor(() => expect(mask.style.left).toBe('65px'));
+    expect(mask.hidden).toBe(false);
+    x = 105;
+    await waitFor(() => expect(mask.style.left).toBe('100px'));
+    x = -200;
+    await waitFor(() => expect(mask.hidden).toBe(true));
+    unmount();
+  });
+
+  it('toggles the guide and non-interactive spotlight together', () => {
+    const { rerender } = render(<TutorialGuidePanel />);
+    expect(screen.getByTestId('tutorial-spotlight').style.pointerEvents).toBe('none');
+    rerender(<TutorialGuidePanel enabled={false} />);
     expect(screen.queryByTestId('tutorial-guide')).toBeNull();
+    expect(screen.queryByTestId('tutorial-spotlight')).toBeNull();
   });
 
-  it('embeds tutorial content in normal flow, including graph mode', () => {
-    fixture.shortLandscape = true;
-    fixture.state.uiMode = 'graph';
-    render(<TutorialGuidePanel embedded />);
-    expect(screen.getByTestId('tutorial-guide').className).toBeTruthy();
-    expect(getComputedStyle(screen.getByTestId('tutorial-guide')).position).toBe('relative');
-    expect(screen.getAllByTestId('tutorial-guide')).toHaveLength(1);
-  });
-
-  it('does not create notebook tutorials for non-tutorial levels', () => {
-    fixture.shortLandscape = true;
+  it('does not create guides for non-tutorial levels', () => {
     fixture.state.currentLevelId = 'the-wave';
-    render(<TutorialGuidePanel embedded />);
+    render(<TutorialGuidePanel />);
     expect(screen.queryByTestId('tutorial-guide')).toBeNull();
   });
 
-  it('retains the stage guide outside short landscape', () => {
-    render(<TutorialGuidePanel />);
-    expect(getComputedStyle(screen.getByTestId('tutorial-guide')).position).toBe('absolute');
-  });
 });
 
 describe('Gosling tutorial follows real imprinting objectives', () => {
@@ -124,6 +127,37 @@ describe('Smart cat tutorial uses real behavioral objectives', () => {
 });
 
 describe('Pavlov tutorial evidence and unobstructed graph', () => {
+  it('follows actual movement, the dog’s graph tab and return to the lab', async () => {
+    const pavlov = { id: 'pavlov', position: { x: 100 }, mind_graph: { edges: {} } };
+    fixture.state.worldState = { characters: { pavlov }, pending_commands: [], progress: { objectives: [] } } as unknown as WorldState;
+    const view = (panel: boolean, graph = false) => <>
+      <div data-tutorial="scene-joystick" />
+      {panel && <div data-tutorial="actor-panel"><button data-tutorial="graph-tab" aria-selected={graph} /></div>}
+      <TutorialGuidePanel />
+    </>;
+    const { rerender } = render(view(false));
+    const target = () => screen.getByTestId('tutorial-spotlight').dataset.target;
+    expect(target()).toBe('scene-character-pavlov');
+    rerender(view(true));
+    await waitFor(() => expect(target()).toBe('actor-toggle'));
+    rerender(view(false));
+    await waitFor(() => expect(target()).toBe('scene-joystick'));
+    fireEvent.keyDown(window, { key: 'd' });
+    expect(target()).toBe('scene-joystick');
+    pavlov.position.x += 8;
+    rerender(view(false));
+    await waitFor(() => expect(target()).toBe('scene-character-dog'));
+    fixture.state.selectedActorId = 'it:entity/dog';
+    rerender(view(true));
+    await waitFor(() => expect(target()).toBe('graph-tab'));
+    rerender(view(true, true));
+    await waitFor(() => expect(target()).toBe('actor-toggle'));
+    rerender(view(false));
+    await waitFor(() => expect(target()).toBe('scene-character-pavlov'));
+    fixture.state.selectedActorId = 'pavlov';
+    rerender(view(false));
+    expect(target()).toBe('command-ring-bell');
+  });
   it('shows slow-cue windows after independent fast response when command history expires', () => {
     fixture.state.worldState = { characters: {}, pending_commands: [], progress: { objectives: [{ objective_id: 'verify-bell-response', completed: true }] } } as unknown as WorldState;
     render(<TutorialGuidePanel />);
@@ -133,10 +167,10 @@ describe('Pavlov tutorial evidence and unobstructed graph', () => {
   });
   it('recognizes full RDF character ids and starts with only the current step', () => {
     render(<TutorialGuidePanel />);
-    expect(screen.getByText('2/10')).toBeTruthy();
-    expect(screen.queryByText(/查看它的联结图谱/)).toBeNull();
+    expect(screen.getByTestId('tutorial-guide').dataset.step).toBe('select');
+    expect(screen.queryByText(/播放慢声/)).toBeNull();
     fireEvent.click(screen.getByTestId('tutorial-expand'));
-    expect(screen.getByText(/查看它的联结图谱/)).toBeTruthy();
+    expect(screen.getByText(/播放慢声/)).toBeTruthy();
   });
 
   it('does not complete learning or verification from repeated commands', () => {
@@ -144,8 +178,7 @@ describe('Pavlov tutorial evidence and unobstructed graph', () => {
       actor_id: 'pavlov', target_id: 'dog', command_id: index % 2 ? 'feed' : 'ring-bell',
     } }));
     const { rerender } = render(<TutorialGuidePanel />);
-    // Only selection, inspection and the two command-execution instructions are done.
-    expect(screen.getByText('4/10')).toBeTruthy();
+    expect(screen.getByTestId('tutorial-guide').dataset.step).toBe('ring');
     fixture.state.uiMode = 'graph';
     rerender(<TutorialGuidePanel />);
     expect(screen.queryByTestId('tutorial-guide')).toBeNull();

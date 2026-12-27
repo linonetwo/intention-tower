@@ -1262,7 +1262,7 @@
     },
     "it:entity/dog": {
       "src": "/mods/gpt-image-2-pack/sideview/animals/dog-idle.png",
-      "height": 90,
+      "height": 54,
       "facing": "right",
       "groundAnchor": 0.9650145772594753,
       "walkFrames": [
@@ -1275,7 +1275,7 @@
     },
     "dog": {
       "src": "/mods/gpt-image-2-pack/sideview/animals/dog-idle.png",
-      "height": 90,
+      "height": 54,
       "facing": "right",
       "groundAnchor": 0.9650145772594753,
       "walkFrames": [
@@ -2126,7 +2126,7 @@
     },
     "it:entity/gosling": {
       "src": "/mods/gpt-image-2-pack/sideview/animals/gosling-idle.png",
-      "height": 65,
+      "height": 32,
       "facing": "right",
       "groundAnchor": 0.9730941704035875,
       "walkFrames": [
@@ -2139,7 +2139,7 @@
     },
     "gosling": {
       "src": "/mods/gpt-image-2-pack/sideview/animals/gosling-idle.png",
-      "height": 65,
+      "height": 32,
       "facing": "right",
       "groundAnchor": 0.9730941704035875,
       "walkFrames": [
@@ -2152,7 +2152,7 @@
     },
     "it:entity/cat-billi": {
       "src": "/mods/gpt-image-2-pack/sideview/animals/cat-idle.png",
-      "height": 90,
+      "height": 40,
       "facing": "right",
       "groundAnchor": 0.9658119658119658,
       "walkFrames": [
@@ -2165,7 +2165,7 @@
     },
     "cat-billi": {
       "src": "/mods/gpt-image-2-pack/sideview/animals/cat-idle.png",
-      "height": 90,
+      "height": 40,
       "facing": "right",
       "groundAnchor": 0.9658119658119658,
       "walkFrames": [
