@@ -4,6 +4,7 @@
   "commands": [
     {
       "commandId": "offer-catnip", "label": "command.offer-catnip.label", "targeting": "RequiresTarget",
+      "itemId": "catnip",
       "preconditions": [{ "type": "ActorIs", "characterIds": ["trainer"] }, { "type": "TargetIs", "characterIds": ["cat-billi"] }],
       "effects": [
         { "type": "SpawnObservation", "schemaId": "it:concept/smell-catnip", "modality": "Olfactory", "about": "it:entity/catnip", "ttl": 10, "strength": 1.0 },
@@ -12,6 +13,7 @@
     },
     {
       "commandId": "reward-catnip-press", "label": "command.reward-catnip-press.label", "targeting": "RequiresTarget",
+      "itemId": "catnip",
       "preconditions": [{ "type": "ActorIs", "characterIds": ["trainer"] }, { "type": "TargetIs", "characterIds": ["cat-billi"] }, { "type": "TargetActionExecuted", "schemaId": "it:concept/press-catnip-button" }],
       "effects": [
         { "type": "SpawnObservation", "schemaId": "it:concept/smell-catnip", "modality": "Olfactory", "about": "it:entity/catnip", "ttl": 10, "strength": 1.0 },
@@ -47,7 +49,7 @@
     {
       "commandId": "feed-after-press",
       "label": "command.feed-after-press.label",
-      "hotkey": "2",
+      "itemId": "cat-food",
       "targeting": "RequiresTarget",
       "preconditions": [
         { "type": "ActorIs", "characterIds": ["trainer"] },
@@ -104,7 +106,7 @@
     {
       "commandId": "feed",
       "label": "command.feed.label",
-      "hotkey": "4",
+      "itemId": "cat-food",
       "targeting": "RequiresTarget",
       "preconditions": [
         { "type": "ActorIs", "characterIds": ["trainer"] },

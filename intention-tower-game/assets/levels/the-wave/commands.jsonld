@@ -33,7 +33,7 @@
     {
       "commandId": "introduce-uniform",
       "label": "command.introduce-uniform.label",
-      "hotkey": "1",
+      "itemId": "uniform",
       "targeting": "RequiresTarget",
       "preconditions": [
         { "type": "GroupNotDismissed", "groupId": "the-wave" },

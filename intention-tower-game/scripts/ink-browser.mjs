@@ -5,13 +5,11 @@ import { checkedControls } from './lib/checked-controls.mjs';
 import { paintedSeatContact } from './lib/painted-seat-contact.mjs';
 
 const customers=['citizen-1','citizen-2','citizen-3'],maker='magic-merchant',item='magic-product';
-export async function inkBrowser({call,evaluate,waitScene,closeNotebook,clickCommand,advance,shot,settle,language}){
+export async function inkBrowser({call,evaluate,waitScene,autoStep,playCommand,advance,shot,settle,language}){
   const cn=language==='zh-CN',names=cn?['阿岚','阿锦','阿禾']:['Lan','Jin','He'];
   const {reach,click,controls}=checkedControls(call,evaluate),stages=[],ledger=[],clips=[],seats=[];
   const bundle=await evaluate(`new URL(document.querySelector('script[type="module"]').src).pathname`);
-  await click('level-card-consumerism-magic');await waitScene();await click('experiment-menu-open');
-  if(await evaluate(`document.querySelector('[data-testid="auto-step-command"]').className.includes('contained')`))await click('auto-step-command');
-  await closeNotebook();
+  await click('level-card-consumerism-magic');await waitScene();await autoStep(false);
   await evaluate(`(()=>{window.inkClips={};function sample(){
     for(const id of ['citizen-1','citizen-2']){
       const e=document.querySelector('[data-testid="scene-character-'+id+'"]');if(!e)continue;
@@ -50,11 +48,7 @@ export async function inkBrowser({call,evaluate,waitScene,closeNotebook,clickCom
     }
   }
   const journey=await inkRefillRoute({snapshot:()=>call('snapshot'),step:async()=>{await reach('step-tick');await advance(1);},
-    execute:async(command,target)=>{
-      if(target){await reach(`ink-target-${target}`);await click(`ink-target-${target}`);
-        assert.deepEqual(await evaluate(`(()=>{const d=window.__itSceneDebug();return[d.actorId,d.targetId]})()`),[maker,target]);}
-      await reach(`command-${command}`);await clickCommand(command);
-    },
+    execute:(command,target)=>playCommand(command,{actor:maker,target,reach,targetSelector:`ink-target-${target}`}),
     record:async(stage,w,who)=>{
       if(who){
         const clip=stage==='use-arrival'?'write':'interact';

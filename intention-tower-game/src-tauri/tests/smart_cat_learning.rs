@@ -15,15 +15,27 @@ fn world() -> WorldState {
     load_level_from_path(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../assets/levels/smart-cat"))
         .unwrap()
 }
+#[path = "support/tools.rs"]
+mod tools;
+
 fn available(state: &WorldState, id: &str) -> bool {
     let def = state
         .command_defs
         .iter()
         .find(|def| def.command_id == id)
         .unwrap();
+    // Probe each reward with its own tool without changing the training run.
+    if def.item_id.is_some() && state.left_hand.get("trainer") != def.item_id.as_ref()
+        && state.progress.status == LevelStatus::InProgress
+    {
+        let mut prepared = state.clone();
+        tools::equip(&mut prepared, "trainer", id);
+        return command_available(def, "trainer", Some("cat-billi"), &prepared);
+    }
     command_available(def, "trainer", Some("cat-billi"), state)
 }
 fn command(state: &mut WorldState, id: &str) {
+    tools::equip(state, "trainer", id);
     assert!(available(state, id), "{id} must be genuinely available");
     let effects = state
         .command_defs
@@ -121,6 +133,28 @@ fn hungry_response(state: &mut WorldState) {
         "a demonstration must elicit exactly one new actual motor episode"
     );
     assert!(available(state, "feed-after-press"));
+}
+
+#[test]
+fn legacy_queued_food_is_carried_without_equipping_or_granting_catnip() {
+    let mut saved = world();
+    for def in &mut saved.command_defs {
+        def.item_id = None;
+    }
+    saved.pending_commands.push(CommandDTO {
+        command_id: "feed".into(),
+        actor_id: "trainer".into(),
+        target_id: Some("cat-billi".into()),
+        effects: vec![],
+    });
+    let mut restored = intention_tower_game_lib::save_slots::prepare_restored_world_with_authoring(
+        saved, Some(world()),
+    ).unwrap();
+    assert_eq!(restored.items["cat-food"].owner_id.as_deref(), Some("trainer"));
+    assert!(restored.items["catnip"].owner_id.is_none());
+    assert!(restored.left_hand.is_empty());
+    ticks(&mut restored, 1);
+    assert_eq!(restored.progress.command_counts["feed"], 1);
 }
 
 #[test]

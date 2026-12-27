@@ -1,0 +1,15 @@
+{
+  "fit-worn-plate": "lamp-bench",
+  "fit-restored-plate": "lamp-bench",
+  "craft-product": "magic-workshop",
+  "shutter-ad": "magic-billboard",
+  "open-refill-counter": "magic-workshop",
+  "place-billboard": "billboard",
+  "build-factory": "factory",
+  "produce-batch": "factory",
+  "craft-normal-meme": "meme-workbench",
+  "craft-magic-meme": "meme-workbench",
+  "self-mind-stamp": "mind-stamp-machine",
+  "dry-bread": "bread-oven",
+  "defend-station": "microwave-station"
+}

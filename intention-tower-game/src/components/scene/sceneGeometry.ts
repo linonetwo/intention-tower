@@ -32,6 +32,40 @@ export function entityInRoom(roomId: string | undefined, occupancy: Record<strin
 }
 
 export const projectPlatformY = (y: number, ground: number, scale: number) => ground + (y - 300) * scale;
+
+export type SceneBounds = { left: number; right: number; top: number; bottom: number };
+
+/** Nearest free 44px target, with a 4px gutter. Each coordinate of the
+ * closest free point is either the anchor or an edge of an exclusion box. */
+export function placeSceneItem(anchor: Position, width: number, ground: number, occupied: SceneBounds[], gap = 4): Position | undefined {
+  const bottom = ground - 24;
+  const top = 88; // below the page header
+  if (anchor.x < 0 || anchor.x > width || bottom < top) return;
+  const x = Math.max(24, Math.min(width - 24, anchor.x));
+  const y = Math.max(top, Math.min(bottom, anchor.y - 22));
+  const clearance = 22 + gap;
+  const xs = [x, 24, width - 24], ys = [y, bottom, top];
+  for (const box of occupied) {
+    xs.push(box.left - clearance, box.right + clearance);
+    ys.push(box.top - clearance, box.bottom + clearance);
+  }
+  let best: Position | undefined;
+  let distance = Infinity;
+  for (const cx of xs) {
+    if (cx < 24 || cx > width - 24) continue;
+    for (const cy of ys) {
+      if (cy < top || cy > bottom) continue;
+      const score = (cx - x) ** 2 + (cy - y) ** 2;
+      if (score >= distance || occupied.some(box => cx > box.left - clearance && cx < box.right + clearance &&
+        cy > box.top - clearance && cy < box.bottom + clearance)) continue;
+      best = { x: cx, y: cy };
+      distance = score;
+    }
+  }
+  // On short, crowded screens sacrifice the gutter, never the touch area.
+  return !best && gap ? placeSceneItem(anchor, width, ground, occupied, 0) : best;
+}
+
 type BackgroundMetadata = { width: number; height: number; floorY: number };
 /** Cover the room above its floor without moving the authoritative floor anchor. */
 export function sceneCameraGeometry(width: number, ground: number, worldWidth: number, metadata?: BackgroundMetadata) {
@@ -46,6 +80,14 @@ export function sceneCameraGeometry(width: number, ground: number, worldWidth: n
 }
 export function characterArtScale(worldScale: number, ground: number, maxAssetHeight: number) {
   return Math.max(0, Math.min(worldScale, (ground - 70) / maxAssetHeight));
+}
+
+/** Keep the actor in the middle two thirds of a phone view. Beyond that
+ * range ease back to the actor, so a distant target can't pin the camera. */
+export function pairedFocusX(actorX: number, targetX: number, span: number) {
+  const dx = targetX - actorX;
+  const distance = Math.abs(dx);
+  return actorX + Math.sign(dx) * Math.min(distance / 2, Math.max(0, span - distance));
 }
 
 /** Reserve the compact graph's footprint even while closed. Frame the bench

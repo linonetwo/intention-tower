@@ -385,15 +385,77 @@ pub fn validate_level_id(id: &str) -> Result<(), String> {
 /// Both restore callers resolve authoring with their existing asset resolver.
 /// No snapshot-controlled paths are opened by this shared transformation.
 pub fn prepare_restored_world_with_authoring(
-    mut saved: crate::models::world_state::WorldState,
+    saved: crate::models::world_state::WorldState,
     authored: Option<crate::models::world_state::WorldState>,
 ) -> Result<crate::models::world_state::WorldState, String> {
-    let Some(mut fresh) = authored else {
+    let Some(fresh) = authored else {
         return prepare_restored_world(saved);
     };
+    if !fresh.command_defs.iter().any(|cmd| cmd.item_id.is_some()) {
+        return restore_level(saved, fresh);
+    }
+    // Capture the old bindings before scenario-specific migrations rewrite
+    // definitions. Only previously accepted, formerly unbound commands qualify.
+    let legacy: Vec<_> = saved.pending_commands.iter().filter(|pending| {
+        saved.command_defs.iter().any(|old| old.command_id == pending.command_id && old.item_id.is_none())
+            && fresh.command_defs.iter().any(|new| new.command_id == pending.command_id && new.item_id.is_some())
+    }).cloned().collect();
+    let commands = fresh.command_defs.clone();
+    let mut restored = restore_level(saved, fresh)?;
+    restored.command_defs = commands;
+    for pending in &legacy {
+        let id = restored.command_defs.iter()
+            .find(|cmd| cmd.command_id == pending.command_id)
+            .and_then(|cmd| cmd.item_id.as_deref()).ok_or("missing queued tool binding")?;
+        let actor = &pending.actor_id;
+        let item = restored.items.get_mut(id).ok_or("missing queued tool")?;
+        item.owner_id.get_or_insert_with(|| actor.clone());
+        if !restored.characters.contains_key(actor)
+            || restored.scene.confined_characters.contains_key(actor)
+            || !crate::command_rules::owns_tool(&restored, actor, id)
+        {
+            return Err(format!("invalid owner for queued tool {id}"));
+        }
+    }
+    // Older scenario upgrades clear obsolete DTOs. Keep eligible tool entries
+    // in original order, without replaying or duplicating the surviving queue.
+    if restored.pending_commands.is_empty() {
+        restored.pending_commands = legacy;
+    }
+    validate_tools(&restored)?;
+    Ok(restored)
+}
+
+fn restore_level(
+    mut saved: crate::models::world_state::WorldState,
+    mut fresh: crate::models::world_state::WorldState,
+) -> Result<crate::models::world_state::WorldState, String> {
     validate_level_id(&saved.level_id)?;
     if fresh.level_id != saved.level_id {
         return Err("saved level differs from authored lookup".into());
+    }
+    // The water experiment already tracked quantities, including spent rations.
+    // Other scenarios used zero for tools that had never been counted.
+    for id in fresh.command_defs.iter().filter_map(|cmd| cmd.item_id.as_ref()) {
+        if !saved.economy.assets.contains_key(id) {
+            if let Some(mut asset) = fresh.economy.assets.get(id).cloned() {
+                if let Some(item) = saved.items.get_mut(id) {
+                    if saved.level_id == "water-is-poison" {
+                        asset.supply = item.quantity;
+                    } else {
+                        item.quantity = asset.supply;
+                    }
+                }
+                saved.economy.assets.insert(id.clone(), asset);
+            }
+        }
+        // A previously spent stack could still be selected in the saved hand.
+        if saved.items.get(id).is_some_and(|item| item.quantity == 0.0 && item.owner_id.is_some()) {
+            saved.set_item_quantity(id, 0.0);
+        }
+    }
+    if let Some(oven) = fresh.items.get("bread-oven") {
+        saved.items.entry(oven.id.clone()).or_insert_with(|| oven.clone());
     }
     if saved.level_id == "consumerism-magic" && !saved.economy.markets.contains_key(INK_PRODUCT) {
         return migrate_ink_shop(saved, fresh);
@@ -610,34 +672,6 @@ pub fn prepare_restored_world_with_authoring(
         reflex.silent = true;
         saved.characters.insert("control-dog".into(), control.clone());
         saved.scene = fresh.scene.clone();
-    }
-    if saved.level_id == "pavlov" {
-        // Even two-dog saves may predate tools. Restore authored bindings and
-        // hotbar order, not the old hotkeys, without resetting learned state.
-        let legacy = !saved.command_defs.is_empty()
-            && saved.command_defs.iter().all(|cmd| cmd.item_id.is_none());
-        saved.command_defs = fresh.command_defs.clone();
-        if legacy {
-            // Previously accepted queue entries selected the tool implicitly.
-            // Carry only those tools, never equip them or replay the commands.
-            for pending in &saved.pending_commands {
-                let Some(id) = saved.command_defs.iter()
-                    .find(|cmd| cmd.command_id == pending.command_id)
-                    .and_then(|cmd| cmd.item_id.as_deref())
-                else {
-                    continue;
-                };
-                let actor = &pending.actor_id;
-                let item = saved.items.get_mut(id).ok_or("missing queued tool")?;
-                item.owner_id.get_or_insert_with(|| actor.clone());
-                if !saved.characters.contains_key(actor)
-                    || saved.scene.confined_characters.contains_key(actor)
-                    || !crate::command_rules::owns_tool(&saved, actor, id)
-                {
-                    return Err(format!("invalid owner for queued tool {id}"));
-                }
-            }
-        }
     }
     if saved.level_id == "smart-cat" && !saved.progress.objectives.iter().any(|o| o.objective_id == "verify-catnip-choice") {
         let restart = || "This Billi save cannot be upgraded; please restart the level. The original save was not changed.".to_owned();
@@ -864,7 +898,7 @@ pub fn prepare_restored_world_with_authoring(
 /// can observe the actor's current room, but never invents historical receipts.
 /// This checks structural consistency, not authenticity against whole-save editing.
 pub fn prepare_restored_world(
-    mut world: crate::models::world_state::WorldState,
+    world: crate::models::world_state::WorldState,
 ) -> Result<crate::models::world_state::WorldState, String> {
     if world.level_id == "consumerism-magic" && world.economy.markets.get(INK_PRODUCT).is_none_or(|m| m.refill.is_none()) {
         return Err(ink_restart());
@@ -882,6 +916,11 @@ pub fn prepare_restored_world(
         return Err(crowd_restart());
     }
     world.scene.validate()?;
+    validate_tools(&world)?;
+    validate_restored_scene(world)
+}
+
+fn validate_tools(world: &crate::models::world_state::WorldState) -> Result<(), String> {
     for id in world.command_defs.iter().filter_map(|cmd| cmd.item_id.as_deref()) {
         if !world.items.contains_key(id) {
             return Err(format!("missing command tool {id}"));
@@ -890,10 +929,16 @@ pub fn prepare_restored_world(
     if world.left_hand.iter().any(|(actor, item)| {
         !world.characters.contains_key(actor)
             || world.scene.confined_characters.contains_key(actor)
-            || !crate::command_rules::owns_tool(&world, actor, item)
+            || !crate::command_rules::owns_tool(world, actor, item)
     }) {
         return Err("invalid equipped tool or owner".into());
     }
+    Ok(())
+}
+
+fn validate_restored_scene(
+    mut world: crate::models::world_state::WorldState,
+) -> Result<crate::models::world_state::WorldState, String> {
     if let Some(receipt) = &world.layered_world_migration {
         if world.scene.layered_world.is_none()
             || receipt.level_id != world.level_id
@@ -938,6 +983,11 @@ pub fn validate_save_slot(slot: &str) -> Result<(), String> {
 
 #[cfg(test)]
 mod tests {
+    mod tools {
+        use crate as intention_tower_game_lib;
+        include!("../tests/support/tools.rs");
+    }
+
     use super::validate_save_slot;
 
     #[test]
@@ -1216,6 +1266,7 @@ mod tests {
         assert_eq!(world.progress.status, LevelStatus::InProgress);
         let runner = crate::systems::runner::SimulationRunner::new();
         let command = |w: &mut WorldState, id: &str, actor: &str| {
+            tools::equip(w, actor, id);
             let def = w.command_defs.iter().find(|c| c.command_id == id).unwrap();
             assert!(crate::command_rules::command_available(def, actor, Some("soldier-1"), w), "{id} unavailable");
             w.pending_commands.push(CommandDTO { command_id: id.into(), actor_id: actor.into(), target_id: Some("soldier-1".into()), effects: def.effect_templates.clone() });
@@ -1352,7 +1403,9 @@ mod tests {
         }
         // Includes every resource, learned edge weight, social credit and physical outcome.
         assert_eq!(serde_json::to_value(retained_characters).unwrap(), serde_json::to_value(&old.characters).unwrap());
-        assert_eq!(serde_json::to_value(&world.items).unwrap(), serde_json::to_value(&old.items).unwrap());
+        let mut expected_items = old.items.clone();
+        expected_items.get_mut("uniform").unwrap().quantity = 1.0;
+        assert_eq!(serde_json::to_value(&world.items).unwrap(), serde_json::to_value(expected_items).unwrap());
 
         let mut missing_evidence = old;
         missing_evidence.characters.get_mut("tim").unwrap().mind_graph.action_episodes.clear();
@@ -1462,6 +1515,7 @@ mod tests {
         assert!(restored.layered_world.values().all(|s| s.stack.is_empty() && s.transitions.is_empty()));
         let runner = crate::systems::runner::SimulationRunner::new();
         let perform = |world: &mut crate::models::world_state::WorldState, id: &str| {
+            tools::equip(world, "player-agent", id);
             let def = world.command_defs.iter().find(|c| c.command_id == id).unwrap();
             assert!(crate::command_rules::command_available(def, "player-agent", Some("enemy-target"), world), "{id} unavailable");
             world.pending_commands.push(crate::models::commands::CommandDTO { command_id: id.into(), actor_id: "player-agent".into(), target_id: Some("enemy-target".into()), effects: def.effect_templates.clone() });
@@ -1585,6 +1639,7 @@ mod tests {
         let runner = SimulationRunner::new();
         let self_experiment = |world: &mut crate::models::world_state::WorldState| {
             for id in ["self-mind-stamp", "self-drink-water"] {
+                tools::equip(world, "hines", id);
                 let def = world.command_defs.iter().find(|c| c.command_id == id).unwrap();
                 world.pending_commands.push(CommandDTO { command_id: id.into(), actor_id: "hines".into(), target_id: None, effects: def.effect_templates.clone() });
                 runner.tick(world, 0.5);
@@ -1592,6 +1647,7 @@ mod tests {
             for _ in 0..3 { runner.tick(world, 0.5); }
         };
         for id in ["activate-mind-stamp", "offer-water"] {
+            tools::equip(&mut saved, "hines", id);
             let definition = saved.command_defs.iter().find(|c| c.command_id == id).unwrap();
             saved.pending_commands.push(CommandDTO { command_id: id.into(), actor_id: "hines".into(), target_id: Some("subject".into()), effects: definition.effect_templates.clone() });
             runner.tick(&mut saved, 0.5);
@@ -1617,6 +1673,7 @@ mod tests {
         assert!(!migrated.progress.objectives.iter().find(|o| o.objective_id == "dry-food-consumed").unwrap().completed);
             assert_eq!(migrated.progress.status, crate::models::progress::LevelStatus::InProgress);
             for (id, target) in [("offer-wet-bread", Some("subject")), ("dry-bread", None), ("offer-dry-food", Some("subject"))] {
+                tools::equip(&mut migrated, "hines", id);
                 let def = migrated.command_defs.iter().find(|c| c.command_id == id).unwrap();
                 migrated.pending_commands.push(CommandDTO { command_id: id.into(), actor_id: "hines".into(), target_id: target.map(str::to_owned), effects: def.effect_templates.clone() });
                 runner.tick(&mut migrated, 0.5);
@@ -1627,12 +1684,14 @@ mod tests {
             assert_eq!(migrated.progress.status, crate::models::progress::LevelStatus::Won, "hines: {:?}", migrated.characters["hines"].mind_graph);
         let mut winner = saved.clone();
         for (id, target) in [("offer-wet-bread", Some("subject")), ("dry-bread", None), ("offer-dry-food", Some("subject"))] {
+            tools::equip(&mut winner, "hines", id);
             let definition = winner.command_defs.iter().find(|c| c.command_id == id).unwrap();
             winner.pending_commands.push(CommandDTO { command_id: id.into(), actor_id: "hines".into(), target_id: target.map(str::to_owned), effects: definition.effect_templates.clone() });
             runner.tick(&mut winner, 0.5);
             if id == "offer-wet-bread" { runner.tick(&mut winner, 0.5); }
         }
         for id in std::iter::repeat_n("attempt-rational-persuasion", 7).chain(["offer-water"]) {
+            tools::equip(&mut winner, "hines", id);
             let definition = winner.command_defs.iter().find(|c| c.command_id == id).unwrap();
             winner.pending_commands.push(CommandDTO { command_id: id.into(), actor_id: "hines".into(), target_id: Some("subject".into()), effects: definition.effect_templates.clone() });
             runner.tick(&mut winner, 0.5);
@@ -1655,6 +1714,7 @@ mod tests {
         assert_eq!(resumed.characters["subject"].mind_graph.edges["rational-to-drink"].weight, old_weight);
         assert!(!resumed.progress.objectives.iter().find(|o| o.objective_id == "hines-self-experiment").unwrap().completed);
         for id in ["self-mind-stamp", "self-drink-water"] {
+            tools::equip(&mut resumed, "hines", id);
             let def = resumed.command_defs.iter().find(|c| c.command_id == id).unwrap();
             resumed.pending_commands.push(CommandDTO { command_id: id.into(), actor_id: "hines".into(), target_id: None, effects: def.effect_templates.clone() });
             runner.tick(&mut resumed, 0.5);

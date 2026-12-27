@@ -248,6 +248,9 @@ fn declared_roles_reject_other_actors_targets_and_self_targeting() {
     assert!(!command_available(&command, "dog", Some("dog"), &world));
 }
 
+#[path = "support/tools.rs"]
+mod tools;
+
 #[test]
 fn authored_roles_are_loaded_and_enforced_by_the_shared_api_rules() {
     for (level, actor, targets) in [
@@ -261,12 +264,8 @@ fn authored_roles_are_loaded_and_enforced_by_the_shared_api_rules() {
         ),
     ] {
         let mut world = load_level_from_path(&levels().join(level)).unwrap();
-        if level == "pavlov" {
-            for item in ["fast-metronome", "slow-metronome", "meat"] {
-                intention_tower_game_lib::command_rules::take_item(&mut world, actor, item).unwrap();
-            }
-            intention_tower_game_lib::command_rules::equip_item(&mut world, actor, Some("fast-metronome")).unwrap();
-        }
+        let first = world.command_defs[0].command_id.clone();
+        tools::equip(&mut world, actor, &first);
         assert_eq!(world.default_actor_id.as_deref(), Some(actor));
         let default_target = world.default_target_id.clone().unwrap();
         assert!(targets.contains(&default_target.as_str()));
@@ -293,9 +292,7 @@ fn authored_roles_are_loaded_and_enforced_by_the_shared_api_rules() {
         outsider.id = "outside-cohort".into();
         world.characters.insert(outsider.id.clone(), outsider);
         for command in &world.command_defs.clone() {
-            if let Some(item) = command.item_id.as_deref() {
-                intention_tower_game_lib::command_rules::equip_item(&mut world, actor, Some(item)).unwrap();
-            }
+            tools::equip(&mut world, actor, &command.command_id);
             if level == "pavlov" && command.command_id == "probe-both" {
                 assert_eq!(command.targeting, TargetingMode::NoTarget);
                 assert!(command_available(command, actor, None, &world));

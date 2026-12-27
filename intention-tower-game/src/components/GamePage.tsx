@@ -9,12 +9,11 @@ import { TimeControlsHud, type HudPanel } from './hud/TimeControlsHud';
 import { ActorStatusBar } from './hud/ActorStatusBar';
 import { EventStrip } from './hud/EventStrip';
 import { DialogueBox } from './hud/DialogueBox';
-import { LabControls } from './hud/LabControls';
+import { InventoryDock } from './hud/InventoryDock';
 import { ObjectiveHud } from './hud/ObjectiveHud';
 
 // Overlay components
 import { MindGraphOverlay } from './overlay/MindGraphOverlay';
-import { SceneContextMenu } from './overlay/SceneContextMenu';
 import { LevelOutcomeOverlay } from './overlay/LevelOutcomeOverlay';
 
 // Scene
@@ -38,23 +37,14 @@ export const GamePage: React.FC = () => {
   const error = useGameState((s) => s.error);
   const clearError = useGameState((s) => s.clearError);
   const currentLevelId = useGameState((s) => s.currentLevelId);
-  const actorId = useGameState(s => s.selectedActorId);
   const graphMode = useGameState(s => s.uiMode === 'graph');
   const [panel, setPanel] = useState<HudPanel>(null);
   const [itemsVisible, setItemsVisible] = useState(false);
   const [hints, setHints] = useState(true);
-  const previousSelection = useRef({ currentLevelId, actorId });
-
   useEffect(() => {
-    const previous = previousSelection.current;
-    if (currentLevelId !== previous.currentLevelId) {
-      setPanel(null);
-      setItemsVisible(false);
-    } else if (actorId !== previous.actorId) {
-      setPanel(actorId ? 'actor' : null);
-    }
-    previousSelection.current = { currentLevelId, actorId };
-  }, [currentLevelId, actorId]);
+    setPanel(null);
+    setItemsVisible(false);
+  }, [currentLevelId]);
 
   const containerRef = useRef<HTMLDivElement>(null);
   const [canvasSize, setCanvasSize] = useState({ width: 800, height: 600 });
@@ -117,7 +107,6 @@ export const GamePage: React.FC = () => {
     return () => observer.disconnect();
   }, [updateSize]);
 
-  const isLab = worldState?.level_id === 'pavlov';
   const timeControls = <TimeControlsHud panel={panel} onPanel={setPanel} hints={hints} onHints={setHints} />;
 
   return (
@@ -144,49 +133,36 @@ export const GamePage: React.FC = () => {
       <Box sx={{
         position: 'absolute', inset: 0, zIndex: 10, pointerEvents: 'none',
         display: 'grid', gridTemplateRows: 'minmax(0, 1fr) auto', gridTemplateColumns: '100%',
-        '& [data-testid="dialogue-hud"]': isLab ? {
+        '& [data-testid="dialogue-hud"]': {
           // At 360px: 198px inventory + 6px gap + 144px clock + two 6px margins.
           gridRow: 2, display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center',
           gap: '6px', pt: '6px', pb: 'calc(6px + env(safe-area-inset-bottom))',
           pl: 'max(6px, env(safe-area-inset-left))', pr: 'max(6px, env(safe-area-inset-right))',
           // Leave the wrapper static so the top bar stays anchored to the viewport.
           '& [data-testid="game-dock"]': { position: 'relative', inset: 'auto', flexShrink: 0 },
-        } : {
-          position: 'relative', gridRow: 2, boxSizing: 'border-box', marginRight: 'calc(304px + env(safe-area-inset-right))',
-          minHeight: 'calc(66px + env(safe-area-inset-bottom))',
-          '@media (max-width: 700px)': {
-            marginRight: 0, pb: 'calc(66px + env(safe-area-inset-bottom))',
-            maxHeight: 'calc(30dvh + 66px + env(safe-area-inset-bottom))',
-          },
         },
-        // Keep command choices mounted; history belongs only to the log panel.
-        '& [data-testid="dialogue-events"]': { display: 'none' },
         '@media (max-width: 660px)': {
           '&:has([data-testid="tutorial-guide"]) > [data-testid="objective-hud"]': { display: 'none' },
+          '&:has([data-testid="actor-panel"]) [data-testid="tutorial-guide"]': { display: 'none' },
         },
         '&:has([data-testid="actor-panel"]) [data-testid="tutorial-spotlight"]': {
           boxShadow: '0 0 0 3px #ffbd41, 0 0 16px 3px #ffdd77 !important',
         },
       }}>
-        {!isLab && timeControls}
         {!graphMode && panel === 'actor' && <ActorStatusBar itemsVisible={itemsVisible}
           onItemsVisible={setItemsVisible} onClose={() => setPanel(null)} />}
         {panel === 'log' && <EventStrip onClose={() => setPanel(null)} />}
         <ObjectiveHud />
-        {isLab
-          ? <Box data-testid="dialogue-hud" data-expanded="true">
-              <LabControls />
-              {timeControls}
-            </Box>
-          : <DialogueBox />}
+        <Box data-testid="dialogue-hud" data-expanded="true">
+          <InventoryDock />
+          {timeControls}
+        </Box>
+        {!graphMode && <DialogueBox onInspect={() => setPanel('actor')} />}
         <TutorialGuidePanel enabled={hints} />
       </Box>
 
       {/* ── Layer 2: Graph overlay (when graph mode active) ── */}
       <MindGraphOverlay />
-
-      {/* ── Layer 3: Context menus ── */}
-      {!isLab && <SceneContextMenu />}
 
       {/* ── Terminal level result ── */}
       <LevelOutcomeOverlay />

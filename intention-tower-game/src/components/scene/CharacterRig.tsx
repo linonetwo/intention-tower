@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { ResolvedPaperDoll } from '../../store/useModAssets';
+import type { WorldItem } from '../../types/backend';
+import { ItemGlyph } from '../hud/ItemGlyph';
 import { HUMANOID_RIG, type CharacterPose, type LegPose, type LimbPose } from './characterRig';
 import type { MotionClip } from '../../animation/motion';
 
@@ -28,10 +30,11 @@ export function useReducedMotion() {
   return reducedMotion;
 }
 
-export function CharacterRig({ doll, characterId, revision, pose, clip, facing, onError, height, reducedMotion, heldSrc }: {
+export function CharacterRig({ doll, characterId, revision, pose, clip, facing, onError, height, reducedMotion, heldSrc, heldItem }: {
   doll: ResolvedPaperDoll; characterId: string; revision: number; pose: CharacterPose; clip: MotionClip; reducedMotion: boolean;
   facing: 'left' | 'right'; onError?: () => void; height: number;
   heldSrc?: string;
+  heldItem?: WorldItem;
 }) {
   const { width, height: rigHeight, standingHeight, foot, torso, head, bleed, thigh, shin, shoe, upperArm, forearm, legWidth, armWidth } = HUMANOID_RIG;
   const scale = height / standingHeight;
@@ -63,11 +66,12 @@ export function CharacterRig({ doll, characterId, revision, pose, clip, facing, 
               `inset(${ankleY - shoe.overlap}px 0 0 round 8px 8px 0 0)`)}
           </span>
         </> : image(parts.forearm, `${name}-lower`, armWidth, forearm + bleed.elbow, -armWidth / 2, -bleed.elbow, forearmClip)}
-        {heldSrc && name === 'left-arm' && <span data-testid="scene-held-item" aria-hidden style={{
+        {(heldSrc || heldItem) && name === 'left-arm' && <span data-testid="scene-held-item" aria-hidden style={{
           position: 'absolute', left: -22, top: forearm - 49, width: 44, height: 46,
-          background: `url("${heldSrc}") center bottom / contain no-repeat`, filter: 'drop-shadow(0 1px 2px #fff7cc)',
+          background: heldSrc ? `url("${heldSrc}") center bottom / contain no-repeat` : undefined,
+          display: 'grid', placeItems: 'end center', filter: 'drop-shadow(0 1px 2px #fff7cc)',
           transformOrigin: '50% 100%', transform: `rotate(${-pose.torso - joint.upper - joint.lower}deg)`,
-        }} />}
+        }}>{heldItem && <ItemGlyph item={heldItem} size={42} />}</span>}
       </span>
     </span>;
   };

@@ -2,9 +2,11 @@ import assert from 'node:assert/strict';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { hinesSelfExperimentRoute } from './water-bread-route.mjs';
+import { prepareCommandItem } from './mcp-command-item.mjs';
 const url = process.env.MCP_URL ?? 'http://127.0.0.1:19222/mcp';
 let id = 0;
 async function call(name, args = {}) {
+  if (name === 'execute_command') await prepareCommandItem(call, args.actor_id, args.command_id);
   const response = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: ++id, method: 'tools/call', params: { name, arguments: args } }) });
   const result = await response.json();
   if (result.error) throw Error(JSON.stringify(result.error));

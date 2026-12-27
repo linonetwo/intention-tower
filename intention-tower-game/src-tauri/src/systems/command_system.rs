@@ -279,8 +279,10 @@ pub(crate) fn apply_effect(
             if !source.quantity.is_finite() || source.quantity < 1.0 { return EffectOutcome::Rejected("insufficient_item_quantity"); }
             if !destination.quantity.is_finite() || destination.quantity < 0.0 { return EffectOutcome::Rejected("invalid_item_quantity"); }
             if !state.same_room(&cmd.actor_id, from_item_id) || !state.same_room(&cmd.actor_id, to_item_id) { return EffectOutcome::Rejected("recipient_in_different_room"); }
-            state.items.get_mut(from_item_id).unwrap().quantity -= 1.0;
-            state.items.get_mut(to_item_id).unwrap().quantity += 1.0;
+            let remaining = source.quantity - 1.0;
+            let produced = destination.quantity + 1.0;
+            state.set_item_quantity(from_item_id, remaining);
+            state.set_item_quantity(to_item_id, produced);
             return EffectOutcome::Applied;
         }
         CommandEffect::EnterLayer

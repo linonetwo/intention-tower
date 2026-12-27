@@ -5,21 +5,21 @@ import { courtRecessRoute } from './court-recess-route.mjs';
 import { courtIdentities } from './lib/camp-identities.mjs';
 import { paintedSeatContact } from './lib/painted-seat-contact.mjs';
 
-export async function courtBrowser({ call, evaluate, waitScene, closeNotebook, clickCommand, advance, shot, settle, language }) {
+export async function courtBrowser({ call, evaluate, waitScene, autoStep, playCommand, switchActor, closeStory, advance, shot, settle, language }) {
   const cn = language === 'zh-CN', click = testId => call('click', { selector:`[data-testid="${testId}"]` });
+  const story = JSON.parse(await readFile(new URL(`../src/i18n/locales/${language}-story.json`, import.meta.url), 'utf8'));
   const benchMeta = JSON.parse(await readFile(new URL('../public/mods/gpt-image-2-pack/sideview/props/court-rest-bench.json', import.meta.url),'utf8'));
   const report = { bundle: await evaluate(`new URL(document.querySelector('script[type="module"]').src).pathname`), branches:[] };
   for (const [branch, width, height] of [['stay-then-release',1440,900], ['early-release',390,844]]) {
     await call('set_viewport', { width, height }); await call('open_main_menu');
-    await click('level-card-face-saving'); await waitScene(); await click('experiment-menu-open');
-    if (await evaluate(`document.querySelector('[data-testid="auto-step-command"]').className.includes('contained')`)) await click('auto-step-command');
-    await closeNotebook();
-    const controls = [], views = [];
+    await click('level-card-face-saving'); await waitScene(); await autoStep(false);
+    const controls = [], views = [], dialogue = [];
     if (width === 1440) {
-      await click('scene-character-minister');
-      assert.equal(await evaluate(`window.__itSceneDebug().actorId`),'minister');
+      await switchActor('minister');
+      await click('scene-character-king');
       assert.equal(await evaluate(`!!document.querySelector('[data-testid="command-ask-court-recess"]')`),false);
-      await click('scene-character-king'); await click('scene-select-target'); await click('scene-character-minister');
+      await click('story-control');
+      assert.equal(await evaluate(`window.__itSceneDebug().actorId`),'king');
     }
     const reach = async testId => {
       const target = await evaluate(`(()=>{const e=document.querySelector('[data-testid="${testId}"]');e.scrollIntoView({block:'nearest'});const r=e.getBoundingClientRect();
@@ -28,6 +28,21 @@ export async function courtBrowser({ call, evaluate, waitScene, closeNotebook, c
       if (width === 390) assert.ok(target.width >=44 && target.height >=44);
       controls.push(target);
     };
+    const checkLine = async (key, testId = 'story-line') => {
+      const text = await evaluate(`(()=>{const e=document.querySelector('[data-testid="${testId}"]');
+        e.scrollIntoView({block:'nearest'});return e.getClientRects().length && e.innerText.trim()})()`);
+      assert.ok(story[key], `Missing ${language} court line ${key}`);
+      assert.equal(text, story[key], `${branch}: ${key}`);
+      dialogue.push({key,text});
+    };
+    await click('scene-character-minister');
+    await checkLine('story.face-saving.opening');
+    await reach('story-ask'); await checkLine('story.face-saving.ask','story-ask'); await click('story-ask');
+    await checkLine('story.face-saving.answer');
+    await reach('story-next'); await click('story-next');
+    await checkLine('story.face-saving.opening');
+    await closeStory();
+    let awaitingReply;
     // Observe the rendered actor while normal buttons drive the simulation.
     // The closing dialog may already cover a final gesture by the time an RPC returns.
     await evaluate(`(()=>{window.courtFrames={};window.courtWalk={};const sample=()=>{
@@ -41,10 +56,21 @@ export async function courtBrowser({ call, evaluate, waitScene, closeNotebook, c
       if(!window.courtFramesDone)requestAnimationFrame(sample)};requestAnimationFrame(sample)})()`);
     const journey = await courtRecessRoute({ branch, snapshot:() => call('snapshot'),
       execute: async command => {
-        assert.deepEqual(await evaluate(`(()=>{const d=window.__itSceneDebug();return [d.actorId,d.targetId]})()`), ['king','minister']);
-        await reach(`command-${command}`); await clickCommand(command);
+        await playCommand(command, { actor:'king', target:'minister', keepStory:true,
+          reach: async id => {
+            await reach(id);
+            if (id === `command-${command}`) await checkLine(`story.choice.${command}`, id);
+          } });
+        awaitingReply = command;
       },
-      step: async () => { await reach('step-tick'); await advance(1); },
+      step: async () => {
+        await reach('step-tick'); await advance(1);
+        if (awaitingReply) {
+          await checkLine(`story.reply.${awaitingReply}`);
+          await closeStory();
+          awaitingReply = undefined;
+        }
+      },
       record: async (stage, world) => {
         const terminal = stage === 'last-shade';
         if (['first-shade','stayed','last-shade'].includes(stage)) {
@@ -104,6 +130,7 @@ export async function courtBrowser({ call, evaluate, waitScene, closeNotebook, c
           if (terminal) assert.ok(row.rect.left>=0&&row.rect.right<=width&&row.rect.top>=0&&row.rect.bottom<=height);
         });
         if (terminal) {
+          await checkLine('story.face-saving.won','story-ending');
           assert.equal(view.heading,cn?'不必再留，可以歇息了':'Free to rest');
           if (branch==='early-release') assert.match(view.text,cn?/没有额外留仪/:/no extra interval/);
         } else assert.equal(view.heading,undefined);
@@ -121,7 +148,7 @@ export async function courtBrowser({ call, evaluate, waitScene, closeNotebook, c
     assert.ok(travel.some(t=>t.clip==='walk'&&t.x.length>1)); assert.ok(travel.some(t=>t.clip==='sit-down'));
     if (branch==='stay-then-release') assert.ok(travel.some(t=>t.clip==='stand-up'&&t.x.some(x=>x===335)));
     else assert.ok(!travel.some(t=>t.clip==='stand-up'), 'Already seated safe path has no spurious rise');
-    report.branches.push({ branch,status:journey.status,controls,views,gestures,travel });
+    report.branches.push({ branch,status:journey.status,controls,dialogue,views,gestures,travel });
   }
   return report;
 }

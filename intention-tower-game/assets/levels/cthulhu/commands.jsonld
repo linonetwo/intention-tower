@@ -5,10 +5,11 @@
     {
       "commandId": "read-necronomicon",
       "label": "command.read-necronomicon.label",
-      "hotkey": "1",
+      "itemId": "necronomicon",
       "targeting": "RequiresTarget",
       "preconditions": [
-        { "type": "EnvHasItem", "itemSchemaId": "schema:Product" }
+        { "type": "ActorIs", "characterIds": ["investigator"] },
+        { "type": "TargetIs", "characterIds": ["investigator"] }
       ],
       "effects": [
         {
@@ -70,9 +71,11 @@
     {
       "commandId": "investigate-victim",
       "label": "command.investigate-victim.label",
-      "hotkey": "4",
+      "itemId": "investigation-kit",
       "targeting": "RequiresTarget",
       "preconditions": [
+        { "type": "ActorIs", "characterIds": ["investigator"] },
+        { "type": "TargetIs", "characterIds": ["victim"] },
         { "type": "TargetHasNode", "schemaId": "it:concept/madness" }
       ],
       "effects": [

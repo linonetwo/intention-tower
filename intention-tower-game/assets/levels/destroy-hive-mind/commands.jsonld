@@ -20,10 +20,11 @@
     {
       "commandId": "pheromone-attack",
       "label": "command.pheromone-attack.label",
-      "hotkey": "2",
+      "itemId": "pheromone-tool",
       "targeting": "RequiresTarget",
       "preconditions": [
-        { "type": "EnvHasItem", "itemSchemaId": "schema:Product" }
+        { "type": "ActorIs", "characterIds": ["player-agent"] },
+        { "type": "TargetIs", "characterIds": ["luddite-1", "luddite-2"] }
       ],
       "effects": [
         {
@@ -46,10 +47,11 @@
     {
       "commandId": "hack-bci",
       "label": "command.hack-bci.label",
-      "hotkey": "3",
+      "itemId": "bci-hack-tool",
       "targeting": "RequiresTarget",
       "preconditions": [
-        { "type": "EnvHasItem", "itemSchemaId": "schema:Product" },
+        { "type": "ActorIs", "characterIds": ["player-agent"] },
+        { "type": "TargetIs", "characterIds": ["hive-mind"] },
         { "type": "TargetHasNode", "schemaId": "it:concept/hive-control" }
       ],
       "effects": [

@@ -34,8 +34,7 @@ export const TimeControlsHud: React.FC<Props> = ({ panel, onPanel, hints, onHint
   const layout = useResponsiveLayout();
   const actorId = useGameState(s => s.selectedActorId);
   const world = useGameState(s => s.worldState);
-  const narrow = useMediaQuery('(max-width: 639px)');
-  const compact = world?.level_id === 'pavlov' && narrow;
+  const compact = useMediaQuery('(max-width: 639px)');
   const [moreAnchor, setMoreAnchor] = useState<HTMLButtonElement | null>(null);
   const levelId = useGameState(s => s.currentLevelId);
   const setSpeed = useGameState(s => s.setTimeSpeed);
@@ -53,7 +52,7 @@ export const TimeControlsHud: React.FC<Props> = ({ panel, onPanel, hints, onHint
   // Loading another experiment or changing modes outside the notebook must
   // return focus to the stage rather than leave its modal backdrop in place.
   useEffect(() => { setMenu(false); }, [levelId, mode]);
-  useEffect(() => { setMoreAnchor(null); }, [compact, mode]);
+  useEffect(() => { setMoreAnchor(null); }, [compact, levelId, mode]);
   const paused = world?.paused ?? true;
   const speed = world?.time_speed || 1;
   const switches = [

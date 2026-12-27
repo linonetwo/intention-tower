@@ -1,286 +1,97 @@
-/**
- * DialogueBox — bottom Galgame-style dialogue box with command options.
- *
- * Shows recent events as narrative text and available commands as dialogue choices.
- */
-import React, { useState, useMemo, useCallback, useRef, useLayoutEffect } from 'react';
-import {
-  Box, Typography, Button, Chip, Collapse, IconButton,
-} from '@mui/material';
-import ExpandLessIcon from '@mui/icons-material/ExpandLess';
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import PlayArrowIcon from '@mui/icons-material/PlayArrow';
-import HourglassEmptyIcon from '@mui/icons-material/HourglassEmpty';
+import Box from '@mui/material/Box';
 import { useTranslation } from 'react-i18next';
-import { useGameState } from '../../store/useGameState';
 import { translateLabel } from '../../i18n';
-import { useResponsiveLayout } from '../../hooks/useResponsiveLayout';
-import { type WorldEvent, type WorldState, type CommandEffect } from '../../types/backend';
-import { objectName, presentEvent } from './eventPresentation';
+import { fixtureFor } from '../../store/inventory';
+import { gameStore, useGameState } from '../../store/useGameState';
+import { useModAssets } from '../../store/useModAssets';
+import { StoryCard } from './StoryCard';
 
-/* ── Event formatting (simplified for dialogue) ── */
-function formatEventBrief(ev: WorldEvent, ws: WorldState | null): string {
-  const presentation = presentEvent(ev, ws);
-  return `${presentation.icon} ${presentation.text}`;
-}
-
-function describeEffect(effect: CommandEffect, t: (k: string, v?: Record<string, unknown>) => string, world: WorldState | null): string {
-  if (typeof effect === 'string') return t(`command.effect.${effect}`);
-  const name = (id: string) => objectName(world, id);
-  if ('MoveCharacter' in effect) return t('command.effect.move', { x: effect.MoveCharacter.delta_x, y: effect.MoveCharacter.delta_y });
-  if ('SpawnObservation' in effect) return t('command.effect.spawn', { schema: name(effect.SpawnObservation.schema_id), modality: t(`event.modality.${effect.SpawnObservation.modality}`, { defaultValue: t('event.modality.other') }) });
-  if ('ModifyNodeValue' in effect) { const d = effect.ModifyNodeValue.delta; return t('command.effect.modify', { schema: name(effect.ModifyNodeValue.schema_id), delta: `${d > 0 ? '+' : ''}${d}` }); }
-  if ('InjectMeme' in effect) return t('command.effect.meme', { schema: name(effect.InjectMeme.meme_schema_id) });
-  if ('ReinforceEdge' in effect) return t('command.effect.reinforce', { source: name(effect.ReinforceEdge.source_schema_id), target: name(effect.ReinforceEdge.target_schema_id) });
-  if ('WeakenEdge' in effect) return t('command.effect.weaken', { source: name(effect.WeakenEdge.source_schema_id), target: name(effect.WeakenEdge.target_schema_id) });
-  if ('ConsumeResource' in effect) return t('command.effect.consume', { schema: name(effect.ConsumeResource.resource_schema_id), amount: effect.ConsumeResource.amount });
-  if ('DeleteNode' in effect) return t('command.effect.delete', { schema: name(effect.DeleteNode.schema_id) });
-  return t('event.updated');
-}
-
-export const DialogueBox: React.FC = () => {
-  const { t, i18n } = useTranslation();
-  const layout = useResponsiveLayout();
-  const worldState = useGameState((s) => s.worldState);
-  const availableCommands = useGameState((s) => s.availableCommands);
-  const selectedActorId = useGameState((s) => s.selectedActorId);
-  const selectedTargetId = useGameState((s) => s.selectedTargetId);
-  const recentEvents = useGameState((s) => s.recentEvents);
-  const toggleCommand = useGameState((s) => s.toggleCommand);
-
-  const [userExpanded, setExpanded] = useState(true);
-  const notebookOpen = useGameState(s => s.sceneNotebookOpen);
-  const expanded = userExpanded && !notebookOpen;
-  const [justExecuted, setJustExecuted] = useState<string | null>(null);
-  const [hoveredCmd, setHoveredCmd] = useState<string | null>(null);
-  const scrollContentRef = useRef<HTMLDivElement>(null);
-
-  const paused = worldState?.paused ?? true;
-
-  const pendingIds = useMemo(() => {
-    const ids = new Set<string>();
-    for (const pc of worldState?.pending_commands ?? []) {
-      if (pc.actor_id === selectedActorId && (pc.target_id === null || pc.target_id === selectedTargetId)) ids.add(pc.command_id);
-    }
-    return ids;
-  }, [worldState?.pending_commands, selectedActorId, selectedTargetId]);
-
-  // Recent event text (last 5 meaningful events)
-  const recentText = useMemo(() => {
-    const meaningful = recentEvents.filter(e => !('TickCompleted' in e));
-    const rejections: WorldEvent[] = meaningful.filter(e => 'CommandRejected' in e);
-    const prominent: WorldEvent[] = meaningful.filter(e => 'GroupDismissed' in e || 'GroupGestureKept' in e || 'LayeredWorldChanged' in e || 'RoomMemoryChanged' in e || 'ActionExecuted' in e || 'LearningUpdated' in e || 'ObjectiveCompleted' in e);
-    return [...rejections, ...prominent, ...meaningful.filter(e => !prominent.includes(e) && !rejections.includes(e))]
-      .slice(0, 5)
-      .map(e => formatEventBrief(e, worldState));
-  }, [recentEvents, worldState, i18n.language]);
-
-  // Track meaningful payloads as well as rendered copy: repeated actions can
-  // have identical wording, while late world outcomes can enrich existing copy.
-  // Tick-only batches and unrelated world updates must not steal user scroll.
-  const feedbackKey = JSON.stringify([
-    recentEvents.filter(event => !('TickCompleted' in event)), recentText,
-  ]);
-  useLayoutEffect(() => {
-    if (recentText.length > 0 && scrollContentRef.current) {
-      scrollContentRef.current.scrollTop = 0;
-    }
-  }, [feedbackKey]);
-
-  const actorLabel = selectedActorId && worldState?.characters[selectedActorId]
-    ? translateLabel(worldState.characters[selectedActorId].label)
-    : t('world.none');
-  const targetLabel = selectedTargetId && worldState?.characters[selectedTargetId]
-    ? translateLabel(worldState.characters[selectedTargetId].label)
-    : null;
-
-  const handleExecute = useCallback(async (commandId: string) => {
-    setJustExecuted(commandId);
-    await toggleCommand(commandId);
-    if (!paused) {
-      setTimeout(() => setJustExecuted(null), 800);
-    } else {
-      setJustExecuted(null);
-    }
-  }, [toggleCommand, paused]);
-
-  const leftPadding = layout.statusBarWidth;
-
-  return (
-    <Box
-      data-testid="dialogue-hud"
-      data-expanded={expanded}
-      sx={{
-        position: 'absolute',
-        bottom: 0,
-        left: leftPadding,
-        right: 0,
-        pointerEvents: 'auto',
-        zIndex: 15,
-        maxHeight: `${layout.dialogueHeight}dvh`,
-      }}
-    >
-      {/* Collapse toggle */}
-      <Box sx={{ display: 'flex', justifyContent: 'center', mb: -0.5 }}>
-        <IconButton
-          data-testid="dialogue-toggle"
-          size="small"
-          onClick={() => setExpanded(!expanded)}
-          aria-label={t('command.toggle')}
-          sx={{
-            color: '#79644d',
-            bgcolor: 'rgba(255,248,232,0.94)',
-            borderRadius: '8px 8px 0 0',
-            px: 2,
-            py: 0.2,
-            '&:hover': { bgcolor: 'rgba(255,248,232,0.94)' },
-          }}
-        >
-          {expanded ? <ExpandMoreIcon sx={{ fontSize: 16 }} /> : <ExpandLessIcon sx={{ fontSize: 16 }} />}
-        </IconButton>
-      </Box>
-
-      <Box
-        ref={scrollContentRef}
-        data-testid="dialogue-scroll-content"
-        sx={{
-          bgcolor: 'rgba(255,248,232,0.94)',
-          backdropFilter: 'blur(10px)',
-          borderTop: '1px solid rgba(154,113,62,0.3)',
-          px: layout.isMobile ? 1 : 2,
-          // Room changes replace commands, not the stage's floor or camera scale.
-          boxSizing: 'border-box',
-          height: expanded ? `min(${layout.isMobile ? 220 : 106}px, ${layout.dialogueHeight}dvh - 44px)` : 0,
-          py: expanded ? 1.5 : 0,
-          overflow: 'auto',
-        }}
-      >
-        {/* Event narrative (collapsed: single line; expanded: up to 5 lines) */}
-        <Box data-testid="dialogue-events" sx={{ mb: expanded ? 1 : 0 }}>
-          {!expanded && recentText.length > 0 && (
-            <Typography sx={{ fontSize: 13, color: '#68543f', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-              {recentText[0]}
-            </Typography>
-          )}
-          {expanded && recentText.map((text, i) => (
-            <Typography key={i} data-testid={`dialogue-event-${i}`} sx={{ fontSize: 13, color: '#68543f', lineHeight: 1.5 }}>
-              {text}
-            </Typography>
-          ))}
-          {expanded && recentText.length === 0 && (
-            <Typography sx={{ fontSize: 13, color: '#68543f', fontStyle: 'italic' }}>
-              {t('event.empty')}
-            </Typography>
-          )}
-        </Box>
-
-        {/* Command options (Galgame dialogue choices) */}
-        {expanded && (
-          <>
-            {/* Actor → Target indicator */}
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mb: 0.8 }}>
-              <Chip label={actorLabel} size="small" color="success" variant="outlined" sx={{ height: 22, fontSize: 12 }} />
-              {targetLabel && (
-                <>
-                  <Typography sx={{ fontSize: 10, color: '#666' }}>→</Typography>
-                  <Chip label={targetLabel} size="small" color="warning" variant="outlined" sx={{ height: 22, fontSize: 12 }} />
-                </>
-              )}
-            </Box>
-
-            {/* Command buttons as dialogue choices */}
-            <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 245px), 1fr))', gap: 0.8 }}>
-              {!selectedActorId && (
-                <Typography sx={{ fontSize: 14, color: '#68543f' }}>
-                  {t('command.noActor')}
-                </Typography>
-              )}
-
-              {selectedActorId && availableCommands.length === 0 && (
-                <Typography sx={{ fontSize: 14, color: '#68543f' }}>
-                  {t('command.noneAvailable')}
-                </Typography>
-              )}
-
-              {availableCommands.map(cmd => {
-                const label = translateLabel(cmd.label);
-                const needsTarget = cmd.targeting === 'RequiresTarget';
-                const disabled = needsTarget && !selectedTargetId;
-                const wasExecuted = justExecuted === cmd.command_id;
-                const isQueued = pendingIds.has(cmd.command_id);
-                const isHovered = hoveredCmd === cmd.command_id;
-
-                return (
-                  <Box key={cmd.command_id}>
-                    <Button
-                      data-testid={`command-${cmd.command_id}`}
-                      variant="text"
-                      size="small"
-                      fullWidth
-                      disabled={disabled}
-                      onClick={() => handleExecute(cmd.command_id)}
-                      onMouseEnter={() => setHoveredCmd(cmd.command_id)}
-                      onMouseLeave={() => setHoveredCmd(null)}
-                      startIcon={
-                        wasExecuted ? <HourglassEmptyIcon sx={{ fontSize: 13, color: '#ffa726' }} />
-                        : isQueued ? <HourglassEmptyIcon sx={{ fontSize: 13, color: '#ffa726' }} />
-                        : <PlayArrowIcon sx={{ fontSize: 13, color: '#9b693b' }} />
-                      }
-                      sx={{
-                        justifyContent: 'flex-start',
-                        textTransform: 'none',
-                        fontSize: 15,
-                        py: layout.isMobile ? 1 : 0.6,
-                        px: 1.5,
-                        color: isQueued ? '#92622f' : '#68543f',
-                        bgcolor: isQueued
-                          ? 'rgba(255,167,38,0.1)'
-                          : wasExecuted
-                            ? 'rgba(255,167,38,0.1)'
-                            : 'rgba(154,113,62,0.08)',
-                        border: '1px solid',
-                        borderColor: isQueued || wasExecuted ? '#c79d55' : '#cfb68d',
-                        boxShadow: '0 2px 0 #bfa17b',
-                        borderRadius: '12px',
-                        '&:hover': { bgcolor: 'rgba(154,113,62,0.18)' },
-                        '&.Mui-disabled': { color: '#8f7f69', bgcolor: 'rgba(149,112,64,0.02)', borderColor: '#d5c8b4', boxShadow: 'none' },
-                        minHeight: layout.touchTarget,
-                      }}
-                    >
-                      <Box sx={{ display: 'flex', alignItems: 'center', width: '100%', gap: 0.5 }}>
-                        <Typography sx={{ fontSize: 15, fontWeight: 600, flex: 1, textAlign: 'left' }}>
-                          {label}
-                        </Typography>
-                        {cmd.hotkey && !layout.isMobile && (
-                          <Chip label={cmd.hotkey.toUpperCase()} size="small" sx={{ height: 24, fontSize: 14, fontFamily: 'monospace', bgcolor: 'rgba(149,112,64,0.12)' }} />
-                        )}
-                        {disabled && (
-                          <Chip label={t('command.needTargetTag')} size="small" variant="outlined" sx={{ height: 24, fontSize: 13 }} />
-                        )}
-                        {isQueued && (
-                          <Chip label={t('command.queued')} size="small" sx={{ height: 24, fontSize: 13, bgcolor: '#ffe5ad', color: '#704514' }} />
-                        )}
-                      </Box>
-                    </Button>
-
-                    {/* Effect preview on hover */}
-                    <Collapse in={isHovered && !disabled} timeout={100}>
-                      <Box sx={{ pl: 4, pr: 1, py: 0.2 }}>
-                        {cmd.effect_templates?.map((eff, i) => (
-                          <Typography key={i} sx={{ fontSize: 14, color: '#614e3d', lineHeight: 1.4 }}>
-                            • {describeEffect(eff, t, worldState)}
-                          </Typography>
-                        ))}
-                      </Box>
-                    </Collapse>
-                  </Box>
-                );
-              })}
-            </Box>
-
-          </>
-        )}
-      </Box>
-    </Box>
-  );
+// Only these characters speak the authored part. A classmate cannot speak for the teacher.
+const conversations: Record<string, { actors: string[]; speakers: string[] }> = {
+  'face-saving': { actors: ['king'], speakers: ['minister'] },
+  'chen-sheng-uprising': { actors: ['chen-sheng', 'wu-guang'], speakers: ['soldier-1', 'soldier-2', 'soldier-3'] },
+  'the-wave': { actors: ['teacher-wenger'], speakers: ['tim', 'student-a', 'student-b'] },
+  'internet-addict': { actors: ['real-friend'], speakers: ['addict-teen'] },
+  ideology: { actors: ['ideologue'], speakers: ['believer', 'skeptic'] },
+  'illusion-trap': { actors: ['illusionist'], speakers: ['trapped-person'] },
+  'water-is-poison': { actors: ['hines'], speakers: ['subject'] },
+  'destroy-hive-mind': { actors: ['player-agent'], speakers: ['luddite-1', 'luddite-2'] },
+  'antimeme-division': { actors: ['antimeme-agent'], speakers: ['bystander'] },
+  'postmodern-vagrant': { actors: ['protagonist'], speakers: ['friend', 'vagrant-leader'] },
 };
+
+export function DialogueBox({ onInspect }: { onInspect: () => void }) {
+  const { t, i18n } = useTranslation();
+  const world = useGameState(s => s.worldState);
+  const actor = useGameState(s => s.selectedActorId);
+  const context = useGameState(s => s.interaction);
+  const available = useGameState(s => s.availableCommands);
+  const portraits = useModAssets(s => s.manifest?.portraitsByCharacter);
+  if (!context || !actor || !world || world.progress.status !== 'InProgress') return null;
+
+  const { id, kind } = context;
+  const station = kind === 'fixture';
+  const held = world.left_hand[actor];
+  const names = {
+    actor: translateLabel(world.characters[actor].label),
+    target: translateLabel((station ? world.items[id] : world.characters[id]).label),
+    item: held ? translateLabel(world.items[held].label) : '',
+  };
+  const state = gameStore.getState();
+  const commands = available.filter(cmd => {
+    if (kind === 'tool') return cmd.item_id === held && (cmd.targeting !== 'NoTarget' || actor === id);
+    if (cmd.item_id) return false;
+    const fixture = fixtureFor[cmd.command_id];
+    if (station) return fixture === id;
+    if (fixture) return false;
+    return kind === 'person' ? cmd.targeting !== 'NoTarget' : true;
+  });
+  const choices = commands.map(cmd => {
+    const key = `story.choice.${cmd.command_id}`;
+    const pending = world.pending_commands.some(c => c.actor_id === actor && c.command_id === cmd.command_id
+      && (c.target_id === null || c.target_id === id));
+    return { id: `command-${cmd.command_id}`, pending,
+      label: i18n.exists(key) ? t(key, names) : translateLabel(cmd.label),
+      onPick: () => { void state.toggleCommand(cmd.command_id); } };
+  });
+
+  const prefix = `story.${world.level_id}`;
+  const conversation = conversations[world.level_id];
+  const talk = kind === 'person' && conversation?.actors.includes(actor) && conversation.speakers.includes(id);
+  let prompt = station ? 'story.station' : kind === 'actions' ? 'story.pick'
+    : kind === 'tool' && !commands.length ? 'story.cannotUse' : 'story.meet';
+  if (talk) {
+    prompt = `${prefix}.opening`;
+    for (const o of world.progress.objectives) {
+      if (o.completed) prompt = `${prefix}.after.${o.objective_id}`;
+    }
+    if (context.line) {
+      choices.unshift({ id: 'story-next', label: t('story.next'), pending: false, onPick: () => state.speak('') });
+    } else if (i18n.exists(`${prefix}.ask`)) {
+      choices.push({ id: 'story-ask', label: t(`${prefix}.ask`, names), pending: false,
+        onPick: () => state.speak(`${prefix}.answer`) });
+    }
+  }
+  const line = choices.some(c => c.pending) ? 'story.queued' : context.line || prompt;
+  const classReply = kind === 'actions' && world.level_id === 'the-wave' && line === context.line;
+  if (!station) {
+    choices.push({ id: 'story-inspect', label: t('story.inspect'), pending: false,
+      onPick: () => { state.closeInteraction(); state.inspectCharacter(id); onInspect(); } });
+    if (actor !== id && !world.scene?.confined_characters?.[id]) {
+      choices.push({ id: 'story-control', label: t('story.switch', names), pending: false,
+        onPick: () => state.selectActor(id) });
+    }
+  }
+
+  return <Box sx={{
+    position: 'absolute', zIndex: 16, left: 12, top: 70, width: 'min(550px, 53vw)',
+    maxHeight: 'min(48dvh, 400px)', display: 'flex', flexDirection: 'column',
+    '@media (max-width: 740px)': { left: 6, width: 'calc(100% - 12px)', maxHeight: 'min(42dvh, 340px)' },
+    '@media (max-height: 540px) and (orientation: landscape)': {
+      left: 'auto', right: 6, width: 'min(400px, 51vw)', maxHeight: 'calc(100dvh - 145px)',
+    },
+  }}>
+    <StoryCard speaker={classReply ? t('story.classmate') : names.target} portrait={station || classReply ? undefined : portraits?.[id]}
+      line={t(line, names)} choices={choices} onClose={state.closeInteraction} closeLabel={t('app.close')} />
+  </Box>;
+}

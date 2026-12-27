@@ -15,6 +15,9 @@ fn levels_dir() -> PathBuf {
         .join("assets/levels")
 }
 
+#[path = "support/tools.rs"]
+mod tools;
+
 fn act(
     world: &mut WorldState,
     runner: &SimulationRunner,
@@ -37,13 +40,7 @@ fn act(
             .find(|command| command.command_id == command_id)
             .unwrap_or_else(|| panic!("{}: missing command {}", world.level_id, command_id))
             .clone();
-        if let Some(item) = command.item_id.as_deref() {
-            use intention_tower_game_lib::command_rules::{equip_item, take_item};
-            if world.items[item].owner_id.is_none() {
-                take_item(world, actor, item).unwrap();
-            }
-            equip_item(world, actor, Some(item)).unwrap();
-        }
+        tools::equip(world, actor, command_id);
         assert!(
             command_available(&command, actor, target, world),
             "{}: command {} unavailable for actor={} target={:?}",
@@ -736,6 +733,9 @@ fn play_scenario(level_id: &str, world: &mut WorldState, runner: &SimulationRunn
             act(world, runner, "hines", Some("subject"), "offer-wet-bread", 1);
             runner.tick(world, 0.5);
             act(world, runner, "hines", None, "dry-bread", 1);
+            assert_eq!(world.items["wet-bread"].quantity, 0.0);
+            assert!(!world.left_hand.contains_key("hines"));
+            assert!(world.items["wet-bread"].owner_id.is_none());
             let thirst_before = world.characters["subject"].mind_graph.nodes.values().find(|n| n.schema_id == "it:concept/thirst").unwrap().value;
             act(world, runner, "hines", Some("subject"), "offer-dry-food", 1);
             let thirst_after = world.characters["subject"].mind_graph.nodes.values().find(|n| n.schema_id == "it:concept/thirst").unwrap().value;
@@ -1173,6 +1173,8 @@ fn billi_previous_win_continues_to_real_two_need_victory() {
     let old_edges = prior.characters["cat-billi"].mind_graph.edges.clone();
     let authored = load_level_from_path(&levels_dir().join("smart-cat")).unwrap();
     let mut world = intention_tower_game_lib::save_slots::prepare_restored_world_with_authoring(prior, Some(authored)).unwrap();
+    assert_eq!(world.items["cat-food"].quantity, 1.0);
+    assert_eq!(world.items["catnip"].quantity, 1.0);
     for (id, edge) in &old_edges {
         assert_eq!(world.characters["cat-billi"].mind_graph.edges[id].weight, edge.weight);
     }

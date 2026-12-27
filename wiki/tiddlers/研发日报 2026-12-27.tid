@@ -40,3 +40,8 @@ title: 研发日报 2026-12-27
 * [[实验室操作|https://github.com/linonetwo/intention-tower/blob/master/docs/playtest/lab.md]]：点击实物收入包中，点槽位拿到左手，再点犬使用。空手点犬查看。双犬同听改在实验台上操作。手机将物品和时间并为一行。[[模拟与表现的边界]]记录归属、装备与指令的关系。
 * 21 关核心路线和首课浏览器路线通过。桌面、两种竖屏及矮横屏验证了首次配对。手持不同工具排给不同犬，撤销其中一条不影响另一条。试玩截图已更新，旧 Windows 版仍对应原界面。
 * [[自托管构建与缓存]]：[[PR #28|https://github.com/linonetwo/intention-tower/pull/28]] 已合并。Linux 默认走内部编译缓存和同次运行的临时传输。工作流静态检查和本地摘要校验通过，未调度集群构建。
+
+!! M2 · 场景交互与人物剧情
+
+* [[PR #30|https://github.com/linonetwo/intention-tower/pull/30]]：21 关统一人物、物品、设施与自身行动入口，10 关加入中英对白和结局。规则见[[交互]]和[[动态命令菜单]]。[[试玩图解|https://github.com/linonetwo/intention-tower/blob/master/docs/playtest/story.md]]。
+* 核心 MCP 跑通 21 关。Chromium 桌面与竖屏点开 10 关对话，追问不耗时；另走完 12 关浏览器专项路线。朝堂中英文均验证两条分支，营地验证换人后再问同一名戍卒。触屏使用浏览器模拟。

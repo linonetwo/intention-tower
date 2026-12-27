@@ -26,7 +26,11 @@ fn queue(state: &mut WorldState, id: &str, actor: &str, target: &str) {
     });
 }
 
+#[path = "support/tools.rs"]
+mod tools;
+
 fn command(state: &mut WorldState, id: &str) {
+    tools::equip(state, "teacher-wenger", id);
     state.tick += 1;
     state.pending_events.clear();
     queue(state, id, "teacher-wenger", "tim");

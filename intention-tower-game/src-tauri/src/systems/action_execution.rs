@@ -291,7 +291,9 @@ impl System for ActionExecutionSystem {
                         new_value: need_after,
                     });
                 }
-                state.items.get_mut(item_id).unwrap().quantity = quantity_after;
+                if consume {
+                    state.set_item_quantity(item_id, quantity_after);
+                }
                 motor_results.insert(
                     char_id,
                     (

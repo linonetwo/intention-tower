@@ -7,7 +7,7 @@
     {
       "commandId": "present-story-token",
       "label": "command.present-story-token.label",
-      "hotkey": "1",
+      "itemId": "story-token",
       "targeting": "RequiresTarget",
       "preconditions": [
         {

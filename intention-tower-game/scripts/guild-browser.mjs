@@ -5,15 +5,13 @@ import { guildLampRoute } from './guild-lamp-route.mjs';
 import { guildIdentities } from './lib/crowd-identities.mjs';
 import { checkedControls } from './lib/checked-controls.mjs';
 
-export async function guildBrowser({call,evaluate,waitScene,closeNotebook,clickCommand,advance,shot,settle,language}) {
+export async function guildBrowser({call,evaluate,waitScene,autoStep,playCommand,advance,shot,settle,language}) {
   const cn=language==='zh-CN', views=[], {reach,click,controls}=checkedControls(call,evaluate);
   const {props}=JSON.parse(await readFile(new URL('../public/mods/gpt-image-2-pack/sideview/props/guild-props.json',import.meta.url),'utf8'));
   const names=cn?{ideologue:'验灯导师',believer:'阿岑',skeptic:'阿芮'}:{ideologue:'Guild tutor',believer:'Cen',skeptic:'Rui'};
   const plates=cn?{restored:'修复符片',worn:'磨损符片'}:{restored:'restored plate',worn:'worn plate'};
   const bundle=await evaluate(`new URL(document.querySelector('script[type="module"]').src).pathname`);
-  await click('level-card-ideology');await waitScene();await click('experiment-menu-open');
-  if (await evaluate(`document.querySelector('[data-testid="auto-step-command"]').className.includes('contained')`)) await click('auto-step-command');
-  await closeNotebook();
+  await click('level-card-ideology');await waitScene();await autoStep(false);
   // Inspect dressed, actually moving rigs; do not issue moves or choices on an apprentice's behalf.
   await evaluate(`(()=>{window.guildMotions={};const sample=()=>{for(const id of ['believer','skeptic']){
     const e=document.querySelector('[data-testid="scene-character-'+id+'"]'),clip=e.dataset.motionClip;
@@ -54,13 +52,7 @@ export async function guildBrowser({call,evaluate,waitScene,closeNotebook,clickC
       await evaluate(`new Promise((ok,fail)=>{const at=performance.now();function p(){if(!document.querySelector('[data-testid="guild-book"]'))ok(true);else if(performance.now()-at>4000)fail(Error('Notebook did not close'));else requestAnimationFrame(p)}p()})`);}
   };
   const journey=await guildLampRoute({snapshot:()=>call('snapshot'),step:async()=>{await reach('step-tick');await advance(1);},
-    execute:async(command,target)=>{
-      if(target){
-        await reach(`guild-target-${target}`);await click(`guild-target-${target}`);
-        assert.deepEqual(await evaluate(`(()=>{const d=window.__itSceneDebug();return[d.actorId,d.targetId]})()`),['ideologue',target]);
-      }
-      await reach(`command-${command}`);await clickCommand(command);
-    },
+    execute:(command,target)=>playCommand(command,{actor:'ideologue',target,reach,targetSelector:`guild-target-${target}`}),
     record:async(stage,w)=>{
       await settle(stage);
       const active={ 'repeated-rule':['believer','speak'], 'restored-four':['believer','interact'], 'different-plates':['skeptic','interact'],

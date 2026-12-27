@@ -1,4 +1,4 @@
-import { useMemo, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Box, Paper, Typography, IconButton } from '@mui/material';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import ExpandLessIcon from '@mui/icons-material/ExpandLess';
@@ -6,9 +6,11 @@ import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import RadioButtonUncheckedIcon from '@mui/icons-material/RadioButtonUnchecked';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import { useTranslation } from 'react-i18next';
+import { translateLabel } from '../../i18n';
 import { useGameState } from '../../store/useGameState';
 import { fastAssociation, labDog } from '../../store/pavlov';
-import { isAtLab } from '../../store/inventory';
+import { fixtureFor, isAtLab } from '../../store/inventory';
+import { boardBodySnapshot } from '../scene/BoardBody';
 import { TutorialSpotlight } from './TutorialGuidePanelSpotlight';
 import { BilliObservationButton } from './BilliObservationButton';
 
@@ -16,7 +18,6 @@ interface GuideStep {
   id: string;
   done: boolean;
   text: string;
-  /** data-tutorial attribute value to highlight */
   highlightTarget?: string;
 }
 
@@ -33,6 +34,7 @@ function Guide({ currentLevelId, enabled }: { currentLevelId: string; enabled: b
   const { t } = useTranslation();
   const selectedActorId = useGameState((s) => s.selectedActorId);
   const selectedTargetId = useGameState((s) => s.selectedTargetId);
+  const inDialogue = useGameState(s => !!s.interaction);
   const recentEvents = useGameState((s) => s.recentEvents);
   const sharedBeat = useGameState(s => s.currentEvents.some(event =>
     'CommandExecuted' in event && event.CommandExecuted.command_id === 'probe-both'));
@@ -90,6 +92,13 @@ function Guide({ currentLevelId, enabled }: { currentLevelId: string; enabled: b
   const [visitedGraph, setVisitedGraph] = useState(false);
   const [joystick, setJoystick] = useState(false);
   const actor = shortId(selectedActorId);
+  const held = worldState?.left_hand?.[actor];
+  const itemFor = (id: string) => worldState?.command_defs?.find(cmd => cmd.command_id === id)?.item_id;
+  const catSupply = catAutonomous ? 'offer-catnip' : 'feed';
+  const catItem = itemFor(catSupply);
+  const catSelected = actor === 'trainer' && shortId(selectedTargetId) === 'cat-billi';
+  const catReward = catAutonomous ? 'reward-catnip-press' : 'feed-after-press';
+  const canReward = useGameState(s => s.availableCommands?.some(cmd => cmd.command_id === catReward));
   useEffect(() => {
     if (actor === 'pavlov' && startX != null && x != null && x !== startX) setMoved(true);
   }, [actor, x, startX]);
@@ -113,7 +122,7 @@ function Guide({ currentLevelId, enabled }: { currentLevelId: string; enabled: b
       shortId(event.CommandExecuted.target_id) === 'dog');
   const paused = worldState?.paused ?? true;
 
-  const steps = useMemo<GuideStep[]>(() => {
+  function guideSteps(): GuideStep[] {
     if (currentLevelId === 'pavlov') {
       const held = worldState?.left_hand.pavlov;
       const introDone = started || visitedGraph || !!held;
@@ -149,80 +158,93 @@ function Guide({ currentLevelId, enabled }: { currentLevelId: string; enabled: b
       ];
     }
 
+    // Only the first unfinished step needs live instructions about the current hand.
+    let guiding = true;
+    const step = (id: string, done: boolean, highlightTarget: string | undefined, text: string): GuideStep => {
+      if (!done) guiding = false;
+      return { id, done, highlightTarget, text };
+    };
+    const name = (id: string) => translateLabel(worldState?.characters[id]?.label ?? `level.${currentLevelId}.character.${id}.label`);
+    const stow = (id: string) => step(id, false, 'inventory-hand', t('guide.stow'));
+    const control = (id: string, who: string, done = actor === who) => !done && held ? stow(id)
+      : step(id, done, `scene-character-${who}`, t('guide.control', { name: name(who) }));
+    const action = (id: string, done: boolean, command: string, target: string | null, text: string, inGuide = false) => {
+      if (done || !guiding) return { id, done, text };
+      if (paused && worldState?.pending_commands.length) return step(id, false, 'step-button', t('story.queued'));
+      if (command === 'erase-board-piece') {
+        const body = boardBodySnapshot(worldState);
+        return step(id, false, body?.canInteract ? `scene-board-body-${body.actorId}` : undefined, text);
+      }
+      const item = itemFor(command);
+      if (item) {
+        const tool = worldState?.items[item];
+        const label = translateLabel(tool?.label ?? item);
+        if (tool?.owner_id !== actor) return step(id, false, `scene-tool-${item}`, t('scene.pickUp', { item: label }));
+        if (held !== item) return step(id, false, `inventory-${item}`, t('guide.equip', { item: label }));
+      }
+      if (inGuide) return step(id, false, undefined, text);
+      const fixture = fixtureFor[command];
+      if (fixture) return step(id, done, `scene-fixture-${fixture}`, t('guide.fixture', { item: translateLabel(worldState?.items[fixture]?.label ?? fixture), text }));
+      if (!target) return step(id, done, 'scene-actions', t('guide.actions', { text }));
+      if (!item && held) return stow(id);
+      return step(id, done, `scene-character-${target}`, t('guide.target', { name: name(target), text }));
+    };
+
     if (currentLevelId === 'illusion-trap') {
-      const callerReady = selectedActorId === 'illusionist' && selectedTargetId === dreamer;
+      const person = dreamer ?? 'trapped-person';
       return [
-        { id: 'dream-stay', done: stayed, text: t(callerReady || stayed ? 'illusion.guide.call' : 'illusion.guide.caller'), highlightTarget: callerReady ? 'command-call-name' : 'actor-selector' },
-        { id: 'dream-memory', done: recalled, text: t('illusion.guide.memory'), highlightTarget: 'command-trigger-memory-fragment' },
-        { id: 'dream-wake', done: woke, text: t('illusion.guide.again'), highlightTarget: 'command-call-name' },
-        { id: 'dream-observe', done: verifiedDanger, text: t(selectedActorId === dreamer ? 'illusion.guide.inspect' : 'illusion.guide.control'), highlightTarget: selectedActorId === dreamer ? 'illusion-alarm' : 'illusion-control' },
+        control('dream-caller', 'illusionist', woke || actor === 'illusionist'),
+        action('dream-stay', stayed, 'call-name', person, t('illusion.guide.call')),
+        action('dream-memory', recalled, 'trigger-memory-fragment', person, t('illusion.guide.memory')),
+        action('dream-wake', woke, 'call-name', person, t('illusion.guide.again')),
+        step('dream-observe', verifiedDanger, actor === person ? 'illusion-alarm' : 'illusion-control', t(actor === person ? 'illusion.guide.inspect' : 'illusion.guide.control')),
       ];
     }
     if (currentLevelId === 'trigger-addiction') {
+      const cast = !!worldState?.progress.command_counts?.['cast-game-meme'];
       return [
-        { id: 'guard-select', done: shortId(selectedActorId) === 'player-agent' && shortId(selectedTargetId) === 'enemy-target', text: t('tutorial.trigger-addiction.select'), highlightTarget: 'actor-selector' },
-        { id: 'guard-baseline', done: guardHeld, text: t('tutorial.trigger-addiction.baseline'), highlightTarget: 'command-present-story-token' },
-        { id: 'guard-story', done: guardEntered, text: t('tutorial.trigger-addiction.story'), highlightTarget: 'command-cast-game-meme' },
-        { id: 'guard-piece', done: boardErased, text: t('tutorial.trigger-addiction.piece'), highlightTarget: 'command-erase-board-piece' },
+        control('guard-select', 'player-agent'),
+        action('guard-baseline', guardHeld, 'present-story-token', 'enemy-target', t('tutorial.trigger-addiction.baseline')),
+        action('guard-story', guardEntered, cast ? 'present-story-token' : 'cast-game-meme', 'enemy-target', t(cast ? 'guide.tokenAgain' : 'tutorial.trigger-addiction.story')),
+        action('guard-piece', boardErased, 'erase-board-piece', 'enemy-target', t('guide.boardPiece')),
       ];
     }
     if (currentLevelId === 'internet-addict') {
       return [
-        { id: 'teen-select', done: shortId(selectedActorId) === 'real-friend' && shortId(selectedTargetId) === 'addict-teen', text: t('tutorial.internet-addict.select'), highlightTarget: 'actor-selector' },
-        { id: 'teen-baseline', done: teenBaseline, text: t('tutorial.internet-addict.baseline'), highlightTarget: 'command-game-invitation' },
-        { id: 'teen-study', done: teenStudy, text: t('tutorial.internet-addict.study'), highlightTarget: 'command-cut-game-connection' },
-        { id: 'teen-stable', done: teenStable, text: t('tutorial.internet-addict.stable'), highlightTarget: 'command-game-invitation' },
+        control('teen-select', 'real-friend'),
+        action('teen-baseline', teenBaseline, 'game-invitation', 'addict-teen', t('guide.invite')),
+        action('teen-study', teenStudy, 'show-real-world', 'addict-teen', t('tutorial.internet-addict.study')),
+        action('teen-stable', teenStable, 'game-invitation', 'addict-teen', t('tutorial.internet-addict.stable')),
       ];
     }
     if (currentLevelId === 'smart-cat') {
+      const select = actor !== 'trainer' ? control('cat-select', 'trainer')
+        : !catSelected && held ? stow('cat-select')
+        : step('cat-select', catSelected, 'scene-character-cat-billi', t('guide.selectCat'));
+      const lesson = (id: string, done: boolean, text: string) => {
+        if (guiding && !done && currentButtonPaired && canReward) {
+          return action(id, false, catReward, 'cat-billi', t('guide.reward', { reward: t(`command.${catReward}.label`) }));
+        }
+        return action(id, done, catSupply, 'cat-billi', text, true);
+      };
       return [
-        { id: 'cat-select', done: shortId(selectedActorId) === 'trainer' && shortId(selectedTargetId) === 'cat-billi', text: t('tutorial.smart-cat.step.1'), highlightTarget: 'actor-selector' },
-        { id: 'cat-pair', done: catPaired, text: t('tutorial.smart-cat.step.2') },
-        { id: 'cat-reward', done: catRewarded, text: t('tutorial.smart-cat.step.3', { count: paidFood }) },
-        { id: 'cat-autonomous', done: catAutonomous, text: t('tutorial.smart-cat.step.4', { count: paidFood }) },
-        { id: 'catnip', done: catnipAutonomous, text: catnipPairs < 3 ? t('tutorial.smart-cat.catnip-pair', { count: catnipPairs }) : t('tutorial.smart-cat.catnip-choice', { count: paidCatnip }) },
+        select,
+        lesson('cat-pair', catPaired, t('tutorial.smart-cat.step.2')),
+        lesson('cat-reward', catRewarded, t('tutorial.smart-cat.step.3', { count: paidFood })),
+        lesson('cat-autonomous', catAutonomous, t('tutorial.smart-cat.step.4', { count: paidFood })),
+        lesson('catnip', catnipAutonomous, catnipPairs < 3 ? t('tutorial.smart-cat.catnip-pair', { count: catnipPairs }) : t('tutorial.smart-cat.catnip-choice', { count: paidCatnip })),
       ];
     }
 
     return [
-      { id: 'gosling-select', done: shortId(selectedActorId) === 'lorenz' && shortId(selectedTargetId) === 'gosling' && uiMode === 'micro', text: t('tutorial.gosling.step.1'), highlightTarget: 'actor-selector' },
-      { id: 'gosling-imprint', done: imprintContactDone, text: t('tutorial.gosling.step.2'), highlightTarget: 'command-approach-gosling' },
-      { id: 'gosling-separate', done: imprintFollowingDone, text: t('tutorial.gosling.step.3'), highlightTarget: 'command-move-away' },
-      { id: 'gosling-follow', done: imprintVerified, text: t('tutorial.gosling.step.4'), highlightTarget: 'step-button' },
+      control('gosling-select', 'lorenz'),
+      action('gosling-imprint', imprintContactDone, 'approach-gosling', 'gosling', t('tutorial.gosling.step.2')),
+      action('gosling-separate', imprintFollowingDone, 'move-away', 'gosling', t('guide.separate')),
+      step('gosling-follow', imprintVerified, 'step-button', t('tutorial.gosling.step.4')),
     ];
-  }, [
-    catPaired,
-    catRewarded,
-    catAutonomous,
-    catnipAutonomous,
-    teenBaseline,
-    teenStudy,
-    teenStable,
-    guardHeld,
-    guardEntered,
-    boardErased,
-    dreamer, stayed, recalled, woke, verifiedDanger,
-    paidFood,
-    paidCatnip,
-    catnipPairs,
-    conditionedWeight,
-    currentLevelId,
-    actor, started, moved, selected, visitedGraph, joystick, worldState,
-    paired, probing, paused, pending, fastActive, slowActive,
-    foodActive, comparisonBusy,
-    pairedDone,
-    edgeDone,
-    responseDone,
-    quietProbes,
-    imprintContactDone,
-    imprintFollowingDone,
-    imprintVerified,
-    uiMode,
-    selectedActorId,
-    selectedTargetId,
-    t,
-  ]);
+  }
 
+  const steps = guideSteps();
   let activeStep = steps.find(s => !s.done);
   if (currentLevelId === 'pavlov' && worldState?.character_rooms && !isAtLab(worldState, actor)) {
     activeStep = { id: 'return', done: false, highlightTarget: joystick ? 'scene-joystick' : 'scene-movement', text: t('lab.return') };
@@ -244,7 +266,7 @@ function Guide({ currentLevelId, enabled }: { currentLevelId: string; enabled: b
     }
   }, [activeStep?.id, expanded]);
 
-  if (!enabled || uiMode === 'graph' || (worldState?.progress.status && worldState.progress.status !== 'InProgress')) {
+  if (!enabled || inDialogue || uiMode === 'graph' || (worldState?.progress.status && worldState.progress.status !== 'InProgress')) {
     return null;
   }
 
@@ -344,9 +366,9 @@ function Guide({ currentLevelId, enabled }: { currentLevelId: string; enabled: b
             {t('tutorial.smart-cat.needs', { hunger: catGraph.nodes['cat-hunger'].value.toFixed(2), curiosity: catGraph.nodes['cat-curiosity'].value.toFixed(2) })}
           </Typography>
           <BilliObservationButton label={t('tutorial.smart-cat.observe')} observingLabel={t('tutorial.smart-cat.observing')}
-            lesson={shortId(selectedActorId) === 'trainer' && shortId(selectedTargetId) === 'cat-billi' && !(catAutonomous && catnipAutonomous) ? {
+            lesson={catSelected && (currentButtonPaired || !catItem || held === catItem) && !(catAutonomous && catnipAutonomous) ? {
               demonstrate: catAutonomous ? 'demonstrate-catnip-press' : 'demonstrate-press',
-              supply: catAutonomous ? 'offer-catnip' : 'feed',
+              supply: catSupply,
               hasPairings: currentButtonPaired,
               label: t(currentButtonPaired ? 'tutorial.smart-cat.model' : 'tutorial.smart-cat.pair', {
                 button: t(catAutonomous ? 'tutorial.smart-cat.catnip' : 'tutorial.smart-cat.food'),

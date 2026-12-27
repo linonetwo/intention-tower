@@ -2,10 +2,12 @@ import { cleanup, fireEvent, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const fixture = vi.hoisted(() => ({ state: {
-  uiMode: 'observe', selectedActorId: 'lorenz', availableCommands: [] as { command_id: string; hotkey?: string }[],
-  worldState: { time_speed: 0, characters: { lorenz: {}, gosling: {} }, scene: { confined_characters: {} as Record<string, string> } },
+  uiMode: 'observe', selectedActorId: 'lorenz',
+  worldState: { time_speed: 0, characters: { lorenz: {}, gosling: {} }, scene: { confined_characters: {} as Record<string, string> },
+    command_defs: [{ item_id: 'decoy', preconditions: [] }], items: { decoy: { id: 'decoy', owner_id: 'lorenz' } },
+    progress: { status: 'InProgress' }, left_hand: {} },
   setUiMode: vi.fn(), selectActor: vi.fn(), inspectCharacter: vi.fn(),
-  setTimeSpeed: vi.fn(), saveGame: vi.fn(), toggleCommand: vi.fn(), reset: vi.fn(),
+  setTimeSpeed: vi.fn(), saveGame: vi.fn(), equipItem: vi.fn(), reset: vi.fn(),
 }, navigate: vi.fn(), reload: vi.fn() }));
 vi.mock('react-router-dom', () => ({ useNavigate: () => fixture.navigate }));
 vi.mock('../store/useGameState', () => ({ gameStore: { getState: () => fixture.state } }));
@@ -15,22 +17,16 @@ import { useKeyboardShortcuts } from './useKeyboardShortcuts';
 beforeEach(() => {
   vi.clearAllMocks();
   fixture.state.uiMode = 'observe';
-  fixture.state.availableCommands = [];
   fixture.state.worldState.scene.confined_characters = {};
 });
 afterEach(cleanup);
 
 describe('micro-control shortcuts', () => {
-  it.each(['observe', 'micro'])('uses declared hotkeys before speed or slot order in %s', mode => {
+  it.each(['observe', 'micro'])('equips the item without using it in %s', mode => {
     fixture.state.uiMode = mode;
-    fixture.state.availableCommands = [
-      { command_id: 'ring-bell', hotkey: '1' },
-      { command_id: 'ring-slow-metronome', hotkey: '3' },
-      { command_id: 'feed', hotkey: '2' },
-    ];
     renderHook(useKeyboardShortcuts);
     for (const key of ['1', '2', '3']) fireEvent.keyDown(window, { key });
-    expect(fixture.state.toggleCommand.mock.calls).toEqual([['ring-bell'], ['feed'], ['ring-slow-metronome']]);
+    expect(fixture.state.equipItem.mock.calls).toEqual([['decoy']]);
     expect(fixture.state.setTimeSpeed).not.toHaveBeenCalled();
   });
 

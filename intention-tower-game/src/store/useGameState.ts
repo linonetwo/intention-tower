@@ -7,12 +7,17 @@
 import { createStore, useStore } from 'zustand';
 import { playMetronomeEvents, stopMetronome } from '../audio/metronome';
 import * as api from '../api/tauriApi';
-import { t } from '../i18n';
+import { i18n, t } from '../i18n';
 import type { WorldState, WorldEvent, CommandDef, SaveMeta } from '../types/backend';
 import { deriveSceneMotions, type AcceptWorldOptions, type SceneMotion } from '../animation/motion';
 
 export type Page = 'menu' | 'game';
 export type UiMode = 'observe' | 'micro' | 'graph';
+export interface Interaction {
+  kind: 'person' | 'actions' | 'fixture' | 'tool';
+  id: string;
+  line?: string;
+}
 
 /** Direct movement commits room perceptions outside the tick event stream. */
 function movementFeedback(before: WorldState | null, after: WorldState, movement: WorldEvent): WorldEvent[] {
@@ -39,6 +44,7 @@ interface GameState {
 
   // Commands
   availableCommands: CommandDef[];
+  interaction: Interaction | null;
 
   // Events (newest first)
   recentEvents: WorldEvent[];
@@ -65,6 +71,9 @@ interface GameActions {
   selectActor: (id: string | null) => void;
   selectTarget: (id: string | null) => void;
   inspectCharacter: (id: string | null) => void;
+  openInteraction: (kind: Interaction['kind'], id: string) => void;
+  closeInteraction: () => void;
+  speak: (line: string) => void;
   setUiMode: (mode: UiMode) => void;
   setAutoStepOnCommand: (enabled: boolean) => void;
   refreshCommands: () => Promise<void>;
@@ -96,19 +105,17 @@ let itemInput = Promise.resolve();
 
 // Resolve the next tap against the preceding tap's committed hand and queue.
 function itemTurn(action: () => Promise<void>) {
-  itemInput = itemInput.then(action);
+  itemInput = itemInput.then(action).catch(err => {
+    gameStore.setState({ error: t('app.error.executeCommand', { message: String(err) }) });
+  });
   return itemInput;
 }
 
 async function changeInventory(action: (actor: string) => Promise<WorldState>) {
   const { selectedActorId, acceptWorld, refreshCommands } = gameStore.getState();
   if (!selectedActorId) return;
-  try {
-    acceptWorld(await action(selectedActorId));
-    await refreshCommands();
-  } catch (err) {
-    gameStore.setState({ error: t('app.error.executeCommand', { message: String(err) }) });
-  }
+  acceptWorld(await action(selectedActorId));
+  await refreshCommands();
 }
 
 async function toggleAction(command: CommandDef, target: string | null) {
@@ -154,6 +161,7 @@ function installSnapshot(state: WorldState, levelId: string | null) {
     selectedActorId: initial.actorId,
     selectedTargetId: initial.targetId,
     inspectedCharacterId: initial.inspectId,
+    interaction: null,
     availableCommands: [],
     uiMode: state.initial_mode ?? 'observe',
     recentEvents: [],
@@ -173,6 +181,7 @@ export const gameStore = createStore<GameStore>()((set, get) => ({
   selectedTargetId: null,
   inspectedCharacterId: null,
   availableCommands: [],
+  interaction: null,
   recentEvents: [],
   currentEvents: [],
   tickIntervalId: null,
@@ -189,8 +198,23 @@ export const gameStore = createStore<GameStore>()((set, get) => ({
     if (get().worldState?.level_id !== state.level_id) stopMetronome();
     else playMetronomeEvents(events, state);
     const meaningful = events.filter(event => !('TickCompleted' in event));
+    const { interaction, selectedActorId, worldState: previousWorld } = get();
+    let next = interaction;
+    if (interaction && selectedActorId) {
+      if (state.character_rooms?.[selectedActorId] !== previousWorld?.character_rooms?.[selectedActorId]) next = null;
+      else for (const event of meaningful) {
+        if (!('CommandExecuted' in event)) continue;
+        const cmd = event.CommandExecuted;
+        if (cmd.actor_id !== selectedActorId) continue;
+        const line = `story.reply.${cmd.command_id}`;
+        if (!i18n.exists(line)) continue;
+        if (interaction.kind === 'actions' && !cmd.target_id) next = { ...interaction, line };
+        else if (cmd.target_id === interaction.id) next = { kind: 'person', id: interaction.id, line };
+      }
+    }
     set(previous => ({
       worldState: state,
+      interaction: next,
       sceneMotions: deriveSceneMotions(previous.worldState, state, events, previous.sceneMotions, performance.now(), options),
       currentEvents: previous.worldState?.tick === state.tick && previous.worldState.level_id === state.level_id
         ? [...previous.currentEvents, ...meaningful].slice(-500)
@@ -219,19 +243,27 @@ export const gameStore = createStore<GameStore>()((set, get) => ({
   },
 
   selectActor: (id) => {
-    set({ selectedActorId: id, inspectedCharacterId: id, availableCommands: [] });
+    set({ selectedActorId: id, inspectedCharacterId: id, availableCommands: [], interaction: null });
     // Fire-and-forget refresh
     get().refreshCommands();
   },
 
   selectTarget: (id) => {
-    set({ selectedTargetId: id, inspectedCharacterId: id ?? get().selectedActorId, availableCommands: [] });
+    set({ selectedTargetId: id, inspectedCharacterId: id ?? get().selectedActorId, availableCommands: [], interaction: null });
     get().refreshCommands();
   },
 
   inspectCharacter: (id) => {
     set({ inspectedCharacterId: id });
   },
+
+  openInteraction: (kind, id) => {
+    set({ interaction: { kind, id }, availableCommands: [],
+      ...(kind !== 'fixture' && { selectedTargetId: id, inspectedCharacterId: id }) });
+    void get().refreshCommands();
+  },
+  closeInteraction: () => set({ interaction: null }),
+  speak: line => set(s => s.interaction ? { interaction: { ...s.interaction, line } } : {}),
 
   setUiMode: (mode) => {
     set({ uiMode: mode });
@@ -256,14 +288,35 @@ export const gameStore = createStore<GameStore>()((set, get) => ({
     }
   },
 
-  takeItem: itemId => itemTurn(() => changeInventory(actor => api.takeItem(actor, itemId))),
-  equipItem: itemId => itemTurn(() => changeInventory(actor => api.equipItem(actor, itemId))),
+  takeItem: itemId => itemTurn(() => {
+    get().closeInteraction();
+    return changeInventory(actor => api.takeItem(actor, itemId));
+  }),
+  equipItem: itemId => itemTurn(() => {
+    get().closeInteraction();
+    return changeInventory(actor => api.equipItem(actor, itemId));
+  }),
 
   useHeldItemOn: targetId => itemTurn(async () => {
     const { selectedActorId, worldState } = get();
     if (!selectedActorId || !worldState) return;
     const held = worldState.left_hand[selectedActorId];
     if (!held) return;
+    if (worldState.level_id !== 'pavlov' && targetId) {
+      set({ selectedTargetId: targetId, inspectedCharacterId: targetId, availableCommands: [], interaction: null });
+      const available = await api.listCommands(selectedActorId, targetId);
+      const current = get();
+      if (current.selectedActorId !== selectedActorId || current.selectedTargetId !== targetId ||
+          current.worldState?.level_id !== worldState.level_id) return;
+      commandsRequest++;
+      const choices = available.filter(cmd => cmd.item_id === held
+        && (cmd.targeting !== 'NoTarget' || targetId === selectedActorId));
+      const direct = choices.length === 1;
+      const reply = direct && i18n.exists(`story.reply.${choices[0].command_id}`);
+      set({ availableCommands: available, interaction: direct && !reply ? null : { kind: 'tool', id: targetId } });
+      if (direct) await toggleAction(choices[0], targetId);
+      return;
+    }
     const targeting = targetId === null ? 'NoTarget' : 'RequiresTarget';
     const command = worldState.command_defs.find(c => c.item_id === held && c.targeting === targeting);
     if (!command) return;
@@ -466,6 +519,7 @@ export const gameStore = createStore<GameStore>()((set, get) => ({
     get().stopTickLoop();
     set({
       page: 'menu',
+      interaction: null,
       currentLevelId: null,
       worldState: null,
       sceneMotions: {},

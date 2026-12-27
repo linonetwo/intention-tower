@@ -36,6 +36,7 @@
       "@id": "it:entity/story-token",
       "@type": "schema:Product",
       "label": "level.trigger-addiction.item.story-token.label",
+      "quantity": 1,
       "position": {
         "x": 405,
         "y": 300

@@ -52,6 +52,7 @@
       "@id": "it:entity/uniform",
       "@type": "schema:Product",
       "label": "level.the-wave.item.uniform.label",
+      "quantity": 1,
       "position": { "x": 100, "y": 200 },
       "fallbackChar": "U",
       "it:abstractType": "it:entity-type/uniform"

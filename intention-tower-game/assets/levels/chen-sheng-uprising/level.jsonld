@@ -60,6 +60,7 @@
       "@type": "schema:Product",
       "it:abstractType": "it:entity-type/delayed-roll",
       "label": "level.chen-sheng-uprising.item.rain-delay.label",
+      "quantity": 1,
       "position": { "x": 170, "y": 267 },
       "fallbackChar": "~"
     }

@@ -126,8 +126,30 @@ fn default_ui_mode() -> String {
 }
 
 impl WorldState {
+    pub fn set_item_quantity(&mut self, id: &str, quantity: f64) {
+        let item = self.items.get_mut(id).unwrap();
+        item.quantity = quantity;
+        if let Some(asset) = self.economy.assets.get_mut(id) {
+            asset.supply = quantity;
+        }
+        if quantity == 0.0 {
+            item.owner_id = None;
+            self.left_hand.retain(|_, held| held != id);
+        }
+    }
+
+    // Keep the authored floor position for unowned items. Carried tools
+    // follow the owner, unlike fixed market goods that also have owner_id.
+    fn tool_carrier(&self, id: &str) -> Option<&str> {
+        let owner = self.items.get(id)?.owner_id.as_deref()?;
+        (self.characters.contains_key(owner)
+            && self.command_defs.iter().any(|cmd| cmd.item_id.as_deref() == Some(id)))
+            .then_some(owner)
+    }
+
     pub fn entity_room(&self, entity: &str) -> Option<&str> {
         let id = entity.strip_prefix("it:entity/").unwrap_or(entity);
+        let id = self.tool_carrier(id).unwrap_or(id);
         if let Some(c) = self.characters.get(id) {
             Some(
                 self.character_rooms
@@ -153,6 +175,7 @@ impl WorldState {
     /// Conceptual schemas are not entities and cannot be spatial targets.
     pub fn entity_position(&self, entity: &str) -> Option<Position> {
         let id = entity.strip_prefix("it:entity/").unwrap_or(entity);
+        let id = self.tool_carrier(id).unwrap_or(id);
         self.characters
             .get(id)
             .map(|character| character.position.clone())

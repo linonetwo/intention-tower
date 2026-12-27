@@ -615,7 +615,7 @@ pub fn apply_drug(world: &mut WorldState, observer: &str) -> Result<(), &'static
     if !config.observer_ids.iter().any(|id| id == observer) {
         return Err("not_memory_observer");
     }
-    if !world.items.contains_key(&config.drug_item_id)
+    if !crate::command_rules::owns_tool(world, observer, &config.drug_item_id)
         || !world.same_room(observer, &config.drug_item_id)
     {
         return Err("memory_drug_not_here");

@@ -53,7 +53,11 @@ fn queue(w: &mut WorldState, actor: &str, command: &str, target: Option<&str>) {
         effects: vec![],
     });
 }
+#[path = "support/tools.rs"]
+mod tools;
+
 fn command(w: &mut WorldState, command: &str, target: Option<&str>) -> bool {
+    tools::equip(w, AGENT, command);
     let before = w
         .progress
         .command_counts
@@ -422,12 +426,17 @@ fn command_spam_counts_and_other_character_crossings_cannot_satisfy_objectives()
 
 #[test]
 fn real_win_requires_forget_revisit_witness_drug_anchor_and_long_absence_return() {
+    use intention_tower_game_lib::command_rules::take_item;
     let mut w = world();
+    assert!(room_memory::apply_drug(&mut w, AGENT).is_err());
     forgotten_revisit(&mut w);
+    assert!(take_item(&mut w, AGENT, "memory-drug").is_err());
     walk(&mut w, 780.0);
     assert!(command(&mut w, "ask-bystander", Some("bystander")));
-    assert!(command(&mut w, "take-memory-drug", None));
+    take_item(&mut w, AGENT, "memory-drug").unwrap();
     walk(&mut w, 820.0);
+    assert!(w.same_room(AGENT, "memory-drug"));
+    assert!(command(&mut w, "take-memory-drug", None));
     assert!(command(&mut w, "remember-this-place", None));
     ticks(&mut w, 10);
     assert_eq!(w.progress.status, LevelStatus::InProgress);

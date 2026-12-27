@@ -34,7 +34,11 @@ fn world() -> WorldState {
     load_level_from_path(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../assets/levels/the-wave"))
         .unwrap()
 }
+#[path = "support/tools.rs"]
+mod tools;
+
 fn train(w: &mut WorldState, actor: &str, dopamine: f64) {
+    tools::equip(w, "teacher-wenger", "introduce-uniform");
     command(w, "introduce-uniform", "teacher-wenger", Some(actor));
     command(w, "teach-gesture", "teacher-wenger", Some(actor));
     queue(w, "request-sit", "teacher-wenger", Some(actor));

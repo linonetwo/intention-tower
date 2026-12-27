@@ -44,6 +44,7 @@
       "@id": "it:entity/cat-food",
       "@type": "schema:Food",
       "label": "level.smart-cat.item.cat-food.label",
+      "quantity": 1,
       "position": { "x": 300, "y": 200 },
       "fallbackChar": "%"
     },
@@ -51,6 +52,7 @@
       "@id": "it:entity/catnip",
       "@type": "schema:Product",
       "label": "level.smart-cat.item.catnip.label",
+      "quantity": 1,
       "position": { "x": 300, "y": 400 },
       "fallbackChar": "✿"
     }
