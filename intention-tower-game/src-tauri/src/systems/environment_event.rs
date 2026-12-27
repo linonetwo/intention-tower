@@ -35,7 +35,9 @@ impl System for EnvironmentEventSystem {
                             && node
                                 .action
                                 .as_ref()
-                                .is_some_and(|action| action.innate || action.selected)
+                                .is_some_and(|action| {
+                                    !action.silent && (action.innate || action.selected)
+                                })
                     })
                     .map(|node| WorldEvent::SoundEmitted {
                         source_entity_id: character.id.clone(),

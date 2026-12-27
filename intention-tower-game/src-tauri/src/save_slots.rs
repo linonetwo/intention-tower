@@ -606,6 +606,19 @@ pub fn prepare_restored_world_with_authoring(
             saved.progress.outcome_label = None;
         }
     }
+    if saved.level_id == "pavlov" && !saved.characters.contains_key("control-dog") {
+        // Single-dog saves keep A's learned graph, pending trials and objective history.
+        // Only B starts from the template; copying A would also copy its conditioning.
+        let control = fresh.characters.get("control-dog").ok_or("missing authored control dog")?;
+        let reflex = saved.characters.get_mut("dog")
+            .and_then(|dog| dog.mind_graph.nodes.get_mut("dog-salivate"))
+            .and_then(|node| node.action.as_mut())
+            .ok_or("missing saved dog reflex")?;
+        reflex.silent = true;
+        saved.characters.insert("control-dog".into(), control.clone());
+        saved.scene = fresh.scene.clone();
+        saved.command_defs = fresh.command_defs.clone();
+    }
     if saved.level_id == "smart-cat" && !saved.progress.objectives.iter().any(|o| o.objective_id == "verify-catnip-choice") {
         let restart = || "This Billi save cannot be upgraded; please restart the level. The original save was not changed.".to_owned();
         let source = fresh.characters.get("cat-billi").ok_or_else(restart)?;
@@ -1498,7 +1511,11 @@ mod tests {
         let authored = crate::level_loader::load_level_from_path(&path).unwrap();
         let mut old = authored.clone();
         old.progress.objectives.retain(|o| o.objective_id != "verify-slow-discrimination");
-        old.command_defs.retain(|c| c.command_id != "ring-slow-metronome");
+        old.characters.remove("control-dog");
+        old.character_rooms.remove("control-dog");
+        old.scene.confined_characters.remove("control-dog");
+        old.scene.platforms.iter_mut().find(|p| p.id == "lab_table").unwrap().x_max = 516.0;
+        old.command_defs.retain(|c| !matches!(c.command_id.as_str(), "ring-slow-metronome" | "probe-both"));
         for id in ["fast-metronome", "slow-metronome"] { old.items.get_mut(id).unwrap().schema_type = "schema:Product".into(); }
         old.progress.objectives[0].completed = true;
         old.progress.status = LevelStatus::Won;
@@ -1508,6 +1525,10 @@ mod tests {
         assert!(restored.progress.objectives[0].completed);
         assert!(!restored.progress.objectives.iter().find(|o| o.objective_id == "verify-slow-discrimination").unwrap().completed);
         assert!(restored.command_defs.iter().any(|c| c.command_id == "ring-slow-metronome"));
+        assert!(restored.command_defs.iter().any(|c| c.command_id == "probe-both"));
+        assert_eq!(restored.characters["dog"].mind_graph.nodes["dog-hunger"].value, 0.37);
+        assert_eq!(restored.entity_room("control-dog"), Some("lab"));
+        assert_eq!(restored.characters["control-dog"].position.x, 548.0);
         assert_eq!(restored.items["fast-metronome"].schema_type, "it:entity-type/fast-metronome");
     }
 

@@ -124,8 +124,8 @@ mod tests {
 
         assert_eq!(
             world.command_defs.len(),
-            3,
-            "Should have fast beat, slow beat and feed commands"
+            4,
+            "Should have fast beat, slow beat, feed and simultaneous probe"
         );
 
         let ring_bell = world
@@ -240,7 +240,7 @@ mod tests {
             .preconditions
             .iter()
             .any(|condition| matches!(condition,
-            Precondition::TargetIs { character_ids } if character_ids == &["dog".to_owned()])));
+            Precondition::TargetIs { character_ids } if character_ids == &["dog".to_owned(), "control-dog".to_owned()])));
         assert!(ring_bell
             .preconditions
             .iter()

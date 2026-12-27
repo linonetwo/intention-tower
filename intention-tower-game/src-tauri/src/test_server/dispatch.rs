@@ -236,13 +236,9 @@ pub async fn call_tool(state: &TestServerState, name: &str, args: &Value) -> Res
 
         "cancel_pending_command" => {
             let command_id = str_arg!("command_id");
+            let actor_id = str_arg!("actor_id");
             let mut world = state.world.lock().map_err(|e| e.to_string())?;
-            if let Some(pos) = world
-                .pending_commands
-                .iter()
-                .position(|c| c.command_id == command_id)
-            {
-                world.pending_commands.remove(pos);
+            if crate::command_rules::cancel_pending(&mut world, &command_id, &actor_id, args["target_id"].as_str()) {
                 Ok(json!({ "success": true, "removed": command_id }))
             } else {
                 Ok(json!({ "success": false, "reason": "not_found" }))

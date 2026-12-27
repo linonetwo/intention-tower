@@ -39,7 +39,7 @@ pub fn tool_list(has_webview: bool) -> Value {
             "type": "object", "properties": { "actor_id": { "type": "string" }, "target_id": { "type": "string" } }, "required": ["actor_id"]
         }}),
         json!({ "name": "cancel_pending_command", "description": "取消排队中的命令", "inputSchema": {
-            "type": "object", "properties": { "command_id": { "type": "string" } }, "required": ["command_id"]
+            "type": "object", "properties": { "command_id": { "type": "string" }, "actor_id": { "type": "string" }, "target_id": { "type": ["string", "null"] } }, "required": ["command_id", "actor_id"]
         }}),
         json!({ "name": "restore_snapshot", "description": "恢复完整 WorldState（Web 测试存档）", "inputSchema": {
             "type": "object", "properties": { "world": { "type": "object" } }, "required": ["world"]

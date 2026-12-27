@@ -95,6 +95,9 @@ fn world() -> WorldState {
         .unwrap()
 }
 fn command(state: &mut WorldState, id: &str) {
+    command_for(state, id, Some("dog"));
+}
+fn command_for(state: &mut WorldState, id: &str, target: Option<&str>) {
     let effects = state
         .command_defs
         .iter()
@@ -105,7 +108,7 @@ fn command(state: &mut WorldState, id: &str) {
     state.pending_commands.push(CommandDTO {
         command_id: id.into(),
         actor_id: "pavlov".into(),
-        target_id: Some("dog".into()),
+        target_id: target.map(str::to_owned),
         effects,
     });
 }
@@ -126,6 +129,70 @@ fn weight(state: &WorldState) -> f64 {
         .edges
         .get(EDGE)
         .map_or(0.0, |edge| edge.weight)
+}
+
+#[test]
+fn shared_probe_reaches_both_dogs_but_learning_is_individual() {
+    const B: &str = "control-dog";
+    const CUE: &str = "obs_it_concept_hear-metronome";
+    let mut state = world();
+    for _ in 0..3 {
+        pair(&mut state);
+    }
+    let control = &state.characters[B].mind_graph;
+    assert!(!control.nodes.contains_key(CUE));
+    assert!(!control.nodes.contains_key("obs_it_concept_salivate"));
+    assert_eq!(control.nodes["obs_it_concept_see-food"].created_at, 0);
+    assert!(control.conditioning_stats.is_empty());
+
+    // Cleanup expires the last food after motor execution at T=36. A can
+    // respond at T=37 without a rising edge. Also check a probe from rest.
+    let mut rested = state.clone();
+    ticks(&mut rested, 1);
+    assert!(!rested.characters["dog"].mind_graph.nodes["dog-salivate"].active);
+    command_for(&mut rested, "probe-both", None);
+    let rested_events = ticks(&mut rested, 1);
+
+    command_for(&mut state, "probe-both", None);
+    ticks(&mut state, 1);
+    for (id, count) in [("dog", 4), (B, 1)] {
+        let graph = &state.characters[id].mind_graph;
+        assert_eq!(graph.character_id, id);
+        let cue = &graph.nodes[CUE];
+        assert!(cue.active && cue.attended && cue.created_at == state.tick);
+        assert_eq!(cue.observation.as_ref().unwrap().presentation_count, count);
+        assert_eq!(graph.nodes["dog-salivate"].active, id == "dog");
+        assert_eq!(graph.edges.contains_key(EDGE), id == "dog");
+        assert!(!graph.nodes["obs_it_concept_see-food"].active);
+        let trial = graph.conditioning_trials.iter().find(|trial| {
+            trial.source_id == CUE && trial.target_id == "dog-salivate" && trial.started_at == state.tick
+        }).unwrap();
+        assert_eq!(trial.responded, id == "dog");
+        let activated = rested_events.iter().any(|event| matches!(event,
+            WorldEvent::NodeActivated { character_id, instance_id }
+                if character_id == id && instance_id == "dog-salivate"
+        ));
+        assert_eq!(activated, id == "dog");
+    }
+    ticks(&mut state, 11);
+    for (id, responses) in [("dog", 1), (B, 0)] {
+        let stats = &state.characters[id].mind_graph.conditioning_stats[EDGE];
+        assert_eq!(stats.independent_responses, responses);
+    }
+    let trained = weight(&state);
+    for _ in 0..2 {
+        command_for(&mut state, "ring-bell", Some(B));
+        ticks(&mut state, 1);
+        command_for(&mut state, "feed", Some(B));
+        ticks(&mut state, 11);
+    }
+    command_for(&mut state, "ring-bell", Some(B));
+    ticks(&mut state, 1);
+    assert!(state.characters[B].mind_graph.nodes["dog-salivate"].active);
+    assert!(!state.characters["dog"].mind_graph.nodes["dog-salivate"].active);
+    assert_eq!(weight(&state), trained);
+    let control = &state.characters[B].mind_graph;
+    assert_eq!(control.conditioning_stats[EDGE].paired_trials, 2);
 }
 
 #[test]
@@ -492,6 +559,14 @@ fn save_roundtrip_preserves_pending_trial_and_learned_memory() {
     command(&mut state, "feed");
     ticks(&mut state, 11);
     assert!((weight(&state) - 0.2).abs() < 1e-12);
+
+    state.characters.remove("control-dog");
+    state.character_rooms.remove("control-dog");
+    let restored = intention_tower_game_lib::save_slots::prepare_restored_world_with_authoring(
+        state, Some(world()),
+    ).unwrap();
+    assert_eq!(weight(&restored), 0.2);
+    assert!(!restored.characters["control-dog"].mind_graph.edges.contains_key(EDGE));
 }
 
 #[test]

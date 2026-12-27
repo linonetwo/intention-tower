@@ -278,6 +278,8 @@ struct ActionJson {
     #[serde(rename = "physicalEffect")]
     physical_effect: Option<ActionPhysicalEffect>,
     innate: Option<bool>,
+    #[serde(default)]
+    silent: bool,
     goap: Option<bool>,
     #[serde(rename = "proficiencyLevel")]
     proficiency_level: Option<f64>,
@@ -1109,6 +1111,7 @@ fn parse_mind_graph(char_id: &str, mg: &MindGraphJson) -> Result<MindGraph, Load
             instruction_cue: a.instruction_cue.clone(),
             physical_effect: a.physical_effect.clone(),
             innate: a.innate.unwrap_or(false),
+            silent: a.silent,
             goap: a.goap.unwrap_or(false),
             sub_action_schemas: a.sub_action_schemas.clone(),
             emitted_observation_schemas: a.emitted_observation_schemas.clone(),
@@ -1629,7 +1632,7 @@ mod tests {
         let world = load_level_from_path(&level_dir).expect("Should load pavlov level");
 
         // Basic structure
-        assert_eq!(world.characters.len(), 2, "pavlov has 2 characters");
+        assert_eq!(world.characters.len(), 3, "Pavlov and two dogs");
         assert!(world.characters.contains_key("pavlov"), "has pavlov");
         assert!(world.characters.contains_key("dog"), "has dog");
         assert!(world.items.len() >= 2, "has items");
