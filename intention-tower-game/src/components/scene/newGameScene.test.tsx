@@ -297,6 +297,7 @@ describe('continuous multi-room scene', () => {
   it('keeps following the moving merchant to distant items instead of locking to the customer', () => {
     const world = makeWorld();
     world.level_id = 'consumerism-magic';
+    world.economy = { markets: {}, assets: {} } as WorldState['economy'];
     world.characters = { 'magic-merchant': person('magic-merchant', 95), 'citizen-1': person('citizen-1', 235) };
     world.character_rooms = { 'magic-merchant': 'lab', 'citizen-1': 'lab' };
     gameStore.setState({ worldState: world, currentLevelId: world.level_id, selectedActorId: 'magic-merchant', selectedTargetId: 'citizen-1' });
