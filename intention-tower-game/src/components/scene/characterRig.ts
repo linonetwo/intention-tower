@@ -9,11 +9,12 @@ export const HUMANOID_RIG = {
   // Shared 66×150 shin art, displayed at 26×61. The ankle is behind
   // the image centre; heel/toe are sole contacts relative to that joint.
   shoe: { ankleX: 9, height: 16, heel: -5, toe: 13, overlap: 3 },
-  shoulder: { left: -24, right: 18, y: -58 },
+  // The painted near armhole is centred about 7 px into the coat, 25 px down.
+  shoulder: { left: -23, right: 18, y: -57, sleeveWidth: 30 },
   legSpacing: 8, legWidth: 26, armWidth: 21,
   // Texture insets are independent of bone lengths. The neck must cover up to
   // 10% transparent chin padding plus the collar's own transparent border.
-  bleed: { collar: 10, hem: 8, hip: 8, knee: 9, sole: 2, shoulder: 10, elbow: 5 },
+  bleed: { collar: 10, hem: 8, hip: 8, knee: 9, sole: 2, shoulder: 25, sleeveEnd: 10, elbow: 15 },
 } as const;
 export type RigPosture = 'standing' | 'walking' | 'sitting';
 export interface LimbPose { x: number; y: number; upper: number; lower: number }
@@ -34,7 +35,10 @@ function lowerBody(hipY: number, left: FootTarget, right: FootTarget) {
     const pivot = pitch > 0 ? shoe.toe : shoe.heel;
     const dx = reach + pivot * (1 - Math.cos(angle)) + shoe.height * Math.sin(angle);
     const y = foot.y - lift - pivot * Math.sin(angle) - shoe.height * Math.cos(angle);
-    hipY = Math.max(hipY, y - Math.sqrt((thigh + shin) ** 2 - dx ** 2));
+    // Keep a little knee flexion at long projected strides; at rest allow
+    // full extension so the authored standing height stays exact.
+    const extension = thigh + shin - .4 * ease(Math.abs(dx) / 24);
+    hipY = Math.max(hipY, y - Math.sqrt(extension ** 2 - dx ** 2));
     return { dx, y };
   };
   const a = ankle(left), b = ankle(right);
@@ -80,20 +84,25 @@ export function sampleCharacterPose(clip: MotionClip, progress: number, phase: n
     ? length * (ease(t ** 1.4) - .5 - Math.sin(2 * Math.PI * t) / (2 * Math.PI))
     : length * (ease(t) - .5);
   const walking = moving ? 1 - sitting : 0;
-  const lift = walking * (clip === 'walk' ? Math.sin(Math.PI * t) * (25 - 22 * t) : clearance * 22);
+  // Ease vertical speed to zero at toe release and heel contact. The horizontal
+  // footprint still tracks the distance clock through both handoffs.
+  const lift = walking * (clip === 'walk'
+    ? Math.sin(Math.PI * t) * (25 - 22 * t) * ease(t / .12) * ease((1 - t) / .2)
+    : clearance * 22);
   // Land heel first, settle flat, then roll onto the toe after mid-stance.
   // The released foot trails the knee before dorsiflexing for the next heel strike.
   const supportPitch = -10 * (1 - ease(t / .18)) + 27 * ease((t - .62) / .38);
   const swingPitch = 27 + 13 * ease(t / .24) - 50 * ease((t - .24) / .48);
   const stride = Math.sin(angle) * walking;
   const pulse = Math.sin(Math.PI * Math.max(0, Math.min(1, progress))) ** 2;
-  const drop = clip === 'walk' ? 1.3 + 4.1 * (1 - 2 * t) ** 2 : 3.5 - 2.4 * clearance;
+  const drop = clip === 'walk' ? 5.4 - 4.1 * clearance : 3.5 - 2.4 * clearance;
   const hipY = foot.y - shoe.height - shin - thigh * (1 - sitting) + walking * drop;
   const spacing = legSpacing - (clip === 'walk' ? 5 * walking : 0);
-  // Stagger the seated feet: a slightly tucked near shin and a relaxed far
-  // shin keep the two knees readable without shifting the seat contact.
+  // Start lowering the hip before sliding the staggered feet forward. On
+  // rising, draw the feet back under the knees first.
+  const seatReach = sitting * (.55 + .45 * sitting);
   const target = (x: number, seatedReach: number, swinging: boolean): FootTarget => ({
-    x, reach: seatedReach * sitting + walking * (swinging ? swingX : supportX),
+    x, reach: seatedReach * seatReach + walking * (swinging ? swingX : supportX),
     lift: swinging ? lift : 0,
     pitch: clip === 'walk' && walking ? walking * (swinging ? swingPitch : supportPitch) : 0,
   });
@@ -105,22 +114,31 @@ export function sampleCharacterPose(clip: MotionClip, progress: number, phase: n
     rightArm: { x: shoulder.right, y: shoulder.y, upper: -7 + sitting * 12 - stride * 24, lower: 8 - sitting * 83 },
   };
   switch (clip) {
-    case 'walk':
-      // Offset the wide three-quarter shoulder sockets: as the near leg
-      // advances the near hand trails, then the elbow leads the return.
+    case 'walk': {
+      // Carry the shoulders over the supporting thigh, keeping the gaze level.
+      pose.torso = walking * (2 + 1.5 * clearance);
+      pose.head = -pose.torso;
+      // The upper arms oppose the thighs. Let the hands trail the elbows
+      // most as they pass the hips, without changing the ends of the swing.
+      const lag = 5 * Math.cos(angle) * walking;
       pose.leftArm.upper = 7 - sitting * 27 - 14 * walking + stride * 19;
-      pose.leftArm.lower -= 9 * walking - stride * 7;
+      pose.leftArm.lower -= 9 * walking - stride * 7 + lag;
       pose.rightArm.upper = -7 + sitting * 12 + 18 * walking - stride * 19;
-      pose.rightArm.lower -= 27 * walking - stride * 6;
+      pose.rightArm.lower -= 27 * walking - stride * 6 - lag;
       break;
+    }
     case 'sit-down': case 'stand-up':
       pose.torso = 14 * pulse; pose.head = -6 * pulse;
       pose.leftArm.upper -= 24 * pulse; pose.rightArm.upper -= 24 * pulse; break;
     case 'stairs':
       pose.torso = -7; pose.head = 5; break;
     case 'climb':
-      pose.torso = -5; pose.leftArm.upper = -145 + stride * 28; pose.rightArm.upper = -145 - stride * 28;
-      pose.leftArm.lower = -25 - stride * 18; pose.rightArm.lower = -25 + stride * 18; break;
+      // The near arm reaches across the chest; the far shoulder is already
+      // beside the ladder. Straighten each elbow as its hand reaches up.
+      pose.torso = -5;
+      pose.leftArm.upper = -120 + stride * 17; pose.leftArm.lower = -13 - stride * 11;
+      pose.rightArm.upper = -133 - stride * 37; pose.rightArm.lower = -51 + stride * 44;
+      break;
     case 'observe':
       pose.torso = -9 * pulse; pose.head = 15 * pulse; pose.leftArm.upper -= 46 * pulse; pose.leftArm.lower -= 65 * pulse; break;
     case 'interact':

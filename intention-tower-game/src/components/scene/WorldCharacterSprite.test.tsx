@@ -18,6 +18,7 @@ describe('full-body world character', () => {
     const root = screen.getByTestId('scene-character-dog');
     const before = root.style.cssText;
     const rig = screen.getByTestId('scene-character-rig-dog');
+    expect(rig.querySelectorAll('img[data-rig-part]')).toHaveLength(12);
     expect(rig.querySelector('[data-rig-joint="left-arm-lower"]')?.parentElement?.getAttribute('data-rig-joint')).toBe('left-arm');
     expect(rig.querySelectorAll('[data-rig-joint$="-ankle"]')).toHaveLength(2);
     const thigh = rig.querySelector('[data-rig-part="left-leg-upper"]') as HTMLImageElement;
@@ -39,7 +40,15 @@ describe('full-body world character', () => {
     expect(bottom(shoe) - HUMANOID_RIG.bleed.sole).toBe(HUMANOID_RIG.shoe.height);
     const torso = rig.querySelector('[data-rig-joint="torso"]')!;
     expect(torso.lastElementChild?.getAttribute('data-rig-joint')).toBe('left-arm');
-    expect((torso.lastElementChild as HTMLElement).style.left).toBe('-24px');
+    const sleeve = torso.querySelector<HTMLElement>('[data-rig-part="left-arm-upper"]')!;
+    const cuff = torso.querySelector<HTMLElement>('[data-rig-part="left-arm-lower"]')!;
+    const socket = sleeve.parentElement!;
+    expect(parseFloat(socket.style.left)).toBe(HUMANOID_RIG.shoulder.left);
+    expect(parseFloat(socket.style.top)).toBe(HUMANOID_RIG.shoulder.y);
+    expect(sleeve.style.clipPath).toContain('path(');
+    expect(cuff.style.clipPath).toContain('inset(');
+    expect(bottom(sleeve)).toBeGreaterThan(HUMANOID_RIG.upperArm);
+    expect(bottom(cuff)).toBe(HUMANOID_RIG.forearm);
     const coat = rig.querySelector<HTMLElement>('[data-rig-part="torso"]')!;
     const neck = rig.querySelector<HTMLElement>('[data-rig-joint="head"]')!;
     expect(parseFloat(neck.style.top) - parseFloat(coat.style.top)).toBeGreaterThan(8);
