@@ -7,6 +7,14 @@ import type { MotionClip } from '../../animation/motion';
 // On the 26×73 thigh, round the seat at (13,18) and taper to the knee at (13,64).
 const waistband = 10;
 const thighClip = 'path("M13 10 C21 10 25 15 25 23 C25 40 20 53 20 64 A7 7 0 0 1 6 64 C6 53 1 40 1 23 C1 15 5 10 13 10 Z")';
+// Both sleeve textures have a painted cross-section at the top. Use fabric
+// below it for a round cap centred on the socket, tapering to the elbow.
+// 30×74 upper sleeve: shoulder (15,25), elbow (15,64).
+const sleeveClip = 'path("M15 12 C22 12 27 18 27 25 C27 36 22 49 22 64 A7 7 0 0 1 8 64 C8 49 3 36 3 25 C3 18 8 12 15 12 Z")';
+// The far shoulder is behind the coat. Keep its root inside the silhouette
+// even when the elbow swings back, then widen into the same sleeve and cuff.
+const farSleeveClip = 'path("M15 20 C18 20 20 22 20 25 C20 36 22 44 22 64 A7 7 0 0 1 8 64 C8 44 3 36 3 25 C3 22 9 20 15 20 Z")';
+const forearmClip = 'inset(8px 0 0 round 10px 10px 0 0)';
 
 export function useReducedMotion() {
   const [reducedMotion, setReducedMotion] = useState(() => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -26,33 +34,34 @@ export function CharacterRig({ doll, characterId, revision, pose, clip, facing, 
 }) {
   const { width, height: rigHeight, standingHeight, foot, torso, head, bleed, thigh, shin, shoe, upperArm, forearm, legWidth, armWidth } = HUMANOID_RIG;
   const scale = height / standingHeight;
-  const image = (src: string | undefined, name: string, width: number, height: number, left: number, top: number, borderRadius?: string, clipPath?: string) =>
+  const image = (src: string | undefined, name: string, width: number, height: number, left: number, top: number, clipPath?: string, maskImage?: string) =>
     <img key={name} data-testid={name === 'head' ? `scene-character-sprite-${characterId}` : undefined} data-rig-part={name}
       src={src ? `${src}${src.includes('?') ? '&' : '?'}rev=${revision}` : undefined} alt="" draggable={false} onError={onError}
-      style={{ position: 'absolute', width, height, left, top, borderRadius, clipPath, pointerEvents: 'none' }} />;
+      style={{ position: 'absolute', width, height, left, top, clipPath, maskImage, pointerEvents: 'none' }} />;
   const limb = (name: 'left-leg' | 'right-leg' | 'right-arm' | 'left-arm', joint: LimbPose | LegPose) => {
     const leg = 'pitch' in joint;
     const length = leg ? thigh : upperArm;
-    const width = leg ? legWidth : armWidth;
+    const width = leg ? legWidth : HUMANOID_RIG.shoulder.sleeveWidth;
     const start = leg ? bleed.hip + waistband : bleed.shoulder;
-    const overlap = leg ? bleed.knee : bleed.elbow;
+    const overlap = leg ? bleed.knee : bleed.sleeveEnd;
     const ankleY = bleed.knee + shin;
     const textureHeight = ankleY + shoe.height + bleed.sole;
     return <span data-rig-joint={name} style={{ position: 'absolute', left: joint.x, top: joint.y, transform: `rotate(${joint.upper}deg)`, transformOrigin: '0 0' }}>
       {image(leg ? parts.thigh : parts.upperArm, `${name}-upper`, width, length + start + overlap, -width / 2, -start,
-        leg ? undefined : `${width / 2}px`, leg ? thighClip : undefined)}
-      {/* Keep the cut edge of the shin behind the thigh's rounded knee. */}
-      <span data-rig-joint={`${name}-lower`} style={{ position: 'absolute', left: 0, top: length, zIndex: leg ? -1 : undefined, transform: `rotate(${joint.lower}deg)`, transformOrigin: '0 0' }}>
+        leg ? thighClip : name === 'right-arm' ? farSleeveClip : sleeveClip)}
+      <span data-rig-joint={`${name}-lower`} style={{ position: 'absolute', left: 0, top: length, transform: `rotate(${joint.lower}deg)`, transformOrigin: '0 0' }}>
         {leg ? <>
-          {/* Centre the knee cap on the shin axis (x=9), excluding the transparent toe margin. */}
-          {image(parts.shin, `${name}-lower`, width, textureHeight, -shoe.ankleX, -overlap, undefined,
-            `inset(2px ${width - shoe.ankleX - 8}px ${shoe.height + bleed.sole - shoe.overlap}px ${shoe.ankleX - 8}px round 8px 8px 4px 4px)`)}
+          {/* Fade in the shin only inside the rounded thigh cap. Its outer
+              edge then covers the horizontal trouser seam on a folded knee. */}
+          {image(parts.shin, `${name}-lower`, width, textureHeight, -shoe.ankleX, -bleed.knee,
+            `inset(3px ${width - shoe.ankleX - 8}px ${shoe.height + bleed.sole - shoe.overlap}px ${shoe.ankleX - 8}px round 8px 8px 4px 4px)`,
+            `linear-gradient(transparent 3px, black ${bleed.knee + 3}px)`)}
           <span data-rig-joint={`${name}-ankle`} style={{ position: 'absolute', left: 0, top: shin,
             transform: `rotate(${joint.pitch - (joint.upper + joint.lower)}deg)`, transformOrigin: '0 0' }}>
-            {image(parts.shin, `${name}-shoe`, width, textureHeight, -shoe.ankleX, -ankleY, undefined,
+            {image(parts.shin, `${name}-shoe`, width, textureHeight, -shoe.ankleX, -ankleY,
               `inset(${ankleY - shoe.overlap}px 0 0 round 8px 8px 0 0)`)}
           </span>
-        </> : image(parts.forearm, `${name}-lower`, width, forearm + overlap, -width / 2, -overlap, `${width / 2}px ${width / 2}px 0 0`)}
+        </> : image(parts.forearm, `${name}-lower`, armWidth, forearm + bleed.elbow, -armWidth / 2, -bleed.elbow, forearmClip)}
       </span>
     </span>;
   };

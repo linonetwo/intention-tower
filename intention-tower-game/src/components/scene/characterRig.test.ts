@@ -49,6 +49,7 @@ describe('shared humanoid-v1 authored rig', () => {
       const [support, swing] = i < 40 ? [pose.leftLeg, pose.rightLeg] : [pose.rightLeg, pose.leftLeg];
       const { heel, toe, bottom } = sole(pose, support);
       expect(bottom).toBeCloseTo(foot.y, 7);
+      expect(Math.min(support.lower, swing.lower)).toBeGreaterThan(0);
       const contact = support.pitch > 0 ? toe.x - shoe.toe : heel.x - shoe.heel;
       const hipX = pose.hip.x + support.x;
       expect((contact - hipX) * height / HUMANOID_RIG.standingHeight + i).toBeCloseTo(i < 40 ? 20 : 60);
@@ -86,12 +87,28 @@ describe('shared humanoid-v1 authored rig', () => {
     for (const t of [0, .25, .5, .75, 1]) {
       const blended = blendCharacterPose(landing, idle, t);
       const seated = sampleCharacterPose('sit-down', t, 0);
+      if (t === .5) {
+        const hipDrop = (seated.hip.y - idle.hip.y) / thigh;
+        expect(seated.leftLeg.reach / evaluateCharacterPose('sitting').leftLeg.reach).toBeLessThan(hipDrop);
+      }
       for (const side of ['leftLeg', 'rightLeg'] as const) {
         expect(sole(blended, blended[side]).bottom).toBeCloseTo(foot.y);
         const { heel, toe } = sole(seated, seated[side]);
         expect(heel.y).toBeCloseTo(foot.y);
         expect(toe.y).toBeCloseTo(foot.y);
       }
+    }
+  });
+  it('alternates high reaches without pulling either sleeve off its shoulder', () => {
+    const { shoulder, upperArm, forearm } = HUMANOID_RIG;
+    for (const direction of [1, -1]) {
+      const { hip, leftArm, rightArm } = sampleCharacterPose('climb', .5, Math.PI * (direction === 1 ? .5 : 1.5));
+      expect(leftArm).toMatchObject({ x: shoulder.left, y: shoulder.y });
+      expect(rightArm).toMatchObject({ x: shoulder.right, y: shoulder.y });
+      const near = limbEndpoint(hip, leftArm, upperArm, forearm);
+      const far = limbEndpoint(hip, rightArm, upperArm, forearm);
+      expect((near.y - far.y) * direction).toBeGreaterThan(10);
+      expect(Math.min(near.x, far.x)).toBeGreaterThan(hip.x + shoulder.right);
     }
   });
   it('articulates posture and gesture clips, with grounded final poses', () => {
@@ -108,7 +125,6 @@ describe('shared humanoid-v1 authored rig', () => {
       expect(sole(active, active.leftLeg).bottom).toBeCloseTo(foot.y);
       expect(sampleCharacterPose(clip, 1, 0).leftArm.upper).toBeCloseTo(standing.leftArm.upper);
     }
-    expect(sampleCharacterPose('climb', .5, 1).leftArm.upper).toBeLessThan(-100);
     expect(sampleCharacterPose('stairs', .5, 1).torso).toBeLessThan(0);
     for (const seat of [0, 1]) {
       const rest = sampleCharacterPose('idle', 0, 0, seat);
