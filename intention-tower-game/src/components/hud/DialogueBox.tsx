@@ -152,12 +152,11 @@ export const DialogueBox: React.FC = () => {
           backdropFilter: 'blur(10px)',
           borderTop: '1px solid rgba(154,113,62,0.3)',
           px: layout.isMobile ? 1 : 2,
-          py: expanded ? 1.5 : 0.5,
-          // Include padding and the toggle in the reserved dialogue footprint.
+          // Room changes replace commands, not the stage's floor or camera scale.
           boxSizing: 'border-box',
-          maxHeight: expanded ? `calc(${layout.dialogueHeight}dvh - 44px)` : 36,
+          height: expanded ? `min(${layout.isMobile ? 220 : 106}px, ${layout.dialogueHeight}dvh - 44px)` : 0,
+          py: expanded ? 1.5 : 0,
           overflow: 'auto',
-          transition: 'max-height 0.3s ease',
         }}
       >
         {/* Event narrative (collapsed: single line; expanded: up to 5 lines) */}

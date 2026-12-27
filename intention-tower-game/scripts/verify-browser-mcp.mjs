@@ -85,7 +85,16 @@ async function waitReady() {
   throw new Error('Browser MCP never became ready');
 }
 async function waitScene() {
-  await evaluate(`new Promise((resolve,reject)=>{let n=0;const timer=setInterval(()=>{if(document.querySelector('[data-testid="scene-viewport"]')){clearInterval(timer);resolve(true)}else if(++n>100){clearInterval(timer);reject(new Error('Scene not rendered'))}},50)})`);
+  await evaluate(`new Promise((resolve,reject)=>{
+    let n=0;
+    const timer=setInterval(()=>{
+      if(document.querySelector('[data-testid="scene-viewport"]') && !document.querySelector('[data-testid="scene-loading"]')){
+        clearInterval(timer);resolve(true);
+      } else if(++n>300) {
+        clearInterval(timer);reject(new Error('Scene art not ready'));
+      }
+    },50)
+  })`);
 }
 async function load(level) {
   await closeNotebook();
@@ -1138,9 +1147,8 @@ try {
     await call('set_viewport', { width: roomViewport.width, height: roomViewport.height });
     await load('pavlov');
     await evaluate(`window.__INTENTION_TEST__.setAutoStep(false)`);
-    await clickMode('micro');
-    await call('click', { selector: '[data-testid="scene-character-pavlov"]' });
-    assert.equal(await evaluate(`window.__itSceneDebug().actorId`), 'pavlov', 'Select Pavlov through his actual visible actor');
+    await selectActor('pavlov');
+    await actorPanel(false);
     const touchControl = async testId => {
       const target = await evaluate(`(()=>{const el=document.querySelector('[data-testid="${testId}"]'),r=el.getBoundingClientRect(),stage=document.querySelector('[data-testid="scene-viewport"]').getBoundingClientRect(),hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return{id:el.dataset.testid,rect:r.toJSON(),stage:stage.toJSON(),enabled:!el.disabled,hit:!!hit&&(hit===el||el.contains(hit))}})()`);
       assert.ok(target.enabled && target.hit, `${testId}: real enabled unobscured pointer target`);
@@ -1148,7 +1156,8 @@ try {
       assert.ok(target.rect.left >= target.stage.left - 1 && target.rect.right <= target.stage.right + 1 && target.rect.top >= target.stage.top - 1 && target.rect.bottom <= target.stage.bottom + 1, `${testId}: whole control is visible inside scene`);
       return target;
     };
-    const roomControls = { moveRight: await touchControl('scene-move-right'), moveLeft: await touchControl('scene-move-left') };
+    const mobile = roomViewport.name === 'mobile';
+    const roomControls = mobile ? { joystick: await touchControl('scene-joystick') } : {};
     const roomEvidence = async roomId => {
       await settle(`${roomPrefix}pavlov-room-${roomId}`);
       const world = await call('snapshot');
@@ -1185,7 +1194,7 @@ try {
           await new Promise(requestAnimationFrame);
         }
       })()`);
-      assert.equal(visible.projection.clipping, 'hidden', 'World strip is clipped by the actual scene viewport');
+      assert.equal(visible.projection.clipping, 'clip', 'World strip is clipped by the actual scene viewport');
       for (const actor of visible.projection.actors) assert.ok(Math.abs(actor.actualX - actor.expectedX) < 1, `${actor.id}: connected actors use global world positions, never clamp to screen edges`);
       await showSceneItems(true);
       const hotspots = await evaluate(`[...document.querySelectorAll('button[data-testid^="scene-item-"]')].map(el=>el.dataset.testid.slice('scene-item-'.length))`);
@@ -1208,18 +1217,28 @@ try {
       return { world, visible };
     };
     const lab = await roomEvidence('lab');
-    // Approach using the same real movement controls as a player, not snapshot edits.
-    while ((await call('snapshot')).characters.pavlov.position.x < 760) {
-      const x = (await call('snapshot')).characters.pavlov.position.x;
-      await call('click', { selector: '[data-testid="scene-move-right"]' });
-      await waitPosition('pavlov', x + 28, 300);
-    }
+    // Past the two-actor framing zone but still on the lab side of the doorway.
+    if (mobile) await call('drag_joystick', { actor: 'pavlov', x: 760 });
     const beforeCross = await call('snapshot');
-    const seamCamera = () => evaluate(`(()=>{const d=window.__itSceneDebug(),w=window.__INTENTION_TEST__.state();return{cameraX:d.cameraX,scale:d.scale,x:w.characters.pavlov.position.x,room:w.character_rooms.pavlov}})()`);
+    assert.equal(beforeCross.character_rooms.pavlov, 'lab');
+    const seamCamera = () => evaluate(`(async()=>{
+      const actor=document.querySelector('[data-testid="scene-character-pavlov"]');
+      const start=performance.now();
+      let last;
+      while(performance.now()-start<5000){
+        await new Promise(requestAnimationFrame);
+        const {cameraX,scale}=window.__itSceneDebug();
+        const x=Number(actor.dataset.worldX);
+        if(cameraX===last && Math.abs(Number(actor.dataset.renderX)-x)<.01)
+          return {cameraX,scale,x,room:window.__INTENTION_TEST__.state().character_rooms.pavlov};
+        last=cameraX;
+      }
+      throw new Error('Camera did not settle at the doorway');
+    })()`);
     const beforeSeamCamera = await seamCamera();
     roomControls.enterPantry = await touchControl('scene-portal-lab_pantry');
     await call('click', { selector: '[data-testid="scene-portal-lab_pantry"]' });
-    await evaluate(`new Promise((resolve,reject)=>{let n=0;const timer=setInterval(()=>{if(window.__INTENTION_TEST__.state().character_rooms.pavlov==='pantry'){clearInterval(timer);resolve(true)}else if(++n>200){clearInterval(timer);reject(new Error('Real portal walk failed'))}},50)})`);
+    await waitPosition('pavlov', 828, 300);
     const pantry = await roomEvidence('pantry');
     assert.equal(pantry.world.characters.pavlov.position.y, 300, 'Entering pantry preserves authored ground floor');
     const afterSeamCamera = await seamCamera();
@@ -1227,17 +1246,20 @@ try {
     assert.ok(Math.abs(afterSeamCamera.cameraX - beforeSeamCamera.cameraX) <= Math.abs(afterSeamCamera.x - beforeSeamCamera.x) * beforeSeamCamera.scale + 1, 'Seam camera displacement is bounded by actual horizontal travel, not a room-width jump');
     const invariant = world => ({ tick: world.tick, progress: world.progress, minds: Object.fromEntries(Object.entries(world.characters).map(([id,c])=>[id,c.mind_graph])), characters: Object.keys(world.characters).sort(), items: Object.keys(world.items).sort() });
     assert.deepEqual(invariant(pantry.world), invariant(beforeCross), 'Room crossing preserves tick, complete minds, progress and entity counts');
-    if (roomViewport.name === 'mobile') {
-      // The ladder's global x=1200 lies offscreen after entering the pantry.
-      // Walk with real 28-unit buttons until it is reachable, not an offscreen
-      // pointer click or an injected position. Traversal itself snaps to 1200.
-      while ((await call('snapshot')).characters.pavlov.position.x < 1172) {
-        const x = (await call('snapshot')).characters.pavlov.position.x;
-        await call('click', { selector: '[data-testid="scene-move-right"]' });
-        await waitPosition('pavlov', x + 28, 300);
-      }
+    if (mobile) {
+      await call('drag_joystick', { actor: 'pavlov', x: 1180 });
     } else {
-      await clickWorldX(1200, .25); await waitPosition('pavlov', 1200, 300, 1);
+      await evaluate(`(async()=>{
+        const input=type=>window.dispatchEvent(new KeyboardEvent(type,{key:'d',code:'KeyD',cancelable:true}));
+        const started=performance.now();
+        input('keydown');
+        try {
+          while(window.__INTENTION_TEST__.state().characters.pavlov.position.x < 1172) {
+            if(performance.now()-started>12000) throw new Error('Pavlov did not reach the pantry ladder');
+            await new Promise(requestAnimationFrame);
+          }
+        } finally { input('keyup'); }
+      })()`);
     }
     roomControls.ladderUp = await touchControl('scene-traverse');
     await call('click', { selector: '[data-testid="scene-traverse"]' });
@@ -1256,7 +1278,7 @@ try {
     const beforeReturnCamera = await seamCamera();
     roomControls.returnLab = await touchControl('scene-portal-lab_pantry');
     await call('click', { selector: '[data-testid="scene-portal-lab_pantry"]' });
-    await evaluate(`new Promise((resolve,reject)=>{let n=0;const timer=setInterval(()=>{if(window.__INTENTION_TEST__.state().character_rooms.pavlov==='lab'){clearInterval(timer);resolve(true)}else if(++n>300){clearInterval(timer);reject(new Error('Real return portal walk failed'))}},50)})`);
+    await waitPosition('pavlov', 772, 300);
     const returned = await roomEvidence('lab');
     assert.equal(returned.world.characters.pavlov.position.y, 300, 'Returning to lab preserves authored ground floor');
     const afterReturnCamera = await seamCamera();
@@ -1287,12 +1309,12 @@ try {
       if (viewport.name !== 'desktop' && level === 'pavlov') {
         const touchTargets = await evaluate(`[...document.querySelector('[data-testid="game-topbar"]').querySelectorAll('button')].map(b=>({id:b.dataset.testid,width:b.getBoundingClientRect().width,height:b.getBoundingClientRect().height}))`);
         for (const button of touchTargets) assert.ok(button.width >= 44 && button.height >= 44, `${viewport.name} ${button.id} minimum touch target`);
-        await call('click', { selector: '[data-testid="scene-character-pavlov"]' });
+        await selectActor('pavlov');
+        await actorPanel(false);
         const beforeMove = (await call('snapshot')).characters.pavlov.position;
-        await call('click', { selector: '[data-testid="scene-move-right"]' });
-        await evaluate(`new Promise((resolve,reject)=>{let n=0;const timer=setInterval(()=>{if(window.__INTENTION_TEST__.state().characters.pavlov.position.x>${beforeMove.x}){clearInterval(timer);resolve(true)}else if(++n>100){clearInterval(timer);reject(new Error('Mobile real movement did not update'))}},50)})`);
+        await call('drag_joystick', { actor: 'pavlov', x: beforeMove.x + 56 });
         const afterMove = (await call('snapshot')).characters.pavlov.position;
-        assert.ok(afterMove.x > beforeMove.x, 'Mobile movement changes x');
+        assert.ok(afterMove.x >= beforeMove.x + 56, 'Holding the joystick moves the actor multiple steps');
         assert.equal(afterMove.y, beforeMove.y, 'Mobile movement preserves authored floor y');
         assert.equal(afterMove.y, 300, 'Mobile movement remains on the ground platform');
         (report.mobileInteraction ??= []).push({ viewport: viewport.name, touchTargets, beforeMove, afterMove, passed: true });
