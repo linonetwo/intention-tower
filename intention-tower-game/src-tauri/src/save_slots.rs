@@ -449,6 +449,10 @@ fn restore_level(
                 saved.economy.assets.insert(id.clone(), asset);
             }
         }
+        // A previously spent stack could still be selected in the saved hand.
+        if saved.items.get(id).is_some_and(|item| item.quantity == 0.0 && item.owner_id.is_some()) {
+            saved.set_item_quantity(id, 0.0);
+        }
     }
     if let Some(oven) = fresh.items.get("bread-oven") {
         saved.items.entry(oven.id.clone()).or_insert_with(|| oven.clone());
