@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { rigPartCount } from './lib/rig.mjs';
 import { inkRefillRoute } from './ink-refill-route.mjs';
 import { checkedControls } from './lib/checked-controls.mjs';
 import { paintedSeatContact } from './lib/painted-seat-contact.mjs';
@@ -80,7 +81,7 @@ export async function inkBrowser({call,evaluate,waitScene,closeNotebook,clickCom
           actors:Object.fromEntries(${JSON.stringify([maker,...customers])}.map(id=>{const e=document.querySelector('[data-testid="scene-character-'+id+'"]'),r=e.querySelector('[data-rig]');
             return[id,{head:r.dataset.head,outfit:r.dataset.outfit,parts:[...r.querySelectorAll('[data-rig-part]')].filter(p=>p.complete&&p.naturalWidth>0).length,x:Number(e.dataset.worldX),feet:e.getBoundingClientRect().bottom,posture:e.dataset.posture}]}))}})()`);
       assert.equal(scene.overflow,false);
-      for(const [id,a] of Object.entries(scene.actors)){assert.equal(a.x,w.characters[id].position.x);assert.equal(a.parts,10);assert.ok(Math.abs(a.feet-scene.floor)<1);}
+      for(const [id,a] of Object.entries(scene.actors)){assert.equal(a.x,w.characters[id].position.x);assert.equal(a.parts,rigPartCount);assert.ok(Math.abs(a.feet-scene.floor)<1);}
       assert.equal(new Set(Object.values(scene.actors).map(a=>`${a.head}:${a.outfit}`)).size,4,'Four named people have distinct appearances');
       assert.match(scene.background,/\/consumerism-magic\.png$/);assert.equal(scene.shelfX,w.items[item].position.x);
       const art=Object.fromEntries(scene.props.map(p=>[p.id.replace('scene-ink-',''),p]));

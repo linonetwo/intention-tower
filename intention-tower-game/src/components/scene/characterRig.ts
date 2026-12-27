@@ -5,7 +5,10 @@ export const HUMANOID_RIG = {
   width: 256, height: 256, foot: { x: 128, y: 240 }, standingHeight: 224, headSize: 56,
   head: { x: -28, y: -128, width: 56, height: 56 },
   torso: { x: -30, y: -72, width: 60, height: 72 },
-  upperArm: 39, forearm: 39, thigh: 46, shin: 50,
+  upperArm: 39, forearm: 39, thigh: 46, shin: 34,
+  // Shared 66×150 shin art, displayed at 26×61. The ankle is behind
+  // the image centre; heel/toe are sole contacts relative to that joint.
+  shoe: { ankleX: 9, height: 16, heel: -5, toe: 13, overlap: 3 },
   shoulder: { left: -24, right: 18, y: -58 },
   legSpacing: 8, legWidth: 26, armWidth: 21,
   // Texture insets are independent of bone lengths. The neck must cover up to
@@ -14,31 +17,48 @@ export const HUMANOID_RIG = {
 } as const;
 export type RigPosture = 'standing' | 'walking' | 'sitting';
 export interface LimbPose { x: number; y: number; upper: number; lower: number }
-export interface CharacterPose { hip: { x: number; y: number }; chestLift: number; torso: number; head: number; leftLeg: LimbPose; rightLeg: LimbPose; leftArm: LimbPose; rightArm: LimbPose }
-const { foot, thigh, shin, shoulder, legSpacing } = HUMANOID_RIG;
+// Reach tracks the flat footprint from the hip socket. Lift is the clearance
+// of the lowest contact, and pitch is in rig space (positive = heel up).
+interface FootTarget { x: number; reach: number; lift: number; pitch: number }
+export type LegPose = LimbPose & FootTarget;
+export interface CharacterPose { hip: { x: number; y: number }; chestLift: number; torso: number; head: number; leftLeg: LegPose; rightLeg: LegPose; leftArm: LimbPose; rightArm: LimbPose }
+const { foot, thigh, shin, shoe, shoulder, legSpacing } = HUMANOID_RIG;
 const authoredHeight = 150;
 const walkStep = 40;
 const stepLength = walkStep * HUMANOID_RIG.standingHeight / authoredHeight;
-/** Angles are measured from down. IK keeps both feet on the canonical floor. */
-function leg(x: number, hipY: number, footOffset: number, lift = 0): LimbPose {
-  const dx = footOffset, dy = foot.y - lift - hipY;
+/** Roll around the planted end of the sole, then solve both legs to the
+ * ankles. Lower the shared hip only as far as the longer reach requires. */
+function lowerBody(hipY: number, left: FootTarget, right: FootTarget) {
+  const ankle = ({ reach, lift, pitch }: FootTarget) => {
+    const angle = pitch * Math.PI / 180;
+    const pivot = pitch > 0 ? shoe.toe : shoe.heel;
+    const dx = reach + pivot * (1 - Math.cos(angle)) + shoe.height * Math.sin(angle);
+    const y = foot.y - lift - pivot * Math.sin(angle) - shoe.height * Math.cos(angle);
+    hipY = Math.max(hipY, y - Math.sqrt((thigh + shin) ** 2 - dx ** 2));
+    return { dx, y };
+  };
+  const a = ankle(left), b = ankle(right);
+  return { hip: { x: foot.x, y: hipY }, leftLeg: leg(left, a.dx, a.y - hipY), rightLeg: leg(right, b.dx, b.y - hipY) };
+}
+
+/** Angles are measured from down; the knee bends forward. */
+function leg(target: FootTarget, dx: number, dy: number): LegPose {
   const distance = Math.min(thigh + shin, Math.hypot(dx, dy));
   const bend = Math.acos(Math.max(-1, Math.min(1, (thigh * thigh + shin * shin - distance * distance) / (2 * thigh * shin))));
   const knee = Math.PI - bend;
   const upper = Math.atan2(-dx, dy) - Math.atan2(shin * Math.sin(knee), thigh + shin * Math.cos(knee));
-  return { x, y: 0, upper: upper * 180 / Math.PI, lower: knee * 180 / Math.PI };
+  return { ...target, y: 0, upper: upper * 180 / Math.PI, lower: knee * 180 / Math.PI };
 }
 export const ease = (value: number) => { const p = Math.max(0, Math.min(1, value)); return p * p * (3 - 2 * p); };
 export function blendCharacterPose(a: CharacterPose, b: CharacterPose, amount: number): CharacterPose {
   const mix = (x: number, y: number) => x + (y - x) * amount;
   const limb = (x: LimbPose, y: LimbPose): LimbPose => ({ x: mix(x.x, y.x), y: mix(x.y, y.y), upper: mix(x.upper, y.upper), lower: mix(x.lower, y.lower) });
-  const hip = { x: mix(a.hip.x, b.hip.x), y: mix(a.hip.y, b.hip.y) };
-  const plantedLeg = (x: LimbPose, y: LimbPose) => {
-    const from = limbEndpoint(a.hip, x, thigh, shin), to = limbEndpoint(b.hip, y, thigh, shin), offset = mix(x.x, y.x);
-    return leg(offset, hip.y, mix(from.x, to.x) - hip.x - offset, foot.y - mix(from.y, to.y));
-  };
-  return { hip, chestLift: mix(a.chestLift, b.chestLift), torso: mix(a.torso, b.torso), head: mix(a.head, b.head),
-    leftLeg: plantedLeg(a.leftLeg, b.leftLeg), rightLeg: plantedLeg(a.rightLeg, b.rightLeg), leftArm: limb(a.leftArm, b.leftArm), rightArm: limb(a.rightArm, b.rightArm) };
+  const sole = (x: FootTarget, y: FootTarget) => ({
+    x: mix(x.x, y.x), reach: mix(x.reach, y.reach), lift: mix(x.lift, y.lift), pitch: mix(x.pitch, y.pitch),
+  });
+  return { ...lowerBody(mix(a.hip.y, b.hip.y), sole(a.leftLeg, b.leftLeg), sole(a.rightLeg, b.rightLeg)),
+    chestLift: mix(a.chestLift, b.chestLift), torso: mix(a.torso, b.torso), head: mix(a.head, b.head),
+    leftArm: limb(a.leftArm, b.leftArm), rightArm: limb(a.rightArm, b.rightArm) };
 }
 
 /** Pure joint sampling. Gait is distance-driven; one foot supports while the other clears the floor. */
@@ -55,24 +75,32 @@ export function sampleCharacterPose(clip: MotionClip, progress: number, phase: n
   const length = clip === 'walk' ? stepLength : 36;
   const supportX = length * (.5 - t);
   const clearance = Math.sin(Math.PI * t) ** 2;
-  // Let the heel trail behind the advancing knee, then extend for contact.
+  // Match support velocity at both handoffs; the knee passes the heel first.
   const swingX = clip === 'walk'
-    ? length * (ease(t ** 1.45) - .5 - .11 * Math.sin(2 * Math.PI * t))
+    ? length * (ease(t ** 1.4) - .5 - Math.sin(2 * Math.PI * t) / (2 * Math.PI))
     : length * (ease(t) - .5);
   const walking = moving ? 1 - sitting : 0;
   const lift = walking * (clip === 'walk' ? Math.sin(Math.PI * t) * (25 - 22 * t) : clearance * 22);
+  // Land heel first, settle flat, then roll onto the toe after mid-stance.
+  // The released foot trails the knee before dorsiflexing for the next heel strike.
+  const supportPitch = -10 * (1 - ease(t / .18)) + 27 * ease((t - .62) / .38);
+  const swingPitch = 27 + 13 * ease(t / .24) - 50 * ease((t - .24) / .48);
   const stride = Math.sin(angle) * walking;
   const pulse = Math.sin(Math.PI * Math.max(0, Math.min(1, progress))) ** 2;
   const drop = clip === 'walk' ? 1.3 + 4.1 * (1 - 2 * t) ** 2 : 3.5 - 2.4 * clearance;
-  const hipY = foot.y - shin - thigh * (1 - sitting) + walking * drop;
+  const hipY = foot.y - shoe.height - shin - thigh * (1 - sitting) + walking * drop;
   const spacing = legSpacing - (clip === 'walk' ? 5 * walking : 0);
   // Stagger the seated feet: a slightly tucked near shin and a relaxed far
   // shin keep the two knees readable without shifting the seat contact.
+  const target = (x: number, seatedReach: number, swinging: boolean): FootTarget => ({
+    x, reach: seatedReach * sitting + walking * (swinging ? swingX : supportX),
+    lift: swinging ? lift : 0,
+    pitch: clip === 'walk' && walking ? walking * (swinging ? swingPitch : supportPitch) : 0,
+  });
   const pose: CharacterPose = {
-    hip: { x: foot.x, y: hipY }, torso: 0, head: 0,
+    ...lowerBody(hipY, target(-spacing, thigh - 4, swing), target(spacing, thigh + 3, !swing)),
+    torso: 0, head: 0,
     chestLift: moving ? 0 : (1 - Math.cos(phase * .35)) * .7,
-    leftLeg: leg(-spacing, hipY, (thigh - 5) * sitting + walking * (swing ? swingX : supportX), swing ? lift : 0),
-    rightLeg: leg(spacing, hipY, (thigh + 3) * sitting + walking * (swing ? supportX : swingX), swing ? 0 : lift),
     leftArm: { x: shoulder.left, y: shoulder.y, upper: 7 - sitting * 27 + stride * 24, lower: -8 - sitting * 38 },
     rightArm: { x: shoulder.right, y: shoulder.y, upper: -7 + sitting * 12 - stride * 24, lower: 8 - sitting * 83 },
   };
@@ -189,24 +217,17 @@ export function projectWalkPose(pose: CharacterPose, height: number, worldScale:
   if (height === authoredHeight * worldScale || height <= 0) return pose;
   // Limit the stride to a comfortable extension on very short viewports.
   const ratio = Math.min(1.25, authoredHeight * worldScale / height);
-  const hip = { ...pose.hip };
-  const target = (joint: LimbPose) => {
-    const end = limbEndpoint(pose.hip, joint, thigh, shin);
-    const reach = (end.x - pose.hip.x - joint.x) * ratio;
-    hip.y = Math.max(hip.y, end.y - Math.sqrt((thigh + shin) ** 2 - reach ** 2));
-    return { reach, lift: foot.y - end.y };
-  };
-  const left = target(pose.leftLeg), right = target(pose.rightLeg);
-  return { ...pose, hip, leftLeg: leg(pose.leftLeg.x, hip.y, left.reach, left.lift), rightLeg: leg(pose.rightLeg.x, hip.y, right.reach, right.lift) };
+  const project = (joint: LegPose) => ({ ...joint, reach: joint.reach * ratio });
+  return { ...pose, ...lowerBody(pose.hip.y, project(pose.leftLeg), project(pose.rightLeg)) };
 }
 
 /** The scene owns the trajectory. Release both contacts and brace for landing. */
 export function airbornePose(pose: CharacterPose, progress: number): CharacterPose {
   const brace = ease((progress - .25) / .16) * ease((1 - progress) / .22);
-  const hip = { x: foot.x, y: foot.y - thigh - shin + 4 };
   return blendCharacterPose(pose, {
-    ...pose, hip, torso: -5, head: 9,
-    leftLeg: leg(-legSpacing, hip.y, -9, 13), rightLeg: leg(legSpacing, hip.y, 14, 7),
+    ...pose, torso: -5, head: 9,
+    ...lowerBody(foot.y - thigh - shin - shoe.height + 4,
+      { x: -legSpacing, reach: -9, lift: 13, pitch: 18 }, { x: legSpacing, reach: 14, lift: 7, pitch: -6 }),
     leftArm: { ...pose.leftArm, upper: 55, lower: -24 },
     rightArm: { ...pose.rightArm, upper: -59, lower: -20 },
   }, brace);

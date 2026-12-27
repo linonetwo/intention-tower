@@ -18,3 +18,8 @@ title: 研发日报 2026-12-27
 
 * [[自托管构建与缓存]]：[[Linux 探测|https://github.com/linonetwo/intention-tower/actions/runs/52120640213]]和[[Windows 探测|https://github.com/linonetwo/intention-tower/actions/runs/52120644557]]均未分配主机，已取消。没有执行构建或产生制品。
 * 清理本地安装包副本与项目编译目录，释放约 6 GiB。默认资源移除 85 张旧图，另移除 10 个废弃文件；制作所需源图保留。21 关资源校验通过，旧 Mod 的图片可从 M1 标签恢复。已发布的 M1 安装包未变更。
+* [[素材精简|https://github.com/linonetwo/intention-tower/pull/23]]后，本地生产构建目录从 261.3 MiB 降至 90.0 MiB，182 个静态文件与源文件逐字节一致。
+
+!! M2 · 脚踝与鞋底
+
+* 鞋和小腿独立旋转，屈膝时大腿遮住小腿切边。纸娃娃与场景角色测试 20/20 通过。[[Chromium 关节对照|https://github.com/linonetwo/intention-tower/blob/master/docs/playtest/ankle-motion.webp]]覆盖 11 套衣装的待机、八相步态、坐姿和攀爬，1,452 个部件全部加载。215 像素角色高度下，行走采样的可见鞋底离水平线最多 1 像素。

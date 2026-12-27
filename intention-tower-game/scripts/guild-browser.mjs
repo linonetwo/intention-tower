@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { rigPartCount } from './lib/rig.mjs';
 import { readFile } from 'node:fs/promises';
 import { guildLampRoute } from './guild-lamp-route.mjs';
 import { guildIdentities } from './lib/crowd-identities.mjs';
@@ -76,7 +77,7 @@ export async function guildBrowser({call,evaluate,waitScene,closeNotebook,clickC
             return[id,{head:rig.dataset.head,outfit:rig.dataset.outfit,x:Number(e.dataset.worldX),renderX:Number(e.dataset.renderX),feet:e.getBoundingClientRect().bottom,clip:e.dataset.motionClip,headVisible:e.contains(document.elementFromPoint(head.x+head.width/2,head.y+head.height/2)),parts:[...rig.querySelectorAll('[data-rig-part]')].filter(p=>p.complete&&p.naturalWidth>0).length}]})),overflow:document.documentElement.scrollWidth>innerWidth+1}})()`);
       assert.equal(scene.overflow,false);assert.ok(scene.background.w>0&&scene.background.h>0);
       for(const [id,a] of Object.entries(scene.actors)){
-        assert.deepEqual([a.head,a.outfit],guildIdentities[id]);assert.ok(Math.abs(a.feet-scene.floor)<1);assert.equal(a.parts,10);assert.equal(a.x,w.characters[id].position.x);
+        assert.deepEqual([a.head,a.outfit],guildIdentities[id]);assert.ok(Math.abs(a.feet-scene.floor)<1);assert.equal(a.parts,rigPartCount);assert.equal(a.x,w.characters[id].position.x);
       }
       for(const [id,p] of Object.entries(scene.props)){
         const art=props[id==='lamp-bench'?`guild-lamp-${w.lamp_lab.plate}`:id==='raw-notebook'?'guild-notebook':'guild-lectern'];
