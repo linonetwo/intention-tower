@@ -589,13 +589,31 @@ fn save_roundtrip_preserves_pending_trial_and_learned_memory() {
     for item in old["items"].as_object_mut().unwrap().values_mut() {
         item["owner_id"] = serde_json::Value::Null;
     }
-    let migrated = intention_tower_game_lib::save_slots::prepare_restored_world_with_authoring(
+    old["paused"] = serde_json::json!(true);
+    old["pending_commands"] = serde_json::json!([
+        {"command_id": "ring-bell", "actor_id": "pavlov", "target_id": "dog", "effects": []},
+        {"command_id": "feed", "actor_id": "pavlov", "target_id": "control-dog", "effects": []}
+    ]);
+    let mut migrated = intention_tower_game_lib::save_slots::prepare_restored_world_with_authoring(
         serde_json::from_value(old).unwrap(),
         Some(world()),
     ).unwrap();
     assert_eq!(weight(&migrated), 0.2);
+    assert!(migrated.paused);
     assert!(migrated.left_hand.is_empty());
     assert_eq!(migrated.command_defs[1].item_id.as_deref(), Some("meat"));
+    for id in ["fast-metronome", "meat"] {
+        assert_eq!(migrated.items[id].owner_id.as_deref(), Some("pavlov"));
+    }
+    assert!(migrated.items["slow-metronome"].owner_id.is_none());
+    migrated.paused = false;
+    let events = ticks(&mut migrated, 1);
+    let executed: Vec<_> = events.iter().filter_map(|event| match event {
+        WorldEvent::CommandExecuted { command_id, target_id, .. } =>
+            Some((command_id.as_str(), target_id.as_deref())),
+        _ => None,
+    }).collect();
+    assert_eq!(executed, [("ring-bell", Some("dog")), ("feed", Some("control-dog"))]);
 }
 
 #[test]
