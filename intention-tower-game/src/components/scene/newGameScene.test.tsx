@@ -12,13 +12,14 @@ vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => k
 vi.mock('../../i18n', () => ({ translateLabel: (label: string) => label, t: (key: string) => key }));
 
 const person = (id: string, x: number) => ({ id, label: id, position: { x, y: 300 }, mind_graph: { character_id: id, nodes: {}, edges: {} } });
-const makeWorld = () => ({ tick: 42, characters: { boy: person('boy', 950), dog: person('dog', 200) }, items: {}, character_rooms: { boy: 'pantry', dog: 'lab' }, item_rooms: {}, progress: { status: 'InProgress' }, scene: {
+const makeWorld = () => ({ level_id: 'water-is-poison', tick: 42, characters: { boy: person('boy', 950), dog: person('dog', 200) }, items: {}, character_rooms: { boy: 'pantry', dog: 'lab' }, item_rooms: {}, progress: { status: 'InProgress' }, scene: {
   rooms: [{ id: 'lab', label: 'Laboratory', x_min: 0, x_max: 800, platform_ids: ['lab-floor'] }, { id: 'pantry', label: 'Pantry', x_min: 800, x_max: 1600, platform_ids: ['pantry-floor'], background_key: 'pantry' }],
   platforms: [{ id: 'lab-floor', x_min: 0, x_max: 800, y: 300 }, { id: 'pantry-floor', x_min: 800, x_max: 1600, y: 300 }], connectors: [], portals: [{ id: 'door', from_room: 'lab', to_room: 'pantry', from_platform: 'lab-floor', to_platform: 'pantry-floor', x: 800 }],
 } } as unknown as WorldState);
 const parts = { torso: '/torso.png', upperArm: '/arm.png', forearm: '/forearm.png', thigh: '/thigh.png', shin: '/shin.png' };
 beforeEach(() => {
-  gameStore.setState({ worldState: makeWorld(), currentLevelId: 'pavlov', selectedActorId: 'boy', selectedTargetId: 'dog' });
+  const world = makeWorld();
+  gameStore.setState({ worldState: world, currentLevelId: world.level_id, selectedActorId: 'boy', selectedTargetId: 'dog' });
   modAssetsStore.setState({ selectedOutfits: {}, manifest: { id: 'test', backgrounds: { pantry: '/pantry.png' }, backgroundsMetadata: { pantry: { width: 1536, height: 1024, floorY: 850 } }, paperDoll: { version: 1, heads: { boy: '/head.png' }, outfits: { student: parts, teal: { ...parts, torso: '/teal.png' } }, characters: { boy: { headId: 'boy', outfitId: 'student' } } } } });
 });
 afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.useRealTimers(); });
@@ -319,7 +320,7 @@ describe('continuous multi-room scene', () => {
     world.character_rooms = { pavlov: 'lab', dog: 'lab', 'control-dog': 'lab' };
     world.left_hand = {};
     world.pending_commands = [];
-    gameStore.setState({ worldState: world, selectedActorId: 'pavlov', selectedTargetId: 'dog' });
+    gameStore.setState({ worldState: world, currentLevelId: world.level_id, selectedActorId: 'pavlov', selectedTargetId: 'dog' });
     modAssetsStore.setState({ manifest: { ...modAssetsStore.getState().manifest!, spritesByCharacter: { dog: { src: '/dog.png', height: 54 } } } });
     return world;
   }
@@ -417,7 +418,6 @@ describe('continuous multi-room scene', () => {
   });
   it('opens person interactions locally, honors explicit targeting and allows use on self', ({ onTestFinished }) => {
     const world = makeWorld();
-    world.level_id = 'water-is-poison';
     world.characters.friend = person('friend', 1080);
     world.character_rooms = { ...world.character_rooms, friend: 'pantry' };
     world.items.water = { id: 'water', label: 'Water', position: { x: 950, y: 300 }, owner_id: 'boy',
@@ -453,7 +453,6 @@ describe('continuous multi-room scene', () => {
   });
   it('separates co-located tools and fixtures without showing remote controls', ({ onTestFinished }) => {
     const world = makeWorld();
-    world.level_id = 'water-is-poison';
     const ids = ['water', 'wet-bread', 'bread-oven', 'dry-food', 'hines-water'];
     world.items = Object.fromEntries(ids.map(id => [id, { id, label: id, position: { x: 950, y: 300 },
       owner_id: null, schema_type: 'schema:Product', abstract_type: null, quantity: 1, unit_price: 0 }]));
@@ -508,7 +507,7 @@ describe('continuous multi-room scene', () => {
     expect(screen.getByTestId('scene-room-title').textContent).toBe('Laboratory');
     expect(screen.getByTestId('scene-character-dog')).toBeTruthy();
     expect(gameStore.getState().worldState?.tick).toBe(42);
-    expect(gameStore.getState().currentLevelId).toBe('pavlov');
+    expect(gameStore.getState().currentLevelId).toBe('water-is-poison');
   });
   it('continues the same target walk through an adjacent room seam', async () => {
     vi.useFakeTimers();
@@ -551,7 +550,7 @@ describe('continuous multi-room scene', () => {
     world.characters.boy.position.x = 791;
     world.character_rooms!.boy = 'lab';
     gameStore.setState({ worldState: world });
-    modAssetsStore.setState({ manifest: { ...modAssetsStore.getState().manifest!, backgrounds: { pavlov: '/lab.png', pantry: '/pantry.png' } } });
+    modAssetsStore.setState({ manifest: { ...modAssetsStore.getState().manifest!, backgrounds: { [world.level_id]: '/lab.png', pantry: '/pantry.png' } } });
     render(<GameScene width={390} height={800} />);
     const before = Number(screen.getByTestId('scene-world').getAttribute('data-camera-x'));
     const projectedBefore = parseFloat(screen.getByTestId('scene-platform-pantry-floor').style.left);

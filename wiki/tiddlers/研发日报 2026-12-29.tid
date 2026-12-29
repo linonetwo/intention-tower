@@ -7,3 +7,9 @@ title: 研发日报 2026-12-29
 * 10 关的人物对白迁入独立剧情数据。用工坊给大臣加了两次追问，给《崩溃》加了考卷背面的独白。交谈不换人，查看图谱和操控从角色面板进入。
 * 调整纸娃娃头颈和肩臂。[[试玩图解|https://github.com/linonetwo/intention-tower/blob/master/docs/playtest/story.md]]收录桌面、竖屏和大臣坐立、行走的截图。
 * [[制作手册|https://github.com/linonetwo/intention-tower/blob/master/docs/design/level-studio.md]] · [[本地实测|https://github.com/linonetwo/intention-tower/blob/master/docs/worklog/2026-12-29.md]] · [[PR #31|https://github.com/linonetwo/intention-tower/pull/31]]
+
+!! 角色造型和本机创作
+
+* [[PR #32|https://github.com/linonetwo/intention-tower/pull/32]] 把[[关卡工坊]]放入游戏选关页。打开「角色造型」可分别调整头部、服装、对话头像、身高、朝向和五项体态参数。玩家副本保存在本机。
+* 逐关检查 67 个角色的造型预览、21 关的初始状态与读档。试玩不会覆盖正式存档，副本可以独立存档和读档。
+* [[造型页|https://github.com/linonetwo/intention-tower/blob/master/docs/playtest/character-studio.webp]] · [[君王、大臣和巴甫洛夫的姿态对照|https://github.com/linonetwo/intention-tower/blob/master/docs/playtest/character-postures.webp]]
