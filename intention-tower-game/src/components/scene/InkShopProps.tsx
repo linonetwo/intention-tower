@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react';
+import { presentationId } from '../../data/levels/allLevels';
 import type { WorldState } from '../../types/backend';
 import art from '../../../public/mods/gpt-image-2-pack/sideview/props/ink-shop-props.json';
 import bench from '../../../public/mods/gpt-image-2-pack/sideview/props/court-rest-bench.json';
@@ -6,7 +7,7 @@ import { evaluateCharacterPose, HUMANOID_RIG } from './characterRig';
 
 /** Physical stock and a live advertisement, never painted inventory or inferred purchases. */
 export function InkShopProps({world,visible,worldScale,artScale,cameraX,projectY}:{world:WorldState;visible:(id:string)=>boolean;worldScale:number;artScale:number;cameraX:number;projectY:(y:number)=>number}) {
-  if(world.level_id!=='consumerism-magic'||!world.scene) return null;
+  if(presentationId(world.level_id)!=='consumerism-magic'||!world.scene) return null;
   const market=world.economy.markets?.['magic-product'],asset=world.economy.assets['magic-product'];
   if(!market?.refill||!asset) return null;
   const refill=market.refill;

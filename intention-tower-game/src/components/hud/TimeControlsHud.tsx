@@ -71,7 +71,7 @@ export const TimeControlsHud: React.FC<Props> = ({ panel, onPanel, hints, onHint
     <Box data-testid="game-topbar" sx={{ position: 'absolute', top: 0, left: 0, right: 0, height: 60, px: 1, display: 'flex', alignItems: 'center', gap: .75, bgcolor: '#f4ead5', color: '#513b29', borderBottom: '3px solid #bd9768', boxShadow: '0 3px 12px #6c4e2520', pointerEvents: 'auto', zIndex: 20, '& button': { minWidth: 44, minHeight: 44 } }}>
       <IconButton data-testid="experiment-menu-open" aria-label={t('game.notebook')} onClick={() => setMenu(true)} sx={{ bgcolor: '#e9dabc', borderRadius: 2 }}><MenuIcon /></IconButton>
       <Typography noWrap sx={{ flex: 1, pl: .5, fontWeight: 800, fontSize: layout.isMobile ? 14 : 17 }}>
-        {level ? translateLabel(`level.${level.id}.name`) : t('game.unknownLevel')}
+        {level ? translateLabel(level.name) : t('game.unknownLevel')}
       </Typography>
       <Typography sx={{
         px: 1.5, py: .75, borderRadius: '18px', fontSize: 13, fontWeight: 750, fontVariantNumeric: 'tabular-nums',

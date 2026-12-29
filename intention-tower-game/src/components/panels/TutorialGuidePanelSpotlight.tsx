@@ -15,7 +15,11 @@ export function TutorialSpotlight({ target, guide }: {
     // Sprites move via transforms even when neither their size nor the DOM changes.
     const track = () => {
       frame = requestAnimationFrame(track);
-      const control = document.querySelector(selector);
+      let control = document.querySelector(selector);
+      if (target === 'actor-control' && !control) {
+        // The compact dock only mounts the character toggle while its menu is open.
+        control = document.querySelector('[data-tutorial="actor-toggle"]') ?? document.querySelector('[data-testid="dock-more"]');
+      }
       const scroller = control?.closest('[data-testid="dialogue-scroll-content"]');
       const bounds = scroller?.getBoundingClientRect();
       if (control !== lastControl && control && scroller && bounds) {

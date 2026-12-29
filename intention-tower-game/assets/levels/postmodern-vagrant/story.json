@@ -1,0 +1,115 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "actors": [
+        "protagonist"
+      ],
+      "targets": [
+        "friend",
+        "vagrant-leader"
+      ],
+      "start": "opening",
+      "after": {
+        "dismantle-old-story": "after-dismantle-old-story",
+        "survive-wilderness": "after-survive-wilderness",
+        "create-shared-meaning": "after-create-shared-meaning"
+      }
+    }
+  ],
+  "nodes": {
+    "opening": {
+      "line": {
+        "zh-CN": "城里连一顿饭该吃多少都替你算好了。可你说，要是哪天谁都用不着咱们了，早上还为什么起床？",
+        "en": "The city even works out how much we should eat at each meal. Tell me something. If nobody ever needs us again, what do we get up for in the morning?"
+      },
+      "choices": [
+        {
+          "label": {
+            "zh-CN": "怎么总多摆一只碗？",
+            "en": "Why do you always set out an extra bowl?"
+          },
+          "to": "answer"
+        }
+      ]
+    },
+    "after-dismantle-old-story": {
+      "line": {
+        "zh-CN": "从前那些非做不可的大事，咱们一件件拆到头，剩下的倒只是肚子饿、怕冷、想有人等。城外天快黑了，你带吃的了吗？",
+        "en": "We took all those grand causes apart, one by one, and found hunger, cold and the wish for someone to wait up for us. It’s getting dark outside the city. Did you pack any food?"
+      },
+      "choices": [
+        {
+          "label": {
+            "zh-CN": "怎么总多摆一只碗？",
+            "en": "Why do you always set out an extra bowl?"
+          },
+          "to": "answer"
+        }
+      ]
+    },
+    "after-survive-wilderness": {
+      "line": {
+        "zh-CN": "在荒地里饿坏了吧？营地的锅里还有一碗。先吃。明早有人去挑水，两个人抬那只桶，肩膀能轻松点。",
+        "en": "You must be starving after all that time out there. There’s a bowlful left in the camp pot. Eat first. We’ll need water tomorrow. That bucket’s easier on the shoulders with two to carry it."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh-CN": "怎么总多摆一只碗？",
+            "en": "Why do you always set out an extra bowl?"
+          },
+          "to": "answer"
+        }
+      ]
+    },
+    "after-create-shared-meaning": {
+      "line": {
+        "zh-CN": "起初你帮忙，说是还那碗饭。那碗饭早还清了。今早还没喊你，你就把扁担搁在门口了。",
+        "en": "At first you said you were working off that bowl of food. You paid it back ages ago. This morning the carrying pole was by the door before anyone called you."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh-CN": "怎么总多摆一只碗？",
+            "en": "Why do you always set out an extra bowl?"
+          },
+          "to": "answer"
+        }
+      ]
+    },
+    "answer": {
+      "line": {
+        "zh-CN": "天黑了才找过来的人，多半不好意思说饿。摆着碗，他就知道有他的份。",
+        "en": "People who find us after dark are often too shy to say they’re hungry. If the bowl’s there, they know there’s a share for them."
+      },
+      "choices": []
+    },
+    "reply-deconstruct-narrative": {
+      "line": {
+        "zh-CN": "我得挑一件仔细想想。要是连理想都能追到一顿热饭，那顿饭就不值得做了吗？",
+        "en": "Let me take one of them apart and see. If you can trace an ideal all the way back to a hot meal, is the meal any less worth cooking?"
+      },
+      "choices": []
+    }
+  },
+  "commands": {
+    "deconstruct-narrative": {
+      "label": {
+        "zh-CN": "咱们嘴里那些非做不可的大事，往根上想，跟饿了想吃、冷了想靠近别人，差在哪儿？",
+        "en": "All those grand causes we say we’d give our lives to… deep down, how different are they from wanting food when we’re hungry or company when we’re cold?"
+      },
+      "reply": "reply-deconstruct-narrative"
+    }
+  },
+  "endings": {
+    "won": {
+      "zh-CN": "明早我来叫你，一块儿挑水去。上回咱们聊到哪儿了？哦，早上为什么起床。",
+      "en": "I’ll come by tomorrow so we can fetch water together. Where did we get to last time? Oh, right. What we get up for in the morning."
+    },
+    "lost": {
+      "zh-CN": "要紧的话，肚子饿的时候说不明白。火还没灭，过来坐一坐吧。",
+      "en": "It’s hard to talk about big things on an empty stomach. The fire’s still going. Come sit for a while."
+    }
+  }
+}

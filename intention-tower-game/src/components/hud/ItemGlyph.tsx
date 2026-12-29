@@ -1,5 +1,7 @@
 import type { ReactElement } from 'react';
+import { presentationId } from '../../data/levels/allLevels';
 import { translateLabel } from '../../i18n';
+import { useGameState } from '../../store/useGameState';
 import type { WorldItem } from '../../types/backend';
 
 const artwork: Record<string, string> = {
@@ -184,7 +186,8 @@ const tools: Record<string, ReactElement> = {
 
 export function ItemGlyph({ item, size }: { item: WorldItem; size: number }) {
   const label = translateLabel(item.label);
-  const image = item.label === 'level.consumerism-magic.item.meme-workbench.label' ? 'ink-desk' : artwork[item.id];
+  const levelId = useGameState(s => s.worldState?.level_id);
+  const image = item.id === 'meme-workbench' && presentationId(levelId) === 'consumerism-magic' ? 'ink-desk' : artwork[item.id];
   const style = { display: 'block', flexShrink: 0, pointerEvents: 'none', filter: 'drop-shadow(0 2px 1px #57351440)' } as const;
   if (image) return <img src={`/mods/gpt-image-2-pack/sideview/props/${image}.png`} alt={label}
     width={size} height={size} draggable={false} style={{ ...style, objectFit: 'contain' }} />;

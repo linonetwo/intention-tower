@@ -4,17 +4,20 @@ import type { MotionClip } from '../../animation/motion';
 export const HUMANOID_RIG = {
   width: 256, height: 256, foot: { x: 128, y: 240 }, standingHeight: 224, headSize: 56,
   head: { x: -28, y: -128, width: 56, height: 56 },
+  // The painted collar sits just behind the hip axis. Level the chin about
+  // that socket; clip angles are relative to this neutral head position.
+  neck: { x: -2, pitch: -4 },
   torso: { x: -30, y: -72, width: 60, height: 72 },
   upperArm: 39, forearm: 39, thigh: 46, shin: 34,
   // Shared 66×150 shin art, displayed at 26×61. The ankle is behind
   // the image centre; heel/toe are sole contacts relative to that joint.
   shoe: { ankleX: 9, height: 16, heel: -5, toe: 13, overlap: 3 },
-  // The painted near armhole is centred about 7 px into the coat, 25 px down.
-  shoulder: { left: -23, right: 18, y: -57, sleeveWidth: 30 },
+  // Seat the sleeve cap inside the painted armhole, clear of the back edge.
+  shoulder: { left: -21, right: 18, y: -57, sleeveWidth: 30 },
   legSpacing: 8, legWidth: 26, armWidth: 21,
   // Texture insets are independent of bone lengths. The neck must cover up to
   // 10% transparent chin padding plus the collar's own transparent border.
-  bleed: { collar: 10, hem: 8, hip: 8, knee: 9, sole: 2, shoulder: 25, sleeveEnd: 10, elbow: 15 },
+  bleed: { collar: 9, hem: 8, hip: 8, knee: 9, sole: 2, shoulder: 25, sleeveEnd: 10, elbow: 15 },
 } as const;
 export type RigPosture = 'standing' | 'walking' | 'sitting';
 export interface LimbPose { x: number; y: number; upper: number; lower: number }
@@ -110,8 +113,9 @@ export function sampleCharacterPose(clip: MotionClip, progress: number, phase: n
     ...lowerBody(hipY, target(-spacing, thigh - 4, swing), target(spacing, thigh + 3, !swing)),
     torso: 0, head: 0,
     chestLift: moving ? 0 : (1 - Math.cos(phase * .35)) * .7,
-    leftArm: { x: shoulder.left, y: shoulder.y, upper: 7 - sitting * 27 + stride * 24, lower: -8 - sitting * 38 },
-    rightArm: { x: shoulder.right, y: shoulder.y, upper: -7 + sitting * 12 - stride * 24, lower: 8 - sitting * 83 },
+    // Equal and opposite bends put the resting wrists below the shoulders.
+    leftArm: { x: shoulder.left, y: shoulder.y, upper: 4 - sitting * 24 + stride * 24, lower: -8 - sitting * 38 },
+    rightArm: { x: shoulder.right, y: shoulder.y, upper: -4 + sitting * 9 - stride * 24, lower: 8 - sitting * 83 },
   };
   switch (clip) {
     case 'walk': {
@@ -167,9 +171,10 @@ export function sampleCharacterPose(clip: MotionClip, progress: number, phase: n
     case 'speak':
       pose.head = -7 * pulse; pose.leftArm.upper -= 48 * pulse; pose.leftArm.lower -= (45 + Math.sin(progress * Math.PI * 4) * 16) * pulse; break;
     case 'shade-rest': {
-      // Shade the eyes briefly while answering; this is not a teleport to the walk.
-      pose.torso = 4 * pulse; pose.head = 12 * pulse;
-      pose.leftArm.upper -= 110 * pulse; pose.leftArm.lower -= 95 * pulse;
+      // Aim for the brow from either rest pose, without adding the seated elbow bend.
+      pose.torso = 2 * pulse; pose.head = 3 * pulse;
+      pose.leftArm.upper += (-103 - pose.leftArm.upper) * pulse;
+      pose.leftArm.lower += (-77 - pose.leftArm.lower) * pulse;
       break;
     }
     case 'write': {

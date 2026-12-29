@@ -1,0 +1,143 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "actors": [
+        "ideologue"
+      ],
+      "targets": [
+        "believer",
+        "skeptic"
+      ],
+      "start": "opening",
+      "after": {
+        "guild-first-answer": "after-guild-first-answer",
+        "guild-matched-trials": "after-guild-matched-trials",
+        "guild-revised-answer": "after-guild-revised-answer"
+      }
+    }
+  ],
+  "nodes": {
+    "opening": {
+      "line": {
+        "zh-CN": "师父，今早讲台上争的是一个「总」字。有家传的，点出来的灯就总比头一代学徒的亮吗？",
+        "en": "Master, the argument at the lectern this morning was over one word. Does an apprentice from an old guild family always light a brighter lamp than a first-generation apprentice?"
+      },
+      "choices": [
+        {
+          "label": {
+            "zh-CN": "这本簿子，怎么书脊比封面还黑？",
+            "en": "Why is the spine of that book so much blacker than the cover?"
+          },
+          "to": "answer"
+        }
+      ]
+    },
+    "after-guild-first-answer": {
+      "line": {
+        "zh-CN": "讲台上那句老话，背起来倒容易。台下那盏灯，两块符片都装得上。要比两个人的读数，轮到第二个人时可别换。",
+        "en": "That old saying is easy enough to recite at the lectern. Either rune plate fits the lamp. If we’re comparing two people, leave the same plate in for the second turn."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh-CN": "这本簿子，怎么书脊比封面还黑？",
+            "en": "Why is the spine of that book so much blacker than the cover?"
+          },
+          "to": "answer"
+        }
+      ]
+    },
+    "after-guild-matched-trials": {
+      "line": {
+        "zh-CN": "同一盏灯，同一块符片，两个人的读数并排写着。师父，把讲台上那句话再问一遍吧。",
+        "en": "One lamp, one rune plate, two readings side by side. Master, ask that question from the lectern again."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh-CN": "这本簿子，怎么书脊比封面还黑？",
+            "en": "Why is the spine of that book so much blacker than the cover?"
+          },
+          "to": "answer"
+        }
+      ]
+    },
+    "after-guild-revised-answer": {
+      "line": {
+        "zh-CN": "这次得翻着手记来答了。那句家传的老话里，可从没提过符片磨损到什么地步。",
+        "en": "This time the answer calls for a look at the notebook. That old family saying never mentioned how worn the rune plate might be."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh-CN": "这本簿子，怎么书脊比封面还黑？",
+            "en": "Why is the spine of that book so much blacker than the cover?"
+          },
+          "to": "answer"
+        }
+      ]
+    },
+    "answer": {
+      "line": {
+        "zh-CN": "验灯的人刚卸下符片，手指上全是灰，翻到哪儿就留个指印。最常翻的几页，一摸就知道。",
+        "en": "Take out a rune plate and your fingers are covered in soot. You leave a print with every turn. You can feel which pages we read most."
+      },
+      "choices": []
+    },
+    "reply-ask-guild-question": {
+      "line": {
+        "zh-CN": "师父，容我想想。家里教我背的那句话，我倒是从没背错过。",
+        "en": "Let me think, Master. I’ve never once stumbled over the words they taught me at home."
+      },
+      "choices": []
+    },
+    "reply-try-lamp": {
+      "line": {
+        "zh-CN": "师父，这回的符片也要一并记在名字旁边吗？",
+        "en": "Master, should I write down which plate we’re using beside my name?"
+      },
+      "choices": []
+    },
+    "reply-preach": {
+      "line": {
+        "zh-CN": "听过。可我一直想问，头一个点灯的人，又是跟谁学的呢？",
+        "en": "I did. But I’ve always wondered who taught the first person to light a lamp."
+      },
+      "choices": []
+    }
+  },
+  "commands": {
+    "ask-guild-question": {
+      "label": {
+        "zh-CN": "阿岑，今日验灯，行会该记下什么？",
+        "en": "Cen, what should the guild record about today’s lamp test?"
+      },
+      "reply": "reply-ask-guild-question"
+    },
+    "try-lamp": {
+      "label": {
+        "zh-CN": "轮到你了。请到灯旁试一回，照实报读数。",
+        "en": "Your turn. Come up to the lamp, give it a try and report the exact reading."
+      },
+      "reply": "reply-try-lamp"
+    },
+    "preach": {
+      "label": {
+        "zh-CN": "行会有句老话：灯火代代相传。你入门那天也听过吧？",
+        "en": "The guild has an old saying: the flame passes from generation to generation. You heard it on your first day, didn’t you?"
+      },
+      "reply": "reply-preach"
+    }
+  },
+  "endings": {
+    "won": {
+      "zh-CN": "师父，下回收新学徒，能让他们先翻这两页吗？把姓名遮上，听听他们怎么读这两个数。",
+      "en": "Master, when the next apprentices arrive, could we show them these two pages first? Cover the names and listen to what they make of the numbers."
+    },
+    "lost": {
+      "zh-CN": "收灯了。两页纸上都写着亮度，可谁还记得当时装的是哪块符片？",
+      "en": "Time to put the lamp away. We’ve got a reading on each page, but who remembers which plate was fitted?"
+    }
+  }
+}

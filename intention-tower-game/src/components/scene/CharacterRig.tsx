@@ -36,7 +36,7 @@ export function CharacterRig({ doll, characterId, revision, pose, clip, facing, 
   heldSrc?: string;
   heldItem?: WorldItem;
 }) {
-  const { width, height: rigHeight, standingHeight, foot, torso, head, bleed, thigh, shin, shoe, upperArm, forearm, legWidth, armWidth } = HUMANOID_RIG;
+  const { width, height: rigHeight, standingHeight, foot, torso, neck, head, bleed, thigh, shin, shoe, upperArm, forearm, legWidth, armWidth } = HUMANOID_RIG;
   const scale = height / standingHeight;
   const image = (src: string | undefined, name: string, width: number, height: number, left: number, top: number, clipPath?: string, maskImage?: string) =>
     <img key={name} data-testid={name === 'head' ? `scene-character-sprite-${characterId}` : undefined} data-rig-part={name}
@@ -88,7 +88,7 @@ export function CharacterRig({ doll, characterId, revision, pose, clip, facing, 
         <span data-rig-joint="torso" style={{ position: 'absolute', left: 0, top: -pose.chestLift, transform: `rotate(${pose.torso}deg)`, transformOrigin: '0 0' }}>
           {limb('right-arm', pose.rightArm)}
           {image(parts.torso, 'torso', torso.width, torso.height + bleed.collar + bleed.hem + pose.chestLift, torso.x, torso.y - bleed.collar)}
-          <span data-rig-joint="head" style={{ position: 'absolute', left: 0, top: torso.y, transform: `rotate(${pose.head}deg)`, transformOrigin: '0 0' }}>
+          <span data-rig-joint="head" style={{ position: 'absolute', left: neck.x, top: torso.y, transform: `rotate(${neck.pitch + pose.head}deg)`, transformOrigin: '0 0' }}>
             {image(doll.headSrc, 'head', head.width, head.height, head.x, head.y - torso.y)}
           </span>
           {limb('left-arm', pose.leftArm)}

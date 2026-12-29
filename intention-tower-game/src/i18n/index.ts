@@ -5,8 +5,6 @@ import enBase from '../../assets/i18n/en.json';
 import zhCNBase from '../../assets/i18n/zh-cn.json';
 import enUI from './locales/en-ui.json';
 import zhCNUI from './locales/zh-CN-ui.json';
-import enStory from './locales/en-story.json';
-import zhCNStory from './locales/zh-CN-story.json';
 import enGuide from './locales/en-guide.json';
 import zhCNGuide from './locales/zh-CN-guide.json';
 
@@ -15,7 +13,6 @@ const resources = {
     translation: {
       ...(zhCNBase as Record<string, string>),
       ...(zhCNUI as Record<string, string>),
-      ...zhCNStory,
       ...zhCNGuide,
     },
   },
@@ -23,7 +20,6 @@ const resources = {
     translation: {
       ...(enBase as Record<string, string>),
       ...(enUI as Record<string, string>),
-      ...enStory,
       ...enGuide,
     },
   },

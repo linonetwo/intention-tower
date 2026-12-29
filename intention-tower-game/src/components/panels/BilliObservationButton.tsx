@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '@mui/material';
+import { presentationId } from '../../data/levels/allLevels';
 import { gameStore, useGameState } from '../../store/useGameState';
 
 const buttonActions = new Set(['it:concept/press-button', 'it:concept/press-catnip-button']);
@@ -10,7 +11,7 @@ export function BilliObservationButton({ label, observingLabel, lesson }: { labe
   const active = useRef(false);
   const mounted = useRef(true);
   const world = useGameState(state => state.worldState);
-  const disabled = !world || world.level_id !== 'smart-cat' || !world.paused || world.progress.status !== 'InProgress';
+  const disabled = !world || presentationId(world.level_id) !== 'smart-cat' || !world.paused || world.progress.status !== 'InProgress';
 
   useEffect(() => {
     mounted.current = true;

@@ -1,0 +1,114 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "actors": [
+        "antimeme-agent"
+      ],
+      "targets": [
+        "bystander"
+      ],
+      "start": "opening",
+      "after": {
+        "forgotten-revisit": "after-forgotten-revisit",
+        "anchor-location": "after-anchor-location",
+        "recover-clue": "after-recover-clue"
+      }
+    }
+  ],
+  "nodes": {
+    "opening": {
+      "line": {
+        "zh-CN": "您说您是{{actor}}？好，我再登记一次。奇怪，上一行也是我的字，怎么想不起刚才接待了谁。",
+        "en": "You said you were the {{actor}}? All right, I’ll sign you in again. Strange. The last entry’s in my handwriting too. Who was just here?"
+      },
+      "choices": [
+        {
+          "label": {
+            "zh-CN": "这支笔为什么系着两根绳？",
+            "en": "Why are there two strings tied to that pen?"
+          },
+          "to": "answer"
+        }
+      ]
+    },
+    "after-forgotten-revisit": {
+      "line": {
+        "zh-CN": "您刚才回来的时候，在那扇门前站了好久。认不出了，对吧？这回趁药效还在，专门花点工夫记住那间屋子。",
+        "en": "You stood in that doorway for ages when you came back. Didn’t recognize it, did you? This time, make a point of memorizing the room while the drug lasts."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh-CN": "这支笔为什么系着两根绳？",
+            "en": "Why are there two strings tied to that pen?"
+          },
+          "to": "answer"
+        }
+      ]
+    },
+    "after-anchor-location": {
+      "line": {
+        "zh-CN": "这趟回来，您认得先前记下的地方了。要不要听听我记得的？咱们先别看对方的本子。",
+        "en": "This time you recognized the place you’d committed to memory. Want to hear what I remember? Let’s keep our notebooks closed for now."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh-CN": "这支笔为什么系着两根绳？",
+            "en": "Why are there two strings tied to that pen?"
+          },
+          "to": "answer"
+        }
+      ]
+    },
+    "after-recover-clue": {
+      "line": {
+        "zh-CN": "您问的那一处，我能想起一点了。趁咱俩还记得，把两份说法摆到一块儿看看。",
+        "en": "A little of that place you asked about is coming back to me. Let’s put our accounts side by side while we still have them."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh-CN": "这支笔为什么系着两根绳？",
+            "en": "Why are there two strings tied to that pen?"
+          },
+          "to": "answer"
+        }
+      ]
+    },
+    "answer": {
+      "line": {
+        "zh-CN": "一根拴着桌子，一根拴着我。这样不管哪边先忘了，顺着绳都能找到另一头。",
+        "en": "One’s tied to the desk, one to me. Whichever of us forgets first can follow the string back to the other."
+      },
+      "choices": []
+    },
+    "reply-ask-bystander": {
+      "line": {
+        "zh-CN": "让我从门口想起。您往哪边拐的？别说屋名，您一说，我怕我就顺着您的话记了。",
+        "en": "Let me start at the door. Which way did you turn? Don’t name the room. I’m afraid I’ll remember whatever you tell me."
+      },
+      "choices": []
+    }
+  },
+  "commands": {
+    "ask-bystander": {
+      "label": {
+        "zh-CN": "先别看我的记录。您还记得我上次经过的那个地方，里面是什么样吗？",
+        "en": "Before you look at my notes, do you remember what it looked like inside the place I passed through last time?"
+      },
+      "reply": "reply-ask-bystander"
+    }
+  },
+  "endings": {
+    "won": {
+      "zh-CN": "登记簿上这行，就写「回来过，认得路，有人作证」。要是下次我认不出您，劳您念给我听。",
+      "en": "I’ll put this in the register: “Returned, knew the way, had a witness.” If I don’t recognize you next time, read it back to me."
+    },
+    "lost": {
+      "zh-CN": "我刚才正要告诉您一件要紧事。请问，您是来登记的吗？",
+      "en": "I was just about to tell you something important. Sorry, are you here to sign in?"
+    }
+  }
+}

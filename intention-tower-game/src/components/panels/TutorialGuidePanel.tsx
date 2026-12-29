@@ -6,10 +6,12 @@ import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import RadioButtonUncheckedIcon from '@mui/icons-material/RadioButtonUnchecked';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import { useTranslation } from 'react-i18next';
+import { presentationId } from '../../data/levels/allLevels';
 import { translateLabel } from '../../i18n';
 import { useGameState } from '../../store/useGameState';
 import { fastAssociation, labDog } from '../../store/pavlov';
 import { fixtureFor, isAtLab } from '../../store/inventory';
+import type { MindGraph } from '../../types/backend';
 import { boardBodySnapshot } from '../scene/BoardBody';
 import { TutorialSpotlight } from './TutorialGuidePanelSpotlight';
 import { BilliObservationButton } from './BilliObservationButton';
@@ -23,17 +25,21 @@ interface GuideStep {
 
 const TUTORIAL_LEVELS = new Set(['pavlov', 'smart-cat', 'gosling', 'internet-addict', 'trigger-addiction', 'illusion-trap']);
 const shortId = (id: string | null) => id?.split('/').pop() ?? '';
+const nodeValue = (graph: MindGraph | undefined, schema: string) =>
+  Object.values(graph?.nodes ?? {}).find(node => node.schema_id === schema)?.value;
 
 export function TutorialGuidePanel({ enabled = true }: { enabled?: boolean }) {
   const level = useGameState(s => s.currentLevelId);
-  if (!level || !TUTORIAL_LEVELS.has(level)) return null;
-  return <Guide key={level} currentLevelId={level} enabled={enabled} />;
+  const presentation = presentationId(level);
+  if (!level || !TUTORIAL_LEVELS.has(presentation)) return null;
+  return <Guide key={level} currentLevelId={level} presentation={presentation} enabled={enabled} />;
 }
 
-function Guide({ currentLevelId, enabled }: { currentLevelId: string; enabled: boolean }) {
+function Guide({ currentLevelId, presentation, enabled }: { currentLevelId: string; presentation: string; enabled: boolean }) {
   const { t } = useTranslation();
   const selectedActorId = useGameState((s) => s.selectedActorId);
   const selectedTargetId = useGameState((s) => s.selectedTargetId);
+  const inspected = useGameState(s => shortId(s.inspectedCharacterId));
   const inDialogue = useGameState(s => !!s.interaction);
   const recentEvents = useGameState((s) => s.recentEvents);
   const sharedBeat = useGameState(s => s.currentEvents.some(event =>
@@ -50,7 +56,7 @@ function Guide({ currentLevelId, enabled }: { currentLevelId: string; enabled: b
   const fastActive = Object.values(dog?.mind_graph.nodes ?? {}).some(node => node.schema_id === 'it:concept/hear-metronome' && node.active);
   const slowActive = Object.values(dog?.mind_graph.nodes ?? {}).some(node => node.schema_id === 'it:concept/hear-slow-metronome' && node.active);
   const foodActive = Object.values(dog?.mind_graph.nodes ?? {}).some((node) => node.schema_id === 'it:concept/see-food' && node.active);
-  const comparisonBusy = currentLevelId === 'pavlov' && [dog, worldState?.characters['control-dog']].some(subject =>
+  const comparisonBusy = presentation === 'pavlov' && [dog, worldState?.characters['control-dog']].some(subject =>
     Object.values(subject?.mind_graph.nodes ?? {}).some(node => node.active && (
       node.schema_id === 'it:concept/see-food' || (node.schema_id === 'it:concept/salivate' && node.node_type === 'Action')
     )));
@@ -77,9 +83,11 @@ function Guide({ currentLevelId, enabled }: { currentLevelId: string; enabled: b
   const dreamState = dreamer ? worldState?.layered_world?.[dreamer] : null;
   const woke = !!dreamer && dreamState?.context_id === 'waking-room' && dreamState.stack.length === 0 &&
     dreamState.transitions.some(tr => tr.kind === 'returned' && tr.to_room === 'waking-room' && !!tr.source_action_id);
-  const recalled = woke || (!!dreamer && stayed && (worldState?.characters[dreamer]?.mind_graph.nodes['tp-memory-access']?.value ?? 0) > 0);
+  const recalled = woke || (!!dreamer && stayed && (nodeValue(worldState?.characters[dreamer]?.mind_graph, 'it:concept/memory-access') ?? 0) > 0);
   const verifiedDanger = objectiveDone('escape-and-observe');
   const catGraph = worldState?.characters['cat-billi']?.mind_graph;
+  const hunger = nodeValue(catGraph, 'it:concept/hunger');
+  const curiosity = nodeValue(catGraph, 'it:concept/curiosity');
   const paidPresses = (schema: string) => catGraph?.action_episodes?.filter(e => e.action_schema_id === schema && (e.reinforcement_dopamine_spent ?? 0) > 0).length ?? 0;
   const paidFood = paidPresses('it:concept/press-button');
   const paidCatnip = paidPresses('it:concept/press-catnip-button');
@@ -103,7 +111,7 @@ function Guide({ currentLevelId, enabled }: { currentLevelId: string; enabled: b
     if (actor === 'pavlov' && startX != null && x != null && x !== startX) setMoved(true);
   }, [actor, x, startX]);
   useEffect(() => {
-    if (currentLevelId !== 'pavlov') return;
+    if (presentation !== 'pavlov') return;
     const sync = () => {
       const panel = document.querySelector('[data-tutorial="actor-panel"]');
       setJoystick(!!document.querySelector('[data-tutorial="scene-joystick"]'));
@@ -114,7 +122,7 @@ function Guide({ currentLevelId, enabled }: { currentLevelId: string; enabled: b
     const observer = new MutationObserver(sync);
     observer.observe(document.body, { childList: true, subtree: true, attributeFilter: ['aria-selected'] });
     return () => observer.disconnect();
-  }, [actor, currentLevelId]);
+  }, [actor, presentation]);
   const { paired, weight: conditionedWeight } = dog ? fastAssociation(dog.mind_graph) : { paired: 0, weight: 0 };
   const probing = dog?.mind_graph.conditioning_trials?.some(trial => trial.target_schema_id === 'it:concept/salivate') ?? false;
   const started = pairedDone || edgeDone || responseDone || paired > 0 || probing || fastActive || foodActive || !!pending ||
@@ -123,7 +131,7 @@ function Guide({ currentLevelId, enabled }: { currentLevelId: string; enabled: b
   const paused = worldState?.paused ?? true;
 
   function guideSteps(): GuideStep[] {
-    if (currentLevelId === 'pavlov') {
+    if (presentation === 'pavlov') {
       const held = worldState?.left_hand.pavlov;
       const introDone = started || visitedGraph || !!held;
       const trained = pairedDone && edgeDone || responseDone;
@@ -166,8 +174,11 @@ function Guide({ currentLevelId, enabled }: { currentLevelId: string; enabled: b
     };
     const name = (id: string) => translateLabel(worldState?.characters[id]?.label ?? `level.${currentLevelId}.character.${id}.label`);
     const stow = (id: string) => step(id, false, 'inventory-hand', t('guide.stow'));
-    const control = (id: string, who: string, done = actor === who) => !done && held ? stow(id)
-      : step(id, done, `scene-character-${who}`, t('guide.control', { name: name(who) }));
+    const control = (id: string, who: string, done = actor === who) => {
+      if (!done && inspected === who) return step(id, false, 'actor-control', t('guide.controlPanel', { name: name(who) }));
+      if (!done && held) return stow(id);
+      return step(id, done, `scene-character-${who}`, t('guide.control', { name: name(who) }));
+    };
     const action = (id: string, done: boolean, command: string, target: string | null, text: string, inGuide = false) => {
       if (done || !guiding) return { id, done, text };
       if (paused && worldState?.pending_commands.length) return step(id, false, 'step-button', t('story.queued'));
@@ -190,7 +201,7 @@ function Guide({ currentLevelId, enabled }: { currentLevelId: string; enabled: b
       return step(id, done, `scene-character-${target}`, t('guide.target', { name: name(target), text }));
     };
 
-    if (currentLevelId === 'illusion-trap') {
+    if (presentation === 'illusion-trap') {
       const person = dreamer ?? 'trapped-person';
       return [
         control('dream-caller', 'illusionist', woke || actor === 'illusionist'),
@@ -200,7 +211,7 @@ function Guide({ currentLevelId, enabled }: { currentLevelId: string; enabled: b
         step('dream-observe', verifiedDanger, actor === person ? 'illusion-alarm' : 'illusion-control', t(actor === person ? 'illusion.guide.inspect' : 'illusion.guide.control')),
       ];
     }
-    if (currentLevelId === 'trigger-addiction') {
+    if (presentation === 'trigger-addiction') {
       const cast = !!worldState?.progress.command_counts?.['cast-game-meme'];
       return [
         control('guard-select', 'player-agent'),
@@ -209,7 +220,7 @@ function Guide({ currentLevelId, enabled }: { currentLevelId: string; enabled: b
         action('guard-piece', boardErased, 'erase-board-piece', 'enemy-target', t('guide.boardPiece')),
       ];
     }
-    if (currentLevelId === 'internet-addict') {
+    if (presentation === 'internet-addict') {
       return [
         control('teen-select', 'real-friend'),
         action('teen-baseline', teenBaseline, 'game-invitation', 'addict-teen', t('guide.invite')),
@@ -217,7 +228,7 @@ function Guide({ currentLevelId, enabled }: { currentLevelId: string; enabled: b
         action('teen-stable', teenStable, 'game-invitation', 'addict-teen', t('tutorial.internet-addict.stable')),
       ];
     }
-    if (currentLevelId === 'smart-cat') {
+    if (presentation === 'smart-cat') {
       const select = actor !== 'trainer' ? control('cat-select', 'trainer')
         : !catSelected && held ? stow('cat-select')
         : step('cat-select', catSelected, 'scene-character-cat-billi', t('guide.selectCat'));
@@ -246,9 +257,9 @@ function Guide({ currentLevelId, enabled }: { currentLevelId: string; enabled: b
 
   const steps = guideSteps();
   let activeStep = steps.find(s => !s.done);
-  if (currentLevelId === 'pavlov' && worldState?.character_rooms && !isAtLab(worldState, actor)) {
+  if (presentation === 'pavlov' && worldState?.character_rooms && !isAtLab(worldState, actor)) {
     activeStep = { id: 'return', done: false, highlightTarget: joystick ? 'scene-joystick' : 'scene-movement', text: t('lab.return') };
-  } else if (sharedBeat && worldState && currentLevelId === 'pavlov') {
+  } else if (sharedBeat && worldState && presentation === 'pavlov') {
     const reaction = (id: string) => {
       const dog = labDog(worldState, id);
       return t(dog.salivating ? 'lab.salivating' : dog.heard ? 'lab.heard' : 'lab.quiet');
@@ -281,7 +292,7 @@ function Guide({ currentLevelId, enabled }: { currentLevelId: string; enabled: b
         zIndex: 26,
         width: 'min(340px, 100% - 16px - env(safe-area-inset-left) - env(safe-area-inset-right))',
         pointerEvents: 'none',
-        ...(currentLevelId === 'pavlov' && !expanded && {
+        ...(presentation === 'pavlov' && !expanded && {
           '@media (max-width: 740px), (max-height: 540px)': {
             top: '0 !important', left: 56, width: 'calc(100% - 56px)',
             '& > .MuiPaper-root': { display: 'flex', flexDirection: 'row-reverse', alignItems: 'center', minHeight: 58, px: .5, pb: 0, borderRadius: 0 },
@@ -361,10 +372,10 @@ function Guide({ currentLevelId, enabled }: { currentLevelId: string; enabled: b
             );
           })}
         </Box>
-        {currentLevelId === 'smart-cat' && catGraph && <>
-          <Typography sx={{ px: 0.6, color: '#674529', fontSize: 13 }} data-testid="billi-needs">
-            {t('tutorial.smart-cat.needs', { hunger: catGraph.nodes['cat-hunger'].value.toFixed(2), curiosity: catGraph.nodes['cat-curiosity'].value.toFixed(2) })}
-          </Typography>
+        {presentation === 'smart-cat' && catGraph && <>
+          {hunger != null && curiosity != null && <Typography sx={{ px: 0.6, color: '#674529', fontSize: 13 }} data-testid="billi-needs">
+            {t('tutorial.smart-cat.needs', { hunger: hunger.toFixed(2), curiosity: curiosity.toFixed(2) })}
+          </Typography>}
           <BilliObservationButton label={t('tutorial.smart-cat.observe')} observingLabel={t('tutorial.smart-cat.observing')}
             lesson={catSelected && (currentButtonPaired || !catItem || held === catItem) && !(catAutonomous && catnipAutonomous) ? {
               demonstrate: catAutonomous ? 'demonstrate-catnip-press' : 'demonstrate-press',

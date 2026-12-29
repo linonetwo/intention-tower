@@ -14,6 +14,7 @@
     "test:assets": "node scripts/verify-production-assets.mjs",
     "test:ui": "vitest run",
     "dev": "vite",
+    "studio": "node scripts/studio.mjs",
     "build": "tsc && vite build",
     "preview": "vite preview",
     "tauri": "tauri",

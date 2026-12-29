@@ -1,0 +1,131 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "actors": [
+        "player-agent"
+      ],
+      "targets": [
+        "luddite-1",
+        "luddite-2"
+      ],
+      "start": "opening",
+      "after": {
+        "hold-relay": "after-hold-relay",
+        "cleanse-infection": "after-cleanse-infection",
+        "breach-hive": "after-breach-hive",
+        "save-power-plant": "after-save-power-plant"
+      }
+    }
+  ],
+  "nodes": {
+    "opening": {
+      "line": {
+        "zh-CN": "你从轨道上下来，见过山阴那一片黑灯的屋子吗？聚变站就在头顶上，梁柱能源却说，咱们用不起它的电。",
+        "en": "Coming down from orbit, did you see those dark houses on the north slope? There’s a fusion plant right above us, and Liangzhu Energy says we can’t afford the power."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh-CN": "你腕上这截铜线有什么来历？",
+            "en": "What’s the story behind that copper wire on your wrist?"
+          },
+          "to": "answer"
+        }
+      ]
+    },
+    "after-hold-relay": {
+      "line": {
+        "zh-CN": "微波中继站还亮着。你说没它，聚变炉熄了就点不起来。可点起来以后，先给谁家送电？",
+        "en": "The microwave relay’s still lit. You say we need it to restart the reactor if it goes cold. Once it’s running, whose lights come on first?"
+      },
+      "choices": [
+        {
+          "label": {
+            "zh-CN": "你腕上这截铜线有什么来历？",
+            "en": "What’s the story behind that copper wire on your wrist?"
+          },
+          "to": "answer"
+        }
+      ]
+    },
+    "after-cleanse-infection": {
+      "line": {
+        "zh-CN": "风里的虫香淡了些。你别把这笔账也算到虫子头上。欠电费的单子，是人贴到我家门上的。",
+        "en": "Less of that hive scent on the wind now. Don’t blame the insects for everything. A human nailed the overdue bill to my door."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh-CN": "你腕上这截铜线有什么来历？",
+            "en": "What’s the story behind that copper wire on your wrist?"
+          },
+          "to": "answer"
+        }
+      ]
+    },
+    "after-breach-hive": {
+      "line": {
+        "zh-CN": "你手里有接口传来的数据了？替我找找，给山下断电的那道令，底下署的是谁的名？",
+        "en": "You’ve got data from the interface? Look up the order to cut power to the valley. Whose name is on it?"
+      },
+      "choices": [
+        {
+          "label": {
+            "zh-CN": "你腕上这截铜线有什么来历？",
+            "en": "What’s the story behind that copper wire on your wrist?"
+          },
+          "to": "answer"
+        }
+      ]
+    },
+    "after-save-power-plant": {
+      "line": {
+        "zh-CN": "两边的话都听到了。先把手从开关上拿开，叫梁柱能源的人带着账本到山下来。",
+        "en": "We’ve heard both sides. Hands off the switch for now. Tell Liangzhu Energy to bring the books down to the valley."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh-CN": "你腕上这截铜线有什么来历？",
+            "en": "What’s the story behind that copper wire on your wrist?"
+          },
+          "to": "answer"
+        }
+      ]
+    },
+    "answer": {
+      "line": {
+        "zh-CN": "我爹接第一盏街灯时剩下的。他说那晚整条街的人，吃完饭都端着碗出来看。",
+        "en": "Left over from the first streetlight my father wired up. He said everyone came out after supper to see it, bowls still in their hands."
+      },
+      "choices": []
+    },
+    "reply-persuade-luddite": {
+      "line": {
+        "zh-CN": "一起去？等公司的人问是谁带的头，你还肯站在我旁边吗？",
+        "en": "Together? When the company asks who started this, will you still be standing next to me?"
+      },
+      "choices": []
+    }
+  },
+  "commands": {
+    "persuade-luddite": {
+      "label": {
+        "zh-CN": "你想让公司付代价。可电站一毁，山下连重新点火的电都没有。留着它，咱们一起去讨那笔账，行吗？",
+        "en": "You want the company to pay. Wreck the plant and the valley won’t have the power to start over. Leave it standing and we’ll demand an accounting together. Deal?"
+      },
+      "reply": "reply-persuade-luddite"
+    }
+  },
+  "endings": {
+    "won": {
+      "zh-CN": "聚变站还在。走，跟我去山下听听，那些摸黑吃饭的人想拿这座电站怎么办。",
+      "en": "The plant’s still standing. Come down the mountain with me. Let’s hear what the people eating dinner in the dark want to do with it."
+    },
+    "lost": {
+      "zh-CN": "信号断断续续的。你还在听吗？我问的是山下那些人，往后找谁说理？",
+      "en": "The signal’s breaking up. Are you still there? I asked who the people down in the valley can turn to now."
+    }
+  }
+}

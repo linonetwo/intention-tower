@@ -37,7 +37,7 @@ export const TimeControls: React.FC = () => {
   const paused = worldState?.paused ?? true;
 
   const levelMeta = allLevels.find((l) => l.id === currentLevelId);
-  const levelName = levelMeta?.id ? translateLabel(`level.${levelMeta.id}.name`) : (currentLevelId ?? t('game.unknownLevel'));
+  const levelName = levelMeta ? translateLabel(levelMeta.name) : (currentLevelId ?? t('game.unknownLevel'));
 
   const handleSpeedChange = (_: React.MouseEvent, newSpeed: number | null) => {
     if (newSpeed != null) setTimeSpeed(newSpeed);

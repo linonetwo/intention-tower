@@ -32,6 +32,8 @@ function ActorPanel({ itemsVisible, onItemsVisible, onClose, full, setFull }: Pr
   const { t } = useTranslation();
   const world = useGameState(s => s.worldState);
   const actorId = useGameState(s => s.inspectedCharacterId);
+  const selectedActorId = useGameState(s => s.selectedActorId);
+  const selectActor = useGameState(s => s.selectActor);
   const actor = actorId && world?.characters[actorId];
   const manifest = useModAssets(s => s.manifest);
   const outfit = useModAssets(s => actorId ? s.selectedOutfits[actorId] : undefined);
@@ -48,6 +50,7 @@ function ActorPanel({ itemsVisible, onItemsVisible, onClose, full, setFull }: Pr
   if (!actor || !world) return null;
 
   const name = translateLabel(actor.label);
+  const canControl = actor.id !== selectedActorId && !world.scene?.confined_characters?.[actor.id];
   const doll = resolveCharacterSprite(manifest, actor.id, outfit)?.paperDoll;
   const items = Object.values(world.items).filter(item => item.owner_id === actor.id);
   const resources = Object.values(actor.mind_graph.nodes).filter(node => node.prior_instinct?.is_resource);
@@ -67,7 +70,10 @@ function ActorPanel({ itemsVisible, onItemsVisible, onClose, full, setFull }: Pr
     }}>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: .5, px: 1, py: .5, background: 'linear-gradient(115deg, #d1edcd, #fff1b9)',
         '@media (max-height: 440px)': { py: 0 } }}>
-        <Typography noWrap sx={{ fontWeight: 850, flex: 1, pl: .5 }}>{name}</Typography>
+        {canControl ? <Button data-testid="actor-control" onClick={() => { selectActor(actor.id); onClose(); }}
+          sx={{ flex: 1, minWidth: 44, px: .5, textTransform: 'none', color: '#205840', bgcolor: '#fff9ea' }}>
+          <Typography component="span" noWrap sx={{ fontWeight: 850, fontSize: 14 }}>{t('hud.control', { name })}</Typography>
+        </Button> : <Typography noWrap sx={{ fontWeight: 850, flex: 1, pl: .5 }}>{name}</Typography>}
         <Tabs value={tab} onChange={(_, next) => setTab(next)} aria-label={name}
           sx={{ minHeight: 44, flexShrink: 0,
             '& .MuiTab-root': { minWidth: 44, minHeight: 44, p: 1, borderRadius: 3, color: '#765538' },

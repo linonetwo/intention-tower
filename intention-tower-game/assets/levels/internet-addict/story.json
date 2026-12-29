@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "actors": [
+        "real-friend"
+      ],
+      "targets": [
+        "addict-teen"
+      ],
+      "start": "opening",
+      "after": {
+        "observe-game-choice": "after-observe-game-choice",
+        "choose-real-study": "after-choose-real-study",
+        "stable-real-choice": "after-stable-real-choice"
+      }
+    }
+  ],
+  "nodes": {
+    "opening": {
+      "line": {
+        "zh-CN": "你来得正好。差一场我就能把名字挤进第一页。咦，你怎么还把课本带来了？",
+        "en": "Perfect timing. One more match and I’m on the first page of the leaderboard. Wait, why’d you bring your textbook?"
+      },
+      "choices": [
+        {
+          "label": {
+            "zh-CN": "键盘底下怎么压着半张草稿纸？",
+            "en": "What’s that scrap of paper under your keyboard?"
+          },
+          "to": "answer"
+        }
+      ]
+    },
+    "after-observe-game-choice": {
+      "line": {
+        "zh-CN": "你刚一喊我开局，我就点了。其实我都没看清是谁邀的我，光顾着看差几分能上榜。",
+        "en": "I clicked the second you invited me. I barely saw who sent it. I was checking how many points I needed."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh-CN": "键盘底下怎么压着半张草稿纸？",
+            "en": "What’s that scrap of paper under your keyboard?"
+          },
+          "to": "answer"
+        }
+      ]
+    },
+    "after-choose-real-study": {
+      "line": {
+        "zh-CN": "刚才你喊我开局，我居然先把那道题做了。别急着翻答案，我想看看咱俩是哪一步算岔的。",
+        "en": "You invited me to play and I actually did the problem first. Don’t flip to the answers yet. I want to see where our numbers went off."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh-CN": "键盘底下怎么压着半张草稿纸？",
+            "en": "What’s that scrap of paper under your keyboard?"
+          },
+          "to": "answer"
+        }
+      ]
+    },
+    "after-stable-real-choice": {
+      "line": {
+        "zh-CN": "连着三回了，一看见你的邀请，我就想起咱俩还有题没对完。你是不是也这样？",
+        "en": "Three times in a row now. Every time your invite pops up, I think of the problems we haven’t checked together. Do you get that too?"
+      },
+      "choices": [
+        {
+          "label": {
+            "zh-CN": "键盘底下怎么压着半张草稿纸？",
+            "en": "What’s that scrap of paper under your keyboard?"
+          },
+          "to": "answer"
+        }
+      ]
+    },
+    "answer": {
+      "line": {
+        "zh-CN": "左边算上榜还差几分，右边算数学题。你别笑，两边都卡在同一个分数上。",
+        "en": "Points I need to rank up on the left, math homework on the right. Don’t laugh. I’m stuck on the same fraction on both sides."
+      },
+      "choices": []
+    },
+    "reply-show-real-world": {
+      "line": {
+        "zh-CN": "还真得两个人做啊？给我看看我那半边。",
+        "en": "It really takes two people? Let me see my half."
+      },
+      "choices": []
+    },
+    "reply-cut-game-connection": {
+      "line": {
+        "zh-CN": "那我要是掉到最后一页，你也还给我留位置？",
+        "en": "You’d still save me a spot if I dropped all the way to the last page?"
+      },
+      "choices": []
+    },
+    "reply-build-real-meaning": {
+      "line": {
+        "zh-CN": "原来你也会算错。那我指出来，你可别嫌我啰嗦。",
+        "en": "So you make mistakes too. Promise you won’t call me a pain if I point them out?"
+      },
+      "choices": []
+    },
+    "reply-game-invitation": {
+      "line": {
+        "zh-CN": "等我一下。你看，开局键和这道题的答案，我都差最后一步。",
+        "en": "Give me a second. I’m one click from a match and one step from solving this problem."
+      },
+      "choices": []
+    }
+  },
+  "commands": {
+    "show-real-world": {
+      "label": {
+        "zh-CN": "看看这页，老师留了道双人题。你愿不愿意跟我试试？",
+        "en": "Look at this page. We’re supposed to do this one in pairs. Want to try it with me?"
+      },
+      "reply": "reply-show-real-world"
+    },
+    "cut-game-connection": {
+      "label": {
+        "zh-CN": "掉出第一页又怎么了？我找你组队，哪次先查过你的排名？",
+        "en": "So what if you drop off the first page? When have I ever checked your rank before asking you to play?"
+      },
+      "reply": "reply-cut-game-connection"
+    },
+    "build-real-meaning": {
+      "label": {
+        "zh-CN": "我总算错最后一步。你帮我查，我给你画图，就像咱俩打配合那样。",
+        "en": "I always mess up the last step. You check my work, I’ll draw the diagrams. Same teamwork as in the game."
+      },
+      "reply": "reply-build-real-meaning"
+    },
+    "game-invitation": {
+      "label": {
+        "zh-CN": "我这儿还差一个人。来，跟我开一局？",
+        "en": "I’ve got one spot left. Want to play a round with me?"
+      },
+      "reply": "reply-game-invitation"
+    }
+  },
+  "endings": {
+    "won": {
+      "zh-CN": "明晚还来吗？那道题我想出了第二种解法。这次换你找我的错。",
+      "en": "Coming over tomorrow night? I found another way to solve that one. Your turn to catch my mistakes."
+    },
+    "lost": {
+      "zh-CN": "咱俩坐了一晚上，怎么连一道题都没聊完？明天你还来不来？",
+      "en": "How’d we spend a whole evening here without talking through a single problem? Are you coming back tomorrow?"
+    }
+  }
+}

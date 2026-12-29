@@ -1,0 +1,112 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "actors": [
+        "illusionist"
+      ],
+      "targets": [
+        "trapped-person"
+      ],
+      "start": "opening",
+      "after": {
+        "stay-in-dream": "after-stay-in-dream",
+        "escape-and-observe": "after-escape-and-observe"
+      }
+    }
+  ],
+  "nodes": {
+    "opening": {
+      "line": {
+        "zh-CN": "嘘，别把这场好梦惊醒了。刚才水面上飘过来一个声音，好像有人在叫我。",
+        "en": "Shh. Don’t spoil such a lovely dream. A voice drifted across the water just now. I think someone was calling me."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh-CN": "那边的水面，照得出人影吗？",
+            "en": "Can you see your reflection in the water over there?"
+          },
+          "to": "answer"
+        }
+      ]
+    },
+    "after-stay-in-dream": {
+      "line": {
+        "zh-CN": "刚才我听见了，可我舍不得走。这里只有水声。奇怪，为什么每隔几息，水声里就夹着一声短促的铃响？",
+        "en": "I heard you before. I just couldn’t bear to leave. All I hear here is water. So why, every few breaths, is there a little chime in it?"
+      },
+      "choices": [
+        {
+          "label": {
+            "zh-CN": "那边的水面，照得出人影吗？",
+            "en": "Can you see your reflection in the water over there?"
+          },
+          "to": "answer"
+        }
+      ]
+    },
+    "after-escape-and-observe": {
+      "line": {
+        "zh-CN": "观测室的玻璃是冷的。我看过水位报警器了，梦里那一声声铃响，原来一直在这里。",
+        "en": "The glass in the observation room is cold. I checked the flood alarm. That chime in my dream was coming from here all along."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh-CN": "那边的水面，照得出人影吗？",
+            "en": "Can you see your reflection in the water over there?"
+          },
+          "to": "answer"
+        }
+      ]
+    },
+    "answer": {
+      "line": {
+        "zh-CN": "照得出。只是我低头的时候，影子还抬着头，像在看我身后的窗。",
+        "en": "Yes. Only when I look down, my reflection is still looking up, as if there’s a window behind me."
+      },
+      "choices": []
+    },
+    "reply-call-name": {
+      "line": {
+        "zh-CN": "阿澜……你怎么知道这个名字？",
+        "en": "Lan… How do you know that name?"
+      },
+      "choices": []
+    },
+    "reply-trigger-memory-fragment": {
+      "line": {
+        "zh-CN": "一道线……是用指尖划在雾气里的那一道吗？",
+        "en": "A line… The one we traced with our fingers on the misted glass?"
+      },
+      "choices": []
+    }
+  },
+  "commands": {
+    "call-name": {
+      "label": {
+        "zh-CN": "阿澜！听得见吗？是我在叫你，阿澜！",
+        "en": "Lan! Can you hear me? It’s me calling you, Lan!"
+      },
+      "reply": "reply-call-name"
+    },
+    "trigger-memory-fragment": {
+      "label": {
+        "zh-CN": "记得观测室那扇窗吗？我们在玻璃上画过一道线，水涨到那里，铃就会响。",
+        "en": "Remember the observation room window? We drew a line on the glass. When the water reaches it, the bell rings."
+      },
+      "reply": "reply-trigger-memory-fragment"
+    }
+  },
+  "endings": {
+    "won": {
+      "zh-CN": "水还在涨。你再叫一声我的名字吧，这一声，我想醒着听。",
+      "en": "The water’s still rising. Say my name again, will you? I want to hear it while I’m awake."
+    },
+    "lost": {
+      "zh-CN": "声音又远了。你能再说一遍吗，隔着水，我听不清。",
+      "en": "Your voice is fading again. Could you repeat that? I can’t hear through the water."
+    }
+  }
+}

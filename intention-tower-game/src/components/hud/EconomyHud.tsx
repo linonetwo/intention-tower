@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Box, Chip, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
+import { presentationId } from '../../data/levels/allLevels';
 import { useResponsiveLayout } from '../../hooks/useResponsiveLayout';
 import { translateLabel } from '../../i18n';
 import { useGameState } from '../../store/useGameState';
@@ -15,7 +16,7 @@ export const EconomyHud: React.FC = () => {
   const assets = world ? Object.values(world.economy.assets) : [];
 
   if (!world || assets.length === 0) return null;
-  if (world.level_id === 'crowd' && world.economy.markets?.product) return <BakeryBook world={world} />;
+  if (presentationId(world.level_id) === 'crowd' && world.economy.markets?.product) return <BakeryBook world={world} />;
   const balance = actorId ? world.economy.accounts[actorId] ?? 0 : 0;
   const lastTrade = world.economy.transactions[world.economy.transactions.length - 1];
 

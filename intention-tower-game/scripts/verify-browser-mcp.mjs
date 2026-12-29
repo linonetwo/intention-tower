@@ -128,7 +128,7 @@ async function closeStory() {
 }
 const visibleFeedback = () => evaluate(`['[role="dialog"]','[data-testid="story-line"]','[data-testid="tutorial-guide"]','[data-testid="objective-hud"]']
   .map(selector=>document.querySelector(selector)).find(e=>e?.getClientRects().length)?.innerText`);
-const storyLines = locale => readFile(new URL(`../src/i18n/locales/${locale}-story.json`, import.meta.url), 'utf8').then(JSON.parse);
+const levelStory = id => readFile(new URL(`../assets/levels/${id}/story.json`, import.meta.url), 'utf8').then(JSON.parse);
 async function autoStep(enabled) {
   await clickControl('experiment-menu-open');
   if (await evaluate(`document.querySelector('[data-testid="auto-step-command"]').getAttribute('aria-pressed')`) !== String(enabled)) {
@@ -201,6 +201,18 @@ async function clickCharacter(actor, target) {
   if (offscreen !== null) await walkNear(actor, offscreen);
   await clickControl(id);
 }
+async function controlPartner(actor, reach) {
+  await closeStory();
+  await actorPanel(true);
+  await waitUI(`!!document.querySelector('[data-testid="actor-panel"][data-character="${actor}"] [data-testid="mind-graph-workbench"]')`,
+    `Character panel did not show ${actor}'s graph`);
+  assert.ok(await evaluate(`(()=>{const button=document.querySelector('[data-testid="actor-control"]:enabled');
+    if(!button)return false;
+    const r=button.getBoundingClientRect();
+    return r.width>=44 && r.height>=44 && button.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))})()`),
+    `${actor}: unobscured 44px control in the character panel`);
+  await press('actor-control', reach);
+}
 async function switchActor(actor, selector, reach) {
   await closeStory();
   const current = await evaluate('window.__itSceneDebug().actorId');
@@ -209,7 +221,7 @@ async function switchActor(actor, selector, reach) {
   if (selector) await press(selector, reach);
   else {
     await clickCharacter(current, actor);
-    await press('story-control', reach);
+    await controlPartner(actor, reach);
   }
   await waitUI(`window.__itSceneDebug().actorId==='${actor}'`, `Could not take control of ${actor}`);
 }
@@ -369,7 +381,7 @@ try {
   const controls = { call, evaluate, waitScene, autoStep, playCommand, switchActor, closeStory, advance, shot, settle, language };
   if (guildOnly) report.guildLamp = await guildBrowser(controls);
   if (inkOnly) report.inkRefills = await inkBrowser(controls);
-  if (courtOnly) report.courtRecess = await courtBrowser(controls);
+  if (courtOnly) report.courtRecess = await courtBrowser({ ...controls, controlPartner, story: await levelStory('face-saving') });
   if (campOnly) {
     const clicks = [], views = [], motion = [], cn = language === 'zh-CN';
     report.campChoice = { clicks, views, motion, bundle: await evaluate(`new URL(document.querySelector('script[type="module"]').src).pathname`) };
@@ -796,7 +808,7 @@ try {
       await closeActorGraph();
       await switchActor('real-friend');
       await autoStep(true);
-      const story = await storyLines(viewport.language);
+      const story = await levelStory('internet-addict');
       let commandClicks = 0, stepClicks = 0;
       const journey = await teenRealityRoute({
         snapshot: () => call('snapshot'),
@@ -808,7 +820,7 @@ try {
         record: async stage => {
           if (stage.label === 'baseline-game' || stage.label === 'first-real-study') await motionEvidence('addict-teen', stage.label === 'baseline-game' ? 'game' : 'read');
           stage.visibleFeedback = await visibleFeedback();
-          if (stage.status === 'InProgress') assert.equal(stage.visibleFeedback, story['story.reply.game-invitation']);
+          if (stage.status === 'InProgress') assert.equal(stage.visibleFeedback, story.nodes[story.commands['game-invitation'].reply].line[viewport.language]);
           else assert.match(stage.visibleFeedback, viewport.language === 'en' ? /game invitation/i : /游戏邀请/);
           await closeStory();
           if (viewport.name === 'desktop' && ['baseline-game', 'repeat-real-study-2'].includes(stage.label)) await shot(`desktop-${stage.label}`);
@@ -923,7 +935,7 @@ try {
     await waitScene();
     await clickMode('observe');
     await autoStep(false);
-    const story = await storyLines(language);
+    const story = await levelStory('water-is-poison');
     report.waterBread = await waterBreadRoute({
       snapshot: () => call('snapshot'), step: () => advance(1),
       execute: async id => { await playCommand(id, { actor:'hines', target:'subject' }); await advance(1); },
@@ -934,7 +946,7 @@ try {
           await equip(await call('snapshot'), 'hines', null);
           await clickControl('scene-character-subject');
           stage.visibleFeedback = await visibleFeedback();
-          assert.equal(stage.visibleFeedback, story[`story.water-is-poison.after.${objective}`]);
+          assert.equal(stage.visibleFeedback, story.nodes[story.entries[0].after[objective]].line[language]);
           await closeStory();
         } else stage.visibleFeedback = await visibleFeedback();
       },

@@ -1,0 +1,9 @@
+tags: 研发日报 关卡工坊
+title: 研发日报 2026-12-29
+
+!! 关卡工坊与人物对白
+
+* [[关卡工坊]]可以打开、修改、复制和试玩现有 21 关。浏览器 MCP 逐关原样保存，文件校验值不变；Rust MCP 逐关通关。
+* 10 关的人物对白迁入独立剧情数据。用工坊给大臣加了两次追问，给《崩溃》加了考卷背面的独白。交谈不换人，查看图谱和操控从角色面板进入。
+* 调整纸娃娃头颈和肩臂。[[试玩图解|https://github.com/linonetwo/intention-tower/blob/master/docs/playtest/story.md]]收录桌面、竖屏和大臣坐立、行走的截图。
+* [[制作手册|https://github.com/linonetwo/intention-tower/blob/master/docs/design/level-studio.md]] · [[本地实测|https://github.com/linonetwo/intention-tower/blob/master/docs/worklog/2026-12-29.md]] · [[PR #31|https://github.com/linonetwo/intention-tower/pull/31]]

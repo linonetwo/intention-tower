@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "actors": [
+        "student-worker"
+      ],
+      "targets": [
+        "student-worker"
+      ],
+      "start": "desk",
+      "after": {}
+    }
+  ],
+  "nodes": {
+    "desk": {
+      "line": {
+        "zh-CN": "考卷翻到背面，老师写了一行小字：你自己想学什么？",
+        "en": "On the back of my exam, my teacher wrote: What do you want to learn?"
+      },
+      "choices": []
+    }
+  },
+  "commands": {},
+  "endings": {}
+}

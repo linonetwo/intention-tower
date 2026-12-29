@@ -1,5 +1,6 @@
 import type { WorldItem, WorldState } from '../types/backend';
 import stations from '../../assets/fixtures.json';
+import { presentationId } from '../data/levels/allLevels';
 
 // A station is part of the room, not an item the actor can carry away.
 export const fixtureFor: Record<string, string> = stations;
@@ -21,7 +22,7 @@ function tools(world: WorldState, actor: string) {
 }
 
 export function sceneTools(world: WorldState, actor: string) {
-  if (world.level_id === 'pavlov') return [];
+  if (presentationId(world.level_id) === 'pavlov') return [];
   const ids = tools(world, actor);
   return Object.values(world.items).filter(item => ids.has(item.id) && item.quantity > 0 && !item.owner_id
     && world.item_rooms?.[item.id] === world.character_rooms?.[actor]);

@@ -5,9 +5,11 @@ import { courtRecessRoute } from './court-recess-route.mjs';
 import { courtIdentities } from './lib/camp-identities.mjs';
 import { paintedSeatContact } from './lib/painted-seat-contact.mjs';
 
-export async function courtBrowser({ call, evaluate, waitScene, autoStep, playCommand, switchActor, closeStory, advance, shot, settle, language }) {
+export async function courtBrowser({ call, evaluate, waitScene, autoStep, playCommand, switchActor, controlPartner, closeStory, advance, shot, settle, language, story }) {
   const cn = language === 'zh-CN', click = testId => call('click', { selector:`[data-testid="${testId}"]` });
-  const story = JSON.parse(await readFile(new URL(`../src/i18n/locales/${language}-story.json`, import.meta.url), 'utf8'));
+  const start = story.entries[0].start;
+  const opening = story.nodes[start];
+  const ask = opening.choices[0];
   const benchMeta = JSON.parse(await readFile(new URL('../public/mods/gpt-image-2-pack/sideview/props/court-rest-bench.json', import.meta.url),'utf8'));
   const report = { bundle: await evaluate(`new URL(document.querySelector('script[type="module"]').src).pathname`), branches:[] };
   for (const [branch, width, height] of [['stay-then-release',1440,900], ['early-release',390,844]]) {
@@ -18,7 +20,7 @@ export async function courtBrowser({ call, evaluate, waitScene, autoStep, playCo
       await switchActor('minister');
       await click('scene-character-king');
       assert.equal(await evaluate(`!!document.querySelector('[data-testid="command-ask-court-recess"]')`),false);
-      await click('story-control');
+      await controlPartner('king');
       assert.equal(await evaluate(`window.__itSceneDebug().actorId`),'king');
     }
     const reach = async testId => {
@@ -28,19 +30,19 @@ export async function courtBrowser({ call, evaluate, waitScene, autoStep, playCo
       if (width === 390) assert.ok(target.width >=44 && target.height >=44);
       controls.push(target);
     };
-    const checkLine = async (key, testId = 'story-line') => {
+    const checkLine = async (key, line, testId = 'story-line') => {
       const text = await evaluate(`(()=>{const e=document.querySelector('[data-testid="${testId}"]');
         e.scrollIntoView({block:'nearest'});return e.getClientRects().length && e.innerText.trim()})()`);
-      assert.ok(story[key], `Missing ${language} court line ${key}`);
-      assert.equal(text, story[key], `${branch}: ${key}`);
+      assert.ok(line[language], `Missing ${language} court line ${key}`);
+      assert.equal(text, line[language], `${branch}: ${key}`);
       dialogue.push({key,text});
     };
     await click('scene-character-minister');
-    await checkLine('story.face-saving.opening');
-    await reach('story-ask'); await checkLine('story.face-saving.ask','story-ask'); await click('story-ask');
-    await checkLine('story.face-saving.answer');
+    await checkLine(start, opening.line);
+    await reach('story-choice-0'); await checkLine(`${start}.choices[0]`, ask.label, 'story-choice-0'); await click('story-choice-0');
+    await checkLine(ask.to, story.nodes[ask.to].line);
     await reach('story-next'); await click('story-next');
-    await checkLine('story.face-saving.opening');
+    await checkLine(start, opening.line);
     await closeStory();
     let awaitingReply;
     // Observe the rendered actor while normal buttons drive the simulation.
@@ -59,14 +61,14 @@ export async function courtBrowser({ call, evaluate, waitScene, autoStep, playCo
         await playCommand(command, { actor:'king', target:'minister', keepStory:true,
           reach: async id => {
             await reach(id);
-            if (id === `command-${command}`) await checkLine(`story.choice.${command}`, id);
+            if (id === `command-${command}`) await checkLine(command, story.commands[command].label, id);
           } });
-        awaitingReply = command;
+        awaitingReply = story.commands[command].reply;
       },
       step: async () => {
         await reach('step-tick'); await advance(1);
         if (awaitingReply) {
-          await checkLine(`story.reply.${awaitingReply}`);
+          await checkLine(awaitingReply, story.nodes[awaitingReply].line);
           await closeStory();
           awaitingReply = undefined;
         }
@@ -130,7 +132,7 @@ export async function courtBrowser({ call, evaluate, waitScene, autoStep, playCo
           if (terminal) assert.ok(row.rect.left>=0&&row.rect.right<=width&&row.rect.top>=0&&row.rect.bottom<=height);
         });
         if (terminal) {
-          await checkLine('story.face-saving.won','story-ending');
+          await checkLine('won', story.endings.won, 'story-ending');
           assert.equal(view.heading,cn?'不必再留，可以歇息了':'Free to rest');
           if (branch==='early-release') assert.match(view.text,cn?/没有额外留仪/:/no extra interval/);
         } else assert.equal(view.heading,undefined);

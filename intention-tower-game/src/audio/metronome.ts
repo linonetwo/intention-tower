@@ -1,5 +1,6 @@
 import type { WorldEvent, WorldState } from '../types/backend';
 import { i18n } from '../i18n';
+import { presentationId } from '../data/levels/allLevels';
 
 let player: HTMLAudioElement | undefined;
 // Prime the same media element during a genuine gesture, before async Rust
@@ -24,7 +25,7 @@ export function setMetronomeMuted(muted: boolean) {
 }
 export function playMetronomeEvents(events: WorldEvent[], world?: WorldState) {
   let board: 'food' | 'catnip' | undefined;
-  if (world?.level_id === 'smart-cat') for (const event of events) {
+  if (world && presentationId(world.level_id) === 'smart-cat') for (const event of events) {
     if ('CommandExecuted' in event) {
       const command = event.CommandExecuted;
       if (command.actor_id !== 'trainer' || command.target_id !== 'cat-billi') continue;

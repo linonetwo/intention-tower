@@ -1,0 +1,171 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "actors": [
+        "king"
+      ],
+      "targets": [
+        "minister"
+      ],
+      "start": "opening",
+      "after": {
+        "court-first-recess": "after-court-first-recess",
+        "court-public-honour": "after-court-public-honour",
+        "court-final-recess": "after-court-final-recess"
+      }
+    }
+  ],
+  "nodes": {
+    "opening": {
+      "line": {
+        "zh-CN": "君上，臣有一事不敢瞒。方才司礼问臣还剩几道礼，臣满脑子想的，竟是廊下那一小片阴凉。",
+        "en": "My lord, a confession. The master of rites asked how many ceremonies remained. All I could think of was that little patch of shade under the colonnade."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh-CN": "卿为何总把笏换到另一只手里？",
+            "en": "Why do you keep passing your tablet from one hand to the other?"
+          },
+          "to": "answer"
+        },
+        {
+          "label": {
+            "zh-CN": "若寡人也去廊下坐坐呢？",
+            "en": "What if I sat in the shade beside you?"
+          },
+          "to": "empty-seat"
+        }
+      ]
+    },
+    "after-court-first-recess": {
+      "line": {
+        "zh-CN": "方才蒙君上垂问，臣便去廊下喘了口气。回来时听见司礼在问，今日那张上席，留给谁？",
+        "en": "When you asked, my lord, I took a moment in the shade. On my way back I heard the master of rites ask who would have the seat of honour today."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh-CN": "卿为何总把笏换到另一只手里？",
+            "en": "Why do you keep passing your tablet from one hand to the other?"
+          },
+          "to": "answer"
+        }
+      ]
+    },
+    "after-court-public-honour": {
+      "line": {
+        "zh-CN": "这上席，满庭的人可都听见了。臣若这时告退，明日传出去，是臣轻慢君上，还是君上厌弃了臣？",
+        "en": "The whole court heard you offer me that seat. If I leave now, what will they say tomorrow? That I slighted my lord, or that my lord cast me out?"
+      },
+      "choices": [
+        {
+          "label": {
+            "zh-CN": "卿为何总把笏换到另一只手里？",
+            "en": "Why do you keep passing your tablet from one hand to the other?"
+          },
+          "to": "answer"
+        }
+      ]
+    },
+    "after-court-final-recess": {
+      "line": {
+        "zh-CN": "臣这回敢去歇了。过司礼身边时，他只问了一句：席上的笏，要不要替您看着？",
+        "en": "This time I dared take my rest. As I passed the master of rites, all he asked was whether I wanted him to mind my court tablet."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh-CN": "卿为何总把笏换到另一只手里？",
+            "en": "Why do you keep passing your tablet from one hand to the other?"
+          },
+          "to": "answer"
+        }
+      ]
+    },
+    "answer": {
+      "line": {
+        "zh-CN": "手心都是汗。若当着百官的面掉在地上，怕是比臣今日的奏章还要响亮。",
+        "en": "Sweaty palms, my lord. If I dropped it in front of the court, it would make a bigger impression than my speech."
+      },
+      "choices": []
+    },
+    "reply-ask-court-recess": {
+      "line": {
+        "zh-CN": "容臣想一想。廊下有风，庭上还有这么多双眼睛。",
+        "en": "Give me a moment, my lord. There’s a breeze out there, and so many eyes on me here."
+      },
+      "choices": []
+    },
+    "reply-offer-place-of-honour": {
+      "line": {
+        "zh-CN": "君上，当着百官许臣这份体面，臣可得掂量往后每一步了。",
+        "en": "Such an honour, before the whole court! I’ll have to weigh my every step, my lord."
+      },
+      "choices": []
+    },
+    "reply-release-from-duty": {
+      "line": {
+        "zh-CN": "臣想再听清一句。待会儿君上问臣去留，臣当真能照自己的心意答？",
+        "en": "Let me be quite sure, my lord. When you ask whether I wish to go, may I truly speak my mind?"
+      },
+      "choices": []
+    },
+    "empty-seat": {
+      "line": {
+        "zh-CN": "那百官就都挤到廊下去了。君上，您看，臣往哪儿站，取决于他们往哪儿看。",
+        "en": "Then the whole court would crowd under the colonnade. Where I stand, my lord, depends on where they look."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh-CN": "所以卿怕的，是那张空席？",
+            "en": "So it is the empty seat that troubles you?"
+          },
+          "to": "seat-keeper"
+        }
+      ]
+    },
+    "seat-keeper": {
+      "line": {
+        "zh-CN": "臣怕的是，回来时，有人替臣收了席上的笏。",
+        "en": "I fear that when I return, someone will have cleared my tablet away."
+      },
+      "choices": []
+    }
+  },
+  "commands": {
+    "ask-court-recess": {
+      "label": {
+        "zh-CN": "卿此刻可愿到廊下歇一歇？",
+        "en": "Would you care to rest in the shade of the colonnade now?"
+      },
+      "reply": "reply-ask-court-recess"
+    },
+    "offer-place-of-honour": {
+      "label": {
+        "zh-CN": "诸卿听着，今日礼器旁的上席，寡人为卿留着。",
+        "en": "Let the whole court hear me. The seat of honour beside the ritual vessels is yours today."
+      },
+      "reply": "reply-offer-place-of-honour"
+    },
+    "release-from-duty": {
+      "label": {
+        "zh-CN": "卿去歇息也合礼。上席仍是卿的，司礼不必撤席。",
+        "en": "The rites allow you to rest. The seat is still yours. Leave it in place, master of rites."
+      },
+      "reply": "reply-release-from-duty"
+    }
+  },
+  "endings": {
+    "won": {
+      "zh-CN": "君上，廊下的风也吹得到上席。臣竟站了半日，才知道这两处离得这样近。",
+      "en": "My lord, the breeze from the colonnade reaches the seat of honour. It took me half a day on my feet to discover how close the two were."
+    },
+    "lost": {
+      "zh-CN": "礼官已收了席。臣若早些问明白，离席究竟算不算失礼，何至于在日头底下猜了这半日。",
+      "en": "They’ve put the seats away. I could have spared myself half a day of guessing in the sun if I’d only asked whether the rites permitted me to leave."
+    }
+  }
+}

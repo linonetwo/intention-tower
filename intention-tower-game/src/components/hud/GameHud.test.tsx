@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { GamePage } from '../GamePage';
@@ -56,6 +56,7 @@ it('keeps command choices, log and tutorial controls independent', () => {
 it('reopens on actor reselect, changes only cosmetics and keeps the active tab in full screen', () => {
   const world = gameStore.getState().worldState;
   fireEvent.click(screen.getByTestId('select-boy'));
+  expect(screen.queryByTestId('actor-control')).toBeNull();
   expect(screen.getAllByRole('tab')).toHaveLength(3);
   expect(screen.getByTestId('mode-graph').getAttribute('aria-selected')).toBe('true');
   fireEvent.click(screen.getByTestId('scene-wardrobe'));
@@ -74,4 +75,30 @@ it('reopens on actor reselect, changes only cosmetics and keeps the active tab i
   fireEvent.click(screen.getByTestId('actor-fullscreen'));
   expect(screen.getByRole('dialog')).toBeTruthy();
   expect(screen.getByTestId('mode-graph').getAttribute('aria-selected')).toBe('true');
+});
+
+it('shows the last conversation partner’s graph but only offers control for a free character', ({ onTestFinished }) => {
+  const state = gameStore.getState();
+  const world = state.worldState!;
+  onTestFinished(() => gameStore.setState(state));
+  act(() => {
+    gameStore.setState({ refreshCommands: vi.fn(), worldState: {
+      ...world, scene: { ...world.scene, confined_characters: { dog: 'pen' } } as WorldState['scene'],
+      characters: { ...world.characters, dog: { ...world.characters.boy, id: 'dog' }, friend: { ...world.characters.boy, id: 'friend' } },
+    } });
+  });
+  for (const id of ['dog', 'friend']) {
+    act(() => { state.openInteraction('person', id); state.closeInteraction(); });
+    fireEvent.click(screen.getByTestId('toggle-actor'));
+    expect(screen.getByTestId('actor-panel').dataset.character).toBe(id);
+    expect(screen.getByTestId('mode-graph').getAttribute('aria-selected')).toBe('true');
+    expect(gameStore.getState().selectedActorId).toBe('boy');
+    if (id === 'dog') {
+      expect(screen.queryByTestId('actor-control')).toBeNull();
+      fireEvent.click(screen.getByTestId('toggle-actor'));
+    }
+  }
+  fireEvent.click(screen.getByTestId('actor-control'));
+  expect(gameStore.getState().selectedActorId).toBe('friend');
+  expect(screen.queryByTestId('actor-panel')).toBeNull();
 });

@@ -157,7 +157,7 @@ export const GamePage: React.FC = () => {
           <InventoryDock />
           {timeControls}
         </Box>
-        {!graphMode && <DialogueBox onInspect={() => setPanel('actor')} />}
+        {!graphMode && <DialogueBox />}
         <TutorialGuidePanel enabled={hints} />
       </Box>
 

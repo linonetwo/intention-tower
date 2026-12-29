@@ -10,16 +10,23 @@ import { snapshot } from './api/tauriApi';
 
 void modAssetsStore.getState().init();
 
+async function openLevel(id: string) {
+  await gameStore.getState().loadLevel(id);
+  if (gameStore.getState().error) throw new Error(gameStore.getState().error!);
+  history.pushState(null, '', `/game${location.search}`);
+  dispatchEvent(new PopStateEvent('popstate'));
+}
+
+if (import.meta.env.DEV) {
+  const preview = new URLSearchParams(location.search).get('studio-level');
+  if (preview) void openLevel(preview);
+}
+
 // Explicit opt-in: browser MCP drives the same UI and authoritative Rust API.
 // This is not a simulation or a replacement backend.
 if (new URLSearchParams(location.search).get('mcp-test') === '1') {
   Object.assign(window, { __INTENTION_TEST__: {
-    loadLevel: async (id: string) => {
-      await gameStore.getState().loadLevel(id);
-      if (gameStore.getState().error) throw new Error(gameStore.getState().error!);
-      history.pushState(null, '', '/game?mcp-test=1');
-      dispatchEvent(new PopStateEvent('popstate'));
-    },
+    loadLevel: openLevel,
     refresh: async (events: import('./types/backend').WorldEvent[] = []) => {
       const worldState = await snapshot();
       gameStore.getState().acceptWorld(worldState, events);

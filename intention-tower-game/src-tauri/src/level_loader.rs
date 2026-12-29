@@ -491,96 +491,10 @@ pub fn load_level_from_assets(
         .resource_dir()
         .map_err(|_| LoadError::NotFound("Could not find resource directory".to_string()))?;
     let level_dir = base_path.join("assets").join("levels").join(level_id);
-
-    let level_path = level_dir.join("level.jsonld");
-    let level_text = std::fs::read_to_string(&level_path).map_err(LoadError::Io)?;
-
-    let level_json: LevelJson = serde_json::from_str(&level_text).map_err(LoadError::Json)?;
-
-    let mut world = WorldState::new(42);
-
-    // Load characters
-    for char_json in &level_json.characters {
-        let pos = char_json.position.as_ref();
-        let char_id = extract_local_id(&char_json.id);
-
-        // Load mind graph if referenced
-        let mind_graph = if let Some(ref mg_ref) = char_json.mind_graph_ref {
-            // Derive filename from mindGraphRef: extract last segment + ".jsonld"
-            let mg_local = extract_local_id(mg_ref);
-            let mg_filename = format!("{}.jsonld", mg_local);
-            let mg_path = level_dir.join(&mg_filename);
-            if mg_path.exists() {
-                let mg_text = std::fs::read_to_string(&mg_path).map_err(LoadError::Io)?;
-                let mg_json: MindGraphJson =
-                    serde_json::from_str(&mg_text).map_err(LoadError::Json)?;
-                parse_mind_graph(&char_id, &mg_json)?
-            } else {
-                // Fallback: try {char_id}-mind.jsonld for backwards compatibility
-                let fallback_filename = format!("{}-mind.jsonld", char_id);
-                let fallback_path = level_dir.join(&fallback_filename);
-                if fallback_path.exists() {
-                    let mg_text = std::fs::read_to_string(&fallback_path).map_err(LoadError::Io)?;
-                    let mg_json: MindGraphJson =
-                        serde_json::from_str(&mg_text).map_err(LoadError::Json)?;
-                    parse_mind_graph(&char_id, &mg_json)?
-                } else {
-                    MindGraph::new(char_id.clone())
-                }
-            }
-        } else {
-            MindGraph::new(char_id.clone())
-        };
-
-        let character = WorldCharacter {
-            id: char_id.clone(),
-            label: char_json.label.clone().unwrap_or_default(),
-            position: Position {
-                x: pos.map_or(0.0, |p| p.x),
-                y: pos.map_or(0.0, |p| p.y),
-            },
-            mind_graph,
-        };
-        world.characters.insert(char_id, character);
-    }
-
-    // Load items
-    if let Some(items) = &level_json.items {
-        for item_json in items {
-            let item_id = extract_local_id(&item_json.id);
-            let pos = item_json.position.as_ref();
-            let item = WorldItem {
-                id: item_id.clone(),
-                schema_type: item_json.type_.clone().unwrap_or_default(),
-                label: item_json.label.clone().unwrap_or_default(),
-                position: Position {
-                    x: pos.map_or(0.0, |p| p.x),
-                    y: pos.map_or(0.0, |p| p.y),
-                },
-                abstract_type: item_json.abstract_type.clone(),
-                owner_id: item_json.owner_id.as_deref().map(extract_local_id),
-                quantity: item_json.quantity.unwrap_or(0.0).max(0.0),
-                unit_price: item_json.unit_price.unwrap_or(1.0).max(0.0),
-            };
-            world.items.insert(item_id, item);
-        }
-    }
-
-    // Load commands
-    let commands_path = level_dir.join("commands.jsonld");
-    if commands_path.exists() {
-        let cmd_text = std::fs::read_to_string(&commands_path).map_err(LoadError::Io)?;
-        let cmd_json: CommandsJson = serde_json::from_str(&cmd_text).map_err(LoadError::Json)?;
-        world.command_defs = parse_command_defs(&cmd_json)?;
-    }
-
-    apply_level_metadata(&mut world, &level_json)?;
-    crate::scene_loader::load_scene_from_path(&mut world, &level_dir)?;
-
-    Ok(world)
+    load_level_from_path(&level_dir)
 }
 
-/// Load a level from a filesystem path (for testing without Tauri runtime).
+/// Shared by packaged games, Studio validation and playtests.
 pub fn load_level_from_path(level_dir: &std::path::Path) -> Result<WorldState, LoadError> {
     let level_path = level_dir.join("level.jsonld");
     let level_text = std::fs::read_to_string(&level_path).map_err(LoadError::Io)?;

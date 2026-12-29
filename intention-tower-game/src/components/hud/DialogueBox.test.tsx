@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, expect, it, vi } from 'vitest';
+import { afterEach, expect, it } from 'vitest';
 import { gameStore } from '../../store/useGameState';
 import type { WorldState } from '../../types/backend';
 import { DialogueBox } from './DialogueBox';
@@ -21,10 +21,10 @@ it('lets the king ask a question without taking a turn or issuing unrelated comm
       { command_id: 'tool', targeting: 'RequiresTarget', item_id: 'bell' },
     ] as ReturnType<typeof gameStore.getState>['availableCommands'],
   });
-  render(<DialogueBox onInspect={vi.fn()} />);
+  render(<DialogueBox />);
   const line = screen.getByTestId('story-line');
   const opening = line.textContent;
-  fireEvent.click(screen.getByTestId('story-ask'));
+  fireEvent.click(screen.getByTestId('story-choice-0'));
   expect(line.textContent).not.toBe(opening);
   fireEvent.click(screen.getByTestId('story-next'));
   expect(line.textContent).toBe(opening);

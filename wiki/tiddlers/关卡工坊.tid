@@ -1,0 +1,11 @@
+title: 关卡工坊
+tags: 研发知识 交互
+type: text/vnd.tiddlywiki
+
+先在工坊做关卡，再从工坊里试玩。工程目录运行 `npm run studio`，打开 http://127.0.0.1:1420/studio.html。多人交谈看《死要面子活受罪》，独白看《崩溃》。详见[[工坊手册|https://github.com/linonetwo/intention-tower/blob/master/docs/design/level-studio.md]]。
+
+舞台安排人物、物件与平台。剧情编排段落、入口、选择与结局。关卡目标、命令、初始图谱和地形分别在对应页面设置。每个关卡目录独立保存，复制后可以沿用场景表现模板。
+
+实线是作者安排的选择，虚线是等待游戏执行的回应。[[动态命令菜单]]决定可用行动，模拟决定角色做什么。纯交谈不推进时钟。交谈对象与操作者相同时，从「行动」读独白。
+
+代理使用 `node scripts/browser-mcp.mjs --studio`，通过可见控件制作。先检查保存，再切关重开、试玩、截图核对。遇到工坊不能表达的操作，先改进工坊。
