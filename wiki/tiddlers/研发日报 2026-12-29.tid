@@ -12,4 +12,5 @@ title: 研发日报 2026-12-29
 
 * [[PR #32|https://github.com/linonetwo/intention-tower/pull/32]] 把[[关卡工坊]]放入游戏选关页。打开「角色造型」可分别调整头部、服装、对话头像、身高、朝向和五项体态参数。玩家副本保存在本机。
 * 逐关检查 67 个角色的造型预览、21 关的初始状态与读档。试玩不会覆盖正式存档，副本可以独立存档和读档。
+* 本地生成内置工坊的 Windows x64 试玩包，解包核对两页脚本、样式和 111 份关卡数据。校验值见[[当日记录|https://github.com/linonetwo/intention-tower/blob/master/docs/worklog/2026-12-29.md]]。
 * [[造型页|https://github.com/linonetwo/intention-tower/blob/master/docs/playtest/character-studio.webp]] · [[君王、大臣和巴甫洛夫的姿态对照|https://github.com/linonetwo/intention-tower/blob/master/docs/playtest/character-postures.webp]]
