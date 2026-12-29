@@ -2,12 +2,25 @@
  * 主应用组件 — 根据页面状态切换 LevelSelect / GamePage
  */
 import React from 'react';
-import { ThemeProvider, createTheme, CssBaseline } from '@mui/material';
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { ThemeProvider, createTheme, CssBaseline, Button } from '@mui/material';
+import { useTranslation } from 'react-i18next';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { LevelSelectPage } from './components/pages/LevelSelectPage';
 import { SettingsPage } from './components/pages/SettingsPage';
 import { GamePage } from './components/GamePage';
 import { setWindowResolution } from './api/tauriApi';
+import { previewLevel, studioUrl } from './studio/preview';
+import { useGameState } from './store/useGameState';
+
+function PreviewStart() {
+  const { search } = useLocation();
+  const { t } = useTranslation();
+  const error = useGameState(s => s.error);
+  React.useEffect(() => {
+    if (!search) window.location.replace(studioUrl);
+  }, [search]);
+  return <p role="status">{error || t('app.loading')}</p>;
+}
 
 const RESOLUTION_STORAGE_KEY = 'it-resolution';
 
@@ -36,6 +49,7 @@ const adventureTheme = createTheme({
 });
 
 const App: React.FC = () => {
+  const { t } = useTranslation();
   React.useEffect(() => {
     const savedResolution = localStorage.getItem(RESOLUTION_STORAGE_KEY);
     if (!savedResolution) return;
@@ -55,10 +69,14 @@ const App: React.FC = () => {
   return (
     <ThemeProvider theme={adventureTheme}>
       <CssBaseline />
+      {previewLevel && <Button data-testid="studio-return" fullWidth sx={{ bgcolor: '#ffe5af', borderRadius: 0 }}
+        href={studioUrl}>
+        ← {t('menu.returnStudio')}
+      </Button>}
       <Routes>
-        <Route path='/' element={<LevelSelectPage />} />
+        <Route path='/' element={previewLevel ? <PreviewStart /> : <LevelSelectPage />} />
         <Route path='/settings' element={<SettingsPage />} />
-        <Route path='/game' element={<GamePage />} />
+        <Route path='/game' element={<GamePage preview={!!previewLevel} />} />
         <Route path='*' element={<Navigate to='/' replace />} />
       </Routes>
     </ThemeProvider>

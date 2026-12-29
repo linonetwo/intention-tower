@@ -27,7 +27,7 @@ import { useKeyboardShortcuts } from '../hooks/useKeyboardShortcuts';
 import { useModAssets } from '../store/useModAssets';
 import { useTranslation } from 'react-i18next';
 
-export const GamePage: React.FC = () => {
+export const GamePage: React.FC<{ preview?: boolean }> = ({ preview }) => {
   const { t } = useTranslation();
   const manifest = useModAssets(s => s.manifest);
   const artError = useModAssets(s => s.error);
@@ -114,7 +114,7 @@ export const GamePage: React.FC = () => {
       ref={containerRef}
       sx={{
         width: '100vw',
-        height: '100dvh',
+        height: preview ? 'calc(100dvh - 44px)' : '100dvh',
         position: 'relative',
         overflow: 'hidden',
         bgcolor: '#efe5cf',

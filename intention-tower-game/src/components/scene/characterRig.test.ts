@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { blendCharacterPose, evaluateCharacterPose, HUMANOID_RIG, limbEndpoint, projectWalkPose, sampleCharacterPose, type CharacterPose, type LegPose } from './characterRig';
+import { applyBodyPosture, blendCharacterPose, evaluateCharacterPose, HUMANOID_RIG, limbEndpoint, projectWalkPose, sampleCharacterPose, type CharacterPose, type LegPose } from './characterRig';
 import { acceptMotion, createPlayback, samplePlayback } from './sceneMotionPlayer';
 import type { SceneMotion } from '../../animation/motion';
 
@@ -20,6 +20,18 @@ describe('shared humanoid-v1 authored rig', () => {
   it('is four heads high with a fixed head and canonical ground anchor', () => {
     expect(HUMANOID_RIG.standingHeight / HUMANOID_RIG.headSize).toBe(4);
     expect(HUMANOID_RIG.head).toEqual({ x: -28, y: -128, width: 56, height: 56 });
+  });
+  it('adds local body offsets after gait sampling without moving the feet or changing the arm swing', () => {
+    const walk = sampleCharacterPose('walk', .5, 1);
+    const neutral = applyBodyPosture(walk);
+    expect(neutral).toEqual({ ...walk, neckX: HUMANOID_RIG.neck.x });
+    const pose = applyBodyPosture(walk, { shoulderDrop: 2, shoulderWidth: 1, lean: 7, headTilt: 3, neckForward: 3 });
+    expect(pose).toEqual({
+      ...neutral, torso: neutral.torso + 7, head: neutral.head + 3, neckX: neutral.neckX + 3,
+      leftArm: { ...neutral.leftArm, x: neutral.leftArm.x - 1, y: neutral.leftArm.y + 2 },
+      rightArm: { ...neutral.rightArm, x: neutral.rightArm.x + 1, y: neutral.rightArm.y + 2 },
+    });
+    expect(applyBodyPosture(walk, { lean: -2 })).toEqual({ ...neutral, torso: neutral.torso - 2 });
   });
   it('breathes above a locked pelvis and folds both knees onto the seat', () => {
     for (const posture of ['standing', 'sitting'] as const) {

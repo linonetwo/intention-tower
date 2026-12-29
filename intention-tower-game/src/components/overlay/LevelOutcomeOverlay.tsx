@@ -10,6 +10,7 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useGameState } from '../../store/useGameState';
 import { allLevels, presentationId } from '../../data/levels/allLevels';
+import { previewLevel } from '../../studio/preview';
 import { translateLabel } from '../../i18n';
 import { say, storyFor } from '../../story/runtime';
 import { episodeFeedback, presentEvent, waveObservationEnded } from '../hud/eventPresentation';
@@ -55,7 +56,7 @@ export const LevelOutcomeOverlay: React.FC = () => {
       receipts.push({ id: observation.id, text: t('illusion.alarmReceipt', { tick: observation.observed_at_tick, fact: translateLabel(observation.fact) }) });
   }
   const currentIndex = allLevels.findIndex((level) => level.id === currentLevelId);
-  const nextLevel = status === 'Won' && currentIndex >= 0 ? allLevels[currentIndex + 1] : undefined;
+  const nextLevel = !previewLevel && status === 'Won' && currentIndex >= 0 ? allLevels[currentIndex + 1] : undefined;
 
   const goToMenu = () => {
     reset();
@@ -116,7 +117,7 @@ export const LevelOutcomeOverlay: React.FC = () => {
       </DialogContent>
       <DialogActions sx={{ p: 2, pt: 0, flexWrap: 'wrap', gap: 0.75 }}>
         <Button onClick={goToMenu} startIcon={<HomeIcon />} color="inherit">
-          {t('outcome.menu')}
+          {t(previewLevel ? 'menu.returnStudio' : 'outcome.menu')}
         </Button>
         <Button onClick={() => void replay()} startIcon={<ReplayIcon />} color="inherit">
           {t(observationEnded ? 'wave.repeatObservation' : 'outcome.retry')}

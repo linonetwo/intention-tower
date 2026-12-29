@@ -4,6 +4,8 @@
  */
 import { invoke, isTauri } from '@tauri-apps/api/core';
 import { getCurrentWindow, LogicalSize } from '@tauri-apps/api/window';
+import { localProject } from '../data/levels/projects';
+import type { Documents } from '../studio/documents';
 import type { WorldState, WorldEvent, CommandDef, SaveMeta } from '../types/backend';
 
 const WEB_SAVE_KEY = 'intention-tower-web-saves-v1';
@@ -55,8 +57,20 @@ function writeWebSaves(saves: Record<string, { meta: SaveMeta; world: WorldState
   localStorage.setItem(WEB_SAVE_KEY, JSON.stringify(saves));
 }
 
-/** Load a level by directory ID (e.g. "pavlov"). Returns initial WorldState. */
+export async function checkProject(files: Documents): Promise<void> {
+  const valid = isTauri() ? await invoke<boolean>('check_project', { files })
+    : await mcpCall<boolean>('check_project', { files });
+  if (valid !== true) throw new Error('关卡未通过引擎校验');
+}
+
+/** Load a local project or an unmodified level by directory ID. */
 export async function loadLevel(levelId: string): Promise<WorldState> {
+  const project = localProject(levelId);
+  if (project) {
+    const { files } = project;
+    return isTauri() ? invoke<WorldState>('load_project', { files })
+      : mcpCall<WorldState>('load_project', { files });
+  }
   if (isTauri()) return invoke<WorldState>('load_level', { levelId });
   await mcpCall('load_level', { level_id: levelId });
   return mcpCall<WorldState>('snapshot');
@@ -191,10 +205,14 @@ export async function saveGame(slot: string): Promise<SaveMeta> {
 /** Load game state from a named slot. Returns the restored WorldState. */
 export async function loadSave(slot: string): Promise<WorldState> {
   validateSaveSlot(slot);
-  if (isTauri()) return invoke<WorldState>('load_save', { slot });
+  if (isTauri()) {
+    const meta = (await listSaves()).find((save) => save.slot === slot);
+    if (!meta) throw new Error(`Save slot '${slot}' not found`);
+    return invoke<WorldState>('load_save', { slot, files: localProject(meta.level_id)?.files });
+  }
   const saved = readWebSaves()[slot];
   if (!saved) throw new Error(`Save slot '${slot}' not found`);
-  await mcpCall('restore_snapshot', { world: saved.world });
+  await mcpCall('restore_snapshot', { world: saved.world, files: localProject(saved.world.level_id)?.files });
   return snapshot();
 }
 

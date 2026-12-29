@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { translateLabel } from '../../i18n';
 import { fixtureFor } from '../../store/inventory';
 import { gameStore, useGameState } from '../../store/useGameState';
-import { useModAssets } from '../../store/useModAssets';
+import { appearanceFor, useModAssets } from '../../store/useModAssets';
 import { startNode } from '../../story/model';
 import { say, storyFor } from '../../story/runtime';
 import { StoryCard } from './StoryCard';
@@ -74,7 +74,7 @@ export function DialogueBox() {
       left: 'auto', right: 6, width: 'min(400px, 51vw)', maxHeight: 'calc(100dvh - 145px)',
     },
   }}>
-    <StoryCard speaker={speakerName} portrait={station ? undefined : portraits?.[speakerId]}
+    <StoryCard speaker={speakerName} portrait={station ? undefined : portraits?.[appearanceFor(world.level_id, speakerId)?.portraitId ?? speakerId]}
       line={line} choices={choices} onClose={state.closeInteraction} closeLabel={t('app.close')} />
   </Box>;
 }

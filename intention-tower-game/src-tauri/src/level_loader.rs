@@ -554,15 +554,11 @@ fn load_level(source: LevelSource<'_>) -> Result<WorldState, LoadError> {
         let char_id = extract_local_id(&char_json.id);
 
         let mind_graph = if let Some(ref mg_ref) = char_json.mind_graph_ref {
-            let mg_local = extract_local_id(mg_ref);
-            let graph = match source.read(&format!("{mg_local}.jsonld"))? {
-                Some(graph) => Some(graph),
-                None => source.read(&format!("{char_id}-mind.jsonld"))?,
-            };
-            match graph {
-                Some(graph) => parse_mind_graph(&char_id, &graph)?,
-                None => MindGraph::new(char_id.clone()),
-            }
+            let name = format!("{}.jsonld", extract_local_id(mg_ref));
+            let graph = source.read(&name)?.ok_or_else(|| {
+                LoadError::NotFound(format!("character '{char_id}' mindGraphRef '{mg_ref}': {name}"))
+            })?;
+            parse_mind_graph(&char_id, &graph)?
         } else {
             MindGraph::new(char_id.clone())
         };
@@ -1519,11 +1515,23 @@ mod tests {
         let loaded = call_tool(&state, "load_project", &args).await.unwrap();
         assert_eq!(loaded, expected);
 
-        args["files"]["scene.json"]["confined_characters"]["missing"] = json!("lab_table");
-        assert!(call_tool(&state, "check_project", &args).await.is_err());
+        args["files"]["level.jsonld"]["characters"][0]["mindGraphRef"] = json!("it:level/pavlov/missing");
+        let error = call_tool(&state, "check_project", &args).await.unwrap_err();
+        assert!(error.contains("mindGraphRef") && error.contains("missing.jsonld"));
         assert!(call_tool(&state, "load_project", &args).await.is_err());
         let after_error = call_tool(&state, "snapshot", &json!({})).await.unwrap();
         assert_eq!(after_error, expected);
+
+        args["world"] = loaded;
+        assert!(call_tool(&state, "restore_snapshot", &args).await.is_err());
+        args["files"]["level.jsonld"]["characters"][0]["mindGraphRef"] = json!("it:level/custom/pavlov-mind");
+        args["files"]["level.jsonld"]["@id"] = json!("it:level/custom");
+        args["files"]["commands.jsonld"]["commands"][0]["label"] = json!("custom-command");
+        args["world"]["level_id"] = json!("custom");
+        call_tool(&state, "restore_snapshot", &args).await.unwrap();
+        let restored = call_tool(&state, "snapshot", &json!({})).await.unwrap();
+        assert_eq!(restored["level_id"], "custom");
+        assert_eq!(restored["command_defs"][0]["label"], "custom-command");
     }
 
     #[test]

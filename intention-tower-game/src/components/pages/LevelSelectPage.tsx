@@ -4,16 +4,18 @@
  */
 import React, { useMemo } from 'react';
 import {
-  Box, Typography, Paper, CircularProgress, Chip, IconButton,
+  Alert, Box, Typography, Paper, CircularProgress, Chip, IconButton, Button,
 } from '@mui/material';
 import SettingsIcon from '@mui/icons-material/Settings';
+import PaletteIcon from '@mui/icons-material/Palette';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import PlayCircleOutlineIcon from '@mui/icons-material/PlayCircleOutline';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useGameState } from '../../store/useGameState';
 import { useLevelProgress } from '../../store/useLevelProgress';
-import { allLevels, type LevelMeta } from '../../data/levels/allLevels';
+import { allLevels, damagedLevels, type LevelMeta } from '../../data/levels/allLevels';
+import { clearLocalProject } from '../../data/levels/projects';
 import { t as translate } from '../../i18n';
 
 const LevelCard: React.FC<{ level: LevelMeta; onSelect: (id: string) => void; loading: boolean; progress: { played: boolean; maxTick: number; completed: boolean } | undefined }> = ({ level, onSelect, loading, progress }) => {
@@ -88,7 +90,8 @@ const LevelCard: React.FC<{ level: LevelMeta; onSelect: (id: string) => void; lo
 
 export const LevelSelectPage: React.FC = () => {
   const navigate = useNavigate();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const en = i18n.language === 'en';
   const loadLevel = useGameState((s) => s.loadLevel);
   const loading = useGameState((s) => s.loading);
   const error = useGameState((s) => s.error);
@@ -123,9 +126,14 @@ export const LevelSelectPage: React.FC = () => {
       <Typography sx={{ fontSize: { xs: 30, sm: 42 }, fontWeight: 700, mb: 1, letterSpacing: { xs: 2, sm: 4 }, textAlign: 'center' }}>
         {t('app.title')}
       </Typography>
-      <Typography sx={{ fontSize: 13, color: '#666', mb: 4 }}>
+      <Typography sx={{ fontSize: 14, color: '#735936', mb: 1.5 }}>
         {t('menu.subtitle', { count: allLevels.length })}
       </Typography>
+      <Button data-testid="menu-studio" href="/studio.html" startIcon={<PaletteIcon />}
+        sx={{ mb: 3, px: 3, borderRadius: 8, bgcolor: '#f9dd98', color: '#633a1c', fontSize: 16,
+          boxShadow: 'inset 0 0 0 2px #fff4cc, 0 3px 0 #bf9153', '&:hover': { bgcolor: '#ffe9b5' } }}>
+        {t('menu.studio')}
+      </Button>
 
       <IconButton
         onClick={() => navigate('/settings')}
@@ -149,6 +157,17 @@ export const LevelSelectPage: React.FC = () => {
       )}
 
       <Box sx={{ maxWidth: 1100, width: '100%' }}>
+        {damagedLevels.map(id => (
+          <Alert key={id} severity="error" sx={{ mb: 2 }} action={
+            <Button color="inherit" onClick={() => {
+              if (!confirm(en ? `Permanently remove the local copy of “${id}”?` : `确定永久移除「${id}」的本机副本？`)) return;
+              clearLocalProject(id);
+              location.reload();
+            }}>{en ? 'Remove local copy' : '移除本机副本'}</Button>
+          }>
+            {en ? `The local copy of “${id}” is damaged. Its data has been kept.` : `关卡「${id}」的本机副本损坏，原数据已保留。`}
+          </Alert>
+        ))}
         {Array.from(grouped.entries()).map(([category, levels]) => (
           <Box key={category} sx={{ mb: 4 }}>
             <Typography sx={{

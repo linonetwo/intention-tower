@@ -8,6 +8,15 @@
   "characters": [
     {
       "@id": "it:entity/minister",
+      "appearance": {
+        "posture": {
+          "lean": 7,
+          "headTilt": -3,
+          "neckForward": 3,
+          "shoulderDrop": 2,
+          "shoulderWidth": -1
+        }
+      },
       "@type": "schema:Person",
       "label": "level.face-saving.character.minister.label",
       "position": { "x": 555, "y": 300 },
@@ -16,6 +25,12 @@
     },
     {
       "@id": "it:entity/king",
+      "appearance": {
+        "posture": {
+          "shoulderWidth": 1,
+          "lean": -1
+        }
+      },
       "@type": "schema:Person",
       "label": "level.face-saving.character.king.label",
       "position": { "x": 245, "y": 300 },

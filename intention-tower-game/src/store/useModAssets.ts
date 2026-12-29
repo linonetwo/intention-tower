@@ -1,4 +1,17 @@
 import { createStore, useStore } from 'zustand';
+import type { BodyPosture } from '../components/scene/characterRig';
+import { levelDocument } from '../data/levels/projects';
+import { previewLevel } from '../studio/preview';
+
+export interface CharacterAppearance {
+  height?: number;
+  facing?: 'left' | 'right';
+  headId?: string;
+  outfitId?: string;
+  portraitId?: string;
+  spriteId?: string;
+  posture?: BodyPosture;
+}
 
 export interface ImageAssetManifestItem {
   id: string;
@@ -31,7 +44,7 @@ export interface ImageAssetManifest {
     version: 1;
     heads: Record<string, string>;
     outfits: Record<string, PaperDollParts>;
-    characters: Record<string, { headId: string; outfitId: string }>;
+    characters: Record<string, { headId: string; outfitId: string; height?: number }>;
   };
   backgrounds?: Record<string, string>;
   backgroundsMetadata?: Record<string, { width: number; height: number; floorY: number }>;
@@ -40,8 +53,10 @@ export interface ImageAssetManifest {
 
 export interface CharacterSpriteAsset {
   src: string;
+  posture?: BodyPosture;
   height?: number;
   facing?: 'left' | 'right';
+  textureFacing?: 'left' | 'right';
   groundAnchor?: number;
   walkFrames?: string[];
   sittingSrc?: string;
@@ -59,15 +74,24 @@ export interface ResolvedPaperDoll {
 export function canCharacterSit(asset?: CharacterSpriteAsset): boolean {
   return Boolean(asset?.paperDoll || asset?.sittingSrc);
 }
-export function resolveCharacterSprite(manifest: ImageAssetManifest | null, id: string, outfitId?: string): CharacterSpriteAsset | undefined {
-  const flat = manifest?.spritesByCharacter?.[id]
-    ?? manifest?.spritesByCharacter?.[id.replace(/^it:entity\//, '')];
+export function appearanceFor(level: string, id: string) {
+  return levelDocument(level)?.characters.find(c => c['@id'] === `it:entity/${id}`)?.appearance;
+}
+
+export function resolveCharacterSprite(manifest: ImageAssetManifest | null, id: string, outfitId?: string,
+  appearance: CharacterAppearance = {}): CharacterSpriteAsset | undefined {
+  const key = id.replace(/^it:entity\//, '');
+  const source = appearance.spriteId ?? key;
+  const flat = manifest?.spritesByCharacter?.[source] ?? manifest?.spritesByCharacter?.[`it:entity/${source}`];
   const atlas = manifest?.paperDoll;
-  const character = atlas?.characters[id] ?? atlas?.characters[id.replace(/^it:entity\//, '')];
-  if (!atlas || !character) return flat;
-  const chosen = outfitId && atlas.outfits[outfitId] ? outfitId : character.outfitId;
-  return { ...flat, src: flat?.src ?? atlas.heads[character.headId] ?? '', height: flat?.height ?? 150,
-    paperDoll: { rig: 'humanoid-v1', headId: character.headId, headSrc: atlas.heads[character.headId],
+  const character = atlas?.characters[key] ?? atlas?.characters[id];
+  const headId = appearance.headId ?? character?.headId;
+  const chosen = outfitId ?? appearance.outfitId ?? character?.outfitId;
+  if (!atlas || !headId || !chosen) return flat && { ...flat, height: appearance.height ?? flat.height,
+    textureFacing: flat.facing, facing: appearance.facing ?? flat.facing };
+  return { ...flat, src: atlas.heads[headId], height: appearance.height ?? character?.height ?? 150,
+    facing: appearance.facing ?? flat?.facing, posture: appearance.posture,
+    paperDoll: { rig: 'humanoid-v1', headId, headSrc: atlas.heads[headId],
       outfitId: chosen, parts: atlas.outfits[chosen], availableOutfits: Object.keys(atlas.outfits) } };
 }
 
@@ -104,6 +128,7 @@ export const modAssetsStore = createStore<ModAssetsState>()((set, get) => ({
     if (!manifest?.paperDoll?.outfits[outfitId]) return;
     const selectedOutfits = { ...get().selectedOutfits, [charId]: outfitId };
     set({ selectedOutfits });
+    if (previewLevel) return;
     try { localStorage.setItem('it-paper-doll-outfits', JSON.stringify({ manifest: `${manifest.id}:${manifest.version}:${manifest.paperDoll.version}`, selectedOutfits })); } catch { /* Storage may be disabled. */ }
   },
 
@@ -120,7 +145,7 @@ export const modAssetsStore = createStore<ModAssetsState>()((set, get) => ({
       let selectedOutfits: Record<string, string> = {};
       try {
         const saved = JSON.parse(localStorage.getItem('it-paper-doll-outfits') ?? 'null');
-        if (saved?.manifest === `${manifest.id}:${manifest.version}:${manifest.paperDoll?.version}`) {
+        if (!previewLevel && saved?.manifest === `${manifest.id}:${manifest.version}:${manifest.paperDoll?.version}`) {
           selectedOutfits = Object.fromEntries(Object.entries(saved.selectedOutfits ?? {}).filter(([, value]) => typeof value === 'string' && manifest.paperDoll?.outfits[value])) as Record<string, string>;
         }
       } catch { /* Invalid/disabled local storage must not break art loading. */ }
@@ -139,4 +164,15 @@ if (typeof window !== 'undefined') {
 
 export function useModAssets<T>(selector: (state: ModAssetsState) => T): T {
   return useStore(modAssetsStore, selector);
+}
+
+export function useCharacterArt(level: string) {
+  const manifest = useModAssets(s => s.manifest);
+  const outfits = useModAssets(s => s.selectedOutfits);
+  const change = useModAssets(s => s.setCharacterOutfit);
+  const key = (id: string) => `${level}/${id}/${appearanceFor(level, id)?.outfitId ?? ''}`;
+  return {
+    spriteFor: (id: string) => resolveCharacterSprite(manifest, id, outfits[key(id)], appearanceFor(level, id)),
+    changeOutfit: (id: string, outfit: string) => change(key(id), outfit),
+  };
 }

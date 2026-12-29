@@ -12,8 +12,8 @@ export const HUMANOID_RIG = {
   // Shared 66×150 shin art, displayed at 26×61. The ankle is behind
   // the image centre; heel/toe are sole contacts relative to that joint.
   shoe: { ankleX: 9, height: 16, heel: -5, toe: 13, overlap: 3 },
-  // Seat the sleeve cap inside the painted armhole, clear of the back edge.
-  shoulder: { left: -21, right: 18, y: -57, sleeveWidth: 30 },
+  // Keep the sockets below the collar and inside the sloping coat edges.
+  shoulder: { left: -19, right: 17, y: -53, sleeveWidth: 30 },
   legSpacing: 8, legWidth: 26, armWidth: 21,
   // Texture insets are independent of bone lengths. The neck must cover up to
   // 10% transparent chin padding plus the collar's own transparent border.
@@ -26,6 +26,24 @@ export interface LimbPose { x: number; y: number; upper: number; lower: number }
 interface FootTarget { x: number; reach: number; lift: number; pitch: number }
 export type LegPose = LimbPose & FootTarget;
 export interface CharacterPose { hip: { x: number; y: number }; chestLift: number; torso: number; head: number; leftLeg: LegPose; rightLeg: LegPose; leftArm: LimbPose; rightArm: LimbPose }
+/** Additive in local rig space, before facing is mirrored. Suggested authoring ranges: */
+export interface BodyPosture {
+  shoulderDrop?: number; // -2..3 px, positive down
+  shoulderWidth?: number; // -2..2 px per side, positive out
+  lean?: number; // -4..10 degrees, positive forward
+  headTilt?: number; // -6..8 degrees relative to torso, positive forward
+  neckForward?: number; // -2..4 px, positive forward
+}
+
+/** Apply once after motion blending, leaving the sampled frame and its contacts intact. */
+export function applyBodyPosture(pose: CharacterPose, posture: BodyPosture = {}) {
+  const { shoulderDrop = 0, shoulderWidth = 0, lean = 0, headTilt = 0, neckForward = 0 } = posture;
+  return {
+    ...pose, torso: pose.torso + lean, head: pose.head + headTilt, neckX: HUMANOID_RIG.neck.x + neckForward,
+    leftArm: { ...pose.leftArm, x: pose.leftArm.x - shoulderWidth, y: pose.leftArm.y + shoulderDrop },
+    rightArm: { ...pose.rightArm, x: pose.rightArm.x + shoulderWidth, y: pose.rightArm.y + shoulderDrop },
+  };
+}
 const { foot, thigh, shin, shoe, shoulder, legSpacing } = HUMANOID_RIG;
 const authoredHeight = 150;
 const walkStep = 40;

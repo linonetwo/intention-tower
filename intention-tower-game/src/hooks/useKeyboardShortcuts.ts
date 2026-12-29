@@ -8,6 +8,7 @@ import { gameStore } from '../store/useGameState';
 import type { UiMode } from '../store/useGameState';
 import { modAssetsStore } from '../store/useModAssets';
 import { inventorySlots } from '../store/inventory';
+import { previewLevel } from '../studio/preview';
 
 /**
  * Mode-cycle order: observe → micro → graph → observe
@@ -82,7 +83,7 @@ export function useKeyboardShortcuts() {
     // Ctrl+S → quick save
     if ((e.ctrlKey || e.metaKey) && key === 's') {
       e.preventDefault();
-      state.saveGame();
+      if (!previewLevel) state.saveGame();
       return;
     }
 

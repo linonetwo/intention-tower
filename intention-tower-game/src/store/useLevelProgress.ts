@@ -3,6 +3,7 @@
  * Tracks which levels have been played, their max tick reached, and completion status.
  */
 import { createStore, useStore } from 'zustand';
+import { previewLevel } from '../studio/preview';
 
 export interface LevelProgress {
   played: boolean;
@@ -29,6 +30,7 @@ function loadFromStorage(): Record<string, LevelProgress> {
 }
 
 function saveToStorage(levels: Record<string, LevelProgress>) {
+  if (previewLevel) return;
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(levels));
   } catch {

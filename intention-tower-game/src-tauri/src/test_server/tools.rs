@@ -1,13 +1,14 @@
 use serde_json::{json, Value};
 
 pub fn tool_list(has_webview: bool) -> Value {
+    let files_schema = json!({
+        "type": "object",
+        "required": ["level.jsonld", "commands.jsonld"],
+        "additionalProperties": { "type": "object" }
+    });
     let project_schema = json!({
         "type": "object",
-        "properties": { "files": {
-            "type": "object",
-            "required": ["level.jsonld", "commands.jsonld"],
-            "additionalProperties": { "type": "object" }
-        }},
+        "properties": { "files": files_schema },
         "required": ["files"]
     });
     let mut tools = vec![
@@ -58,8 +59,8 @@ pub fn tool_list(has_webview: bool) -> Value {
         json!({ "name": "cancel_pending_command", "description": "取消排队中的命令", "inputSchema": {
             "type": "object", "properties": { "command_id": { "type": "string" }, "actor_id": { "type": "string" }, "target_id": { "type": ["string", "null"] } }, "required": ["command_id", "actor_id"]
         }}),
-        json!({ "name": "restore_snapshot", "description": "恢复完整 WorldState（Web 测试存档）", "inputSchema": {
-            "type": "object", "properties": { "world": { "type": "object" } }, "required": ["world"]
+        json!({ "name": "restore_snapshot", "description": "恢复完整 WorldState，工坊关卡同时传入项目文档", "inputSchema": {
+            "type": "object", "properties": { "world": { "type": "object" }, "files": files_schema }, "required": ["world"]
         }}),
         json!({ "name": "get_node_value", "description": "查询节点", "inputSchema": {
             "type": "object", "properties": { "character_id": { "type": "string" }, "schema_id": { "type": "string" } },

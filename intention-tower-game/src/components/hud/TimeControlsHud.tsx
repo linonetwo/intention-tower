@@ -12,6 +12,7 @@ import LightbulbIcon from '@mui/icons-material/Lightbulb';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { useGameState } from '../../store/useGameState';
+import { previewLevel } from '../../studio/preview';
 import { allLevels } from '../../data/levels/allLevels';
 import { translateLabel } from '../../i18n';
 import { SaveManager } from '../panels/SaveManager';
@@ -147,7 +148,12 @@ export const TimeControlsHud: React.FC<Props> = ({ panel, onPanel, hints, onHint
       <Typography sx={{ mb: 1 }}>{t('game.experimentMode')}</Typography>
       <ToggleButtonGroup fullWidth exclusive value={mode} sx={{ mb: 2 }}>{(['observe', 'micro'] as const).map(value => <ToggleButton key={value} value={value} data-testid={`mode-${value}`} onClick={() => { setMode(value); setMenu(false); }}>{t(`mode.${value}`)}</ToggleButton>)}</ToggleButtonGroup>
       <Box sx={{ mb: 2 }}>{autoStepButton}</Box>
-      <Divider sx={{ my: 1 }} /><Button fullWidth data-testid="save-menu-open" onClick={() => { setMenu(false); setSave(true); }}>{t('save.title')}</Button><Button fullWidth disabled={loading} data-testid="reload-mods-btn" onClick={() => void reload()}>{t('game.reloadMods')}</Button><Button fullWidth onClick={() => { setMenu(false); navigate('/settings'); }}>{t('settings.title')}</Button><Divider sx={{ my: 1 }} /><Button fullWidth onClick={() => { reset(); navigate('/'); }}>{t('game.backToMenu')}</Button>
+      <Divider sx={{ my: 1 }} />
+      {!previewLevel && <Button fullWidth data-testid="save-menu-open" onClick={() => { setMenu(false); setSave(true); }}>{t('save.title')}</Button>}
+      <Button fullWidth disabled={loading} data-testid="reload-mods-btn" onClick={() => void reload()}>{t('game.reloadMods')}</Button>
+      {!previewLevel && <Button fullWidth onClick={() => { setMenu(false); navigate('/settings'); }}>{t('settings.title')}</Button>}
+      <Divider sx={{ my: 1 }} />
+      <Button fullWidth onClick={() => { reset(); navigate('/'); }}>{t(previewLevel ? 'menu.returnStudio' : 'game.backToMenu')}</Button>
     </Drawer>
     <SaveManager open={save} onClose={() => setSave(false)} />
   </>;

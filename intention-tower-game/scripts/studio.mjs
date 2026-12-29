@@ -212,6 +212,7 @@ try {
   const executable = process.env.STUDIO_ENGINE ?? await buildExample();
   server = await createServer({
     root,
+    mode: 'studio',
     // A code edit in another window must not reload the author's unsaved draft.
     server: { host, port, strictPort: true, hmr: false, watch: null },
     plugins: [{

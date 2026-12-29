@@ -3,7 +3,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import { useTranslation } from 'react-i18next';
 import { gameStore, useGameState } from '../../store/useGameState';
-import { useModAssets, resolveCharacterSprite, canCharacterSit } from '../../store/useModAssets';
+import { useModAssets, useCharacterArt, canCharacterSit } from '../../store/useModAssets';
 import { translateLabel } from '../../i18n';
 import { canInteract, isAtLab, sceneFixtures, sceneTools } from '../../store/inventory';
 import { useResponsiveLayout } from '../../hooks/useResponsiveLayout';
@@ -45,7 +45,7 @@ export const GameScene: React.FC<GameSceneProps> = ({ width, height, itemsVisibl
   const availableCommands = useGameState(s => s.availableCommands);
   const manifest = useModAssets(s => s.manifest);
   const revision = useModAssets(s => s.revision);
-  const selectedOutfits = useModAssets(s => s.selectedOutfits);
+  const { spriteFor } = useCharacterArt(world?.level_id ?? '');
   const layout = useResponsiveLayout();
   const touch = useMediaQuery('(any-pointer: coarse)');
   const [targetSelection, setTargetSelection] = useState(false);
@@ -90,8 +90,9 @@ export const GameScene: React.FC<GameSceneProps> = ({ width, height, itemsVisibl
   const labSubject = (id: string) => isLab && labDogs.some(dog => dog === id);
   const heldId = actorId ? world?.left_hand?.[actorId] : undefined;
   const held = heldId ? world?.items[heldId] : undefined;
-  const spriteFor = (id: string) => resolveCharacterSprite(manifest, labSubject(id) ? 'dog' : id, selectedOutfits[id]);
   const actorAsset = spriteFor(actorId ?? '');
+  const stageHeightLimit = React.useMemo(() => Math.max(150, ...Object.keys(world?.characters ?? {})
+    .map(id => spriteFor(id)?.height ?? 150)), [manifest, levelId]);
   const conversationPartner = interaction?.kind === 'person' && actorAsset?.paperDoll && spriteFor(interaction.id)?.paperDoll
     ? characters.find(c => c.id === interaction.id) : undefined;
   const stageHeight = Math.max(1, height - (dialoguePixels ?? 60));
@@ -109,9 +110,9 @@ export const GameScene: React.FC<GameSceneProps> = ({ width, height, itemsVisibl
   const referenceGround = Math.max(1, height - baseToolHeight - 42);
   const layerWorldScale = Math.max(.75, ...layerScaleRooms.map(r => sceneCameraGeometry(width, referenceGround,
     r.x_max - r.x_min, manifest?.backgroundsMetadata?.[r.background_key ?? stage]).worldScale));
-  const layerArtScale = characterArtScale(layerWorldScale, Math.min(400, height * .45), 150);
+  const layerArtScale = characterArtScale(layerWorldScale, Math.min(400, height * .45), stageHeightLimit);
   // Reserve the actual fixed-size body plus the status HUD's full clearance.
-  const minimumBodyArea = hasLayers ? Math.max(300, layerArtScale * 150 + 180) : 300;
+  const minimumBodyArea = hasLayers ? Math.max(300, layerArtScale * stageHeightLimit + 180) : 300;
   // An open notebook reserves its own space below the floor rather than covering the cast.
   const availableNotesHeight = Math.max(0, Math.min(230, stageHeight - baseToolHeight - minimumBodyArea));
   const compactNotes = notesVisible && (hasRoomMemory || hasLayers) && availableNotesHeight < 120;
@@ -138,7 +139,7 @@ export const GameScene: React.FC<GameSceneProps> = ({ width, height, itemsVisibl
   const narrow = width <= 740 && !isLab && !hasLayers;
   const worldScale = lab ? Math.min(stripScale, lab.scale) : narrow ? Math.min(stripScale, width / 480) : stripScale;
   // Notebook/dialogue visibility must not resize the same physical paperdoll.
-  const scale = hasLayers ? layerArtScale : characterArtScale(worldScale, ground, 150);
+  const scale = hasLayers ? layerArtScale : characterArtScale(worldScale, ground, stageHeightLimit);
   const courtInterview = !narrow && stage === 'face-saving' && actorId === 'king' && targetId === 'minister';
   let following = viewActorId;
   if (courtInterview) following = targetId;
@@ -183,7 +184,8 @@ export const GameScene: React.FC<GameSceneProps> = ({ width, height, itemsVisibl
   const shadeFloor = shadeMarker ? platforms.filter(p => shadeMarker.position.x >= p.x_min && shadeMarker.position.x <= p.x_max && p.y >= shadeMarker.position.y).sort((a,b) => a.y-b.y)[0] : undefined;
   // Support the opaque underside of the padded 22-unit thigh, not its texture edge.
   // The seated minister's painted thigh extends 11 rig units below the hip, past the coat hem.
-  const benchScale = (HUMANOID_RIG.foot.y - evaluateCharacterPose('sitting',0,true).hip.y - 11) * 150 / HUMANOID_RIG.standingHeight * scale / (courtBench.groundY - courtBench.seatY);
+  const benchScale = (HUMANOID_RIG.foot.y - evaluateCharacterPose('sitting',0,true).hip.y - 11)
+    * (spriteFor('minister')?.height ?? 150) / HUMANOID_RIG.standingHeight * scale / (courtBench.groundY - courtBench.seatY);
   const posture = actorId ? world?.character_postures?.[actorId] ?? 'standing' : 'standing';
   const enabled = !observingLower && !remoteDreamer && !!actor && world?.progress.status === 'InProgress';
   const canUseLab = isLab && enabled && !!actorId && isAtLab(world, actorId);
@@ -314,7 +316,7 @@ export const GameScene: React.FC<GameSceneProps> = ({ width, height, itemsVisibl
             width: Math.max(44, 50 * scale), height: Math.max(44, 66 * scale), padding: 0, border: 0, background: 'transparent', zIndex: 501, pointerEvents: 'auto', cursor: 'pointer' }}>
           <img src="/mods/gpt-image-2-pack/sideview/props/illusion-alarm.png" alt="" draggable={false} style={{ width: '100%', height: '100%', objectFit: 'contain', objectPosition: 'center bottom' }}/>
         </button>}
-        {boardBodyVisible && <BoardBody actorId={boardBody.actorId} phase={boardBody.phase} asset={resolveCharacterSprite(manifest, boardBody.actorId, selectedOutfits[boardBody.actorId])} revision={revision}
+        {boardBodyVisible && <BoardBody actorId={boardBody.actorId} phase={boardBody.phase} asset={spriteFor(boardBody.actorId)} revision={revision}
           onInteract={interactive && actorId === 'player-agent' && boardBody.canInteract ? () => {
             movement.stop();
             setTargetSelection(false);
