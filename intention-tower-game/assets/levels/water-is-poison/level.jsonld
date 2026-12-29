@@ -1,5 +1,7 @@
 {
-  "@context": { "@import": "../../schema/context.jsonld" },
+  "@context": {
+    "@import": "../../schema/context.jsonld"
+  },
   "@id": "it:level/water-is-poison",
   "@type": "it:Level",
   "label": "level.water-is-poison.name",
@@ -10,17 +12,33 @@
       "@id": "it:entity/hines",
       "@type": "schema:Person",
       "label": "level.water-is-poison.character.hines.label",
-      "position": { "x": 200, "y": 300 },
+      "position": {
+        "x": 200,
+        "y": 300
+      },
       "fallbackChar": "H",
-      "mindGraphRef": "it:level/water-is-poison/hines-mind"
+      "mindGraphRef": "it:level/water-is-poison/hines-mind",
+      "appearance": {
+        "headId": "modern-hines",
+        "outfitId": "modern-clinical",
+        "portraitId": "modern-hines"
+      }
     },
     {
       "@id": "it:entity/subject",
       "@type": "schema:Person",
       "label": "level.water-is-poison.character.subject.label",
-      "position": { "x": 400, "y": 300 },
+      "position": {
+        "x": 400,
+        "y": 300
+      },
       "fallbackChar": "S",
-      "mindGraphRef": "it:level/water-is-poison/subject-mind"
+      "mindGraphRef": "it:level/water-is-poison/subject-mind",
+      "appearance": {
+        "headId": "modern-curls",
+        "outfitId": "modern-denim",
+        "portraitId": "modern-curls"
+      }
     }
   ],
   "items": [
@@ -28,7 +46,10 @@
       "@id": "it:entity/mind-stamp-machine",
       "@type": "schema:Product",
       "label": "level.water-is-poison.item.mind-stamp-machine.label",
-      "position": { "x": 100, "y": 200 },
+      "position": {
+        "x": 100,
+        "y": 200
+      },
       "fallbackChar": "M"
     },
     {
@@ -36,7 +57,10 @@
       "@type": "schema:Product",
       "label": "level.water-is-poison.item.water.label",
       "quantity": 10,
-      "position": { "x": 300, "y": 200 },
+      "position": {
+        "x": 300,
+        "y": 200
+      },
       "fallbackChar": "W"
     },
     {
@@ -44,7 +68,10 @@
       "@type": "schema:Product",
       "label": "level.water-is-poison.item.hines-water.label",
       "quantity": 1,
-      "position": { "x": 230, "y": 200 },
+      "position": {
+        "x": 230,
+        "y": 200
+      },
       "fallbackChar": "W"
     },
     {
@@ -52,14 +79,20 @@
       "@type": "schema:Food",
       "label": "level.water-is-poison.item.wet-bread.label",
       "quantity": 1,
-      "position": { "x": 460, "y": 200 },
+      "position": {
+        "x": 460,
+        "y": 200
+      },
       "fallbackChar": "B"
     },
     {
       "@id": "it:entity/bread-oven",
       "@type": "schema:Product",
       "label": "level.water-is-poison.item.bread-oven.label",
-      "position": { "x": 399, "y": 200 },
+      "position": {
+        "x": 399,
+        "y": 200
+      },
       "fallbackChar": "O"
     },
     {
@@ -67,8 +100,41 @@
       "@type": "schema:Food",
       "label": "level.water-is-poison.item.dry-food.label",
       "quantity": 0,
-      "position": { "x": 500, "y": 200 },
+      "position": {
+        "x": 500,
+        "y": 200
+      },
       "fallbackChar": "D"
+    },
+    {
+      "@id": "it:entity/furniture-1",
+      "@type": "it:Furniture",
+      "label": "工作台",
+      "furniture": "worktable",
+      "position": {
+        "x": 100,
+        "y": 300
+      }
+    },
+    {
+      "@id": "it:entity/furniture-2",
+      "@type": "it:Furniture",
+      "label": "书桌",
+      "furniture": "desk",
+      "position": {
+        "x": 440,
+        "y": 300
+      }
+    },
+    {
+      "@id": "it:entity/furniture-3",
+      "@type": "it:Furniture",
+      "label": "柜子",
+      "furniture": "cabinet",
+      "position": {
+        "x": 730,
+        "y": 300
+      }
     }
   ],
   "objectives": [
@@ -80,42 +146,216 @@
     "level.water-is-poison.objective.5"
   ],
   "objectiveRules": [
-    { "objectiveId": "implant-poison-belief", "label": "level.water-is-poison.objective.0", "condition": { "type": "all", "conditions": [
-      { "type": "commandUsed", "commandId": "activate-mind-stamp", "minCount": 1 },
-      { "type": "nodePresent", "characterId": "subject", "schemaId": "it:concept/water-is-poison" },
-      { "type": "nodeSuppression", "characterId": "subject", "schemaId": "it:concept/thirst", "op": "GTE", "value": 0.5 }
-    ] } },
-    { "objectiveId": "test-choice", "label": "level.water-is-poison.objective.1", "condition": { "type": "offeredItemDecision", "characterId": "subject", "itemId": "water", "decision": "Decline", "needSchemaId": "it:concept/thirst" } },
-    { "objectiveId": "counter-with-reason", "label": "level.water-is-poison.objective.2", "condition": { "type": "offeredItemDecision", "characterId": "subject", "itemId": "water", "decision": "Consume", "afterDecision": "Decline", "needSchemaId": "it:concept/thirst" } },
-    { "objectiveId": "wet-bread-refused", "label": "level.water-is-poison.objective.3", "condition": { "type": "offeredItemDecision", "characterId": "subject", "itemId": "wet-bread", "decision": "Decline", "needSchemaId": "it:concept/hunger" } },
-    { "objectiveId": "dry-food-consumed", "label": "level.water-is-poison.objective.4", "condition": { "type": "offeredItemDecision", "characterId": "subject", "itemId": "dry-food", "decision": "Consume", "afterItemId": "wet-bread", "afterDecision": "Decline", "needSchemaId": "it:concept/hunger" } },
-    { "objectiveId": "hines-self-experiment", "label": "level.water-is-poison.objective.5", "condition": { "type": "regurgitated", "characterId": "hines", "actionSchemaId": "it:concept/regurgitate" } }
+    {
+      "objectiveId": "implant-poison-belief",
+      "label": "level.water-is-poison.objective.0",
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "commandUsed",
+            "commandId": "activate-mind-stamp",
+            "minCount": 1
+          },
+          {
+            "type": "nodePresent",
+            "characterId": "subject",
+            "schemaId": "it:concept/water-is-poison"
+          },
+          {
+            "type": "nodeSuppression",
+            "characterId": "subject",
+            "schemaId": "it:concept/thirst",
+            "op": "GTE",
+            "value": 0.5
+          }
+        ]
+      }
+    },
+    {
+      "objectiveId": "test-choice",
+      "label": "level.water-is-poison.objective.1",
+      "condition": {
+        "type": "offeredItemDecision",
+        "characterId": "subject",
+        "itemId": "water",
+        "decision": "Decline",
+        "needSchemaId": "it:concept/thirst"
+      }
+    },
+    {
+      "objectiveId": "counter-with-reason",
+      "label": "level.water-is-poison.objective.2",
+      "condition": {
+        "type": "offeredItemDecision",
+        "characterId": "subject",
+        "itemId": "water",
+        "decision": "Consume",
+        "afterDecision": "Decline",
+        "needSchemaId": "it:concept/thirst"
+      }
+    },
+    {
+      "objectiveId": "wet-bread-refused",
+      "label": "level.water-is-poison.objective.3",
+      "condition": {
+        "type": "offeredItemDecision",
+        "characterId": "subject",
+        "itemId": "wet-bread",
+        "decision": "Decline",
+        "needSchemaId": "it:concept/hunger"
+      }
+    },
+    {
+      "objectiveId": "dry-food-consumed",
+      "label": "level.water-is-poison.objective.4",
+      "condition": {
+        "type": "offeredItemDecision",
+        "characterId": "subject",
+        "itemId": "dry-food",
+        "decision": "Consume",
+        "afterItemId": "wet-bread",
+        "afterDecision": "Decline",
+        "needSchemaId": "it:concept/hunger"
+      }
+    },
+    {
+      "objectiveId": "hines-self-experiment",
+      "label": "level.water-is-poison.objective.5",
+      "condition": {
+        "type": "regurgitated",
+        "characterId": "hines",
+        "actionSchemaId": "it:concept/regurgitate"
+      }
+    }
   ],
   "failureRules": [
-    { "ruleId": "hines-water-exhausted", "label": "level.water-is-poison.failure.hines-water-exhausted", "onlyIfNotWon": true, "condition": { "type": "all", "conditions": [
-      { "type": "itemQuantity", "itemId": "hines-water", "op": "LT", "value": 1 },
-      { "type": "not", "condition": { "type": "any", "conditions": [
-        { "type": "regurgitationReady", "characterId": "hines", "actionSchemaId": "it:concept/regurgitate" },
-        { "type": "regurgitated", "characterId": "hines", "actionSchemaId": "it:concept/regurgitate" }
-      ] } }
-    ] } },
-    { "ruleId": "water-exhausted", "label": "level.water-is-poison.failure.water-exhausted", "onlyIfNotWon": true, "condition": { "type": "all", "conditions": [
-      { "type": "itemQuantity", "itemId": "water", "op": "LT", "value": 1 },
-      { "type": "not", "condition": { "type": "offeredItemDecision", "characterId": "subject", "itemId": "water", "decision": "Consume", "afterDecision": "Decline", "needSchemaId": "it:concept/thirst" } }
-    ] } },
-    { "ruleId": "bread-exhausted", "label": "level.water-is-poison.failure.bread-exhausted", "onlyIfNotWon": true, "condition": { "type": "all", "conditions": [
-      { "type": "any", "conditions": [
-        { "type": "all", "conditions": [
-          { "type": "itemQuantity", "itemId": "wet-bread", "op": "LT", "value": 1 },
-          { "type": "not", "condition": { "type": "offeredItemDecision", "characterId": "subject", "itemId": "wet-bread", "decision": "Decline", "needSchemaId": "it:concept/hunger" } }
-        ] },
-        { "type": "all", "conditions": [
-          { "type": "itemQuantity", "itemId": "wet-bread", "op": "LT", "value": 1 },
-          { "type": "itemQuantity", "itemId": "dry-food", "op": "LT", "value": 1 },
-          { "type": "not", "condition": { "type": "offeredItemDecision", "characterId": "subject", "itemId": "dry-food", "decision": "Consume", "afterItemId": "wet-bread", "afterDecision": "Decline", "needSchemaId": "it:concept/hunger" } }
-        ] }
-      ] }
-    ] } }
+    {
+      "ruleId": "hines-water-exhausted",
+      "label": "level.water-is-poison.failure.hines-water-exhausted",
+      "onlyIfNotWon": true,
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "itemQuantity",
+            "itemId": "hines-water",
+            "op": "LT",
+            "value": 1
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "any",
+              "conditions": [
+                {
+                  "type": "regurgitationReady",
+                  "characterId": "hines",
+                  "actionSchemaId": "it:concept/regurgitate"
+                },
+                {
+                  "type": "regurgitated",
+                  "characterId": "hines",
+                  "actionSchemaId": "it:concept/regurgitate"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "ruleId": "water-exhausted",
+      "label": "level.water-is-poison.failure.water-exhausted",
+      "onlyIfNotWon": true,
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "itemQuantity",
+            "itemId": "water",
+            "op": "LT",
+            "value": 1
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "offeredItemDecision",
+              "characterId": "subject",
+              "itemId": "water",
+              "decision": "Consume",
+              "afterDecision": "Decline",
+              "needSchemaId": "it:concept/thirst"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "ruleId": "bread-exhausted",
+      "label": "level.water-is-poison.failure.bread-exhausted",
+      "onlyIfNotWon": true,
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "all",
+                "conditions": [
+                  {
+                    "type": "itemQuantity",
+                    "itemId": "wet-bread",
+                    "op": "LT",
+                    "value": 1
+                  },
+                  {
+                    "type": "not",
+                    "condition": {
+                      "type": "offeredItemDecision",
+                      "characterId": "subject",
+                      "itemId": "wet-bread",
+                      "decision": "Decline",
+                      "needSchemaId": "it:concept/hunger"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "all",
+                "conditions": [
+                  {
+                    "type": "itemQuantity",
+                    "itemId": "wet-bread",
+                    "op": "LT",
+                    "value": 1
+                  },
+                  {
+                    "type": "itemQuantity",
+                    "itemId": "dry-food",
+                    "op": "LT",
+                    "value": 1
+                  },
+                  {
+                    "type": "not",
+                    "condition": {
+                      "type": "offeredItemDecision",
+                      "characterId": "subject",
+                      "itemId": "dry-food",
+                      "decision": "Consume",
+                      "afterItemId": "wet-bread",
+                      "afterDecision": "Decline",
+                      "needSchemaId": "it:concept/hunger"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
   ],
   "defaultActorId": "hines",
   "defaultTargetId": "subject"

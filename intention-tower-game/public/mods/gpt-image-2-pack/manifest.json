@@ -130,7 +130,16 @@
     "riverside-4": "/mods/gpt-image-2-pack/paper-doll/student-boy.png",
     "it:entity/riverside-4": "/mods/gpt-image-2-pack/paper-doll/student-boy.png",
     "riverside-5": "/mods/gpt-image-2-pack/paper-doll/student-girl.png",
-    "it:entity/riverside-5": "/mods/gpt-image-2-pack/paper-doll/student-girl.png"
+    "it:entity/riverside-5": "/mods/gpt-image-2-pack/paper-doll/student-girl.png",
+    "modern-pavlov": "/mods/gpt-image-2-pack/paper-doll/modern/pavlov-head.png",
+    "modern-lorenz": "/mods/gpt-image-2-pack/paper-doll/modern/lorenz-head.png",
+    "modern-hines": "/mods/gpt-image-2-pack/paper-doll/modern/hines-head.png",
+    "modern-tim": "/mods/gpt-image-2-pack/paper-doll/modern/tim-head.png",
+    "modern-curls": "/mods/gpt-image-2-pack/paper-doll/modern/curls-head.png",
+    "modern-freckles": "/mods/gpt-image-2-pack/paper-doll/modern/freckles-head.png",
+    "modern-teacher": "/mods/gpt-image-2-pack/paper-doll/modern/teacher-head.png",
+    "modern-auburn": "/mods/gpt-image-2-pack/paper-doll/modern/auburn-head.png",
+    "modern-engineer": "/mods/gpt-image-2-pack/paper-doll/modern/engineer-head.png"
   },
   "backgrounds": {
     "antimeme-division": "/mods/gpt-image-2-pack/sideview/rooms/antimeme-division.png",
@@ -142,7 +151,7 @@
     "cyber-dream": "/mods/gpt-image-2-pack/sideview/rooms/cyber-dream.png",
     "destroy-hive-mind": "/mods/gpt-image-2-pack/sideview/rooms/destroy-hive-mind.png",
     "face-saving": "/mods/gpt-image-2-pack/sideview/rooms/face-saving.png",
-    "gosling": "/mods/gpt-image-2-pack/sideview/research-room.png",
+    "gosling": "/mods/gpt-image-2-pack/sideview/goose-meadow.png",
     "hive-self": "/mods/gpt-image-2-pack/sideview/rooms/hive-self.png",
     "ideology": "/mods/gpt-image-2-pack/sideview/rooms/ideology.png",
     "illusion-trap": "/mods/gpt-image-2-pack/sideview/rooms/illusion-trap.png",
@@ -169,7 +178,7 @@
     "cyber_inner_archive": "/mods/gpt-image-2-pack/sideview/cyber-layers/inner-archive.png",
     "cyber_reality_garden": "/mods/gpt-image-2-pack/sideview/room-memory/conservatory.png",
     "cyber_outer_arrival": "/mods/gpt-image-2-pack/sideview/rooms/cyber-dream.png",
-    "crowd_riverside": "/mods/gpt-image-2-pack/sideview/rooms/postmodern-vagrant.png"
+    "crowd_riverside": "/mods/gpt-image-2-pack/sideview/rooms/crowd-riverside.png"
   },
   "items": [
     {
@@ -267,7 +276,7 @@
       "type": "background",
       "levelId": "gosling",
       "prompt": "Production environment background for the psychological strategy simulation game Intention Tower. Level: 雏鹅的印刻行为. Narrative theme: 洛伦兹的印刻实验：雏鹅在关键期内会将第一个看到的移动物体视为母亲并追随. Cinematic painterly realism with charcoal-ink texture, restrained cyan and amber cognitive-network lighting, layered depth and environmental storytelling. Wide 16:9 composition with a calm readable center for gameplay, darker edges for UI contrast, environment only. No characters, no people, no animals, no text, no letters, no numbers, no logo, no watermark, no UI.",
-      "output": "sideview/research-room.png",
+      "output": "sideview/goose-meadow.png",
       "sourcePrompt": "anime style game scene background, no characters, cinematic wide composition, environment only. Level: 雏鹅的印刻行为. Theme: 洛伦兹的印刻实验：雏鹅在关键期内会将第一个看到的移动物体视为母亲并追随. detailed lighting, strong atmosphere, no text, no watermark",
       "generator": "proxy-imagegen",
       "model": "gpt-image-2"
@@ -407,7 +416,7 @@
     "antimeme-division": {
       "width": 1536,
       "height": 1024,
-      "floorY": 786
+      "floorY": 796
     },
     "chen-sheng-uprising": {
       "width": 1536,
@@ -417,92 +426,92 @@
     "collapse": {
       "width": 1536,
       "height": 1024,
-      "floorY": 762
+      "floorY": 768
     },
     "consumerism-magic": {
       "width": 1536,
       "height": 1024,
-      "floorY": 718
+      "floorY": 724
     },
     "crowd": {
       "width": 1536,
       "height": 1024,
-      "floorY": 757
+      "floorY": 768
     },
     "cthulhu": {
       "width": 1536,
       "height": 1024,
-      "floorY": 755
+      "floorY": 760
     },
     "cyber-dream": {
       "width": 1536,
       "height": 1024,
-      "floorY": 726
+      "floorY": 730
     },
     "destroy-hive-mind": {
       "width": 1536,
       "height": 1024,
-      "floorY": 780
+      "floorY": 802
     },
     "face-saving": {
       "width": 1536,
       "height": 1024,
-      "floorY": 708
+      "floorY": 787
     },
     "hive-self": {
       "width": 1536,
       "height": 1024,
-      "floorY": 712
+      "floorY": 722
     },
     "ideology": {
       "width": 1536,
       "height": 1024,
-      "floorY": 687
+      "floorY": 690
     },
     "illusion-trap": {
       "width": 1536,
       "height": 1024,
-      "floorY": 743
+      "floorY": 775
     },
     "internet-addict": {
       "width": 1536,
       "height": 1024,
-      "floorY": 766
+      "floorY": 770
     },
     "meme-magic": {
       "width": 1536,
       "height": 1024,
-      "floorY": 767
+      "floorY": 772
     },
     "postmodern-vagrant": {
       "width": 1536,
       "height": 1024,
-      "floorY": 704
+      "floorY": 706
     },
     "trigger-addiction": {
       "width": 1536,
       "height": 1024,
-      "floorY": 753
+      "floorY": 760
     },
     "narrative_board": {
       "width": 1536,
       "height": 1024,
-      "floorY": 753
+      "floorY": 760
     },
     "narrative_game": {
       "width": 1536,
       "height": 1024,
-      "floorY": 785
+      "floorY": 774
     },
     "illusion_waking": {
       "width": 1536,
       "height": 1024,
-      "floorY": 829
+      "floorY": 804
     },
     "water-is-poison": {
       "width": 1536,
       "height": 1024,
-      "floorY": 785
+      "floorY": 748
     },
     "pavlov_lab": {
       "width": 1536,
@@ -532,7 +541,7 @@
     "antimeme_reception": {
       "width": 1536,
       "height": 1024,
-      "floorY": 786
+      "floorY": 796
     },
     "cyber_reality_workshop": {
       "width": 1536,
@@ -562,12 +571,12 @@
     "cyber_outer_arrival": {
       "width": 1536,
       "height": 1024,
-      "floorY": 726
+      "floorY": 730
     },
     "crowd_riverside": {
       "width": 1536,
       "height": 1024,
-      "floorY": 704
+      "floorY": 706
     }
   },
   "spritesByCharacter": {
@@ -1575,13 +1584,13 @@
       "src": "/mods/gpt-image-2-pack/sprites/hive.png",
       "height": 165,
       "facing": "right",
-      "groundAnchor": 0.97
+      "groundAnchor": 0.8656462585
     },
     "hive-mind": {
       "src": "/mods/gpt-image-2-pack/sprites/hive.png",
       "height": 165,
       "facing": "right",
-      "groundAnchor": 0.97
+      "groundAnchor": 0.8656462585
     },
     "riverside-1": {
       "src": "/mods/gpt-image-2-pack/sprites/student-female.png",
@@ -1662,7 +1671,16 @@
       "camp-sage": "/mods/gpt-image-2-pack/paper-doll/camp-sage-head.png",
       "camp-clay": "/mods/gpt-image-2-pack/paper-doll/camp-clay-head.png",
       "court-royal": "/mods/gpt-image-2-pack/paper-doll/court-royal-head.png",
-      "court-minister": "/mods/gpt-image-2-pack/paper-doll/court-minister-head.png"
+      "court-minister": "/mods/gpt-image-2-pack/paper-doll/court-minister-head.png",
+      "modern-pavlov": "/mods/gpt-image-2-pack/paper-doll/modern/pavlov-head.png",
+      "modern-lorenz": "/mods/gpt-image-2-pack/paper-doll/modern/lorenz-head.png",
+      "modern-hines": "/mods/gpt-image-2-pack/paper-doll/modern/hines-head.png",
+      "modern-tim": "/mods/gpt-image-2-pack/paper-doll/modern/tim-head.png",
+      "modern-curls": "/mods/gpt-image-2-pack/paper-doll/modern/curls-head.png",
+      "modern-freckles": "/mods/gpt-image-2-pack/paper-doll/modern/freckles-head.png",
+      "modern-teacher": "/mods/gpt-image-2-pack/paper-doll/modern/teacher-head.png",
+      "modern-auburn": "/mods/gpt-image-2-pack/paper-doll/modern/auburn-head.png",
+      "modern-engineer": "/mods/gpt-image-2-pack/paper-doll/modern/engineer-head.png"
     },
     "outfits": {
       "student": {
@@ -1695,6 +1713,9 @@
       },
       "camp-chen": {
         "torso": "/mods/gpt-image-2-pack/paper-doll/camp-chen-torso.png",
+        "torsoLeft": "/mods/gpt-image-2-pack/paper-doll/camp-chen-torso-left.png",
+        "hem": "/mods/gpt-image-2-pack/paper-doll/camp-chen-hem.png",
+        "hemLength": 51,
         "upperArm": "/mods/gpt-image-2-pack/paper-doll/camp-chen-upperArm.png",
         "forearm": "/mods/gpt-image-2-pack/paper-doll/camp-chen-forearm.png",
         "thigh": "/mods/gpt-image-2-pack/paper-doll/camp-chen-thigh.png",
@@ -1702,6 +1723,9 @@
       },
       "camp-wu": {
         "torso": "/mods/gpt-image-2-pack/paper-doll/camp-wu-torso.png",
+        "torsoLeft": "/mods/gpt-image-2-pack/paper-doll/camp-wu-torso-left.png",
+        "hem": "/mods/gpt-image-2-pack/paper-doll/camp-wu-hem.png",
+        "hemLength": 52,
         "upperArm": "/mods/gpt-image-2-pack/paper-doll/camp-wu-upperArm.png",
         "forearm": "/mods/gpt-image-2-pack/paper-doll/camp-wu-forearm.png",
         "thigh": "/mods/gpt-image-2-pack/paper-doll/camp-wu-thigh.png",
@@ -1709,6 +1733,9 @@
       },
       "camp-ochre": {
         "torso": "/mods/gpt-image-2-pack/paper-doll/camp-ochre-torso.png",
+        "torsoLeft": "/mods/gpt-image-2-pack/paper-doll/camp-ochre-torso-left.png",
+        "hem": "/mods/gpt-image-2-pack/paper-doll/camp-ochre-hem.png",
+        "hemLength": 45,
         "upperArm": "/mods/gpt-image-2-pack/paper-doll/camp-ochre-upperArm.png",
         "forearm": "/mods/gpt-image-2-pack/paper-doll/camp-ochre-forearm.png",
         "thigh": "/mods/gpt-image-2-pack/paper-doll/camp-ochre-thigh.png",
@@ -1716,6 +1743,9 @@
       },
       "camp-sage": {
         "torso": "/mods/gpt-image-2-pack/paper-doll/camp-sage-torso.png",
+        "torsoLeft": "/mods/gpt-image-2-pack/paper-doll/camp-sage-torso-left.png",
+        "hem": "/mods/gpt-image-2-pack/paper-doll/camp-sage-hem.png",
+        "hemLength": 47,
         "upperArm": "/mods/gpt-image-2-pack/paper-doll/camp-sage-upperArm.png",
         "forearm": "/mods/gpt-image-2-pack/paper-doll/camp-sage-forearm.png",
         "thigh": "/mods/gpt-image-2-pack/paper-doll/camp-sage-thigh.png",
@@ -1723,6 +1753,9 @@
       },
       "camp-clay": {
         "torso": "/mods/gpt-image-2-pack/paper-doll/camp-clay-torso.png",
+        "torsoLeft": "/mods/gpt-image-2-pack/paper-doll/camp-clay-torso-left.png",
+        "hem": "/mods/gpt-image-2-pack/paper-doll/camp-clay-hem.png",
+        "hemLength": 48,
         "upperArm": "/mods/gpt-image-2-pack/paper-doll/camp-clay-upperArm.png",
         "forearm": "/mods/gpt-image-2-pack/paper-doll/camp-clay-forearm.png",
         "thigh": "/mods/gpt-image-2-pack/paper-doll/camp-clay-thigh.png",
@@ -1730,6 +1763,9 @@
       },
       "court-royal": {
         "torso": "/mods/gpt-image-2-pack/paper-doll/court-royal-torso.png",
+        "torsoLeft": "/mods/gpt-image-2-pack/paper-doll/court-royal-torso-left.png",
+        "hem": "/mods/gpt-image-2-pack/paper-doll/court-royal-hem.png",
+        "hemLength": 103,
         "upperArm": "/mods/gpt-image-2-pack/paper-doll/court-royal-upperArm.png",
         "forearm": "/mods/gpt-image-2-pack/paper-doll/court-royal-forearm.png",
         "thigh": "/mods/gpt-image-2-pack/paper-doll/court-royal-thigh.png",
@@ -1737,10 +1773,76 @@
       },
       "court-minister": {
         "torso": "/mods/gpt-image-2-pack/paper-doll/court-minister-torso.png",
+        "torsoLeft": "/mods/gpt-image-2-pack/paper-doll/court-minister-torso-left.png",
+        "hem": "/mods/gpt-image-2-pack/paper-doll/court-minister-hem.png",
+        "hemLength": 101,
         "upperArm": "/mods/gpt-image-2-pack/paper-doll/court-minister-upperArm.png",
         "forearm": "/mods/gpt-image-2-pack/paper-doll/court-minister-forearm.png",
         "thigh": "/mods/gpt-image-2-pack/paper-doll/court-minister-thigh.png",
         "shin": "/mods/gpt-image-2-pack/paper-doll/court-minister-shin.png"
+      },
+      "modern-lab": {
+        "torso": "/mods/gpt-image-2-pack/paper-doll/modern/lab-torso.png",
+        "upperArm": "/mods/gpt-image-2-pack/paper-doll/modern/lab-upperArm.png",
+        "forearm": "/mods/gpt-image-2-pack/paper-doll/modern/lab-forearm.png",
+        "thigh": "/mods/gpt-image-2-pack/paper-doll/brown-thigh.png",
+        "shin": "/mods/gpt-image-2-pack/paper-doll/brown-shin.png"
+      },
+      "modern-field": {
+        "torso": "/mods/gpt-image-2-pack/paper-doll/modern/field-torso.png",
+        "upperArm": "/mods/gpt-image-2-pack/paper-doll/modern/field-upperArm.png",
+        "forearm": "/mods/gpt-image-2-pack/paper-doll/modern/field-forearm.png",
+        "thigh": "/mods/gpt-image-2-pack/paper-doll/brown-thigh.png",
+        "shin": "/mods/gpt-image-2-pack/paper-doll/brown-shin.png"
+      },
+      "modern-clinical": {
+        "torso": "/mods/gpt-image-2-pack/paper-doll/modern/clinical-torso.png",
+        "upperArm": "/mods/gpt-image-2-pack/paper-doll/modern/clinical-upperArm.png",
+        "forearm": "/mods/gpt-image-2-pack/paper-doll/modern/clinical-forearm.png",
+        "thigh": "/mods/gpt-image-2-pack/paper-doll/navy-thigh.png",
+        "shin": "/mods/gpt-image-2-pack/paper-doll/navy-shin.png"
+      },
+      "modern-white": {
+        "torso": "/mods/gpt-image-2-pack/paper-doll/modern/white-torso.png",
+        "upperArm": "/mods/gpt-image-2-pack/paper-doll/modern/white-upperArm.png",
+        "forearm": "/mods/gpt-image-2-pack/paper-doll/modern/white-forearm.png",
+        "thigh": "/mods/gpt-image-2-pack/paper-doll/navy-thigh.png",
+        "shin": "/mods/gpt-image-2-pack/paper-doll/navy-shin.png"
+      },
+      "modern-hoodie": {
+        "torso": "/mods/gpt-image-2-pack/paper-doll/modern/hoodie-torso.png",
+        "upperArm": "/mods/gpt-image-2-pack/paper-doll/modern/hoodie-upperArm.png",
+        "forearm": "/mods/gpt-image-2-pack/paper-doll/modern/hoodie-forearm.png",
+        "thigh": "/mods/gpt-image-2-pack/paper-doll/navy-thigh.png",
+        "shin": "/mods/gpt-image-2-pack/paper-doll/navy-shin.png"
+      },
+      "modern-denim": {
+        "torso": "/mods/gpt-image-2-pack/paper-doll/modern/denim-torso.png",
+        "upperArm": "/mods/gpt-image-2-pack/paper-doll/modern/denim-upperArm.png",
+        "forearm": "/mods/gpt-image-2-pack/paper-doll/modern/denim-forearm.png",
+        "thigh": "/mods/gpt-image-2-pack/paper-doll/navy-thigh.png",
+        "shin": "/mods/gpt-image-2-pack/paper-doll/navy-shin.png"
+      },
+      "modern-casual": {
+        "torso": "/mods/gpt-image-2-pack/paper-doll/modern/casual-torso.png",
+        "upperArm": "/mods/gpt-image-2-pack/paper-doll/modern/casual-upperArm.png",
+        "forearm": "/mods/gpt-image-2-pack/paper-doll/modern/casual-forearm.png",
+        "thigh": "/mods/gpt-image-2-pack/paper-doll/navy-thigh.png",
+        "shin": "/mods/gpt-image-2-pack/paper-doll/navy-shin.png"
+      },
+      "modern-apron": {
+        "torso": "/mods/gpt-image-2-pack/paper-doll/modern/apron-torso.png",
+        "upperArm": "/mods/gpt-image-2-pack/paper-doll/modern/apron-upperArm.png",
+        "forearm": "/mods/gpt-image-2-pack/paper-doll/modern/apron-forearm.png",
+        "thigh": "/mods/gpt-image-2-pack/paper-doll/brown-thigh.png",
+        "shin": "/mods/gpt-image-2-pack/paper-doll/brown-shin.png"
+      },
+      "modern-power": {
+        "torso": "/mods/gpt-image-2-pack/paper-doll/modern/power-torso.png",
+        "upperArm": "/mods/gpt-image-2-pack/paper-doll/modern/power-upperArm.png",
+        "forearm": "/mods/gpt-image-2-pack/paper-doll/modern/power-forearm.png",
+        "thigh": "/mods/gpt-image-2-pack/paper-doll/navy-thigh.png",
+        "shin": "/mods/gpt-image-2-pack/paper-doll/navy-shin.png"
       }
     },
     "characters": {

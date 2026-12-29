@@ -8,7 +8,7 @@ import { sampleCharacterPose } from '../scene/characterRig';
 /** A still of the recorded action, not a replay or a claim about the current posture. */
 export function WaveGestureOutcome({ world }: { world: WorldState }) {
   const { t } = useTranslation();
-  const { spriteFor } = useCharacterArt(world.level_id);
+  const { spriteFor } = useCharacterArt(world);
   const revision = useModAssets(s => s.revision);
   const at = world.dismissed_groups?.['the-wave'];
   if (at == null) return null;

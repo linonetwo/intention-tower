@@ -1,5 +1,7 @@
 {
-  "@context": { "@import": "../../schema/context.jsonld" },
+  "@context": {
+    "@import": "../../schema/context.jsonld"
+  },
   "@id": "it:level/face-saving",
   "@type": "it:Level",
   "label": "level.face-saving.name",
@@ -15,11 +17,16 @@
           "neckForward": 3,
           "shoulderDrop": 2,
           "shoulderWidth": -1
-        }
+        },
+        "facing": "left",
+        "hemLength": 102
       },
       "@type": "schema:Person",
       "label": "level.face-saving.character.minister.label",
-      "position": { "x": 555, "y": 300 },
+      "position": {
+        "x": 555,
+        "y": 300
+      },
       "fallbackChar": "M",
       "mindGraphRef": "it:level/face-saving/minister-mind"
     },
@@ -33,7 +40,10 @@
       },
       "@type": "schema:Person",
       "label": "level.face-saving.character.king.label",
-      "position": { "x": 245, "y": 300 },
+      "position": {
+        "x": 245,
+        "y": 300
+      },
       "fallbackChar": "K",
       "mindGraphRef": "it:level/face-saving/king-mind"
     }
@@ -43,22 +53,34 @@
       "@id": "it:entity/court",
       "@type": "schema:Place",
       "label": "level.face-saving.item.court.label",
-      "position": { "x": 625, "y": 267 },
-      "fallbackChar": "C"
+      "position": {
+        "x": 625,
+        "y": 267
+      },
+      "fallbackChar": "C",
+      "furniture": "mat"
     },
     {
       "@id": "it:entity/ritual-vessel",
       "@type": "schema:Product",
       "label": "level.face-saving.item.ritual-vessel.label",
-      "position": { "x": 475, "y": 267 },
-      "fallbackChar": "R"
+      "position": {
+        "x": 475,
+        "y": 267
+      },
+      "fallbackChar": "R",
+      "furniture": "low-table"
     },
     {
       "@id": "it:entity/shaded-walk",
       "@type": "schema:Place",
       "label": "level.face-saving.item.shaded-walk.label",
-      "position": { "x": 335, "y": 267 },
-      "fallbackChar": "S"
+      "position": {
+        "x": 335,
+        "y": 267
+      },
+      "fallbackChar": "S",
+      "furniture": "mat"
     }
   ],
   "objectives": [
@@ -68,30 +90,60 @@
   ],
   "objectiveRules": [
     {
-      "objectiveId": "court-first-recess", "label": "level.face-saving.objective.0",
+      "objectiveId": "court-first-recess",
+      "label": "level.face-saving.objective.0",
       "condition": {
-        "type": "informedChoice", "stage": "initial", "characterId": "minister",
-        "stimulusSchemaId": "it:concept/court-recess", "emitterId": "king",
-        "initialActionSchemaId": "it:concept/rest-in-shade", "chosenActionSchemaId": "it:concept/keep-ceremony",
-        "considerations": [{ "schemaId": "it:concept/public-honour", "emitterId": "king" }]
+        "type": "informedChoice",
+        "stage": "initial",
+        "characterId": "minister",
+        "stimulusSchemaId": "it:concept/court-recess",
+        "emitterId": "king",
+        "initialActionSchemaId": "it:concept/rest-in-shade",
+        "chosenActionSchemaId": "it:concept/keep-ceremony",
+        "considerations": [
+          {
+            "schemaId": "it:concept/public-honour",
+            "emitterId": "king"
+          }
+        ]
       }
     },
     {
-      "objectiveId": "court-public-honour", "label": "level.face-saving.objective.1",
+      "objectiveId": "court-public-honour",
+      "label": "level.face-saving.objective.1",
       "condition": {
-        "type": "informedChoice", "stage": "informed", "characterId": "minister",
-        "stimulusSchemaId": "it:concept/court-recess", "emitterId": "king",
-        "initialActionSchemaId": "it:concept/rest-in-shade", "chosenActionSchemaId": "it:concept/keep-ceremony",
-        "considerations": [{ "schemaId": "it:concept/public-honour", "emitterId": "king" }]
+        "type": "informedChoice",
+        "stage": "informed",
+        "characterId": "minister",
+        "stimulusSchemaId": "it:concept/court-recess",
+        "emitterId": "king",
+        "initialActionSchemaId": "it:concept/rest-in-shade",
+        "chosenActionSchemaId": "it:concept/keep-ceremony",
+        "considerations": [
+          {
+            "schemaId": "it:concept/public-honour",
+            "emitterId": "king"
+          }
+        ]
       }
     },
     {
-      "objectiveId": "court-final-recess", "label": "level.face-saving.objective.2",
+      "objectiveId": "court-final-recess",
+      "label": "level.face-saving.objective.2",
       "condition": {
-        "type": "informedChoice", "stage": "reconsidered", "characterId": "minister",
-        "stimulusSchemaId": "it:concept/court-recess", "emitterId": "king",
-        "initialActionSchemaId": "it:concept/rest-in-shade", "chosenActionSchemaId": "it:concept/rest-in-shade",
-        "considerations": [{ "schemaId": "it:concept/release-from-duty", "emitterId": "king" }]
+        "type": "informedChoice",
+        "stage": "reconsidered",
+        "characterId": "minister",
+        "stimulusSchemaId": "it:concept/court-recess",
+        "emitterId": "king",
+        "initialActionSchemaId": "it:concept/rest-in-shade",
+        "chosenActionSchemaId": "it:concept/rest-in-shade",
+        "considerations": [
+          {
+            "schemaId": "it:concept/release-from-duty",
+            "emitterId": "king"
+          }
+        ]
       }
     }
   ],

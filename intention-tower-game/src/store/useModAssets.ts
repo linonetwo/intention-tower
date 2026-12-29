@@ -1,10 +1,13 @@
 import { createStore, useStore } from 'zustand';
 import type { BodyPosture } from '../components/scene/characterRig';
+import { waveUniform } from '../components/scene/waveWardrobe';
+import type { WorldState } from '../types/backend';
 import { levelDocument } from '../data/levels/projects';
 import { previewLevel } from '../studio/preview';
 
 export interface CharacterAppearance {
   height?: number;
+  hemLength?: number;
   facing?: 'left' | 'right';
   headId?: string;
   outfitId?: string;
@@ -53,6 +56,7 @@ export interface ImageAssetManifest {
 
 export interface CharacterSpriteAsset {
   src: string;
+  floorSeat?: boolean;
   posture?: BodyPosture;
   height?: number;
   facing?: 'left' | 'right';
@@ -66,10 +70,13 @@ export interface CharacterSpriteAsset {
 
 export interface PaperDollParts {
   torso: string; upperArm: string; forearm: string; thigh: string; shin: string;
+  torsoLeft?: string;
+  hem?: string;
+  hemLength?: number;
 }
 export interface ResolvedPaperDoll {
   rig: 'humanoid-v1'; headId: string; headSrc: string; outfitId: string;
-  parts: PaperDollParts; availableOutfits: string[];
+  parts: PaperDollParts; availableOutfits: string[]; hemLength?: number;
 }
 export function canCharacterSit(asset?: CharacterSpriteAsset): boolean {
   return Boolean(asset?.paperDoll || asset?.sittingSrc);
@@ -89,10 +96,11 @@ export function resolveCharacterSprite(manifest: ImageAssetManifest | null, id: 
   const chosen = outfitId ?? appearance.outfitId ?? character?.outfitId;
   if (!atlas || !headId || !chosen) return flat && { ...flat, height: appearance.height ?? flat.height,
     textureFacing: flat.facing, facing: appearance.facing ?? flat.facing };
-  return { ...flat, src: atlas.heads[headId], height: appearance.height ?? character?.height ?? 150,
+  return { src: atlas.heads[headId], height: appearance.height ?? character?.height ?? 150,
     facing: appearance.facing ?? flat?.facing, posture: appearance.posture,
     paperDoll: { rig: 'humanoid-v1', headId, headSrc: atlas.heads[headId],
-      outfitId: chosen, parts: atlas.outfits[chosen], availableOutfits: Object.keys(atlas.outfits) } };
+      outfitId: chosen, parts: atlas.outfits[chosen], availableOutfits: Object.keys(atlas.outfits),
+      hemLength: appearance.hemLength ?? atlas.outfits[chosen]?.hemLength } };
 }
 
 interface ModAssetsState {
@@ -166,13 +174,15 @@ export function useModAssets<T>(selector: (state: ModAssetsState) => T): T {
   return useStore(modAssetsStore, selector);
 }
 
-export function useCharacterArt(level: string) {
+export function useCharacterArt(world: WorldState | null | undefined) {
+  const level = world?.level_id ?? '';
   const manifest = useModAssets(s => s.manifest);
   const outfits = useModAssets(s => s.selectedOutfits);
   const change = useModAssets(s => s.setCharacterOutfit);
   const key = (id: string) => `${level}/${id}/${appearanceFor(level, id)?.outfitId ?? ''}`;
   return {
-    spriteFor: (id: string) => resolveCharacterSprite(manifest, id, outfits[key(id)], appearanceFor(level, id)),
+    spriteFor: (id: string) => resolveCharacterSprite(manifest, id,
+      world && waveUniform(world, id) ? 'modern-white' : outfits[key(id)], appearanceFor(level, id)),
     changeOutfit: (id: string, outfit: string) => change(key(id), outfit),
   };
 }

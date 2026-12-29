@@ -17,7 +17,12 @@
         "y": 300
       },
       "fallbackChar": "@",
-      "mindGraphRef": "it:level/cyber-dream/player-mind"
+      "mindGraphRef": "it:level/cyber-dream/player-mind",
+      "appearance": {
+        "headId": "modern-auburn",
+        "outfitId": "modern-clinical",
+        "portraitId": "modern-auburn"
+      }
     }
   ],
   "items": [
@@ -29,7 +34,8 @@
         "x": 200,
         "y": 240
       },
-      "fallbackChar": "V"
+      "fallbackChar": "V",
+      "furniture": "computer-desk"
     },
     {
       "@id": "it:entity/vr-terminal-l2",
@@ -39,7 +45,8 @@
         "x": 3000,
         "y": 240
       },
-      "fallbackChar": "V"
+      "fallbackChar": "V",
+      "furniture": "computer-desk"
     },
     {
       "@id": "it:entity/return-outer",
@@ -101,6 +108,16 @@
       },
       "fallbackChar": "F",
       "quantity": 1
+    },
+    {
+      "@id": "it:entity/furniture-1",
+      "@type": "it:Furniture",
+      "label": "柜子",
+      "furniture": "cabinet",
+      "position": {
+        "x": 4660,
+        "y": 300
+      }
     }
   ],
   "objectives": [

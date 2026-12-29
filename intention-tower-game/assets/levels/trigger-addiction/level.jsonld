@@ -17,7 +17,12 @@
         "y": 300
       },
       "fallbackChar": "@",
-      "mindGraphRef": "it:level/trigger-addiction/player-mind"
+      "mindGraphRef": "it:level/trigger-addiction/player-mind",
+      "appearance": {
+        "headId": "modern-auburn",
+        "outfitId": "modern-denim",
+        "portraitId": "modern-auburn"
+      }
     },
     {
       "@id": "it:entity/enemy-target",
@@ -28,7 +33,12 @@
         "y": 300
       },
       "fallbackChar": "E",
-      "mindGraphRef": "it:level/trigger-addiction/enemy-mind"
+      "mindGraphRef": "it:level/trigger-addiction/enemy-mind",
+      "appearance": {
+        "headId": "modern-curls",
+        "outfitId": "modern-hoodie",
+        "portraitId": "modern-curls"
+      }
     }
   ],
   "items": [
@@ -42,6 +52,26 @@
         "y": 300
       },
       "fallbackChar": "◇"
+    },
+    {
+      "@id": "it:entity/furniture-1",
+      "@type": "it:Furniture",
+      "label": "书桌",
+      "furniture": "desk",
+      "position": {
+        "x": 331,
+        "y": 300
+      }
+    },
+    {
+      "@id": "it:entity/furniture-2",
+      "@type": "it:Furniture",
+      "label": "椅子",
+      "furniture": "chair",
+      "position": {
+        "x": 280,
+        "y": 300
+      }
     }
   ],
   "objectives": [

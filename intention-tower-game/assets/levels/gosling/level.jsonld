@@ -1,5 +1,7 @@
 {
-  "@context": { "@import": "../../schema/context.jsonld" },
+  "@context": {
+    "@import": "../../schema/context.jsonld"
+  },
   "@id": "it:level/gosling",
   "@type": "it:Level",
   "label": "level.gosling.name",
@@ -10,15 +12,26 @@
       "@id": "it:entity/lorenz",
       "@type": "schema:Person",
       "label": "level.gosling.character.lorenz.label",
-      "position": { "x": 200, "y": 300 },
+      "position": {
+        "x": 200,
+        "y": 300
+      },
       "fallbackChar": "@",
-      "mindGraphRef": "it:level/gosling/lorenz-mind"
+      "mindGraphRef": "it:level/gosling/lorenz-mind",
+      "appearance": {
+        "headId": "modern-lorenz",
+        "outfitId": "modern-field",
+        "portraitId": "modern-lorenz"
+      }
     },
     {
       "@id": "it:entity/gosling",
       "@type": "schema:Animal",
       "label": "level.gosling.character.gosling.label",
-      "position": { "x": 400, "y": 300 },
+      "position": {
+        "x": 400,
+        "y": 300
+      },
       "fallbackChar": "g",
       "mindGraphRef": "it:level/gosling/gosling-mind"
     }
@@ -28,7 +41,10 @@
       "@id": "it:entity/nest",
       "@type": "schema:Place",
       "label": "level.gosling.item.nest.label",
-      "position": { "x": 350, "y": 350 },
+      "position": {
+        "x": 350,
+        "y": 350
+      },
       "fallbackChar": "O"
     },
     {
@@ -36,7 +52,10 @@
       "@type": "schema:Product",
       "label": "level.gosling.item.decoy.label",
       "quantity": 1,
-      "position": { "x": 500, "y": 200 },
+      "position": {
+        "x": 500,
+        "y": 200
+      },
       "fallbackChar": "D"
     }
   ],
@@ -46,17 +65,44 @@
     "level.gosling.objective.2"
   ],
   "objectiveRules": [
-    { "objectiveId": "critical-period-contact", "label": "level.gosling.objective.0", "condition": {
-      "type": "imprintedTarget", "characterId": "gosling", "motivationSchemaId": "it:concept/imprint-target", "targetEntity": "it:entity/lorenz"
-    } },
-    { "objectiveId": "observe-imprinting", "label": "level.gosling.objective.1", "condition": {
-      "type": "followedTarget", "characterId": "gosling", "motivationSchemaId": "it:concept/imprint-target", "targetEntity": "it:entity/lorenz",
-      "minDistance": 20.0, "minTicks": 1, "minSeparationDistance": 0.0, "maxTargetDistance": 200.0
-    } },
-    { "objectiveId": "verify-following", "label": "level.gosling.objective.2", "condition": {
-      "type": "followedTarget", "characterId": "gosling", "motivationSchemaId": "it:concept/imprint-target", "targetEntity": "it:entity/lorenz",
-      "minDistance": 80.0, "minTicks": 3, "minSeparationDistance": 210.0, "maxTargetDistance": 80.0
-    } }
+    {
+      "objectiveId": "critical-period-contact",
+      "label": "level.gosling.objective.0",
+      "condition": {
+        "type": "imprintedTarget",
+        "characterId": "gosling",
+        "motivationSchemaId": "it:concept/imprint-target",
+        "targetEntity": "it:entity/lorenz"
+      }
+    },
+    {
+      "objectiveId": "observe-imprinting",
+      "label": "level.gosling.objective.1",
+      "condition": {
+        "type": "followedTarget",
+        "characterId": "gosling",
+        "motivationSchemaId": "it:concept/imprint-target",
+        "targetEntity": "it:entity/lorenz",
+        "minDistance": 20,
+        "minTicks": 1,
+        "minSeparationDistance": 0,
+        "maxTargetDistance": 200
+      }
+    },
+    {
+      "objectiveId": "verify-following",
+      "label": "level.gosling.objective.2",
+      "condition": {
+        "type": "followedTarget",
+        "characterId": "gosling",
+        "motivationSchemaId": "it:concept/imprint-target",
+        "targetEntity": "it:entity/lorenz",
+        "minDistance": 80,
+        "minTicks": 3,
+        "minSeparationDistance": 210,
+        "maxTargetDistance": 80
+      }
+    }
   ],
   "defaultActorId": "lorenz",
   "defaultTargetId": "gosling"

@@ -42,9 +42,6 @@
     "player-agent": "base-board",
     "enemy-target": "base-board"
   },
-  "item_rooms": {
-    "story-token": "base-board"
-  },
   "layered_world": {
     "actor_ids": [
       "player-agent",

@@ -17,7 +17,12 @@
         "y": 300
       },
       "fallbackChar": "T",
-      "mindGraphRef": "it:level/internet-addict/teen-mind"
+      "mindGraphRef": "it:level/internet-addict/teen-mind",
+      "appearance": {
+        "headId": "modern-freckles",
+        "outfitId": "modern-hoodie",
+        "portraitId": "modern-freckles"
+      }
     },
     {
       "@id": "it:entity/real-friend",
@@ -27,7 +32,12 @@
         "x": 420,
         "y": 300
       },
-      "fallbackChar": "F"
+      "fallbackChar": "F",
+      "appearance": {
+        "headId": "modern-curls",
+        "outfitId": "modern-denim",
+        "portraitId": "modern-curls"
+      }
     }
   ],
   "items": [
@@ -39,7 +49,8 @@
         "x": 200,
         "y": 200
       },
-      "fallbackChar": "G"
+      "fallbackChar": "G",
+      "furniture": "computer-desk"
     },
     {
       "@id": "it:entity/textbook",
@@ -60,6 +71,36 @@
         "y": 400
       },
       "fallbackChar": "H"
+    },
+    {
+      "@id": "it:entity/furniture-1",
+      "@type": "it:Furniture",
+      "label": "椅子",
+      "furniture": "chair",
+      "position": {
+        "x": 286,
+        "y": 300
+      }
+    },
+    {
+      "@id": "it:entity/furniture-2",
+      "@type": "it:Furniture",
+      "label": "书桌",
+      "furniture": "desk",
+      "position": {
+        "x": 598,
+        "y": 300
+      }
+    },
+    {
+      "@id": "it:entity/furniture-3",
+      "@type": "it:Furniture",
+      "label": "柜子",
+      "furniture": "cabinet",
+      "position": {
+        "x": 725,
+        "y": 300
+      }
     }
   ],
   "objectives": [

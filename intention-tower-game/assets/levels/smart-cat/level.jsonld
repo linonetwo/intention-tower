@@ -1,5 +1,7 @@
 {
-  "@context": { "@import": "../../schema/context.jsonld" },
+  "@context": {
+    "@import": "../../schema/context.jsonld"
+  },
   "@id": "it:level/smart-cat",
   "@type": "it:Level",
   "label": "level.smart-cat.name",
@@ -10,15 +12,26 @@
       "@id": "it:entity/trainer",
       "@type": "schema:Person",
       "label": "level.smart-cat.character.trainer.label",
-      "position": { "x": 200, "y": 300 },
+      "position": {
+        "x": 200,
+        "y": 300
+      },
       "fallbackChar": "@",
-      "mindGraphRef": "it:level/smart-cat/trainer-mind"
+      "mindGraphRef": "it:level/smart-cat/trainer-mind",
+      "appearance": {
+        "headId": "modern-auburn",
+        "outfitId": "modern-apron",
+        "portraitId": "modern-auburn"
+      }
     },
     {
       "@id": "it:entity/cat-billi",
       "@type": "schema:Animal",
       "label": "level.smart-cat.character.cat-billi.label",
-      "position": { "x": 400, "y": 300 },
+      "position": {
+        "x": 400,
+        "y": 300
+      },
       "fallbackChar": "c",
       "mindGraphRef": "it:level/smart-cat/cat-mind"
     }
@@ -28,7 +41,10 @@
       "@id": "it:entity/button-food",
       "@type": "schema:Product",
       "label": "level.smart-cat.item.button-food.label",
-      "position": { "x": 100, "y": 200 },
+      "position": {
+        "x": 100,
+        "y": 200
+      },
       "fallbackChar": "🔘",
       "it:abstractType": "it:entity-type/sound-button"
     },
@@ -36,7 +52,10 @@
       "@id": "it:entity/button-catnip",
       "@type": "schema:Product",
       "label": "level.smart-cat.item.button-catnip.label",
-      "position": { "x": 100, "y": 300 },
+      "position": {
+        "x": 100,
+        "y": 300
+      },
       "fallbackChar": "🔘",
       "it:abstractType": "it:entity-type/sound-button"
     },
@@ -45,7 +64,10 @@
       "@type": "schema:Food",
       "label": "level.smart-cat.item.cat-food.label",
       "quantity": 1,
-      "position": { "x": 300, "y": 200 },
+      "position": {
+        "x": 300,
+        "y": 200
+      },
       "fallbackChar": "%"
     },
     {
@@ -53,8 +75,41 @@
       "@type": "schema:Product",
       "label": "level.smart-cat.item.catnip.label",
       "quantity": 1,
-      "position": { "x": 300, "y": 400 },
+      "position": {
+        "x": 300,
+        "y": 400
+      },
       "fallbackChar": "✿"
+    },
+    {
+      "@id": "it:entity/furniture-1",
+      "@type": "it:Furniture",
+      "label": "地垫",
+      "furniture": "mat",
+      "position": {
+        "x": 105,
+        "y": 300
+      }
+    },
+    {
+      "@id": "it:entity/furniture-2",
+      "@type": "it:Furniture",
+      "label": "地垫",
+      "furniture": "mat",
+      "position": {
+        "x": 302,
+        "y": 300
+      }
+    },
+    {
+      "@id": "it:entity/furniture-3",
+      "@type": "it:Furniture",
+      "label": "柜子",
+      "furniture": "cabinet",
+      "position": {
+        "x": 702,
+        "y": 300
+      }
     }
   ],
   "objectives": [
@@ -64,10 +119,52 @@
     "level.smart-cat.objective.3"
   ],
   "objectiveRules": [
-    { "objectiveId": "demonstrate-button", "label": "level.smart-cat.objective.0", "condition": { "type": "conditioningTrials", "characterId": "cat-billi", "sourceSchemaId": "it:concept/hear-button-sound", "targetSchemaId": "it:concept/press-button", "minPaired": 3 } },
-    { "objectiveId": "reinforce-correct-action", "label": "level.smart-cat.objective.1", "condition": { "type": "actionEpisodes", "characterId": "cat-billi", "actionSchemaId": "it:concept/press-button", "minCount": 2, "rewarded": true } },
-    { "objectiveId": "verify-cat-action", "label": "level.smart-cat.objective.2", "condition": { "type": "actionEpisodes", "characterId": "cat-billi", "actionSchemaId": "it:concept/press-button", "minCount": 1, "autonomous": true, "needChoice": true } },
-    { "objectiveId": "verify-catnip-choice", "label": "level.smart-cat.objective.3", "condition": { "type": "actionEpisodes", "characterId": "cat-billi", "actionSchemaId": "it:concept/press-catnip-button", "minCount": 1, "autonomous": true, "needChoice": true } }
+    {
+      "objectiveId": "demonstrate-button",
+      "label": "level.smart-cat.objective.0",
+      "condition": {
+        "type": "conditioningTrials",
+        "characterId": "cat-billi",
+        "sourceSchemaId": "it:concept/hear-button-sound",
+        "targetSchemaId": "it:concept/press-button",
+        "minPaired": 3
+      }
+    },
+    {
+      "objectiveId": "reinforce-correct-action",
+      "label": "level.smart-cat.objective.1",
+      "condition": {
+        "type": "actionEpisodes",
+        "characterId": "cat-billi",
+        "actionSchemaId": "it:concept/press-button",
+        "minCount": 2,
+        "rewarded": true
+      }
+    },
+    {
+      "objectiveId": "verify-cat-action",
+      "label": "level.smart-cat.objective.2",
+      "condition": {
+        "type": "actionEpisodes",
+        "characterId": "cat-billi",
+        "actionSchemaId": "it:concept/press-button",
+        "minCount": 1,
+        "autonomous": true,
+        "needChoice": true
+      }
+    },
+    {
+      "objectiveId": "verify-catnip-choice",
+      "label": "level.smart-cat.objective.3",
+      "condition": {
+        "type": "actionEpisodes",
+        "characterId": "cat-billi",
+        "actionSchemaId": "it:concept/press-catnip-button",
+        "minCount": 1,
+        "autonomous": true,
+        "needChoice": true
+      }
+    }
   ],
   "defaultActorId": "trainer",
   "defaultTargetId": "cat-billi"

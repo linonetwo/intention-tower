@@ -138,10 +138,16 @@ describe('full-body world character', () => {
     expect(screen.queryByTestId('scene-character-sprite-dog')).toBeNull();
   });
   it('renders a supported sitting pose with a visible chair', () => {
-    render(<WorldCharacterSprite {...props} posture="sitting" asset={{ ...props.asset, sittingSrc: '/dog-sit.png', chairSrc: '/chair.png' }} />);
+    render(<WorldCharacterSprite {...props} posture="sitting" asset={{ ...props.asset, groundAnchor: .93, sittingSrc: '/dog-sit.png', chairSrc: '/chair.png' }} />);
     expect(screen.getByTestId('scene-character-dog').getAttribute('data-posture')).toBe('sitting');
-    expect(screen.getByTestId('scene-chair-dog')).toBeTruthy();
-    expect(screen.getByTestId('scene-character-sprite-dog').getAttribute('src')).toBe('/dog-sit.png?rev=1');
+    const chair = screen.getByTestId('scene-chair-dog');
+    expect(chair.style.objectPosition).toBe('50% 96%');
+    expect(chair.style.transform).toBe('translateY(-96%)');
+    const sprite = screen.getByTestId('scene-character-sprite-dog');
+    expect(sprite.getAttribute('src')).toBe('/dog-sit.png?rev=1');
+    expect(sprite.style.objectPosition).toBe('50% 93%');
+    expect(sprite.parentElement!.style.transformOrigin).toBe(sprite.style.objectPosition);
+    expect(sprite.parentElement!.style.transform).toContain('skewX(');
   });
   it('lets a ground-sitting animal sit without inventing a chair', () => {
     render(<WorldCharacterSprite {...props} posture="sitting" asset={{ ...props.asset, sittingSrc: '/dog-sit.png' }} />);

@@ -1,21 +1,111 @@
 {
-  "@context": { "@import": "../../schema/context.jsonld" },
-  "@id": "it:level/illusion-trap", "@type": "it:Level",
-  "label": "level.illusion-trap.name", "comment": "level.illusion-trap.description", "initialMode": "observe",
+  "@context": {
+    "@import": "../../schema/context.jsonld"
+  },
+  "@id": "it:level/illusion-trap",
+  "@type": "it:Level",
+  "label": "level.illusion-trap.name",
+  "comment": "level.illusion-trap.description",
+  "initialMode": "observe",
   "characters": [
-    { "@id": "it:entity/trapped-person", "@type": "schema:Person", "label": "level.illusion-trap.character.trapped-person.label", "position": { "x": 300, "y": 300 }, "fallbackChar": "T", "mindGraphRef": "it:level/illusion-trap/trapped-mind" },
-    { "@id": "it:entity/illusionist", "@type": "schema:Person", "label": "level.illusion-trap.character.illusionist.label", "position": { "x": 980, "y": 300 }, "fallbackChar": "I", "mindGraphRef": "it:level/illusion-trap/illusionist-mind" }
+    {
+      "@id": "it:entity/trapped-person",
+      "@type": "schema:Person",
+      "label": "level.illusion-trap.character.trapped-person.label",
+      "position": {
+        "x": 300,
+        "y": 300
+      },
+      "fallbackChar": "T",
+      "mindGraphRef": "it:level/illusion-trap/trapped-mind",
+      "appearance": {
+        "headId": "modern-tim",
+        "outfitId": "modern-hoodie",
+        "portraitId": "modern-tim"
+      }
+    },
+    {
+      "@id": "it:entity/illusionist",
+      "@type": "schema:Person",
+      "label": "level.illusion-trap.character.illusionist.label",
+      "position": {
+        "x": 980,
+        "y": 300
+      },
+      "fallbackChar": "I",
+      "mindGraphRef": "it:level/illusion-trap/illusionist-mind",
+      "appearance": {
+        "headId": "modern-auburn",
+        "outfitId": "modern-casual",
+        "portraitId": "modern-auburn"
+      }
+    }
   ],
   "items": [
-    { "@id": "it:entity/real-danger", "@type": "schema:Product", "label": "level.illusion-trap.item.real-danger.label", "position": { "x": 350, "y": 300 }, "fallbackChar": "!" }
+    {
+      "@id": "it:entity/real-danger",
+      "@type": "schema:Product",
+      "label": "level.illusion-trap.item.real-danger.label",
+      "position": {
+        "x": 350,
+        "y": 300
+      },
+      "fallbackChar": "!"
+    },
+    {
+      "@id": "it:entity/furniture-1",
+      "@type": "it:Furniture",
+      "label": "工作台",
+      "furniture": "worktable",
+      "position": {
+        "x": 675,
+        "y": 300
+      }
+    }
   ],
-  "objectives": ["level.illusion-trap.objective.0", "level.illusion-trap.objective.1"],
+  "objectives": [
+    "level.illusion-trap.objective.0",
+    "level.illusion-trap.objective.1"
+  ],
   "objectiveRules": [
-    { "objectiveId": "stay-in-dream", "label": "level.illusion-trap.objective.0", "condition": { "type": "actionEpisodes", "characterId": "trapped-person", "actionSchemaId": "it:concept/stay-in-illusion", "minCount": 1, "stimulus": { "observationSchemaId": "it:concept/hear-real-name", "emitterId": "illusionist" } } },
-    { "objectiveId": "escape-and-observe", "label": "level.illusion-trap.objective.1", "condition": { "type": "all", "conditions": [
-      { "type": "stableActionChoice", "characterId": "trapped-person", "stimulusSchemaId": "it:concept/hear-real-name", "initialActionSchemaId": "it:concept/stay-in-illusion", "chosenActionSchemaId": "it:concept/break-free", "minCount": 1 },
-      { "type": "choiceReturn", "characterId": "trapped-person", "actionSchemaId": "it:concept/break-free", "observedItemId": "real-danger" }
-    ] } }
+    {
+      "objectiveId": "stay-in-dream",
+      "label": "level.illusion-trap.objective.0",
+      "condition": {
+        "type": "actionEpisodes",
+        "characterId": "trapped-person",
+        "actionSchemaId": "it:concept/stay-in-illusion",
+        "minCount": 1,
+        "stimulus": {
+          "observationSchemaId": "it:concept/hear-real-name",
+          "emitterId": "illusionist"
+        }
+      }
+    },
+    {
+      "objectiveId": "escape-and-observe",
+      "label": "level.illusion-trap.objective.1",
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "stableActionChoice",
+            "characterId": "trapped-person",
+            "stimulusSchemaId": "it:concept/hear-real-name",
+            "initialActionSchemaId": "it:concept/stay-in-illusion",
+            "chosenActionSchemaId": "it:concept/break-free",
+            "minCount": 1
+          },
+          {
+            "type": "choiceReturn",
+            "characterId": "trapped-person",
+            "actionSchemaId": "it:concept/break-free",
+            "observedItemId": "real-danger"
+          }
+        ]
+      }
+    }
   ],
-  "defaultActorId": "illusionist", "defaultTargetId": "trapped-person"
+  "defaultActorId": "illusionist",
+  "defaultTargetId": "trapped-person"
 }

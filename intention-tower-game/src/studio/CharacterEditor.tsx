@@ -51,8 +51,8 @@ function Backdrop() {
   </svg>;
 }
 
-function Preview({ asset, id, pose, revision }: {
-  asset: CharacterSpriteAsset; id: string; pose: RigPosture; revision: number;
+function Preview({ asset, id, pose, revision, floorSeat }: {
+  asset: CharacterSpriteAsset; id: string; pose: RigPosture; revision: number; floorSeat: boolean;
 }) {
   const reduced = useReducedMotion();
   const [seconds, setSeconds] = useState(0);
@@ -75,11 +75,11 @@ function Preview({ asset, id, pose, revision }: {
     ? frames[Math.floor(t * 6) % frames.length] : asset.src;
   return <div className="ce-actor" data-testid="character-preview" data-pose={pose} data-facing={facing} style={{ height }}>
     {pose === 'sitting' && asset.chairSrc && <img className="ce-chair" alt="" src={asset.chairSrc} />}
-    {pose === 'sitting' && asset.paperDoll && !asset.chairSrc && <span className="ce-stool" style={{ width: height * .27 }} />}
+    {pose === 'sitting' && asset.paperDoll && !asset.chairSrc && !floorSeat && <span className="ce-stool" style={{ width: height * .27 }} />}
     {asset.paperDoll
       ? <CharacterRig doll={asset.paperDoll} posture={asset.posture} characterId={id} revision={revision}
           pose={evaluateCharacterPose(pose, t)} clip={pose === 'walking' ? 'walk' : pose === 'sitting' ? 'sit-down' : 'idle'}
-          reducedMotion={reduced} facing={facing} height={height} />
+          floorSeat={floorSeat} sitting={Number(pose === 'sitting')} reducedMotion={reduced} facing={facing} height={height} />
       : <img className="ce-sprite" alt="" src={src} style={{ bottom: ((asset.groundAnchor ?? .96) - 1) * height,
           transform: `translateX(-50%) scaleX(${facing === (asset.textureFacing ?? 'right') ? 1 : -1})` }} />}
   </div>;
@@ -93,6 +93,7 @@ export function CharacterEditor({ level, onChange }: { level: LevelDoc; onChange
   const error = useModAssets(s => s.error);
   const [selection, select] = useState('');
   const [pose, setPose] = useState<RigPosture>('standing');
+  const [floorSeat, setFloorSeat] = useState(true);
   const entity = level.characters.find(c => shortId(c['@id']) === selection) ?? level.characters[0];
   if (!entity) return <p>{tr('本关还没有角色。', 'This level has no characters.')}</p>;
   if (!manifest) return <p role="status">{error ? tr('角色素材加载失败。', 'Could not load character art.') : tr('正在加载角色…', 'Loading characters…')}</p>;
@@ -134,7 +135,7 @@ export function CharacterEditor({ level, onChange }: { level: LevelDoc; onChange
           <Backdrop />
           <div className="ce-podium" />
           <strong>{translateLabel(entity.label)}</strong>
-          {asset ? <Preview asset={asset} id={id} pose={mode} revision={revision} />
+          {asset ? <Preview asset={asset} id={id} pose={mode} revision={revision} floorSeat={floorSeat} />
             : <p>{tr('请选择角色贴图', 'Choose a sprite')}</p>}
         </div>
         <div className="ce-buttons">
@@ -142,6 +143,10 @@ export function CharacterEditor({ level, onChange }: { level: LevelDoc; onChange
             <button key={key} {...control(`pose-${key}`)} disabled={!available[key]} aria-pressed={mode === key}
               onClick={() => setPose(key)}>{[tr('站立', 'Stand'), tr('坐下', 'Sit'), tr('行走', 'Walk')][i]}</button>)}
         </div>
+        {mode === 'sitting' && asset?.paperDoll && <div className="ce-buttons">
+          <button {...control('on-floor')} aria-pressed={floorSeat} onClick={() => setFloorSeat(true)}>{tr('席地', 'On a mat')}</button>
+          <button {...control('on-chair')} aria-pressed={!floorSeat} onClick={() => setFloorSeat(false)}>{tr('坐椅', 'On a chair')}</button>
+        </div>}
         <div className="ce-build">
           <label htmlFor="character-height">{tr('身高', 'Height')} <output>{height}</output>
             <input type="range" {...control('height')} min="20" max="220" value={height}
@@ -168,7 +173,13 @@ export function CharacterEditor({ level, onChange }: { level: LevelDoc; onChange
             value={asset.paperDoll.headId} onSelect={headId => edit({ headId })} />
           <ArtChoices kind="outfit" title={tr('服装', 'Outfit')}
             choices={Object.entries(atlas.outfits).map(([key, parts]) => [key, parts.torso])}
-            value={asset.paperDoll.outfitId} onSelect={outfitId => edit({ outfitId })} />
+            value={asset.paperDoll.outfitId} onSelect={outfitId => edit({ outfitId, hemLength: undefined })} />
+          {asset.paperDoll.parts.hem && <div className="ce-sliders">
+            <label htmlFor="character-hem">{tr('衣摆长度', 'Hem length')} <output>{asset.paperDoll.hemLength}</output>
+              <input {...control('hem')} type="range" min={30} max={108} value={asset.paperDoll.hemLength}
+                onChange={e => edit({ hemLength: e.target.valueAsNumber })} />
+            </label>
+          </div>}
         </> : <ArtChoices kind="sprite" title={tr('角色贴图', 'Sprite')}
           choices={sprites.map(([key, sprite]) => [key, sprite.src])}
           value={spriteId} onSelect={spriteId => { setPose('standing'); edit({ spriteId }); }} />}

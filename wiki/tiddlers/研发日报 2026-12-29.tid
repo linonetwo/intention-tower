@@ -14,3 +14,8 @@ title: 研发日报 2026-12-29
 * 逐关检查 67 个角色的造型预览、21 关的初始状态与读档。试玩不会覆盖正式存档，副本可以独立存档和读档。
 * 本地生成内置工坊的 Windows x64 试玩包，解包核对两页脚本、样式和 111 份关卡数据。校验值见[[当日记录|https://github.com/linonetwo/intention-tower/blob/master/docs/worklog/2026-12-29.md]]。
 * [[造型页|https://github.com/linonetwo/intention-tower/blob/master/docs/playtest/character-studio.webp]] · [[君王、大臣和巴甫洛夫的姿态对照|https://github.com/linonetwo/intention-tower/blob/master/docs/playtest/character-postures.webp]]
+
+!! 衣冠、陈设与落地
+
+* [[PR #33|https://github.com/linonetwo/intention-tower/pull/33]]：按[[21 关服饰考据|https://github.com/linonetwo/intention-tower/blob/master/docs/design/costume-audit.md]]区分春秋朝堂长裳、秦末戍卒短衣和现代角色。君臣转身保持右衽，大臣在廊下席坐。[[关卡工坊]]可调下摆和家具支撑面。
+* 41 件独立陈设和 7 件带家具外形的物品随关卡保存。引擎 21 关路线通过。浏览器逐关复查 67 个出场位，竖屏另测 5 关。[[全关实拍|https://github.com/linonetwo/intention-tower/blob/master/docs/playtest/period-tour.webp]] · [[朝堂席坐|https://github.com/linonetwo/intention-tower/blob/master/docs/playtest/period-seat.webp]] · [[大泽乡|https://github.com/linonetwo/intention-tower/blob/master/docs/playtest/period-camp.webp]]
