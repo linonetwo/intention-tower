@@ -1,3 +1,4 @@
+use crate::level_loader::{self, ProjectFiles};
 use crate::models::commands::{CommandDTO, CommandDef, Precondition};
 use crate::models::events::WorldEvent;
 use crate::models::world_state::WorldState;
@@ -41,6 +42,22 @@ pub fn load_level(
 
     // Return the initial state as JSON
     serde_json::to_value(&*world).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub fn check_project(files: ProjectFiles) -> Result<bool, String> {
+    level_loader::load_project(&files).map_err(|e| e.to_string())?;
+    Ok(true)
+}
+
+#[tauri::command]
+pub fn load_project(
+    files: ProjectFiles,
+    sim: State<'_, SimulationState>,
+) -> Result<WorldState, String> {
+    let world = level_loader::load_project(&files).map_err(|e| e.to_string())?;
+    *sim.world.lock().map_err(|e| e.to_string())? = world.clone();
+    Ok(world)
 }
 
 /// Get a full snapshot of the world state (for debug/recovery).

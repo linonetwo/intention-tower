@@ -121,6 +121,16 @@ pub async fn call_tool(state: &TestServerState, name: &str, args: &Value) -> Res
             crate::movement::set_character_posture(&mut world, &character_id, posture)?;
             Ok(json!({"character_id": character_id, "posture": posture}))
         }
+        "check_project" | "load_project" => {
+            let files = args["files"].as_object().ok_or("缺少或无效的参数: files")?;
+            let world = crate::level_loader::load_project(files).map_err(|e| e.to_string())?;
+            if name == "check_project" {
+                return Ok(Value::Bool(true));
+            }
+            let snapshot = serde_json::to_value(&world).map_err(|e| e.to_string())?;
+            *state.world.lock().map_err(|e| e.to_string())? = world;
+            Ok(snapshot)
+        }
         "load_level" => {
             let level_id = str_arg!("level_id");
             let sandbox = args["sandbox"].as_bool().unwrap_or(false);

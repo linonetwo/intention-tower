@@ -31,6 +31,8 @@ pub fn run(context: tauri::Context<tauri::Wry>) {
         .manage(SimulationState::new())
         .invoke_handler(tauri::generate_handler![
             api::load_level,
+            api::check_project,
+            api::load_project,
             api::snapshot,
             api::tick,
             api::set_time_speed,

@@ -3,14 +3,12 @@ use crate::{
     models::{scene, world_state::WorldState},
 };
 
-pub fn load_scene_from_path(
+pub fn load_scene(
     world: &mut WorldState,
-    level_dir: &std::path::Path,
+    definition: Option<scene::SceneDefinition>,
 ) -> Result<(), LoadError> {
-    let path = level_dir.join("scene.json");
-    if path.exists() {
-        world.scene = serde_json::from_str(&std::fs::read_to_string(path).map_err(LoadError::Io)?)
-            .map_err(LoadError::Json)?;
+    if let Some(definition) = definition {
+        world.scene = definition;
     } else {
         let max_x = world
             .characters
