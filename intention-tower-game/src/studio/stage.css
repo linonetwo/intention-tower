@@ -1,0 +1,108 @@
+.stg-editor {
+  min-width: 0;
+  color: #263549;
+  font-size: 13px;
+  background: #fff;
+  border: 1px solid #dce4ec;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.stg-toolbar, .stg-inspector {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  padding: 15px 18px;
+}
+
+.stg-characters { --marker: #4866cd; --tint: #eef2ff; }
+.stg-items { --marker: #bd7318; --tint: #fff7e8; }
+.stg-floors { --marker: #259584; }
+
+.stg-toolbar span { display: flex; align-items: center; gap: 7px; font-weight: 600; }
+.stg-toolbar span::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+  background: var(--marker);
+}
+.stg-toolbar .stg-characters::before { border-radius: 50%; }
+.stg-toolbar .stg-floors::before { width: 14px; height: 4px; }
+.stg-toolbar small { margin-left: auto; color: #607187; font-size: 12px; }
+
+.stg-viewport {
+  overflow: auto;
+  max-height: 58vh;
+  background: #f7fafd;
+  border-block: 1px solid #e0e8f0;
+}
+.stg-viewport svg { display: block; width: 100%; height: auto; user-select: none; }
+.stg-ruler { fill: #6f8299; text-anchor: middle; font: 11px ui-monospace, monospace; }
+.stg-ruler line { stroke: #e0e8ef; }
+.stg-floor { color: #259584; cursor: pointer; }
+.stg-floor text { fill: #267266; text-anchor: middle; font: 12px ui-monospace, monospace; }
+.stg-floor:hover, .stg-floor[data-selected="true"] { color: #00695c; }
+.stg-floor[data-selected="true"] text { font-weight: bold; }
+
+.stg-pin { color: var(--marker); cursor: grab; touch-action: none; }
+.stg-pin[data-moving="true"] { cursor: grabbing; }
+.stg-badge {
+  fill: white;
+  stroke: #c8d4e1;
+  filter: drop-shadow(0 2px 2px #203d6010);
+}
+.stg-name {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 34px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  color: #253750;
+}
+.stg-pin:hover .stg-badge, .stg-pin[data-selected="true"] .stg-badge {
+  stroke: currentColor;
+  fill: var(--tint);
+}
+.stg-pin[data-selected="true"] .stg-badge { stroke-width: 2; }
+.stg-pin[data-selected="true"] .stg-name { color: currentColor; }
+
+.stg-inspector { align-items: end; gap: 12px; }
+.stg-field {
+  display: grid;
+  gap: 6px;
+  color: #56667b;
+  font-size: 12px;
+  font-weight: 600;
+  min-width: 0;
+}
+.stg-field:first-child { flex: 1 1 200px; max-width: 340px; }
+.stg-field :is(input, select), .stg-inspector button {
+  box-sizing: border-box;
+  height: 36px;
+  padding: 0 10px;
+  color: #22354c;
+  background: white;
+  border: 1px solid #ced9e4;
+  border-radius: 7px;
+  font: inherit;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.stg-field input { width: 110px; }
+.stg-field select { min-width: 0; width: 100%; }
+.stg-field input:disabled { background: #f4f7fa; color: #61748a; }
+.stg-field input[aria-invalid="true"] { border-color: #c94343; }
+.stg-inspector :focus-visible { outline: 2px solid #496ed9; outline-offset: 2px; }
+.stg-inspector button {
+  margin-left: auto;
+  padding-inline: 16px;
+  border-color: #a7cfc8;
+  background: #effaf7;
+  color: #106d5f;
+  font-weight: 600;
+  cursor: pointer;
+}
+.stg-inspector button:hover { background: #d9f3ed; }

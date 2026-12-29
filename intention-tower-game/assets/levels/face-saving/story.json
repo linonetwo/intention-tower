@@ -29,6 +29,13 @@
             "en": "Why do you keep passing your tablet from one hand to the other?"
           },
           "to": "answer"
+        },
+        {
+          "label": {
+            "zh-CN": "若寡人也去廊下坐坐呢？",
+            "en": "What if I sat in the shade beside you?"
+          },
+          "to": "empty-seat"
         }
       ]
     },
@@ -102,6 +109,28 @@
       "line": {
         "zh-CN": "臣想再听清一句。待会儿君上问臣去留，臣当真能照自己的心意答？",
         "en": "Let me be quite sure, my lord. When you ask whether I wish to go, may I truly speak my mind?"
+      },
+      "choices": []
+    },
+    "empty-seat": {
+      "line": {
+        "zh-CN": "那百官就都挤到廊下去了。君上，您看，臣往哪儿站，取决于他们往哪儿看。",
+        "en": "Then the whole court would crowd under the colonnade. Where I stand, my lord, depends on where they look."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh-CN": "所以卿怕的，是那张空席？",
+            "en": "So it is the empty seat that troubles you?"
+          },
+          "to": "seat-keeper"
+        }
+      ]
+    },
+    "seat-keeper": {
+      "line": {
+        "zh-CN": "臣怕的是，回来时，有人替臣收了席上的笏。",
+        "en": "I fear that when I return, someone will have cleared my tablet away."
       },
       "choices": []
     }

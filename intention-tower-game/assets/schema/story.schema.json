@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "意义之塔 · 剧情 v1",
+  "description": "引用本关的角色、目标和命令 ID。引用存在性、入口互斥、节点可达性及双语变量一致性由编辑器检查。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "entries", "nodes", "commands", "endings"],
+  "properties": {
+    "version": { "const": 1 },
+    "entries": { "type": "array", "items": { "$ref": "#/$defs/entry" } },
+    "nodes": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/id" },
+      "additionalProperties": { "$ref": "#/$defs/passage" }
+    },
+    "commands": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/id" },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "label": { "$ref": "#/$defs/textPair" },
+          "reply": { "$ref": "#/$defs/id", "description": "匹配的命令执行后显示的节点。" }
+        }
+      }
+    },
+    "endings": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "won": { "$ref": "#/$defs/textPair" },
+        "lost": { "$ref": "#/$defs/textPair" }
+      }
+    }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^(?!@)[^\\s/]+$" },
+    "ids": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/id" } },
+    "text": {
+      "type": "string",
+      "pattern": "^(?=[\\s\\S]*\\S)(?:[^{}]|\\{\\{(?:actor|target|item)\\}\\})+$"
+    },
+    "textPair": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["zh-CN", "en"],
+      "properties": {
+        "zh-CN": { "$ref": "#/$defs/text" },
+        "en": { "$ref": "#/$defs/text" }
+      }
+    },
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["actors", "targets", "start", "after"],
+      "properties": {
+        "actors": { "type": "array", "$ref": "#/$defs/ids", "minItems": 1 },
+        "targets": { "type": "array", "$ref": "#/$defs/ids", "minItems": 1 },
+        "start": { "$ref": "#/$defs/id" },
+        "after": {
+          "description": "已完成目标 ID 到重逢节点 ID 的映射。",
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/id" },
+          "additionalProperties": { "$ref": "#/$defs/id" }
+        }
+      }
+    },
+    "passage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["line", "choices"],
+      "properties": {
+        "line": { "$ref": "#/$defs/textPair" },
+        "speaker": { "oneOf": [{ "$ref": "#/$defs/id" }, { "enum": ["@actor", "@target", "@class"] }] },
+        "choices": { "type": "array", "items": { "$ref": "#/$defs/choice" } },
+        "commands": { "$ref": "#/$defs/ids", "description": "仅筛选合法命令；省略不限制，空数组不显示命令。" }
+      }
+    },
+    "choice": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label", "to"],
+      "properties": {
+        "label": { "$ref": "#/$defs/textPair" },
+        "to": { "oneOf": [{ "$ref": "#/$defs/id" }, { "enum": ["@start", "@end"] }] },
+        "when": { "$ref": "#/$defs/id", "description": "仅当此目标已完成时显示。" }
+      }
+    }
+  }
+}
