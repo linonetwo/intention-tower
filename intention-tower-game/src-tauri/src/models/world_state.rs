@@ -69,6 +69,9 @@ pub struct WorldState {
     /// The level directory ID (e.g. "pavlov")
     #[serde(default)]
     pub level_id: String,
+    /// Workshop saves carry their own definitions, independent of subsequent edits.
+    #[serde(default)]
+    pub workshop: bool,
     #[serde(default)]
     pub level_label: String,
     #[serde(default)]
@@ -196,6 +199,7 @@ impl WorldState {
             paused: false,
             seed,
             level_id: String::new(),
+            workshop: false,
             level_label: String::new(),
             level_description: String::new(),
             initial_mode: default_ui_mode(),

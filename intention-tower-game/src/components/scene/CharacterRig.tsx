@@ -41,12 +41,16 @@ export function CharacterRig({ doll, characterId, revision, pose: sampled, postu
   const pose = applyBodyPosture(sampled, posture);
   const scale = height / standingHeight;
   // In the 60px coat texture, preserve the full collar between x=20 and 40.
-  // Run the back edge under the near cap and the front edge over the far one.
+  // Trim the printed armhole back under a stationary piece of sleeve fabric.
+  // Only the sleeve below this shoulder seam swings with the arm.
   const torsoTop = torso.y - bleed.collar;
   const torsoHeight = torso.height + bleed.collar + bleed.hem + pose.chestLift;
   const near = pose.leftArm.x - torso.x, far = pose.rightArm.x - torso.x;
   const shoulderY = pose.leftArm.y - torsoTop;
-  const torsoClip = `path("M0 ${shoulderY} C0 ${shoulderY - 11} ${near} 15 17 10 L20 0 H40 L43 10 C${far + 3} 15 60 ${shoulderY - 11} 60 ${shoulderY} V${torsoHeight} H0 Z")`;
+  const torsoClip = `path("M0 38 Q16 39 17 10 L20 0 H40 L43 10 C${far + 3} 15 60 ${shoulderY - 11} 60 ${shoulderY} V${torsoHeight} H0 Z")`;
+  // Offset by (-8,-5) to sample opaque cloth. Start at (17,10) on the coat
+  // and follow the slope of the collar out to the rotating sleeve.
+  const capClip = `path("M25 15 C23 20 ${near - 2} ${shoulderY - 7} ${near - 2} ${shoulderY + 5} Q${near - 2} 39 16 44 Q29 45 25 15 Z")`;
   const image = (src: string | undefined, name: string, width: number, height: number, left: number, top: number, clipPath?: string, maskImage?: string) =>
     <img key={name} data-testid={name === 'head' ? `scene-character-sprite-${characterId}` : undefined} data-rig-part={name}
       src={src ? `${src}${src.includes('?') ? '&' : '?'}rev=${revision}` : undefined} alt="" draggable={false} onError={onError}
@@ -97,6 +101,7 @@ export function CharacterRig({ doll, characterId, revision, pose: sampled, postu
         <span data-rig-joint="torso" style={{ position: 'absolute', left: 0, top: -pose.chestLift, transform: `rotate(${pose.torso}deg)`, transformOrigin: '0 0' }}>
           {limb('right-arm', pose.rightArm)}
           {image(parts.torso, 'torso', torso.width, torsoHeight, torso.x, torsoTop, torsoClip)}
+          {image(parts.upperArm, 'shoulder-cap', 36, 74, torso.x - 8, torsoTop - 5, capClip)}
           <span data-rig-joint="head" style={{ position: 'absolute', left: pose.neckX, top: torso.y, transform: `rotate(${neck.pitch + pose.head}deg)`, transformOrigin: '0 0' }}>
             {image(doll.headSrc, 'head', head.width, head.height, head.x, head.y - torso.y)}
           </span>

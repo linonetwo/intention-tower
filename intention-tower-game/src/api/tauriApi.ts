@@ -205,14 +205,10 @@ export async function saveGame(slot: string): Promise<SaveMeta> {
 /** Load game state from a named slot. Returns the restored WorldState. */
 export async function loadSave(slot: string): Promise<WorldState> {
   validateSaveSlot(slot);
-  if (isTauri()) {
-    const meta = (await listSaves()).find((save) => save.slot === slot);
-    if (!meta) throw new Error(`Save slot '${slot}' not found`);
-    return invoke<WorldState>('load_save', { slot, files: localProject(meta.level_id)?.files });
-  }
+  if (isTauri()) return invoke<WorldState>('load_save', { slot });
   const saved = readWebSaves()[slot];
   if (!saved) throw new Error(`Save slot '${slot}' not found`);
-  await mcpCall('restore_snapshot', { world: saved.world, files: localProject(saved.world.level_id)?.files });
+  await mcpCall('restore_snapshot', { world: saved.world });
   return snapshot();
 }
 

@@ -382,7 +382,19 @@ pub fn validate_level_id(id: &str) -> Result<(), String> {
     Ok(())
 }
 
-/// Both restore callers resolve authoring with their existing asset resolver.
+/// Only bundled saves need external authoring and historical migrations.
+pub fn restore_snapshot(
+    saved: crate::models::world_state::WorldState,
+    load_bundled: impl FnOnce(&str) -> Result<crate::models::world_state::WorldState, String>,
+) -> Result<crate::models::world_state::WorldState, String> {
+    validate_level_id(&saved.level_id)?;
+    if saved.workshop {
+        return validate_snapshot(saved);
+    }
+    let authored = load_bundled(&saved.level_id)?;
+    prepare_restored_world_with_authoring(saved, Some(authored))
+}
+
 /// No snapshot-controlled paths are opened by this shared transformation.
 pub fn prepare_restored_world_with_authoring(
     saved: crate::models::world_state::WorldState,
@@ -915,6 +927,12 @@ pub fn prepare_restored_world(
     if world.level_id == "crowd" && !world.economy.markets.contains_key("product") {
         return Err(crowd_restart());
     }
+    validate_snapshot(world)
+}
+
+fn validate_snapshot(
+    world: crate::models::world_state::WorldState,
+) -> Result<crate::models::world_state::WorldState, String> {
     world.scene.validate()?;
     validate_tools(&world)?;
     validate_restored_scene(world)

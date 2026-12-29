@@ -2,7 +2,9 @@ title: 关卡工坊
 tags: 研发知识 交互
 type: text/vnd.tiddlywiki
 
-先在工坊做关卡，再从工坊里试玩。工程目录运行 `npm run studio`，打开 http://127.0.0.1:1420/studio.html。多人交谈看《死要面子活受罪》，独白看《崩溃》。详见[[工坊手册|https://github.com/linonetwo/intention-tower/blob/master/docs/design/level-studio.md]]。
+从游戏选关页进入「关卡工坊」，修改后保存为本机副本。多人交谈看《死要面子活受罪》，独白看《崩溃》。详见[[工坊手册|https://github.com/linonetwo/intention-tower/blob/master/docs/design/level-studio.md]]。
+
+在「角色造型」里选大臣，切换站立、行走和坐下，比较「年长」与「挺拔」。每个人物的肩高、肩宽、躯干、头颈、身高、朝向和贴图单独保存。实验犬 A 与 B 也能分别换用动作贴图。
 
 舞台安排人物、物件与平台。剧情编排段落、入口、选择与结局。关卡目标、命令、初始图谱和地形分别在对应页面设置。每个关卡目录独立保存，复制后可以沿用场景表现模板。
 

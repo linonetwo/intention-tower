@@ -251,15 +251,10 @@ pub async fn call_tool(state: &TestServerState, name: &str, args: &Value) -> Res
             let restored: crate::models::world_state::WorldState =
                 serde_json::from_value(args["world"].clone())
                     .map_err(|error| format!("存档数据无效: {error}"))?;
-            let authored = match args.get("files") {
-                Some(files) => crate::level_loader::load_project(
-                    files.as_object().ok_or("无效的参数: files")?,
-                ),
-                None => crate::level_loader::load_level_from_path(&find_level_dir(&restored.level_id)?),
-            }
-            .map_err(|e| e.to_string())?;
-            let restored =
-                crate::save_slots::prepare_restored_world_with_authoring(restored, Some(authored))?;
+            let restored = crate::save_slots::restore_snapshot(restored, |id| {
+                crate::level_loader::load_level_from_path(&find_level_dir(id)?)
+                    .map_err(|e| e.to_string())
+            })?;
             let mut world = state.world.lock().map_err(|e| e.to_string())?;
             *world = restored;
             Ok(json!({ "success": true, "level_id": world.level_id, "tick": world.tick }))

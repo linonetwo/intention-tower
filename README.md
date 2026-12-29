@@ -35,7 +35,7 @@ pnpm dev
 
 ## 制作关卡
 
-在 `intention-tower-game` 中运行 `pnpm studio`，打开[关卡工坊](http://127.0.0.1:1420/studio.html)。工坊自带试玩服务，和上面的普通开发模式二选一。参见[编辑与浏览器 MCP 手册](docs/design/level-studio.md)和[剧情试玩](docs/playtest/story.md)。
+在游戏的选关页点击「关卡工坊」，即可编排剧情、调整角色造型并试玩。保存为本机副本，内置关卡可恢复原版。只有要向仓库写回关卡的开发者才需要单独启动 `pnpm studio`。参见[制作与浏览器 MCP 手册](docs/design/level-studio.md)和[剧情试玩](docs/playtest/story.md)。
 
 ## 操作
 

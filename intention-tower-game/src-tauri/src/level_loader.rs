@@ -539,7 +539,9 @@ pub fn load_project(files: &ProjectFiles) -> Result<WorldState, LoadError> {
     if !files.contains_key("commands.jsonld") {
         return Err(LoadError::NotFound("commands.jsonld".into()));
     }
-    load_level(LevelSource::Project(files))
+    let mut world = load_level(LevelSource::Project(files))?;
+    world.workshop = true;
+    Ok(world)
 }
 
 fn load_level(source: LevelSource<'_>) -> Result<WorldState, LoadError> {
@@ -1494,7 +1496,9 @@ mod tests {
         use serde_json::json;
 
         let dir = assets_dir().join("pavlov");
-        let expected = serde_json::to_value(load_level_from_path(&dir).unwrap()).unwrap();
+        let mut expected = serde_json::to_value(load_level_from_path(&dir).unwrap()).unwrap();
+        assert_eq!(expected["workshop"], false);
+        expected["workshop"] = json!(true);
         let mut args = json!({"files": {"story.json": {}}});
         for name in [
             "level.jsonld",
@@ -1522,16 +1526,14 @@ mod tests {
         let after_error = call_tool(&state, "snapshot", &json!({})).await.unwrap();
         assert_eq!(after_error, expected);
 
-        args["world"] = loaded;
-        assert!(call_tool(&state, "restore_snapshot", &args).await.is_err());
-        args["files"]["level.jsonld"]["characters"][0]["mindGraphRef"] = json!("it:level/custom/pavlov-mind");
-        args["files"]["level.jsonld"]["@id"] = json!("it:level/custom");
-        args["files"]["commands.jsonld"]["commands"][0]["label"] = json!("custom-command");
-        args["world"]["level_id"] = json!("custom");
-        call_tool(&state, "restore_snapshot", &args).await.unwrap();
+        let mut save = json!({ "world": loaded });
+        save["world"]["level_id"] = json!("custom");
+        save["world"]["command_defs"][0]["label"] = json!("custom-command");
+        save["world"]["characters"]["dog"]["label"] = json!("custom-dog");
+        save["world"]["progress"]["objectives"][0]["completed"] = json!(true);
+        call_tool(&state, "restore_snapshot", &save).await.unwrap();
         let restored = call_tool(&state, "snapshot", &json!({})).await.unwrap();
-        assert_eq!(restored["level_id"], "custom");
-        assert_eq!(restored["command_defs"][0]["label"], "custom-command");
+        assert_eq!(restored, save["world"]);
     }
 
     #[test]

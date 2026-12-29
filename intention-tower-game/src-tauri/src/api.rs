@@ -333,7 +333,6 @@ pub fn save_game(
 #[tauri::command]
 pub fn load_save(
     slot: String,
-    files: Option<ProjectFiles>,
     sim: State<'_, SimulationState>,
     app_handle: tauri::AppHandle,
 ) -> Result<serde_json::Value, String> {
@@ -348,13 +347,9 @@ pub fn load_save(
     let json = std::fs::read_to_string(&file_path).map_err(|e| format!("Read error: {}", e))?;
     let loaded: WorldState =
         serde_json::from_str(&json).map_err(|e| format!("Deserialize error: {}", e))?;
-    crate::save_slots::validate_level_id(&loaded.level_id)?;
-    let authored = match files {
-        Some(files) => level_loader::load_project(&files),
-        None => level_loader::load_level_from_assets(&loaded.level_id, &app_handle),
-    }
-    .map_err(|e| e.to_string())?;
-    let loaded = crate::save_slots::prepare_restored_world_with_authoring(loaded, Some(authored))?;
+    let loaded = crate::save_slots::restore_snapshot(loaded, |id| {
+        level_loader::load_level_from_assets(id, &app_handle).map_err(|e| e.to_string())
+    })?;
 
     let mut world = sim.world.lock().map_err(|e| e.to_string())?;
     *world = loaded;
