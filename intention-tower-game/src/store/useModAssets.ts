@@ -1,5 +1,7 @@
 import { createStore, useStore } from 'zustand';
 import type { BodyPosture } from '../components/scene/characterRig';
+import { waveUniform } from '../components/scene/waveWardrobe';
+import type { WorldState } from '../types/backend';
 import { levelDocument } from '../data/levels/projects';
 import { previewLevel } from '../studio/preview';
 
@@ -172,13 +174,15 @@ export function useModAssets<T>(selector: (state: ModAssetsState) => T): T {
   return useStore(modAssetsStore, selector);
 }
 
-export function useCharacterArt(level: string) {
+export function useCharacterArt(world: WorldState | null | undefined) {
+  const level = world?.level_id ?? '';
   const manifest = useModAssets(s => s.manifest);
   const outfits = useModAssets(s => s.selectedOutfits);
   const change = useModAssets(s => s.setCharacterOutfit);
   const key = (id: string) => `${level}/${id}/${appearanceFor(level, id)?.outfitId ?? ''}`;
   return {
-    spriteFor: (id: string) => resolveCharacterSprite(manifest, id, outfits[key(id)], appearanceFor(level, id)),
+    spriteFor: (id: string) => resolveCharacterSprite(manifest, id,
+      world && waveUniform(world, id) ? 'modern-white' : outfits[key(id)], appearanceFor(level, id)),
     changeOutfit: (id: string, outfit: string) => change(key(id), outfit),
   };
 }

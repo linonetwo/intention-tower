@@ -1,5 +1,7 @@
 {
-  "@context": { "@import": "../../schema/context.jsonld" },
+  "@context": {
+    "@import": "../../schema/context.jsonld"
+  },
   "@id": "it:level/crowd",
   "@type": "it:Level",
   "label": "level.crowd.name",
@@ -7,46 +9,85 @@
   "initialMode": "observe",
   "marketProducts": [
     {
-      "itemId": "product", "factoryId": "factory",
-      "desireSchemaId": "it:concept/desire-for-product", "minDemanders": 3,
-      "openingCost": 8, "batchCost": 10, "batchSize": 5
+      "itemId": "product",
+      "factoryId": "factory",
+      "desireSchemaId": "it:concept/desire-for-product",
+      "minDemanders": 3,
+      "openingCost": 8,
+      "batchCost": 10,
+      "batchSize": 5
     }
   ],
   "openingBalances": {
     "player-capitalist": 18,
-    "citizen-1": 8, "citizen-2": 9, "citizen-3": 10, "citizen-4": 12, "citizen-5": 14,
-    "riverside-1": 10, "riverside-2": 11, "riverside-3": 12, "riverside-4": 13, "riverside-5": 15
+    "citizen-1": 8,
+    "citizen-2": 9,
+    "citizen-3": 10,
+    "citizen-4": 12,
+    "citizen-5": 14,
+    "riverside-1": 10,
+    "riverside-2": 11,
+    "riverside-3": 12,
+    "riverside-4": 13,
+    "riverside-5": 15
   },
   "characters": [
     {
       "@id": "it:entity/player-capitalist",
       "@type": "schema:Person",
       "label": "level.crowd.character.player-capitalist.label",
-      "position": { "x": 65, "y": 300 },
+      "position": {
+        "x": 65,
+        "y": 300
+      },
       "fallbackChar": "$",
-      "mindGraphRef": "it:level/crowd/capitalist-mind"
+      "mindGraphRef": "it:level/crowd/capitalist-mind",
+      "appearance": {
+        "headId": "modern-teacher",
+        "outfitId": "modern-casual",
+        "portraitId": "modern-teacher"
+      }
     },
     {
       "@id": "it:entity/citizen-1",
       "@type": "schema:Person",
       "label": "level.crowd.character.citizen-1.label",
-      "position": { "x": 200, "y": 300 },
+      "position": {
+        "x": 200,
+        "y": 300
+      },
       "fallbackChar": "1",
-      "mindGraphRef": "it:level/crowd/citizen-mind"
+      "mindGraphRef": "it:level/crowd/citizen-mind",
+      "appearance": {
+        "headId": "modern-auburn",
+        "outfitId": "modern-denim",
+        "portraitId": "modern-auburn"
+      }
     },
     {
       "@id": "it:entity/citizen-2",
       "@type": "schema:Person",
       "label": "level.crowd.character.citizen-2.label",
-      "position": { "x": 330, "y": 300 },
+      "position": {
+        "x": 330,
+        "y": 300
+      },
       "fallbackChar": "2",
-      "mindGraphRef": "it:level/crowd/citizen-mind"
+      "mindGraphRef": "it:level/crowd/citizen-mind",
+      "appearance": {
+        "headId": "modern-tim",
+        "outfitId": "modern-casual",
+        "portraitId": "modern-tim"
+      }
     },
     {
       "@id": "it:entity/citizen-3",
       "@type": "schema:Person",
       "label": "level.crowd.character.citizen-3.label",
-      "position": { "x": 460, "y": 300 },
+      "position": {
+        "x": 460,
+        "y": 300
+      },
       "fallbackChar": "3",
       "mindGraphRef": "it:level/crowd/citizen-mind"
     },
@@ -54,57 +95,113 @@
       "@id": "it:entity/citizen-4",
       "@type": "schema:Person",
       "label": "level.crowd.character.citizen-4.label",
-      "position": { "x": 590, "y": 300 },
+      "position": {
+        "x": 590,
+        "y": 300
+      },
       "fallbackChar": "4",
-      "mindGraphRef": "it:level/crowd/citizen-mind"
+      "mindGraphRef": "it:level/crowd/citizen-mind",
+      "appearance": {
+        "headId": "modern-freckles",
+        "outfitId": "modern-field",
+        "portraitId": "modern-freckles"
+      }
     },
     {
       "@id": "it:entity/citizen-5",
       "@type": "schema:Person",
       "label": "level.crowd.character.citizen-5.label",
-      "position": { "x": 725, "y": 300 },
+      "position": {
+        "x": 725,
+        "y": 300
+      },
       "fallbackChar": "5",
-      "mindGraphRef": "it:level/crowd/citizen-mind"
+      "mindGraphRef": "it:level/crowd/citizen-mind",
+      "appearance": {
+        "headId": "modern-curls",
+        "outfitId": "modern-hoodie",
+        "portraitId": "modern-curls"
+      }
     },
     {
       "@id": "it:entity/riverside-1",
       "@type": "schema:Person",
       "label": "level.crowd.character.riverside-1.label",
-      "position": { "x": 880, "y": 300 },
+      "position": {
+        "x": 880,
+        "y": 300
+      },
       "fallbackChar": "A",
-      "mindGraphRef": "it:level/crowd/citizen-mind"
+      "mindGraphRef": "it:level/crowd/citizen-mind",
+      "appearance": {
+        "headId": "modern-auburn",
+        "outfitId": "modern-apron",
+        "portraitId": "modern-auburn"
+      }
     },
     {
       "@id": "it:entity/riverside-2",
       "@type": "schema:Person",
       "label": "level.crowd.character.riverside-2.label",
-      "position": { "x": 1035, "y": 300 },
+      "position": {
+        "x": 1035,
+        "y": 300
+      },
       "fallbackChar": "B",
-      "mindGraphRef": "it:level/crowd/citizen-mind"
+      "mindGraphRef": "it:level/crowd/citizen-mind",
+      "appearance": {
+        "headId": "modern-teacher",
+        "outfitId": "modern-field",
+        "portraitId": "modern-teacher"
+      }
     },
     {
       "@id": "it:entity/riverside-3",
       "@type": "schema:Person",
       "label": "level.crowd.character.riverside-3.label",
-      "position": { "x": 1190, "y": 300 },
+      "position": {
+        "x": 1190,
+        "y": 300
+      },
       "fallbackChar": "C",
-      "mindGraphRef": "it:level/crowd/citizen-mind"
+      "mindGraphRef": "it:level/crowd/citizen-mind",
+      "appearance": {
+        "headId": "modern-lorenz",
+        "outfitId": "modern-casual",
+        "portraitId": "modern-lorenz"
+      }
     },
     {
       "@id": "it:entity/riverside-4",
       "@type": "schema:Person",
       "label": "level.crowd.character.riverside-4.label",
-      "position": { "x": 1345, "y": 300 },
+      "position": {
+        "x": 1345,
+        "y": 300
+      },
       "fallbackChar": "D",
-      "mindGraphRef": "it:level/crowd/citizen-mind"
+      "mindGraphRef": "it:level/crowd/citizen-mind",
+      "appearance": {
+        "headId": "modern-freckles",
+        "outfitId": "modern-hoodie",
+        "portraitId": "modern-freckles"
+      }
     },
     {
       "@id": "it:entity/riverside-5",
       "@type": "schema:Person",
       "label": "level.crowd.character.riverside-5.label",
-      "position": { "x": 1500, "y": 300 },
+      "position": {
+        "x": 1500,
+        "y": 300
+      },
       "fallbackChar": "E",
-      "mindGraphRef": "it:level/crowd/citizen-mind"
+      "mindGraphRef": "it:level/crowd/citizen-mind",
+      "appearance": {
+        "headId": "modern-curls",
+        "outfitId": "modern-denim",
+        "portraitId": "modern-curls"
+      }
     }
   ],
   "items": [
@@ -112,21 +209,30 @@
       "@id": "it:entity/billboard",
       "@type": "schema:Product",
       "label": "level.crowd.item.billboard.label",
-      "position": { "x": 135, "y": 272 },
+      "position": {
+        "x": 135,
+        "y": 272
+      },
       "fallbackChar": "B"
     },
     {
       "@id": "it:entity/factory",
       "@type": "schema:Place",
       "label": "level.crowd.item.factory.label",
-      "position": { "x": 525, "y": 272 },
+      "position": {
+        "x": 525,
+        "y": 272
+      },
       "fallbackChar": "F"
     },
     {
       "@id": "it:entity/product",
       "@type": "schema:Product",
       "label": "level.crowd.item.product.label",
-      "position": { "x": 655, "y": 272 },
+      "position": {
+        "x": 655,
+        "y": 272
+      },
       "ownerId": "it:entity/player-capitalist",
       "quantity": 0,
       "unitPrice": 8,
@@ -139,9 +245,34 @@
     "level.crowd.objective.2"
   ],
   "objectiveRules": [
-    { "objectiveId": "local-demand", "label": "level.crowd.objective.0", "condition": { "type": "marketDemand", "itemId": "product", "minBuyers": 3 } },
-    { "objectiveId": "first-batch", "label": "level.crowd.objective.1", "condition": { "type": "factoryProduction", "itemId": "product", "minUnits": 5 } },
-    { "objectiveId": "profitable-sales", "label": "level.crowd.objective.2", "condition": { "type": "marketProfit", "itemId": "product", "distinctBuyers": 5, "minProfit": 22 } }
+    {
+      "objectiveId": "local-demand",
+      "label": "level.crowd.objective.0",
+      "condition": {
+        "type": "marketDemand",
+        "itemId": "product",
+        "minBuyers": 3
+      }
+    },
+    {
+      "objectiveId": "first-batch",
+      "label": "level.crowd.objective.1",
+      "condition": {
+        "type": "factoryProduction",
+        "itemId": "product",
+        "minUnits": 5
+      }
+    },
+    {
+      "objectiveId": "profitable-sales",
+      "label": "level.crowd.objective.2",
+      "condition": {
+        "type": "marketProfit",
+        "itemId": "product",
+        "distinctBuyers": 5,
+        "minProfit": 22
+      }
+    }
   ],
   "defaultActorId": "player-capitalist",
   "defaultTargetId": "citizen-1"

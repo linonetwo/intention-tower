@@ -1,52 +1,98 @@
 {
-  "@context": { "@import": "../../schema/context.jsonld" },
+  "@context": {
+    "@import": "../../schema/context.jsonld"
+  },
   "@id": "it:level/consumerism-magic",
   "@type": "it:Level",
   "label": "level.consumerism-magic.name",
   "comment": "level.consumerism-magic.description",
   "initialMode": "observe",
-  "marketProducts": [{
-    "itemId": "magic-product", "factoryId": "magic-workshop",
-    "desireSchemaId": "it:concept/see-magic-ad", "minDemanders": 0,
-    "openingCost": 0, "batchCost": 4, "batchSize": 2,
-    "refill": {
-      "signId": "magic-billboard", "brandSchemaId": "it:concept/brand-identity",
-      "openingSchemaId": "it:concept/market-opening"
+  "marketProducts": [
+    {
+      "itemId": "magic-product",
+      "factoryId": "magic-workshop",
+      "desireSchemaId": "it:concept/see-magic-ad",
+      "minDemanders": 0,
+      "openingCost": 0,
+      "batchCost": 4,
+      "batchSize": 2,
+      "refill": {
+        "signId": "magic-billboard",
+        "brandSchemaId": "it:concept/brand-identity",
+        "openingSchemaId": "it:concept/market-opening"
+      }
     }
-  }],
-  "openingBalances": { "magic-merchant": 8, "citizen-1": 28, "citizen-2": 30, "citizen-3": 26 },
+  ],
+  "openingBalances": {
+    "magic-merchant": 8,
+    "citizen-1": 28,
+    "citizen-2": 30,
+    "citizen-3": 26
+  },
   "characters": [
     {
       "@id": "it:entity/magic-merchant",
       "@type": "schema:Person",
       "label": "level.consumerism-magic.character.magic-merchant.label",
-      "position": { "x": 95, "y": 300 },
+      "position": {
+        "x": 95,
+        "y": 300
+      },
       "fallbackChar": "$",
-      "mindGraphRef": "it:level/consumerism-magic/merchant-mind"
+      "mindGraphRef": "it:level/consumerism-magic/merchant-mind",
+      "appearance": {
+        "headId": "modern-teacher",
+        "outfitId": "modern-apron",
+        "portraitId": "modern-teacher"
+      }
     },
     {
       "@id": "it:entity/citizen-1",
       "@type": "schema:Person",
       "label": "level.consumerism-magic.character.citizen-1.label",
-      "position": { "x": 520, "y": 300 },
+      "position": {
+        "x": 520,
+        "y": 300
+      },
       "fallbackChar": "L",
-      "mindGraphRef": "it:level/consumerism-magic/copyist-mind"
+      "mindGraphRef": "it:level/consumerism-magic/copyist-mind",
+      "appearance": {
+        "headId": "modern-freckles",
+        "outfitId": "modern-denim",
+        "portraitId": "modern-freckles"
+      }
     },
     {
       "@id": "it:entity/citizen-2",
       "@type": "schema:Person",
       "label": "level.consumerism-magic.character.citizen-2.label",
-      "position": { "x": 745, "y": 300 },
+      "position": {
+        "x": 745,
+        "y": 300
+      },
       "fallbackChar": "J",
-      "mindGraphRef": "it:level/consumerism-magic/bookbinder-mind"
+      "mindGraphRef": "it:level/consumerism-magic/bookbinder-mind",
+      "appearance": {
+        "headId": "modern-auburn",
+        "outfitId": "modern-casual",
+        "portraitId": "modern-auburn"
+      }
     },
     {
       "@id": "it:entity/citizen-3",
       "@type": "schema:Person",
       "label": "level.consumerism-magic.character.citizen-3.label",
-      "position": { "x": 235, "y": 300 },
+      "position": {
+        "x": 235,
+        "y": 300
+      },
       "fallbackChar": "H",
-      "mindGraphRef": "it:level/consumerism-magic/scribe-mind"
+      "mindGraphRef": "it:level/consumerism-magic/scribe-mind",
+      "appearance": {
+        "headId": "modern-curls",
+        "outfitId": "modern-hoodie",
+        "portraitId": "modern-curls"
+      }
     }
   ],
   "items": [
@@ -54,14 +100,20 @@
       "@id": "it:entity/magic-billboard",
       "@type": "schema:Product",
       "label": "level.consumerism-magic.item.magic-billboard.label",
-      "position": { "x": 300, "y": 230 },
+      "position": {
+        "x": 300,
+        "y": 230
+      },
       "fallbackChar": "B"
     },
     {
       "@id": "it:entity/magic-product",
       "@type": "schema:Product",
       "label": "level.consumerism-magic.item.magic-product.label",
-      "position": { "x": 410, "y": 267 },
+      "position": {
+        "x": 410,
+        "y": 267
+      },
       "ownerId": "it:entity/magic-merchant",
       "quantity": 0,
       "unitPrice": 12,
@@ -71,14 +123,20 @@
       "@id": "it:entity/magic-workshop",
       "@type": "schema:Place",
       "label": "level.consumerism-magic.item.magic-workshop.label",
-      "position": { "x": 105, "y": 267 },
+      "position": {
+        "x": 105,
+        "y": 267
+      },
       "fallbackChar": "W"
     },
     {
       "@id": "it:entity/meme-workbench",
       "@type": "schema:Product",
       "label": "level.consumerism-magic.item.meme-workbench.label",
-      "position": { "x": 650, "y": 267 },
+      "position": {
+        "x": 650,
+        "y": 267
+      },
       "fallbackChar": "M"
     }
   ],
@@ -88,9 +146,33 @@
     "level.consumerism-magic.objective.2"
   ],
   "objectiveRules": [
-    { "objectiveId": "ink-first-sales", "label": "level.consumerism-magic.objective.0", "condition": { "type": "refillEvidence", "itemId": "magic-product", "stage": "trials" } },
-    { "objectiveId": "ink-first-use", "label": "level.consumerism-magic.objective.1", "condition": { "type": "refillEvidence", "itemId": "magic-product", "stage": "used" } },
-    { "objectiveId": "ink-return", "label": "level.consumerism-magic.objective.2", "condition": { "type": "refillEvidence", "itemId": "magic-product", "stage": "return" } }
+    {
+      "objectiveId": "ink-first-sales",
+      "label": "level.consumerism-magic.objective.0",
+      "condition": {
+        "type": "refillEvidence",
+        "itemId": "magic-product",
+        "stage": "trials"
+      }
+    },
+    {
+      "objectiveId": "ink-first-use",
+      "label": "level.consumerism-magic.objective.1",
+      "condition": {
+        "type": "refillEvidence",
+        "itemId": "magic-product",
+        "stage": "used"
+      }
+    },
+    {
+      "objectiveId": "ink-return",
+      "label": "level.consumerism-magic.objective.2",
+      "condition": {
+        "type": "refillEvidence",
+        "itemId": "magic-product",
+        "stage": "return"
+      }
+    }
   ],
   "defaultActorId": "magic-merchant",
   "defaultTargetId": "citizen-1"

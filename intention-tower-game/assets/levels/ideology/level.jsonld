@@ -29,7 +29,12 @@
         "y": 300
       },
       "fallbackChar": "I",
-      "mindGraphRef": "it:level/ideology/ideologue-mind"
+      "mindGraphRef": "it:level/ideology/ideologue-mind",
+      "appearance": {
+        "headId": "modern-lorenz",
+        "outfitId": "modern-casual",
+        "portraitId": "modern-lorenz"
+      }
     },
     {
       "@id": "it:entity/believer",
@@ -40,7 +45,12 @@
         "y": 300
       },
       "fallbackChar": "B",
-      "mindGraphRef": "it:level/ideology/believer-mind"
+      "mindGraphRef": "it:level/ideology/believer-mind",
+      "appearance": {
+        "headId": "modern-curls",
+        "outfitId": "modern-apron",
+        "portraitId": "modern-curls"
+      }
     },
     {
       "@id": "it:entity/skeptic",
@@ -51,7 +61,12 @@
         "y": 300
       },
       "fallbackChar": "S",
-      "mindGraphRef": "it:level/ideology/skeptic-mind"
+      "mindGraphRef": "it:level/ideology/skeptic-mind",
+      "appearance": {
+        "headId": "modern-auburn",
+        "outfitId": "modern-apron",
+        "portraitId": "modern-auburn"
+      }
     }
   ],
   "items": [

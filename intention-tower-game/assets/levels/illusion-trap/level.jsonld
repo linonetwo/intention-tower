@@ -17,7 +17,12 @@
         "y": 300
       },
       "fallbackChar": "T",
-      "mindGraphRef": "it:level/illusion-trap/trapped-mind"
+      "mindGraphRef": "it:level/illusion-trap/trapped-mind",
+      "appearance": {
+        "headId": "modern-tim",
+        "outfitId": "modern-hoodie",
+        "portraitId": "modern-tim"
+      }
     },
     {
       "@id": "it:entity/illusionist",
@@ -28,7 +33,12 @@
         "y": 300
       },
       "fallbackChar": "I",
-      "mindGraphRef": "it:level/illusion-trap/illusionist-mind"
+      "mindGraphRef": "it:level/illusion-trap/illusionist-mind",
+      "appearance": {
+        "headId": "modern-auburn",
+        "outfitId": "modern-casual",
+        "portraitId": "modern-auburn"
+      }
     }
   ],
   "items": [

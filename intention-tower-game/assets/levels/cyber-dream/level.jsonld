@@ -17,7 +17,12 @@
         "y": 300
       },
       "fallbackChar": "@",
-      "mindGraphRef": "it:level/cyber-dream/player-mind"
+      "mindGraphRef": "it:level/cyber-dream/player-mind",
+      "appearance": {
+        "headId": "modern-auburn",
+        "outfitId": "modern-clinical",
+        "portraitId": "modern-auburn"
+      }
     }
   ],
   "items": [

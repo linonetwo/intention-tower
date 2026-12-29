@@ -16,7 +16,10 @@
           "headTilt": -2,
           "neckForward": 1,
           "shoulderDrop": 2
-        }
+        },
+        "headId": "modern-pavlov",
+        "outfitId": "modern-lab",
+        "portraitId": "modern-pavlov"
       },
       "@type": "schema:Person",
       "label": "level.pavlov.character.pavlov.label",

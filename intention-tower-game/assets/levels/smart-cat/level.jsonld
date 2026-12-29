@@ -17,7 +17,12 @@
         "y": 300
       },
       "fallbackChar": "@",
-      "mindGraphRef": "it:level/smart-cat/trainer-mind"
+      "mindGraphRef": "it:level/smart-cat/trainer-mind",
+      "appearance": {
+        "headId": "modern-auburn",
+        "outfitId": "modern-apron",
+        "portraitId": "modern-auburn"
+      }
     },
     {
       "@id": "it:entity/cat-billi",

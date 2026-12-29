@@ -32,13 +32,28 @@ export function useReducedMotion() {
 
 // Map the painted panel to a trapezoid. Anchor its waist while the hem
 // spreads over the stride, or falls across the knees when seated.
-function drape(length: number, pose: CharacterPose, seated: number): React.CSSProperties {
+function drape(length: number, pose: CharacterPose, seated: number, floorSeat: boolean): React.CSSProperties {
   const width = 70;
-  const height = Math.min(length, HUMANOID_RIG.foot.y - pose.hip.y + 10);
+  const height = Math.min(length, HUMANOID_RIG.foot.y - pose.hip.y + 12);
+  if (seated) {
+    // A folded lap runs almost horizontally from the belt to the knee.
+    // Crop the hanging cloth at its top so the woven border stays full size.
+    const knee = Math.max(...[pose.leftLeg, pose.rightLeg].map(leg =>
+      leg.x - HUMANOID_RIG.thigh * Math.sin(leg.upper * Math.PI / 180)));
+    const front = 35 + Math.max(0, knee - 21) * Math.min(length / 68, 1);
+    const w = front + 35;
+    const fold = (floorSeat ? 16 : 5) * seated;
+    const frontY = Math.min(height - 2, fold + 9);
+    return {
+      position: 'absolute', left: -35, top: -13, width: w, height,
+      objectFit: 'cover', objectPosition: '50% 100%',
+      clipPath: `path("M11 0 H58 Q60 ${fold} ${w - 12} ${fold} Q${w - 4} ${fold} ${w - 4} ${frontY} L${w} ${height} H0 Z")`,
+    };
+  }
   const step = Math.abs(pose.leftLeg.reach - pose.rightLeg.reach);
   const spread = Math.min(1, length / 80);
-  const shift = seated * 23 - step * .09 * spread;
-  const ratio = width / (width + seated * 33 + step * .63 * spread);
+  const shift = -step * .09 * spread;
+  const ratio = width / (width + step * .63 * spread);
   const shear = ((width / 2 + shift) * ratio - width / 2) / height;
   return { position: 'absolute', top: -13, left: -width / 2, width, height, transformOrigin: '0 0',
     transform: `matrix3d(1,0,0,0,${shear},${ratio},0,${(ratio - 1) / height},0,0,1,0,0,0,0,1)` };
@@ -115,7 +130,7 @@ export function CharacterRig({ doll, characterId, revision, pose: sampled, postu
         {limb('right-leg', pose.rightLeg)}
         {limb('left-leg', pose.leftLeg)}
         {parts.hem && doll.hemLength && <img data-rig-part="hem" src={`${parts.hem}?rev=${revision}`} alt="" draggable={false}
-          onError={onError} style={drape(doll.hemLength, pose, sitting)} />}
+          onError={onError} style={drape(doll.hemLength, pose, sitting, !!floorSeat)} />}
         <span data-rig-joint="torso" style={{ position: 'absolute', left: 0, top: -pose.chestLift, transform: `rotate(${pose.torso}deg)`, transformOrigin: '0 0' }}>
           {limb('right-arm', pose.rightArm)}
           {image(facing === 'left' && parts.torsoLeft ? parts.torsoLeft : parts.torso, 'torso', torso.width, torsoHeight, torso.x, torsoTop, torsoClip)}

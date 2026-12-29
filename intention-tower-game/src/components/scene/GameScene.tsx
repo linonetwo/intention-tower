@@ -45,7 +45,7 @@ export const GameScene: React.FC<GameSceneProps> = ({ width, height, itemsVisibl
   const availableCommands = useGameState(s => s.availableCommands);
   const manifest = useModAssets(s => s.manifest);
   const revision = useModAssets(s => s.revision);
-  const { spriteFor } = useCharacterArt(world?.level_id ?? '');
+  const { spriteFor } = useCharacterArt(world);
   const layout = useResponsiveLayout();
   const touch = useMediaQuery('(any-pointer: coarse)');
   const [targetSelection, setTargetSelection] = useState(false);

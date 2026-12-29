@@ -17,7 +17,12 @@
         "y": 300
       },
       "fallbackChar": "D",
-      "mindGraphRef": "it:level/the-wave/outsider-mind"
+      "mindGraphRef": "it:level/the-wave/outsider-mind",
+      "appearance": {
+        "headId": "modern-auburn",
+        "outfitId": "modern-denim",
+        "portraitId": "modern-auburn"
+      }
     },
     {
       "@id": "it:entity/teacher-wenger",
@@ -28,7 +33,12 @@
         "y": 300
       },
       "fallbackChar": "@",
-      "mindGraphRef": "it:level/the-wave/teacher-mind"
+      "mindGraphRef": "it:level/the-wave/teacher-mind",
+      "appearance": {
+        "headId": "modern-teacher",
+        "outfitId": "modern-casual",
+        "portraitId": "modern-teacher"
+      }
     },
     {
       "@id": "it:entity/tim",
@@ -39,7 +49,12 @@
         "y": 300
       },
       "fallbackChar": "T",
-      "mindGraphRef": "it:level/the-wave/tim-mind"
+      "mindGraphRef": "it:level/the-wave/tim-mind",
+      "appearance": {
+        "headId": "modern-tim",
+        "outfitId": "modern-denim",
+        "portraitId": "modern-tim"
+      }
     },
     {
       "@id": "it:entity/student-a",
@@ -50,7 +65,12 @@
         "y": 300
       },
       "fallbackChar": "A",
-      "mindGraphRef": "it:level/the-wave/student-a-mind"
+      "mindGraphRef": "it:level/the-wave/student-a-mind",
+      "appearance": {
+        "headId": "modern-curls",
+        "outfitId": "modern-hoodie",
+        "portraitId": "modern-curls"
+      }
     },
     {
       "@id": "it:entity/student-b",
@@ -61,7 +81,12 @@
         "y": 300
       },
       "fallbackChar": "B",
-      "mindGraphRef": "it:level/the-wave/student-b-mind"
+      "mindGraphRef": "it:level/the-wave/student-b-mind",
+      "appearance": {
+        "headId": "modern-freckles",
+        "outfitId": "modern-casual",
+        "portraitId": "modern-freckles"
+      }
     }
   ],
   "items": [

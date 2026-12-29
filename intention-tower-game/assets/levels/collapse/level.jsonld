@@ -17,7 +17,12 @@
         "y": 300
       },
       "fallbackChar": "S",
-      "mindGraphRef": "it:level/collapse/student-mind"
+      "mindGraphRef": "it:level/collapse/student-mind",
+      "appearance": {
+        "headId": "modern-freckles",
+        "outfitId": "modern-denim",
+        "portraitId": "modern-freckles"
+      }
     }
   ],
   "items": [

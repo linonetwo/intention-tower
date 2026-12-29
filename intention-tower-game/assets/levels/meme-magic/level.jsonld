@@ -17,7 +17,12 @@
         "y": 300
       },
       "fallbackChar": "@",
-      "mindGraphRef": "it:level/meme-magic/engineer-mind"
+      "mindGraphRef": "it:level/meme-magic/engineer-mind",
+      "appearance": {
+        "headId": "modern-auburn",
+        "outfitId": "modern-apron",
+        "portraitId": "modern-auburn"
+      }
     },
     {
       "@id": "it:entity/meme-target",
@@ -28,7 +33,12 @@
         "y": 300
       },
       "fallbackChar": "T",
-      "mindGraphRef": "it:level/meme-magic/target-mind"
+      "mindGraphRef": "it:level/meme-magic/target-mind",
+      "appearance": {
+        "headId": "modern-teacher",
+        "outfitId": "modern-casual",
+        "portraitId": "modern-teacher"
+      }
     }
   ],
   "items": [

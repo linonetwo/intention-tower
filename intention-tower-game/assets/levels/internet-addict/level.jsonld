@@ -17,7 +17,12 @@
         "y": 300
       },
       "fallbackChar": "T",
-      "mindGraphRef": "it:level/internet-addict/teen-mind"
+      "mindGraphRef": "it:level/internet-addict/teen-mind",
+      "appearance": {
+        "headId": "modern-freckles",
+        "outfitId": "modern-hoodie",
+        "portraitId": "modern-freckles"
+      }
     },
     {
       "@id": "it:entity/real-friend",
@@ -27,7 +32,12 @@
         "x": 420,
         "y": 300
       },
-      "fallbackChar": "F"
+      "fallbackChar": "F",
+      "appearance": {
+        "headId": "modern-curls",
+        "outfitId": "modern-denim",
+        "portraitId": "modern-curls"
+      }
     }
   ],
   "items": [

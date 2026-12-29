@@ -17,7 +17,12 @@
         "y": 200
       },
       "fallbackChar": "@",
-      "mindGraphRef": "it:level/postmodern-vagrant/protagonist-mind"
+      "mindGraphRef": "it:level/postmodern-vagrant/protagonist-mind",
+      "appearance": {
+        "headId": "modern-tim",
+        "outfitId": "modern-hoodie",
+        "portraitId": "modern-tim"
+      }
     },
     {
       "@id": "it:entity/friend",
@@ -28,7 +33,12 @@
         "y": 200
       },
       "fallbackChar": "F",
-      "mindGraphRef": "it:level/postmodern-vagrant/friend-mind"
+      "mindGraphRef": "it:level/postmodern-vagrant/friend-mind",
+      "appearance": {
+        "headId": "modern-freckles",
+        "outfitId": "modern-denim",
+        "portraitId": "modern-freckles"
+      }
     },
     {
       "@id": "it:entity/vagrant-leader",
@@ -39,7 +49,12 @@
         "y": 400
       },
       "fallbackChar": "V",
-      "mindGraphRef": "it:level/postmodern-vagrant/vagrant-mind"
+      "mindGraphRef": "it:level/postmodern-vagrant/vagrant-mind",
+      "appearance": {
+        "headId": "modern-teacher",
+        "outfitId": "modern-field",
+        "portraitId": "modern-teacher"
+      }
     },
     {
       "@id": "it:entity/vagrant-1",
@@ -50,7 +65,12 @@
         "y": 400
       },
       "fallbackChar": "v",
-      "mindGraphRef": "it:level/postmodern-vagrant/vagrant-mind"
+      "mindGraphRef": "it:level/postmodern-vagrant/vagrant-mind",
+      "appearance": {
+        "headId": "modern-auburn",
+        "outfitId": "modern-apron",
+        "portraitId": "modern-auburn"
+      }
     },
     {
       "@id": "it:entity/vagrant-2",
@@ -61,7 +81,12 @@
         "y": 400
       },
       "fallbackChar": "v",
-      "mindGraphRef": "it:level/postmodern-vagrant/vagrant-mind"
+      "mindGraphRef": "it:level/postmodern-vagrant/vagrant-mind",
+      "appearance": {
+        "headId": "modern-lorenz",
+        "outfitId": "modern-casual",
+        "portraitId": "modern-lorenz"
+      }
     }
   ],
   "items": [

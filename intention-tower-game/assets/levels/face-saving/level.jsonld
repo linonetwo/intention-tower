@@ -17,7 +17,9 @@
           "neckForward": 3,
           "shoulderDrop": 2,
           "shoulderWidth": -1
-        }
+        },
+        "facing": "left",
+        "hemLength": 102
       },
       "@type": "schema:Person",
       "label": "level.face-saving.character.minister.label",

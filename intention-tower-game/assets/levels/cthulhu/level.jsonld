@@ -17,7 +17,12 @@
         "y": 300
       },
       "fallbackChar": "@",
-      "mindGraphRef": "it:level/cthulhu/investigator-mind"
+      "mindGraphRef": "it:level/cthulhu/investigator-mind",
+      "appearance": {
+        "headId": "modern-teacher",
+        "outfitId": "modern-field",
+        "portraitId": "modern-teacher"
+      }
     },
     {
       "@id": "it:entity/victim",
@@ -28,7 +33,12 @@
         "y": 300
       },
       "fallbackChar": "V",
-      "mindGraphRef": "it:level/cthulhu/victim-mind"
+      "mindGraphRef": "it:level/cthulhu/victim-mind",
+      "appearance": {
+        "headId": "modern-tim",
+        "outfitId": "modern-casual",
+        "portraitId": "modern-tim"
+      }
     }
   ],
   "items": [

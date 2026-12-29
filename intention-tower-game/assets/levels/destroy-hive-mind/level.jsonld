@@ -28,7 +28,12 @@
         "y": 200
       },
       "fallbackChar": "L",
-      "mindGraphRef": "it:level/destroy-hive-mind/luddite-mind"
+      "mindGraphRef": "it:level/destroy-hive-mind/luddite-mind",
+      "appearance": {
+        "headId": "modern-lorenz",
+        "outfitId": "modern-field",
+        "portraitId": "modern-lorenz"
+      }
     },
     {
       "@id": "it:entity/luddite-2",
@@ -39,7 +44,12 @@
         "y": 200
       },
       "fallbackChar": "L",
-      "mindGraphRef": "it:level/destroy-hive-mind/luddite-mind"
+      "mindGraphRef": "it:level/destroy-hive-mind/luddite-mind",
+      "appearance": {
+        "headId": "modern-teacher",
+        "outfitId": "modern-denim",
+        "portraitId": "modern-teacher"
+      }
     },
     {
       "@id": "it:entity/hive-mind",
@@ -61,7 +71,12 @@
         "y": 200
       },
       "fallbackChar": "E",
-      "mindGraphRef": "it:level/destroy-hive-mind/player-mind"
+      "mindGraphRef": "it:level/destroy-hive-mind/player-mind",
+      "appearance": {
+        "headId": "modern-engineer",
+        "outfitId": "modern-power",
+        "portraitId": "modern-engineer"
+      }
     },
     {
       "@id": "it:entity/ally-agent",
@@ -72,7 +87,12 @@
         "y": 400
       },
       "fallbackChar": "A",
-      "mindGraphRef": "it:level/destroy-hive-mind/player-mind"
+      "mindGraphRef": "it:level/destroy-hive-mind/player-mind",
+      "appearance": {
+        "headId": "modern-hines",
+        "outfitId": "modern-clinical",
+        "portraitId": "modern-hines"
+      }
     }
   ],
   "items": [

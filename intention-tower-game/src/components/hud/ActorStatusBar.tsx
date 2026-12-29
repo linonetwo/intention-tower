@@ -11,6 +11,7 @@ import { useTranslation } from 'react-i18next';
 import { translateLabel } from '../../i18n';
 import { useGameState } from '../../store/useGameState';
 import { useCharacterArt } from '../../store/useModAssets';
+import { waveUniform } from '../scene/waveWardrobe';
 import { CharacterGraph } from '../overlay/MindGraphOverlay';
 
 type Props = {
@@ -35,7 +36,7 @@ function ActorPanel({ itemsVisible, onItemsVisible, onClose, full, setFull }: Pr
   const selectedActorId = useGameState(s => s.selectedActorId);
   const selectActor = useGameState(s => s.selectActor);
   const actor = actorId && world?.characters[actorId];
-  const { spriteFor, changeOutfit } = useCharacterArt(world?.level_id ?? '');
+  const { spriteFor, changeOutfit } = useCharacterArt(world);
   const [tab, setTab] = useState<'outfit' | 'items' | 'graph'>('graph');
   useEffect(() => {
     if (!full) return;
@@ -50,6 +51,7 @@ function ActorPanel({ itemsVisible, onItemsVisible, onClose, full, setFull }: Pr
   const name = translateLabel(actor.label);
   const canControl = actor.id !== selectedActorId && !world.scene?.confined_characters?.[actor.id];
   const doll = spriteFor(actor.id)?.paperDoll;
+  const uniform = waveUniform(world, actor.id);
   const items = Object.values(world.items).filter(item => item.owner_id === actor.id);
   const resources = Object.values(actor.mind_graph.nodes).filter(node => node.prior_instinct?.is_resource);
   return (
@@ -91,7 +93,8 @@ function ActorPanel({ itemsVisible, onItemsVisible, onClose, full, setFull }: Pr
         {tab !== 'graph' && <Box sx={{ p: 1.5, maxWidth: 700, mx: 'auto' }}>
           {tab === 'outfit' && <Box data-testid="scene-outfits" sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(126px, 1fr))', gap: 1 }}>
             {!doll?.availableOutfits.length && <Typography variant="body2">{t('hud.noOutfits')}</Typography>}
-            {doll?.availableOutfits.map(id => {
+            {uniform && <Typography variant="body2">{t('scene.outfit.uniformActive')}</Typography>}
+            {!uniform && doll?.availableOutfits.map(id => {
               const active = doll.outfitId === id;
               return <Button key={id} data-testid={`scene-outfit-${id}`} aria-pressed={active}
                 onClick={() => changeOutfit(actor.id, id)} startIcon={active && <CheckCircleIcon />}

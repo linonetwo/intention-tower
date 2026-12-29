@@ -17,7 +17,12 @@
         "y": 300
       },
       "fallbackChar": "@",
-      "mindGraphRef": "it:level/antimeme-division/agent-mind"
+      "mindGraphRef": "it:level/antimeme-division/agent-mind",
+      "appearance": {
+        "headId": "modern-hines",
+        "outfitId": "modern-clinical",
+        "portraitId": "modern-hines"
+      }
     },
     {
       "@id": "it:entity/bystander",
@@ -28,7 +33,12 @@
         "y": 300
       },
       "fallbackChar": "B",
-      "mindGraphRef": "it:level/antimeme-division/bystander-mind"
+      "mindGraphRef": "it:level/antimeme-division/bystander-mind",
+      "appearance": {
+        "headId": "modern-curls",
+        "outfitId": "modern-casual",
+        "portraitId": "modern-curls"
+      }
     }
   ],
   "items": [
