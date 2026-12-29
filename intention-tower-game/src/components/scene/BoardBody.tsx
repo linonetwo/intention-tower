@@ -48,7 +48,7 @@ export function BoardBody({ actorId, asset, phase, revision, x, ground, scale, o
     <span aria-hidden="true" style={{ position: 'absolute', left: '24%', right: '24%', bottom: -4, height: Math.max(6, height * .065), boxSizing: 'border-box',
       border: `2px ${phase === 'removed' ? 'dashed' : 'solid'} ${phase === 'awake' ? '#715c37' : '#518078'}`, borderRadius: '50%', background: phase === 'removed' ? 'transparent' : '#f7f3d1a8' }} />
     {phase === 'absent' && doll?.headSrc && doll.parts && <span aria-hidden="true" style={{ position: 'absolute', inset: 0, filter: 'grayscale(.82) sepia(.18) brightness(1.22) drop-shadow(0 0 2px #407674)', opacity: .85 }}>
-      <CharacterRig doll={doll} characterId={`board-body-${actorId}`} revision={revision} pose={pose} clip="idle" reducedMotion facing={asset?.facing ?? 'right'} height={height} />
+      <CharacterRig doll={doll} posture={asset?.posture} characterId={`board-body-${actorId}`} revision={revision} pose={pose} clip="idle" reducedMotion facing={asset?.facing ?? 'right'} height={height} />
     </span>}
     <span style={{ position: 'absolute', left: '50%', bottom: phase === 'removed' ? 8 : '100%', transform: 'translateX(-50%)',
       whiteSpace: 'nowrap', padding: '2px 7px', borderRadius: 12, border: '1px solid #90a99f', background: '#f8faeefa', color: '#334f46', fontSize: 12 }}>{label}</span>

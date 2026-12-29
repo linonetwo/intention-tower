@@ -43,19 +43,18 @@ const web = studio ? null : servePlaytest();
 const base = studio ? 'http://127.0.0.1:1420' : 'http://127.0.0.1:4173';
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 const errors = [];
-const gameFrame = () => page.frame({ name: 'studio-game' }) ?? page.mainFrame();
 page.on('pageerror', error => errors.push(String(error)));
 await page.goto(`${base}/${studio ? 'studio.html' : '?mcp-test=1'}`, { timeout: startupTimeout });
 const uiTools = [
   ['open_main_menu', 'Navigate the real browser to the game entry page for an independent UI test fixture', {}],
   ['take_screenshot', 'Real Chromium screenshot (base64 PNG)', { full_page: { type: 'boolean' } }],
-  ['click', 'Click an element, optionally with position. Prefix a selector with preview: inside Studio playtest.', { selector: { type: 'string' }, position: { type: 'object', properties: { x: { type: 'number' }, y: { type: 'number' } }, required: ['x', 'y'] } }],
+  ['click', 'Click an element, optionally with position.', { selector: { type: 'string' }, position: { type: 'object', properties: { x: { type: 'number' }, y: { type: 'number' } }, required: ['x', 'y'] } }],
   ['drag_joystick', 'Hold the scene joystick horizontally until the actor reaches the requested world X', { actor: { type: 'string' }, x: { type: 'number' } }],
   ['evaluate_script', 'Evaluate JavaScript in the live browser page', { script: { type: 'string' } }],
   ['set_viewport', 'Resize real browser viewport', { width: { type: 'integer' }, height: { type: 'integer' } }],
   ['browser_errors', 'Get uncaught browser errors', {}],
 ];
-if (studio) uiTools.push(
+uiTools.push(
   ['studio_open', 'Open a level in the authoring UI. Unsaved edits must be saved or undone first.', { level: { type: 'string' } }],
   ['studio_controls', 'Visible editor controls and validation messages; use click and studio_input to edit them.', {}],
   ['studio_input', 'Fill an editor field or select an option by data-testid. Tick boxes and buttons use click.', {
@@ -76,27 +75,30 @@ async function dispatch(request) {
   }
   if (request.method !== 'tools/call') return coreRpc(request);
   const { name, arguments: args = {} } = request.params;
-  if (studio && ['studio_open', 'studio_duplicate', 'open_main_menu'].includes(name)
+  if (['studio_open', 'studio_duplicate', 'open_main_menu'].includes(name)
     && await page.locator('.workshop-head[data-dirty=true]').count()) {
     throw new Error('Save or undo the current draft first.');
   }
   let data;
   if (name === 'open_main_menu') { await page.goto(`${base}/?mcp-test=1`); data = { success: true }; }
-  else if (studio && name === 'studio_open') {
-    if (!new URL(page.url()).pathname.endsWith('studio.html')) await page.goto(`${base}/studio.html`);
+  else if (name === 'studio_open') {
+    if (!new URL(page.url()).pathname.endsWith('studio.html')) {
+      await page.goto(`${base}/?mcp-test=1`);
+      await page.getByTestId('menu-studio').click();
+    }
     const picker = page.getByTestId('studio-level');
     await picker.selectOption(args.level);
     await page.locator('.workshop[aria-busy=false] fieldset').waitFor();
     if (await picker.inputValue() !== args.level) throw new Error('Level switch cancelled. Check unsaved edits.');
     data = await page.locator('[role=status]').innerText();
   }
-  else if (studio && name === 'studio_input') {
+  else if (name === 'studio_input') {
     const field = page.getByTestId(args.id);
     if (await field.evaluate(el => el.tagName === 'SELECT')) await field.selectOption(args.value);
     else await field.fill(args.value);
     data = await field.inputValue();
   }
-  else if (studio && name === 'studio_duplicate') {
+  else if (name === 'studio_duplicate') {
     const respond = dialog => dialog.type() === 'prompt' ? dialog.accept(args.level) : dialog.dismiss();
     page.once('dialog', respond);
     try { await page.getByTestId('studio-copy').click(); }
@@ -104,7 +106,7 @@ async function dispatch(request) {
     await page.locator('.workshop[aria-busy=false]').waitFor();
     data = { level: await page.getByTestId('studio-level').inputValue(), status: await page.locator('[role=status]').innerText() };
   }
-  else if (studio && name === 'studio_controls') {
+  else if (name === 'studio_controls') {
     await page.locator('.workshop[aria-busy=false]').waitFor();
     data = await page.evaluate(() => ({
       status: document.querySelector('[role=status]').innerText,
@@ -116,13 +118,12 @@ async function dispatch(request) {
   }
   else if (name === 'take_screenshot') data = { screenshot: `data:image/png;base64,${(await page.screenshot({ fullPage: args.full_page ?? false })).toString('base64')}`, source: 'chromium-compositor', url: page.url() };
   else if (name === 'click') {
-    const element = args.selector.startsWith('preview:')
-      ? page.frameLocator('.workshop-preview iframe').locator(args.selector.slice(8)) : page.locator(args.selector);
+    const element = page.locator(args.selector);
     await element.click(args.position ? { position: args.position } : {});
     data = { success: true };
   }
   else if (name === 'drag_joystick') {
-    const frame = gameFrame();
+    const frame = page.mainFrame();
     const pad = frame.getByTestId('scene-joystick');
     await pad.click({ trial: true });
     const box = await pad.boundingBox();
@@ -146,7 +147,7 @@ async function dispatch(request) {
     const result = await coreRpc(request);
     if (!result.error && ['tick', 'step_tick', 'execute_command', 'move_character', 'set_time_speed', 'set_paused'].includes(name)) {
       const payload = JSON.parse(result.result.content.find(item => item.type === 'text').text);
-      await gameFrame().evaluate(events => window.__INTENTION_TEST__?.refresh(events), payload.events ?? []);
+      await page.evaluate(events => window.__INTENTION_TEST__?.refresh(events), payload.events ?? []);
     }
     return result;
   }

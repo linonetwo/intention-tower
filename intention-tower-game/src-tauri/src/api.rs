@@ -1,3 +1,4 @@
+use crate::level_loader::{self, ProjectFiles};
 use crate::models::commands::{CommandDTO, CommandDef, Precondition};
 use crate::models::events::WorldEvent;
 use crate::models::world_state::WorldState;
@@ -41,6 +42,22 @@ pub fn load_level(
 
     // Return the initial state as JSON
     serde_json::to_value(&*world).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub fn check_project(files: ProjectFiles) -> Result<bool, String> {
+    level_loader::load_project(&files).map_err(|e| e.to_string())?;
+    Ok(true)
+}
+
+#[tauri::command]
+pub fn load_project(
+    files: ProjectFiles,
+    sim: State<'_, SimulationState>,
+) -> Result<WorldState, String> {
+    let world = level_loader::load_project(&files).map_err(|e| e.to_string())?;
+    *sim.world.lock().map_err(|e| e.to_string())? = world.clone();
+    Ok(world)
 }
 
 /// Get a full snapshot of the world state (for debug/recovery).
@@ -330,10 +347,9 @@ pub fn load_save(
     let json = std::fs::read_to_string(&file_path).map_err(|e| format!("Read error: {}", e))?;
     let loaded: WorldState =
         serde_json::from_str(&json).map_err(|e| format!("Deserialize error: {}", e))?;
-    crate::save_slots::validate_level_id(&loaded.level_id)?;
-    let authored = crate::level_loader::load_level_from_assets(&loaded.level_id, &app_handle)
-        .map_err(|e| e.to_string())?;
-    let loaded = crate::save_slots::prepare_restored_world_with_authoring(loaded, Some(authored))?;
+    let loaded = crate::save_slots::restore_snapshot(loaded, |id| {
+        level_loader::load_level_from_assets(id, &app_handle).map_err(|e| e.to_string())
+    })?;
 
     let mut world = sim.world.lock().map_err(|e| e.to_string())?;
     *world = loaded;

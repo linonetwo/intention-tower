@@ -7,6 +7,7 @@ import './fonts.css';
 import { gameStore } from './store/useGameState';
 import { modAssetsStore } from './store/useModAssets';
 import { snapshot } from './api/tauriApi';
+import { previewLevel } from './studio/preview';
 
 void modAssetsStore.getState().init();
 
@@ -17,10 +18,7 @@ async function openLevel(id: string) {
   dispatchEvent(new PopStateEvent('popstate'));
 }
 
-if (import.meta.env.DEV) {
-  const preview = new URLSearchParams(location.search).get('studio-level');
-  if (preview) void openLevel(preview);
-}
+if (previewLevel) void openLevel(previewLevel);
 
 // Explicit opt-in: browser MCP drives the same UI and authoritative Rust API.
 // This is not a simulation or a replacement backend.

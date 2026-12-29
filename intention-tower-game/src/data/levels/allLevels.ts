@@ -1,3 +1,5 @@
+import { isDamagedProject, levelDocument, projectIds } from './projects';
+
 export interface LevelMeta {
   id: string;
   name: string;
@@ -19,18 +21,18 @@ const chapters = {
   finale: ['destroy-hive-mind', 'cthulhu', 'hive-self', 'illusion-trap', 'postmodern-vagrant'],
 };
 
-const levels = import.meta.glob<string>('../../../assets/levels/*/level.jsonld', {
-  eager: true, query: '?raw', import: 'default',
-});
 const catalog = new Map(Object.entries(chapters).flatMap(([chapter, ids]) =>
   ids.map(id => [id, chapter] as const)));
-for (const path of Object.keys(levels).sort()) {
-  const id = path.split('/').slice(-2)[0];
-  if (!catalog.has(id)) catalog.set(id, 'studio');
+export const damagedLevels: string[] = [];
+for (const id of projectIds()) {
+  if (isDamagedProject(id)) {
+    damagedLevels.push(id);
+    catalog.delete(id);
+  } else if (!catalog.has(id)) catalog.set(id, 'studio');
 }
 
 export const allLevels: LevelMeta[] = [...catalog].map(([id, category]) => {
-  const level = JSON.parse(levels[`../../../assets/levels/${id}/level.jsonld`]);
+  const level = levelDocument(id)!;
   return { id, category, name: level.label, description: level.comment, objectives: level.objectives,
     presentationId: level.presentationId ?? id };
 });

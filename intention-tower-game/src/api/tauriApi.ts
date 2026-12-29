@@ -4,6 +4,8 @@
  */
 import { invoke, isTauri } from '@tauri-apps/api/core';
 import { getCurrentWindow, LogicalSize } from '@tauri-apps/api/window';
+import { localProject } from '../data/levels/projects';
+import type { Documents } from '../studio/documents';
 import type { WorldState, WorldEvent, CommandDef, SaveMeta } from '../types/backend';
 
 const WEB_SAVE_KEY = 'intention-tower-web-saves-v1';
@@ -55,8 +57,20 @@ function writeWebSaves(saves: Record<string, { meta: SaveMeta; world: WorldState
   localStorage.setItem(WEB_SAVE_KEY, JSON.stringify(saves));
 }
 
-/** Load a level by directory ID (e.g. "pavlov"). Returns initial WorldState. */
+export async function checkProject(files: Documents): Promise<void> {
+  const valid = isTauri() ? await invoke<boolean>('check_project', { files })
+    : await mcpCall<boolean>('check_project', { files });
+  if (valid !== true) throw new Error('关卡未通过引擎校验');
+}
+
+/** Load a local project or an unmodified level by directory ID. */
 export async function loadLevel(levelId: string): Promise<WorldState> {
+  const project = localProject(levelId);
+  if (project) {
+    const { files } = project;
+    return isTauri() ? invoke<WorldState>('load_project', { files })
+      : mcpCall<WorldState>('load_project', { files });
+  }
   if (isTauri()) return invoke<WorldState>('load_level', { levelId });
   await mcpCall('load_level', { level_id: levelId });
   return mcpCall<WorldState>('snapshot');

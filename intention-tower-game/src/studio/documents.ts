@@ -1,4 +1,5 @@
 import type { Story } from '../story/model';
+import type { CharacterAppearance } from '../store/useModAssets';
 
 export interface EntityDoc {
   '@id': string;
@@ -7,6 +8,7 @@ export interface EntityDoc {
   label: string;
   position?: { x: number; y: number };
   mindGraphRef?: string;
+  appearance?: CharacterAppearance;
 }
 
 // Only the static references used by the studio, not the full Rust predicates.
@@ -36,6 +38,9 @@ interface CommandDoc {
 export interface LevelDoc {
   '@id': string;
   label: string;
+  comment: string;
+  objectives: string[];
+  presentationId?: string;
   characters: EntityDoc[];
   items?: EntityDoc[];
   objectiveRules?: { objectiveId: string; condition: ConditionDoc }[];

@@ -345,6 +345,8 @@
   "menu.hotkeys": "Space pause/resume · Lab 1–3 hold or stow items · Q toggle control · Esc back",
   "menu.maxTick": "Max Tick {{tick}}",
   "menu.settings": "Settings",
+  "menu.studio": "Level studio",
+  "menu.returnStudio": "Stop & return to studio",
   "menu.category.tutorial": "Tutorial",
   "menu.category.instinct": "Instincts",
   "menu.category.belonging": "Social bonds",

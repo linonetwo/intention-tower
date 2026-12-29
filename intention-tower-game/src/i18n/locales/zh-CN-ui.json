@@ -345,6 +345,8 @@
   "menu.hotkeys": "空格 暂停/继续 · 实验室 1–3 选择或收起物品 · Q 切换操控 · Esc 返回",
   "menu.maxTick": "最远 Tick {{tick}}",
   "menu.settings": "设置",
+  "menu.studio": "关卡工坊",
+  "menu.returnStudio": "结束试玩，返回工坊",
   "menu.category.tutorial": "教程",
   "menu.category.instinct": "先验本能",
   "menu.category.belonging": "社交与归属",

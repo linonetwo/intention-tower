@@ -8,6 +8,14 @@
   "characters": [
     {
       "@id": "it:entity/pavlov",
+      "appearance": {
+        "posture": {
+          "lean": 4,
+          "headTilt": -2,
+          "neckForward": 1,
+          "shoulderDrop": 2
+        }
+      },
       "@type": "schema:Person",
       "label": "level.pavlov.character.pavlov.label",
       "position": { "x": 200, "y": 300 },
@@ -24,6 +32,9 @@
     },
     {
       "@id": "it:entity/control-dog",
+      "appearance": {
+        "spriteId": "dog"
+      },
       "@type": "schema:Animal",
       "label": "level.pavlov.character.control-dog.label",
       "position": { "x": 548, "y": 232 },

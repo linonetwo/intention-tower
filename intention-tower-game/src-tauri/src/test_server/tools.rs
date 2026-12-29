@@ -1,6 +1,15 @@
 use serde_json::{json, Value};
 
 pub fn tool_list(has_webview: bool) -> Value {
+    let project_schema = json!({
+        "type": "object",
+        "properties": { "files": {
+            "type": "object",
+            "required": ["level.jsonld", "commands.jsonld"],
+            "additionalProperties": { "type": "object" }
+        }},
+        "required": ["files"]
+    });
     let mut tools = vec![
         json!({ "name": "health", "description": "检查服务器状态", "inputSchema": { "type": "object" } }),
         json!({ "name": "snapshot", "description": "获取完整 WorldState", "inputSchema": { "type": "object" } }),
@@ -30,6 +39,8 @@ pub fn tool_list(has_webview: bool) -> Value {
         }}),
         json!({ "name": "traverse_connector", "description": "从附近楼梯/梯子端点上下楼", "inputSchema": {"type":"object", "properties":{"character_id":{"type":"string"},"connector_id":{"type":"string"}},"required":["character_id","connector_id"]}}),
         json!({ "name": "set_character_posture", "description": "站起或坐下（移动时自动站起）", "inputSchema": {"type":"object", "properties":{"character_id":{"type":"string"},"posture":{"type":"string","enum":["standing","sitting"]}},"required":["character_id","posture"]}}),
+        json!({ "name": "check_project", "description": "校验工坊关卡文档，成功返回 true，不改变当前世界", "inputSchema": project_schema }),
+        json!({ "name": "load_project", "description": "加载工坊关卡文档作为当前世界，返回完整 WorldState", "inputSchema": project_schema }),
         json!({ "name": "load_level", "description": "加载关卡", "inputSchema": {
             "type": "object", "properties": {
                 "level_id": { "type": "string" },

@@ -4,7 +4,7 @@ use crate::models::mind_graph::MindGraph;
 use crate::models::mind_node::*;
 use crate::models::progress::{FailureRule, LevelCondition, LevelProgress, ObjectiveState};
 use crate::models::world_state::{Position, WorldCharacter, WorldItem, WorldState};
-use serde::Deserialize;
+use serde::{de::DeserializeOwned, Deserialize};
 
 /// Errors during level loading
 #[derive(Debug)]
@@ -12,6 +12,7 @@ pub enum LoadError {
     Io(std::io::Error),
     Json(serde_json::Error),
     NotFound(String),
+    InvalidProject(String),
     InvalidCommand(String),
     InvalidAction(String),
     InvalidMarket(String),
@@ -23,6 +24,7 @@ impl std::fmt::Display for LoadError {
             LoadError::Io(e) => write!(f, "IO error: {}", e),
             LoadError::Json(e) => write!(f, "JSON parse error: {}", e),
             LoadError::NotFound(s) => write!(f, "Not found: {}", s),
+            LoadError::InvalidProject(s) => write!(f, "Invalid project: {}", s),
             LoadError::InvalidCommand(s) => write!(f, "Invalid command: {}", s),
             LoadError::InvalidAction(s) => write!(f, "Invalid action: {}", s),
             LoadError::InvalidMarket(s) => write!(f, "Invalid market: {}", s),
@@ -494,11 +496,58 @@ pub fn load_level_from_assets(
     load_level_from_path(&level_dir)
 }
 
-/// Shared by packaged games, Studio validation and playtests.
+pub type ProjectFiles = serde_json::Map<String, serde_json::Value>;
+
+enum LevelSource<'a> {
+    Directory(&'a std::path::Path),
+    Project(&'a ProjectFiles),
+}
+
+impl LevelSource<'_> {
+    fn read<T: DeserializeOwned>(&self, name: &str) -> Result<Option<T>, LoadError> {
+        match self {
+            Self::Directory(dir) => match std::fs::read_to_string(dir.join(name)) {
+                Ok(text) => serde_json::from_str(&text).map(Some).map_err(LoadError::Json),
+                Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(None),
+                Err(e) => Err(LoadError::Io(e)),
+            },
+            Self::Project(files) => files
+                .get(name)
+                .map(T::deserialize)
+                .transpose()
+                .map_err(LoadError::Json),
+        }
+    }
+}
+
 pub fn load_level_from_path(level_dir: &std::path::Path) -> Result<WorldState, LoadError> {
-    let level_path = level_dir.join("level.jsonld");
-    let level_text = std::fs::read_to_string(&level_path).map_err(LoadError::Io)?;
-    let level_json: LevelJson = serde_json::from_str(&level_text).map_err(LoadError::Json)?;
+    load_level(LevelSource::Directory(level_dir))
+}
+
+/// Workshop documents are flat JSON objects, never file system paths.
+pub fn load_project(files: &ProjectFiles) -> Result<WorldState, LoadError> {
+    for (name, document) in files {
+        if name.contains(['/', '\\', ':', '\0'])
+            || !(name.ends_with(".jsonld") || matches!(name.as_str(), "scene.json" | "story.json"))
+            || !document.is_object()
+        {
+            return Err(LoadError::InvalidProject(format!(
+                "invalid document '{name}'"
+            )));
+        }
+    }
+    if !files.contains_key("commands.jsonld") {
+        return Err(LoadError::NotFound("commands.jsonld".into()));
+    }
+    let mut world = load_level(LevelSource::Project(files))?;
+    world.workshop = true;
+    Ok(world)
+}
+
+fn load_level(source: LevelSource<'_>) -> Result<WorldState, LoadError> {
+    let level_json: LevelJson = source
+        .read("level.jsonld")?
+        .ok_or_else(|| LoadError::NotFound("level.jsonld".into()))?;
 
     let mut world = WorldState::new(42);
 
@@ -507,26 +556,11 @@ pub fn load_level_from_path(level_dir: &std::path::Path) -> Result<WorldState, L
         let char_id = extract_local_id(&char_json.id);
 
         let mind_graph = if let Some(ref mg_ref) = char_json.mind_graph_ref {
-            let mg_local = extract_local_id(mg_ref);
-            let mg_filename = format!("{}.jsonld", mg_local);
-            let mg_path = level_dir.join(&mg_filename);
-            if mg_path.exists() {
-                let mg_text = std::fs::read_to_string(&mg_path).map_err(LoadError::Io)?;
-                let mg_json: MindGraphJson =
-                    serde_json::from_str(&mg_text).map_err(LoadError::Json)?;
-                parse_mind_graph(&char_id, &mg_json)?
-            } else {
-                let fallback_filename = format!("{}-mind.jsonld", char_id);
-                let fallback_path = level_dir.join(&fallback_filename);
-                if fallback_path.exists() {
-                    let mg_text = std::fs::read_to_string(&fallback_path).map_err(LoadError::Io)?;
-                    let mg_json: MindGraphJson =
-                        serde_json::from_str(&mg_text).map_err(LoadError::Json)?;
-                    parse_mind_graph(&char_id, &mg_json)?
-                } else {
-                    MindGraph::new(char_id.clone())
-                }
-            }
+            let name = format!("{}.jsonld", extract_local_id(mg_ref));
+            let graph = source.read(&name)?.ok_or_else(|| {
+                LoadError::NotFound(format!("character '{char_id}' mindGraphRef '{mg_ref}': {name}"))
+            })?;
+            parse_mind_graph(&char_id, &graph)?
         } else {
             MindGraph::new(char_id.clone())
         };
@@ -564,15 +598,12 @@ pub fn load_level_from_path(level_dir: &std::path::Path) -> Result<WorldState, L
         }
     }
 
-    let commands_path = level_dir.join("commands.jsonld");
-    if commands_path.exists() {
-        let cmd_text = std::fs::read_to_string(&commands_path).map_err(LoadError::Io)?;
-        let cmd_json: CommandsJson = serde_json::from_str(&cmd_text).map_err(LoadError::Json)?;
+    if let Some(cmd_json) = source.read("commands.jsonld")? {
         world.command_defs = parse_command_defs(&cmd_json)?;
     }
 
     apply_level_metadata(&mut world, &level_json)?;
-    crate::scene_loader::load_scene_from_path(&mut world, level_dir)?;
+    crate::scene_loader::load_scene(&mut world, source.read("scene.json")?)?;
 
     Ok(world)
 }
@@ -1456,6 +1487,53 @@ mod tests {
             .unwrap()
             .join("assets")
             .join("levels")
+    }
+
+    #[cfg(feature = "test-server")]
+    #[tokio::test]
+    async fn workshop_project_matches_level_and_only_installs_on_successful_load() {
+        use crate::test_server::{dispatch::call_tool, TestServerState};
+        use serde_json::json;
+
+        let dir = assets_dir().join("pavlov");
+        let mut expected = serde_json::to_value(load_level_from_path(&dir).unwrap()).unwrap();
+        assert_eq!(expected["workshop"], false);
+        expected["workshop"] = json!(true);
+        let mut args = json!({"files": {"story.json": {}}});
+        for name in [
+            "level.jsonld",
+            "commands.jsonld",
+            "dog-mind.jsonld",
+            "pavlov-mind.jsonld",
+            "scene.json",
+        ] {
+            let bytes = std::fs::read(dir.join(name)).unwrap();
+            args["files"][name] = serde_json::from_slice(&bytes).unwrap();
+        }
+
+        let state = TestServerState::new();
+        let before = call_tool(&state, "snapshot", &json!({})).await.unwrap();
+        assert_eq!(call_tool(&state, "check_project", &args).await.unwrap(), true);
+        let after_check = call_tool(&state, "snapshot", &json!({})).await.unwrap();
+        assert_eq!(after_check, before);
+        let loaded = call_tool(&state, "load_project", &args).await.unwrap();
+        assert_eq!(loaded, expected);
+
+        args["files"]["level.jsonld"]["characters"][0]["mindGraphRef"] = json!("it:level/pavlov/missing");
+        let error = call_tool(&state, "check_project", &args).await.unwrap_err();
+        assert!(error.contains("mindGraphRef") && error.contains("missing.jsonld"));
+        assert!(call_tool(&state, "load_project", &args).await.is_err());
+        let after_error = call_tool(&state, "snapshot", &json!({})).await.unwrap();
+        assert_eq!(after_error, expected);
+
+        let mut save = json!({ "world": loaded });
+        save["world"]["level_id"] = json!("custom");
+        save["world"]["command_defs"][0]["label"] = json!("custom-command");
+        save["world"]["characters"]["dog"]["label"] = json!("custom-dog");
+        save["world"]["progress"]["objectives"][0]["completed"] = json!(true);
+        call_tool(&state, "restore_snapshot", &save).await.unwrap();
+        let restored = call_tool(&state, "snapshot", &json!({})).await.unwrap();
+        assert_eq!(restored, save["world"]);
     }
 
     #[test]

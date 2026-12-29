@@ -10,7 +10,7 @@ import CheckroomIcon from '@mui/icons-material/Checkroom';
 import { useTranslation } from 'react-i18next';
 import { translateLabel } from '../../i18n';
 import { useGameState } from '../../store/useGameState';
-import { resolveCharacterSprite, useModAssets } from '../../store/useModAssets';
+import { useCharacterArt } from '../../store/useModAssets';
 import { CharacterGraph } from '../overlay/MindGraphOverlay';
 
 type Props = {
@@ -35,9 +35,7 @@ function ActorPanel({ itemsVisible, onItemsVisible, onClose, full, setFull }: Pr
   const selectedActorId = useGameState(s => s.selectedActorId);
   const selectActor = useGameState(s => s.selectActor);
   const actor = actorId && world?.characters[actorId];
-  const manifest = useModAssets(s => s.manifest);
-  const outfit = useModAssets(s => actorId ? s.selectedOutfits[actorId] : undefined);
-  const changeOutfit = useModAssets(s => s.setCharacterOutfit);
+  const { spriteFor, changeOutfit } = useCharacterArt(world?.level_id ?? '');
   const [tab, setTab] = useState<'outfit' | 'items' | 'graph'>('graph');
   useEffect(() => {
     if (!full) return;
@@ -51,7 +49,7 @@ function ActorPanel({ itemsVisible, onItemsVisible, onClose, full, setFull }: Pr
 
   const name = translateLabel(actor.label);
   const canControl = actor.id !== selectedActorId && !world.scene?.confined_characters?.[actor.id];
-  const doll = resolveCharacterSprite(manifest, actor.id, outfit)?.paperDoll;
+  const doll = spriteFor(actor.id)?.paperDoll;
   const items = Object.values(world.items).filter(item => item.owner_id === actor.id);
   const resources = Object.values(actor.mind_graph.nodes).filter(node => node.prior_instinct?.is_resource);
   return (

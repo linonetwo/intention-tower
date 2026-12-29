@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import type { ResolvedPaperDoll } from '../../store/useModAssets';
 import type { WorldItem } from '../../types/backend';
 import { ItemGlyph } from '../hud/ItemGlyph';
-import { HUMANOID_RIG, type CharacterPose, type LegPose, type LimbPose } from './characterRig';
+import { applyBodyPosture, HUMANOID_RIG, type BodyPosture, type CharacterPose, type LegPose, type LimbPose } from './characterRig';
 import type { MotionClip } from '../../animation/motion';
 
 // Crop the printed waistband without losing the overlap behind the coat.
@@ -10,9 +10,9 @@ import type { MotionClip } from '../../animation/motion';
 const waistband = 10;
 const thighClip = 'path("M13 10 C21 10 25 15 25 23 C25 40 20 53 20 64 A7 7 0 0 1 6 64 C6 53 1 40 1 23 C1 15 5 10 13 10 Z")';
 // Both sleeve textures have a painted cross-section at the top. Use fabric
-// below it for a round cap centred on the socket, tapering to the elbow.
+// below it for a low cap rising toward the collar, tapering to the elbow.
 // 30×74 upper sleeve: shoulder (15,25), elbow (15,64).
-const sleeveClip = 'path("M15 12 C22 12 27 18 27 25 C27 36 22 49 22 64 A7 7 0 0 1 8 64 C8 49 3 36 3 25 C3 18 8 12 15 12 Z")';
+const sleeveClip = 'path("M18 16 C24 16 27 20 27 26 C27 36 22 49 22 64 A7 7 0 0 1 8 64 C8 49 3 36 3 28 C3 21 11 16 18 16 Z")';
 // The far shoulder is behind the coat. Keep its root inside the silhouette
 // even when the elbow swings back, then widen into the same sleeve and cuff.
 const farSleeveClip = 'path("M15 20 C18 20 20 22 20 25 C20 36 22 44 22 64 A7 7 0 0 1 8 64 C8 44 3 36 3 25 C3 22 9 20 15 20 Z")';
@@ -30,14 +30,27 @@ export function useReducedMotion() {
   return reducedMotion;
 }
 
-export function CharacterRig({ doll, characterId, revision, pose, clip, facing, onError, height, reducedMotion, heldSrc, heldItem }: {
+export function CharacterRig({ doll, characterId, revision, pose: sampled, posture, clip, facing, onError, height, reducedMotion, heldSrc, heldItem }: {
   doll: ResolvedPaperDoll; characterId: string; revision: number; pose: CharacterPose; clip: MotionClip; reducedMotion: boolean;
+  posture?: BodyPosture;
   facing: 'left' | 'right'; onError?: () => void; height: number;
   heldSrc?: string;
   heldItem?: WorldItem;
 }) {
   const { width, height: rigHeight, standingHeight, foot, torso, neck, head, bleed, thigh, shin, shoe, upperArm, forearm, legWidth, armWidth } = HUMANOID_RIG;
+  const pose = applyBodyPosture(sampled, posture);
   const scale = height / standingHeight;
+  // In the 60px coat texture, preserve the full collar between x=20 and 40.
+  // Trim the printed armhole back under a stationary piece of sleeve fabric.
+  // Only the sleeve below this shoulder seam swings with the arm.
+  const torsoTop = torso.y - bleed.collar;
+  const torsoHeight = torso.height + bleed.collar + bleed.hem + pose.chestLift;
+  const near = pose.leftArm.x - torso.x, far = pose.rightArm.x - torso.x;
+  const shoulderY = pose.leftArm.y - torsoTop;
+  const torsoClip = `path("M0 38 Q16 39 17 10 L20 0 H40 L43 10 C${far + 3} 15 60 ${shoulderY - 11} 60 ${shoulderY} V${torsoHeight} H0 Z")`;
+  // Offset by (-8,-5) to sample opaque cloth. Start at (17,10) on the coat
+  // and follow the slope of the collar out to the rotating sleeve.
+  const capClip = `path("M25 15 C23 20 ${near - 2} ${shoulderY - 7} ${near - 2} ${shoulderY + 5} Q${near - 2} 39 16 44 Q29 45 25 15 Z")`;
   const image = (src: string | undefined, name: string, width: number, height: number, left: number, top: number, clipPath?: string, maskImage?: string) =>
     <img key={name} data-testid={name === 'head' ? `scene-character-sprite-${characterId}` : undefined} data-rig-part={name}
       src={src ? `${src}${src.includes('?') ? '&' : '?'}rev=${revision}` : undefined} alt="" draggable={false} onError={onError}
@@ -87,8 +100,9 @@ export function CharacterRig({ doll, characterId, revision, pose, clip, facing, 
         {limb('left-leg', pose.leftLeg)}
         <span data-rig-joint="torso" style={{ position: 'absolute', left: 0, top: -pose.chestLift, transform: `rotate(${pose.torso}deg)`, transformOrigin: '0 0' }}>
           {limb('right-arm', pose.rightArm)}
-          {image(parts.torso, 'torso', torso.width, torso.height + bleed.collar + bleed.hem + pose.chestLift, torso.x, torso.y - bleed.collar)}
-          <span data-rig-joint="head" style={{ position: 'absolute', left: neck.x, top: torso.y, transform: `rotate(${neck.pitch + pose.head}deg)`, transformOrigin: '0 0' }}>
+          {image(parts.torso, 'torso', torso.width, torsoHeight, torso.x, torsoTop, torsoClip)}
+          {image(parts.upperArm, 'shoulder-cap', 36, 74, torso.x - 8, torsoTop - 5, capClip)}
+          <span data-rig-joint="head" style={{ position: 'absolute', left: pose.neckX, top: torso.y, transform: `rotate(${neck.pitch + pose.head}deg)`, transformOrigin: '0 0' }}>
             {image(doll.headSrc, 'head', head.width, head.height, head.x, head.y - torso.y)}
           </span>
           {limb('left-arm', pose.leftArm)}
