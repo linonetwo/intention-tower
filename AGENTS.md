@@ -13,3 +13,4 @@
 - Keep one focused test owner for each behavior: core rules in Rust, presentation in UI tests, and a small number of real-browser integration journeys. Remove redundant suites and repeated scenario matrices; do not grow tests merely to grow coverage counts.
 - Delegate visual implementation to the Kimi K3.1 Pro role. Use DeepSeek or GPT 6.1 Terra for simple bounded tasks; reserve other workers for work that requires them.
 - Use at most two cross-agent review rounds per PR. Fix concrete issues, verify the result, then merge promptly when ready. Do not trigger CI without an explicit release request.
+- Author levels and dialogue via the local Studio UI and its browser MCP controls, not by generating or patching level files. Save, reopen and play the result through the editor. When a needed edit is missing, improve the editor first. See `docs/design/level-studio.md`.

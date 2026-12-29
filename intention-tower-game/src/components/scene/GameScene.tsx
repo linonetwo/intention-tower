@@ -99,8 +99,8 @@ export const GameScene: React.FC<GameSceneProps> = ({ width, height, itemsVisibl
   const padSize = !showPad ? 0 : isLab ? (height <= 540 ? 44 : 64) : height <= 500 ? 64 : 88;
   // Reserve the stick's footprint even when movement is temporarily disabled.
   const dockHeight = Math.max(dockPixels, padSize, 44);
-  // On portrait touchscreens the 26px nameplate sits between the feet and the stick.
-  const controlsHeight = dockHeight + (showPad && !isLab && height > width ? 36 : 14);
+  // Keep the nameplate above both the joystick and the centre controls.
+  const controlsHeight = dockHeight + (!isLab && height > 540 ? 36 : 14);
   const actionRailHeight = hasLayers ? (width < 500 ? 100 : 52) : 0;
   const baseToolHeight = controlsHeight + actionRailHeight;
   // Cover every context at the largest possible floor area (collapsed dialogue,

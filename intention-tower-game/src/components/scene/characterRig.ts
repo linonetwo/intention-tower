@@ -171,9 +171,10 @@ export function sampleCharacterPose(clip: MotionClip, progress: number, phase: n
     case 'speak':
       pose.head = -7 * pulse; pose.leftArm.upper -= 48 * pulse; pose.leftArm.lower -= (45 + Math.sin(progress * Math.PI * 4) * 16) * pulse; break;
     case 'shade-rest': {
-      // Shade the eyes briefly while answering; this is not a teleport to the walk.
-      pose.torso = 4 * pulse; pose.head = 12 * pulse;
-      pose.leftArm.upper -= 110 * pulse; pose.leftArm.lower -= 95 * pulse;
+      // Aim for the brow from either rest pose, without adding the seated elbow bend.
+      pose.torso = 2 * pulse; pose.head = 3 * pulse;
+      pose.leftArm.upper += (-103 - pose.leftArm.upper) * pulse;
+      pose.leftArm.lower += (-77 - pose.leftArm.lower) * pulse;
       break;
     }
     case 'write': {
