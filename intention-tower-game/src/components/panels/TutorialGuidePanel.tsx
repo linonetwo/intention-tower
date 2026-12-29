@@ -34,6 +34,7 @@ function Guide({ currentLevelId, enabled }: { currentLevelId: string; enabled: b
   const { t } = useTranslation();
   const selectedActorId = useGameState((s) => s.selectedActorId);
   const selectedTargetId = useGameState((s) => s.selectedTargetId);
+  const inspected = useGameState(s => shortId(s.inspectedCharacterId));
   const inDialogue = useGameState(s => !!s.interaction);
   const recentEvents = useGameState((s) => s.recentEvents);
   const sharedBeat = useGameState(s => s.currentEvents.some(event =>
@@ -166,8 +167,11 @@ function Guide({ currentLevelId, enabled }: { currentLevelId: string; enabled: b
     };
     const name = (id: string) => translateLabel(worldState?.characters[id]?.label ?? `level.${currentLevelId}.character.${id}.label`);
     const stow = (id: string) => step(id, false, 'inventory-hand', t('guide.stow'));
-    const control = (id: string, who: string, done = actor === who) => !done && held ? stow(id)
-      : step(id, done, `scene-character-${who}`, t('guide.control', { name: name(who) }));
+    const control = (id: string, who: string, done = actor === who) => {
+      if (!done && inspected === who) return step(id, false, 'actor-control', t('guide.controlPanel', { name: name(who) }));
+      if (!done && held) return stow(id);
+      return step(id, done, `scene-character-${who}`, t('guide.control', { name: name(who) }));
+    };
     const action = (id: string, done: boolean, command: string, target: string | null, text: string, inGuide = false) => {
       if (done || !guiding) return { id, done, text };
       if (paused && worldState?.pending_commands.length) return step(id, false, 'step-button', t('story.queued'));

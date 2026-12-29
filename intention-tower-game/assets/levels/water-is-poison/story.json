@@ -1,0 +1,202 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "actors": [
+        "hines"
+      ],
+      "targets": [
+        "subject"
+      ],
+      "start": "opening",
+      "after": {
+        "implant-poison-belief": "after-implant-poison-belief",
+        "test-choice": "after-test-choice",
+        "counter-with-reason": "after-counter-with-reason",
+        "wet-bread-refused": "after-wet-bread-refused",
+        "dry-food-consumed": "after-dry-food-consumed",
+        "hines-self-experiment": "after-hines-self-experiment"
+      }
+    }
+  ],
+  "nodes": {
+    "opening": {
+      "line": {
+        "zh-CN": "希恩斯先生，开始前我能问一句吗？为什么桌上有两份水样，偏偏只有一份写着您的名字？",
+        "en": "Mr. Hines, may I ask something before we begin? There are two water samples on the table. Why does just one of them have your name on it?"
+      },
+      "choices": [
+        {
+          "label": {
+            "zh-CN": "你一直盯着记录表，在看什么？",
+            "en": "What are you looking for on that form?"
+          },
+          "to": "answer"
+        }
+      ]
+    },
+    "after-implant-poison-belief": {
+      "line": {
+        "zh-CN": "我知道这杯水一直摆在这儿。可现在看着它，脑子里只有一句话：水有毒。您能把杯子挪远一点吗？",
+        "en": "I know that glass has been there all along. But now when I look at it, all I can think is that water is poison. Could you move it back a little?"
+      },
+      "choices": [
+        {
+          "label": {
+            "zh-CN": "你一直盯着记录表，在看什么？",
+            "en": "What are you looking for on that form?"
+          },
+          "to": "answer"
+        }
+      ]
+    },
+    "after-test-choice": {
+      "line": {
+        "zh-CN": "刚才那杯水，我没喝。您问我怕什么……我倒想问，您凭什么相信它是安全的？",
+        "en": "I didn’t drink the water. You asked what I was afraid of. I’d like to know what makes you so sure it’s safe."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh-CN": "你一直盯着记录表，在看什么？",
+            "en": "What are you looking for on that form?"
+          },
+          "to": "answer"
+        }
+      ]
+    },
+    "after-counter-with-reason": {
+      "line": {
+        "zh-CN": "这一口我喝下去了。奇怪，您说的道理我早就懂，手却到这回才肯把杯子送到嘴边。",
+        "en": "I got that sip down. Funny, I understood your argument ages ago. Only now would my hand lift the glass to my lips."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh-CN": "你一直盯着记录表，在看什么？",
+            "en": "What are you looking for on that form?"
+          },
+          "to": "answer"
+        }
+      ]
+    },
+    "after-wet-bread-refused": {
+      "line": {
+        "zh-CN": "您看我把面包推开，是不是觉得我不饿？断面上那一小点水光，我隔这么远都看得见。",
+        "en": "Did you think I wasn’t hungry when I pushed the bread away? I could see the moisture glistening inside it from here."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh-CN": "你一直盯着记录表，在看什么？",
+            "en": "What are you looking for on that form?"
+          },
+          "to": "answer"
+        }
+      ]
+    },
+    "after-dry-food-consumed": {
+      "line": {
+        "zh-CN": "烘干的那份我吃了。您听，咬下去有一声脆响。刚才那块湿的就没有。",
+        "en": "I ate the dried piece. Hear that crunch? The damp one wouldn’t have sounded like that."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh-CN": "你一直盯着记录表，在看什么？",
+            "en": "What are you looking for on that form?"
+          },
+          "to": "answer"
+        }
+      ]
+    },
+    "after-hines-self-experiment": {
+      "line": {
+        "zh-CN": "希恩斯先生，您把水吐出来了。刚才劝我的那些话，您现在还记得吧？",
+        "en": "Mr. Hines, you brought the water straight back up. Do you still remember what you told me about drinking it?"
+      },
+      "choices": [
+        {
+          "label": {
+            "zh-CN": "你一直盯着记录表，在看什么？",
+            "en": "What are you looking for on that form?"
+          },
+          "to": "answer"
+        }
+      ]
+    },
+    "answer": {
+      "line": {
+        "zh-CN": "上头只有「接受」和「拒绝」两格。我想找个地方，写下犹豫了多久。",
+        "en": "There are only two boxes, “Accept” and “Decline.” I wanted somewhere to write how long I hesitated."
+      },
+      "choices": []
+    },
+    "reply-activate-mind-stamp": {
+      "line": {
+        "zh-CN": "等一下。机器里那句话，是您说的，还是我自己想的？",
+        "en": "Wait. Those words in the machine… did you say them, or did I think them?"
+      },
+      "choices": []
+    },
+    "reply-offer-water": {
+      "line": {
+        "zh-CN": "先放在我够得着的地方。让我自己拿。",
+        "en": "Leave it within reach, please. Let me pick it up myself."
+      },
+      "choices": []
+    },
+    "reply-offer-wet-bread": {
+      "line": {
+        "zh-CN": "掰开来让我看看。里面怎么还泛着光？",
+        "en": "Break it open for me. Why is it still glistening inside?"
+      },
+      "choices": []
+    },
+    "reply-offer-dry-food": {
+      "line": {
+        "zh-CN": "这块边上都焦了。里头也一样干吗？",
+        "en": "The edges are almost burnt. Is it just as dry in the middle?"
+      },
+      "choices": []
+    },
+    "reply-attempt-rational-persuasion": {
+      "line": {
+        "zh-CN": "我能把您的话一字不差地复述出来。可要不要伸手拿杯子，容我再想想。",
+        "en": "I can repeat your reasoning word for word. Give me another moment to decide whether to reach for the glass."
+      },
+      "choices": []
+    }
+  },
+  "commands": {
+    "activate-mind-stamp": {
+      "reply": "reply-activate-mind-stamp"
+    },
+    "offer-water": {
+      "reply": "reply-offer-water"
+    },
+    "offer-wet-bread": {
+      "reply": "reply-offer-wet-bread"
+    },
+    "offer-dry-food": {
+      "reply": "reply-offer-dry-food"
+    },
+    "attempt-rational-persuasion": {
+      "label": {
+        "zh-CN": "杯子没换，水也没换。刚才变的是你对它的判断。我们能把这两件事分开想想吗？",
+        "en": "Same glass, same water. What changed was your judgment of it. Could we consider those two things separately?"
+      },
+      "reply": "reply-attempt-rational-persuasion"
+    }
+  },
+  "endings": {
+    "won": {
+      "zh-CN": "您在表上写我先拒绝、后来喝了。能不能也把您那杯的事写进去？两份水样，得有两行记录。",
+      "en": "You wrote down that I refused and later drank. Will you put your glass in the report too? Two samples deserve two entries."
+    },
+    "lost": {
+      "zh-CN": "有一样样本已经用完了。那一栏就空着吧，别替谁写上本来会怎么选。",
+      "en": "We’ve run out of one of the samples. Leave that box blank, please. Don’t fill in what you think someone would have done."
+    }
+  }
+}

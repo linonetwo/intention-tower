@@ -1,5 +1,6 @@
 {
-  "guide.control": "点场景中的{{name}}，选择「操控{{name}}」。",
+  "guide.control": "空手点场景中的{{name}}，然后关闭对话。",
+  "guide.controlPanel": "打开「角色」（小屏先点「…」）查看图谱，再点「操控{{name}}」。",
   "guide.stow": "先点左手图标收起物品，空手才能点人交谈。",
   "guide.equip": "点下方物品栏里的{{item}}，拿在左手。",
   "guide.target": "点{{name}}。{{text}}",

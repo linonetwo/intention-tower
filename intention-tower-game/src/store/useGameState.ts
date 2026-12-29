@@ -7,7 +7,8 @@
 import { createStore, useStore } from 'zustand';
 import { playMetronomeEvents, stopMetronome } from '../audio/metronome';
 import * as api from '../api/tauriApi';
-import { i18n, t } from '../i18n';
+import { t } from '../i18n';
+import { storyFor } from '../story/runtime';
 import type { WorldState, WorldEvent, CommandDef, SaveMeta } from '../types/backend';
 import { deriveSceneMotions, type AcceptWorldOptions, type SceneMotion } from '../animation/motion';
 
@@ -16,7 +17,7 @@ export type UiMode = 'observe' | 'micro' | 'graph';
 export interface Interaction {
   kind: 'person' | 'actions' | 'fixture' | 'tool';
   id: string;
-  line?: string;
+  node?: string;
 }
 
 /** Direct movement commits room perceptions outside the tick event stream. */
@@ -73,7 +74,7 @@ interface GameActions {
   inspectCharacter: (id: string | null) => void;
   openInteraction: (kind: Interaction['kind'], id: string) => void;
   closeInteraction: () => void;
-  speak: (line: string) => void;
+  speak: (node: string) => void;
   setUiMode: (mode: UiMode) => void;
   setAutoStepOnCommand: (enabled: boolean) => void;
   refreshCommands: () => Promise<void>;
@@ -206,10 +207,10 @@ export const gameStore = createStore<GameStore>()((set, get) => ({
         if (!('CommandExecuted' in event)) continue;
         const cmd = event.CommandExecuted;
         if (cmd.actor_id !== selectedActorId) continue;
-        const line = `story.reply.${cmd.command_id}`;
-        if (!i18n.exists(line)) continue;
-        if (interaction.kind === 'actions' && !cmd.target_id) next = { ...interaction, line };
-        else if (cmd.target_id === interaction.id) next = { kind: 'person', id: interaction.id, line };
+        const node = storyFor(state.level_id)?.commands[cmd.command_id]?.reply;
+        if (!node) continue;
+        if (interaction.kind === 'actions' && !cmd.target_id) next = { ...interaction, node };
+        else if (cmd.target_id === interaction.id) next = { kind: 'person', id: interaction.id, node };
       }
     }
     set(previous => ({
@@ -263,7 +264,9 @@ export const gameStore = createStore<GameStore>()((set, get) => ({
     void get().refreshCommands();
   },
   closeInteraction: () => set({ interaction: null }),
-  speak: line => set(s => s.interaction ? { interaction: { ...s.interaction, line } } : {}),
+  speak: node => set(s => s.interaction ? {
+    interaction: node === '@end' ? null : { ...s.interaction, node: node === '@start' ? undefined : node },
+  } : {}),
 
   setUiMode: (mode) => {
     set({ uiMode: mode });
@@ -312,7 +315,7 @@ export const gameStore = createStore<GameStore>()((set, get) => ({
       const choices = available.filter(cmd => cmd.item_id === held
         && (cmd.targeting !== 'NoTarget' || targetId === selectedActorId));
       const direct = choices.length === 1;
-      const reply = direct && i18n.exists(`story.reply.${choices[0].command_id}`);
+      const reply = direct && storyFor(worldState.level_id)?.commands[choices[0].command_id]?.reply;
       set({ availableCommands: available, interaction: direct && !reply ? null : { kind: 'tool', id: targetId } });
       if (direct) await toggleAction(choices[0], targetId);
       return;

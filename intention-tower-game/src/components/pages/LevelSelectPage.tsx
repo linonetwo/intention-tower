@@ -16,12 +16,6 @@ import { useLevelProgress } from '../../store/useLevelProgress';
 import { allLevels, type LevelMeta } from '../../data/levels/allLevels';
 import { t as translate } from '../../i18n';
 
-const CATEGORY_KEYS: Record<string, string> = {
-  '教程': 'tutorial', '先验本能': 'instinct', '社交与归属': 'belonging',
-  '动机链': 'motivation', '虚拟与现实': 'reality', '信念': 'belief',
-  '地位与面子': 'status', '模因': 'meme', '终局': 'finale',
-};
-
 const LevelCard: React.FC<{ level: LevelMeta; onSelect: (id: string) => void; loading: boolean; progress: { played: boolean; maxTick: number; completed: boolean } | undefined }> = ({ level, onSelect, loading, progress }) => {
   const { t } = useTranslation();
   const played = progress?.played ?? false;
@@ -64,17 +58,17 @@ const LevelCard: React.FC<{ level: LevelMeta; onSelect: (id: string) => void; lo
       )}
 
       <Typography sx={{ fontSize: 18, fontWeight: 600, mb: 1, color: '#443627', pr: 3 }}>
-        {translate(`level.${level.id}.name`) !== `level.${level.id}.name` ? translate(`level.${level.id}.name`) : level.name}
+        {translate(level.name)}
       </Typography>
       <Typography sx={{ fontSize: 12, color: '#806c55', lineHeight: 1.5, mb: 1.5 }}>
-        {translate(`level.${level.id}.description`) !== `level.${level.id}.description` ? translate(`level.${level.id}.description`) : level.description}
+        {translate(level.description)}
       </Typography>
 
       <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5, alignItems: 'center' }}>
         {level.objectives.slice(0, 3).map((obj, i) => (
           <Chip
             key={i}
-            label={translate(`level.${level.id}.objective.${i}`) !== `level.${level.id}.objective.${i}` ? translate(`level.${level.id}.objective.${i}`) : obj}
+            label={translate(obj)}
             size="small"
             variant="outlined"
             sx={{ height: 20, fontSize: 10, borderColor: '#d6bf99', color: '#79644d' }}
@@ -161,7 +155,7 @@ export const LevelSelectPage: React.FC = () => {
               fontSize: 16, fontWeight: 600, color: '#8b5735',
               display: 'inline-block', bgcolor: '#e9dabc', px: 2, py: 1, borderRadius: '6px 18px 18px 6px', mb: 2,
             }}>
-              {t(`menu.category.${CATEGORY_KEYS[category] ?? 'finale'}`)}
+              {t(`menu.category.${category}`)}
             </Typography>
             <Box sx={{
               display: 'grid',

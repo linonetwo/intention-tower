@@ -16,6 +16,7 @@ beforeEach(() => {
   fixture.state.currentLevelId = 'pavlov';
   fixture.state.selectedActorId = 'it:entity/pavlov';
   fixture.state.selectedTargetId = 'it:entity/dog';
+  fixture.state.inspectedCharacterId = 'it:entity/dog';
   fixture.state.uiMode = 'observe';
   fixture.state.interaction = null;
   fixture.state.availableCommands = [];
@@ -65,8 +66,12 @@ describe('Stage guide visibility', () => {
     rerender(<TutorialGuidePanel />);
     expect(screen.queryByTestId('tutorial-guide')).toBeNull();
     expect(screen.queryByTestId('tutorial-spotlight')).toBeNull();
-    fixture.state.selectedActorId = 'real-friend';
+    fixture.state.inspectedCharacterId = 'real-friend';
     fixture.state.interaction = null;
+    rerender(<TutorialGuidePanel />);
+    expect(spotlight()).toBe('actor-control');
+    expect(screen.getByText(/打开「角色」/)).toBeTruthy();
+    fixture.state.selectedActorId = 'real-friend';
     rerender(<TutorialGuidePanel />);
     expect(spotlight()).toBe('scene-character-addict-teen');
   });

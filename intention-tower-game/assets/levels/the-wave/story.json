@@ -1,0 +1,242 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "actors": [
+        "teacher-wenger"
+      ],
+      "targets": [
+        "tim",
+        "student-a",
+        "student-b"
+      ],
+      "start": "opening",
+      "after": {
+        "seed-group-identity": "after-seed-group-identity",
+        "enforce-obedience": "after-enforce-obedience",
+        "produce-exclusion": "after-produce-exclusion",
+        "observe-gesture-after-dismissal": "after-observe-gesture-after-dismissal"
+      }
+    }
+  ],
+  "nodes": {
+    "opening": {
+      "line": {
+        "zh-CN": "老师，后排那张桌子也要往前挪吗？平时分组，最后才有人想起来那儿还坐了一个人。",
+        "en": "Sir, should we move that desk at the back up here too? When we pick teams, the kid back there is always the last one anyone remembers."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh-CN": "靠窗那张桌子上，怎么刻了这么多道？",
+            "en": "What are all those little cuts in the desk by the window?"
+          },
+          "to": "answer"
+        }
+      ]
+    },
+    "after-seed-group-identity": {
+      "line": {
+        "zh-CN": "刚才有人在走廊里朝胸口比了一下，我就知道是咱们班的。老师，接下来谁喊口令？",
+        "en": "Someone in the hall put a hand to their chest and I knew right away they were in our class. Who’s calling the drill, sir?"
+      },
+      "choices": [
+        {
+          "label": {
+            "zh-CN": "靠窗那张桌子上，怎么刻了这么多道？",
+            "en": "What are all those little cuts in the desk by the window?"
+          },
+          "to": "answer"
+        }
+      ]
+    },
+    "after-enforce-obedience": {
+      "line": {
+        "zh-CN": "三把椅子一起响，听着真齐。可我发现，大伙儿坐下以后都在看老师，看他会冲谁点头。要是有人偏不跟呢？",
+        "en": "Three chairs scraping in time. It sounds good. But once everyone sits down, they all watch to see who gets a nod from the teacher. What if someone won’t join in?"
+      },
+      "choices": [
+        {
+          "label": {
+            "zh-CN": "靠窗那张桌子上，怎么刻了这么多道？",
+            "en": "What are all those little cuts in the desk by the window?"
+          },
+          "to": "answer"
+        }
+      ]
+    },
+    "after-produce-exclusion": {
+      "line": {
+        "zh-CN": "刚才那位同学只问了一句话。蒂姆和学生 B 就把人往外赶。老师，这也是实验里安排好的吗？",
+        "en": "One question. That was all it took for Tim and Student B to push someone out. Sir, was that part of the plan too?"
+      },
+      "choices": [
+        {
+          "label": {
+            "zh-CN": "靠窗那张桌子上，怎么刻了这么多道？",
+            "en": "What are all those little cuts in the desk by the window?"
+          },
+          "to": "answer"
+        }
+      ]
+    },
+    "after-observe-gesture-after-dismissal": {
+      "line": {
+        "zh-CN": "我看见了。没人喊口令，蒂姆和学生 B 的手又放回了胸前。这回他们在等谁点头？",
+        "en": "I saw it. Nobody gave the word, but Tim and Student B both put a hand to their chest again. Whose nod are they waiting for now?"
+      },
+      "choices": [
+        {
+          "label": {
+            "zh-CN": "靠窗那张桌子上，怎么刻了这么多道？",
+            "en": "What are all those little cuts in the desk by the window?"
+          },
+          "to": "answer"
+        }
+      ]
+    },
+    "answer": {
+      "line": {
+        "zh-CN": "有人数自己一节课被叫到几次。你看，最早那一道特别深，后来才舍得刻浅点。",
+        "en": "Someone kept count of how often they got called on in class. See how deep the first one is? After a while they didn’t press so hard."
+      },
+      "choices": []
+    },
+    "reply-request-sit": {
+      "line": {
+        "zh-CN": "老师，您单叫我，还是这一排都要坐？",
+        "en": "Sir, do you mean just me, or this whole row?"
+      },
+      "choices": []
+    },
+    "reply-request-stand": {
+      "line": {
+        "zh-CN": "现在吗？后面的人好像都在等我。",
+        "en": "Now? It feels like everyone behind me is waiting."
+      },
+      "choices": []
+    },
+    "reply-introduce-uniform": {
+      "line": {
+        "zh-CN": "袖口长了一截。要是大家穿得都一样，从门口往里看，还认得出我吗？",
+        "en": "The sleeves are a bit long. If we all dress alike, could you still pick me out from the doorway?"
+      },
+      "choices": []
+    },
+    "reply-teach-gesture": {
+      "line": {
+        "zh-CN": "那在走廊另一头看见同班的人，也可以这样打招呼吗？",
+        "en": "Can we use it when we spot a classmate at the other end of the hall?"
+      },
+      "choices": []
+    },
+    "reply-enforce-discipline": {
+      "line": {
+        "zh-CN": "要是老师自己喊错了呢？也得等这一轮结束？",
+        "en": "Even if you give the wrong command? We wait till the end?"
+      },
+      "choices": []
+    },
+    "reply-give-weak-approval": {
+      "line": {
+        "zh-CN": "哦。您刚才……是在跟我说话吧？",
+        "en": "Oh. You were… talking to me, right?"
+      },
+      "choices": []
+    },
+    "reply-give-approval": {
+      "line": {
+        "zh-CN": "您真看见我了？我还以为您只留意前排呢。",
+        "en": "You saw me? I thought you only watched the front row."
+      },
+      "choices": []
+    },
+    "reply-voice-dissent": {
+      "line": {
+        "zh-CN": "等一下。你是说你不喜欢这个手势，还是不想跟我们一组？",
+        "en": "Hang on. Are you saying you don’t like the sign, or you don’t want to be one of us?"
+      },
+      "speaker": "@class",
+      "choices": []
+    },
+    "reply-dismiss-wave": {
+      "line": {
+        "zh-CN": "那明早在校门口碰见，我该怎么跟大伙儿打招呼？",
+        "en": "So when I see everyone at the gate tomorrow morning, how do I say hello?"
+      },
+      "speaker": "@class",
+      "choices": []
+    }
+  },
+  "commands": {
+    "request-sit": {
+      "label": {
+        "zh-CN": "{{target}}，请坐下。听我说，别等旁边的人先动。",
+        "en": "{{target}}, sit down, please. Listen to me. Don’t wait for the person beside you."
+      },
+      "reply": "reply-request-sit"
+    },
+    "request-stand": {
+      "label": {
+        "zh-CN": "{{target}}，请起立。让后排也看得见你。",
+        "en": "{{target}}, stand up, please. Let the back row see you."
+      },
+      "reply": "reply-request-stand"
+    },
+    "introduce-uniform": {
+      "reply": "reply-introduce-uniform"
+    },
+    "teach-gesture": {
+      "label": {
+        "zh-CN": "咱们约个招呼。手轻轻放在胸前，停一下，意思是「我认得你」。",
+        "en": "Let’s have a greeting of our own. Rest a hand lightly on your chest for a moment. It means, “I know you.”"
+      },
+      "reply": "reply-teach-gesture"
+    },
+    "enforce-discipline": {
+      "label": {
+        "zh-CN": "口令一响就照做。有疑问，等这一轮结束再提。",
+        "en": "When you hear the command, follow it. Save your questions until the drill is over."
+      },
+      "reply": "reply-enforce-discipline"
+    },
+    "give-weak-approval": {
+      "label": {
+        "zh-CN": "嗯，行了。下一个。",
+        "en": "Mm, fine. Next."
+      },
+      "reply": "reply-give-weak-approval"
+    },
+    "give-approval": {
+      "label": {
+        "zh-CN": "刚才我叫到你，你就应了。谢谢你，我看见了。",
+        "en": "You responded when I called on you just then. Thank you. I noticed."
+      },
+      "reply": "reply-give-approval"
+    },
+    "voice-dissent": {
+      "label": {
+        "zh-CN": "我不想穿那件衣服，也不想做手势。我还能坐在你们中间吗？",
+        "en": "I don’t want to wear that shirt or make that sign. Can I still sit with you?"
+      },
+      "reply": "reply-voice-dissent"
+    },
+    "dismiss-wave": {
+      "label": {
+        "zh-CN": "从现在起，浪潮解散。没有口令，也不用再做手势。今天的实验到此为止。",
+        "en": "As of now, the Wave is dissolved. No more commands. No sign required. Today’s experiment ends here."
+      },
+      "reply": "reply-dismiss-wave"
+    }
+  },
+  "endings": {
+    "won": {
+      "zh-CN": "老师说实验结束了。可蒂姆和学生 B 还是做了那个手势。后排那张桌子……明天我能把它搬回大家中间吗？",
+      "en": "The teacher said it was over. Tim and Student B still made the sign. That desk at the back… could I move it in with the rest of us tomorrow?"
+    },
+    "lost": {
+      "zh-CN": "下课铃都响完了。我没看见蒂姆和学生 B 两个人都再做一遍。你说，走廊里再碰见，他们还认这个手势吗？",
+      "en": "The bell’s stopped ringing. I didn’t see both Tim and Student B make the sign again. Think they’ll still know it if we meet in the hall?"
+    }
+  }
+}

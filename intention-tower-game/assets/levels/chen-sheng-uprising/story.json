@@ -1,0 +1,141 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "actors": [
+        "chen-sheng",
+        "wu-guang"
+      ],
+      "targets": [
+        "soldier-1",
+        "soldier-2",
+        "soldier-3"
+      ],
+      "start": "opening",
+      "after": {
+        "camp-first-report": "after-camp-first-report",
+        "camp-risk-comparison": "after-camp-risk-comparison",
+        "camp-changed-choice": "after-camp-changed-choice"
+      }
+    }
+  ],
+  "nodes": {
+    "opening": {
+      "line": {
+        "zh-CN": "营门那边在催点名。大泽乡这场雨，把路都泡没了。照旧应个到，总比叫人当逃卒捉回去强吧？",
+        "en": "They’re calling the roll at the gate. The rain’s washed the road out of Dazexiang. Still, better to answer my name than be dragged back as a deserter, eh?"
+      },
+      "choices": [
+        {
+          "label": {
+            "zh-CN": "你这双草鞋，怎么一路提在手里？",
+            "en": "Why carry your sandals in your hands all this way?"
+          },
+          "to": "answer"
+        }
+      ]
+    },
+    "after-camp-first-report": {
+      "line": {
+        "zh-CN": "头一个名字已经应了。可陈胜手里那张文书，写的是哪天到？借个火，把那行小字照亮些。",
+        "en": "The first man’s answered. But what’s the date on that notice Chen Sheng’s holding? Bring a light over here. The print’s tiny."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh-CN": "你这双草鞋，怎么一路提在手里？",
+            "en": "Why carry your sandals in your hands all this way?"
+          },
+          "to": "answer"
+        }
+      ]
+    },
+    "after-camp-risk-comparison": {
+      "line": {
+        "zh-CN": "文书上写死了期限，吴广说的那条路却没人走过。营门又在点名了。等陈胜再问一声，这回可得想清楚。",
+        "en": "The deadline’s there in ink. Nobody knows where Wu Guang’s road leads. They’re calling the roll again. Best think hard before Chen Sheng asks."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh-CN": "你这双草鞋，怎么一路提在手里？",
+            "en": "Why carry your sandals in your hands all this way?"
+          },
+          "to": "answer"
+        }
+      ]
+    },
+    "after-camp-changed-choice": {
+      "line": {
+        "zh-CN": "听见没有？头一个应到的，这回说不去了。雨这么大，营门那头竟也听得清清楚楚。",
+        "en": "Hear that? The first man to answer the roll just said he wouldn’t report. Even through this rain they heard him clear across the gate."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh-CN": "你这双草鞋，怎么一路提在手里？",
+            "en": "Why carry your sandals in your hands all this way?"
+          },
+          "to": "answer"
+        }
+      ]
+    },
+    "answer": {
+      "line": {
+        "zh-CN": "泥能把鞋吸走。家里给我编了两双，来时用一双，回去还得有一双。",
+        "en": "The mud’ll suck them right off your feet. My family wove me two pairs. One for the march out, one for the walk home."
+      },
+      "choices": []
+    },
+    "reply-ask-camp-choice": {
+      "line": {
+        "zh-CN": "等等，陈胜。应这一声，脚就得跟着往前迈了。",
+        "en": "Wait, Chen Sheng. Once I answer, my feet have to follow."
+      },
+      "choices": []
+    },
+    "reply-read-delay-notice": {
+      "line": {
+        "zh-CN": "这日子……早过了！照这文书的说法，就算咱们赶去报到，也要掉脑袋？",
+        "en": "That date… it’s long past! According to this, they’ll take our heads even if we make it there and report?"
+      },
+      "choices": []
+    },
+    "reply-discuss-uncertain-future": {
+      "line": {
+        "zh-CN": "吴广，我家里还有人盼我回去。你说的这点指望，够不够我拿命去赌？",
+        "en": "Wu Guang, I’ve got people waiting for me back home. Is that sliver of hope worth staking my life on?"
+      },
+      "choices": []
+    }
+  },
+  "commands": {
+    "ask-camp-choice": {
+      "label": {
+        "zh-CN": "{{target}}，点到你的名字了。这一回，你去报到吗？",
+        "en": "{{target}}, they’ve called your name. Will you report for duty this time?"
+      },
+      "reply": "reply-ask-camp-choice"
+    },
+    "read-delay-notice": {
+      "reply": "reply-read-delay-notice"
+    },
+    "discuss-uncertain-future": {
+      "label": {
+        "zh-CN": "就算不去报到，也可能送命。可咱们若一道起事，兴许还能挣出一条活路。你说呢？",
+        "en": "We could die if we refuse to report, too. But if we rise up together, we might have a fighting chance. What do you think?"
+      },
+      "reply": "reply-discuss-uncertain-future"
+    }
+  },
+  "endings": {
+    "won": {
+      "zh-CN": "点名的木片还举在半空。方才说不去的那个人，正等着听身后第二个人怎么答。",
+      "en": "The clerk’s wooden tally is still up in the air. The man who said no is waiting to hear the voice behind him."
+    },
+    "lost": {
+      "zh-CN": "营门前的火把快灭了。还有人捏着湿透的文书，问刚才漏听了哪一句。",
+      "en": "The torches at the gate are guttering. Someone’s still clutching that sodden notice, asking which bit he missed."
+    }
+  }
+}

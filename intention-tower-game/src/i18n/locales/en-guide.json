@@ -1,5 +1,6 @@
 {
-  "guide.control": "Tap {{name}} in the scene and choose “Control {{name}}”.",
+  "guide.control": "Tap {{name}} with an empty hand, then close the conversation.",
+  "guide.controlPanel": "Open Character (under … on small screens) to see the graph, then tap “Control {{name}}”.",
   "guide.stow": "Tap the hand icon to put the item away before talking.",
   "guide.equip": "Tap {{item}} in the inventory below to hold it in your left hand.",
   "guide.target": "Tap {{name}}. {{text}}",

@@ -11,6 +11,7 @@ import { useTranslation } from 'react-i18next';
 import { useGameState } from '../../store/useGameState';
 import { allLevels } from '../../data/levels/allLevels';
 import { translateLabel } from '../../i18n';
+import { say, storyFor } from '../../story/runtime';
 import { episodeFeedback, presentEvent, waveObservationEnded } from '../hud/eventPresentation';
 import { WaveGestureOutcome } from './WaveGestureOutcome';
 import { BakeryBook } from '../hud/BakeryBook';
@@ -21,14 +22,14 @@ import { InkBook } from '../hud/InkBook';
 
 /** Terminal level result. It deliberately cannot be dismissed into a frozen game. */
 export const LevelOutcomeOverlay: React.FC = () => {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const worldState = useGameState((state) => state.worldState);
   const currentLevelId = useGameState((state) => state.currentLevelId);
   const loadLevel = useGameState((state) => state.loadLevel);
   const reset = useGameState((state) => state.reset);
   const status = worldState?.progress.status ?? 'InProgress';
-  const ending = `story.${currentLevelId}.${status.toLowerCase()}`;
+  const ending = currentLevelId && storyFor(currentLevelId)?.endings[status === 'Won' ? 'won' : 'lost'];
   const observationEnded = status === 'Lost' && waveObservationEnded(currentLevelId, worldState?.progress.outcome_label);
   const inkEnded = status === 'Won' && currentLevelId === 'consumerism-magic' && worldState?.progress.objectives.some(o => o.objective_id === 'ink-return' && o.completed);
   const guildEnded = status === 'Won' && currentLevelId === 'ideology' && worldState?.progress.objectives.some(o => o.objective_id === 'guild-revised-answer' && o.completed);
@@ -96,8 +97,8 @@ export const LevelOutcomeOverlay: React.FC = () => {
         </Box>
       </DialogTitle>
       <DialogContent>
-        {i18n.exists(ending) && <Typography data-testid="story-ending" sx={{ fontSize: 16, lineHeight: 1.65, mb: 1.5, color: '#52371d' }}>
-          {t(ending)}
+        {ending && <Typography data-testid="story-ending" sx={{ fontSize: 16, lineHeight: 1.65, mb: 1.5, color: '#52371d' }}>
+          {say(ending)}
         </Typography>}
         {inkEnded && worldState && <InkBook world={worldState} closing />}
         {guildEnded && worldState && <GuildNote world={worldState} closing />}

@@ -4,24 +4,12 @@ import { translateLabel } from '../../i18n';
 import { fixtureFor } from '../../store/inventory';
 import { gameStore, useGameState } from '../../store/useGameState';
 import { useModAssets } from '../../store/useModAssets';
+import { startNode } from '../../story/model';
+import { say, storyFor } from '../../story/runtime';
 import { StoryCard } from './StoryCard';
 
-// Only these characters speak the authored part. A classmate cannot speak for the teacher.
-const conversations: Record<string, { actors: string[]; speakers: string[] }> = {
-  'face-saving': { actors: ['king'], speakers: ['minister'] },
-  'chen-sheng-uprising': { actors: ['chen-sheng', 'wu-guang'], speakers: ['soldier-1', 'soldier-2', 'soldier-3'] },
-  'the-wave': { actors: ['teacher-wenger'], speakers: ['tim', 'student-a', 'student-b'] },
-  'internet-addict': { actors: ['real-friend'], speakers: ['addict-teen'] },
-  ideology: { actors: ['ideologue'], speakers: ['believer', 'skeptic'] },
-  'illusion-trap': { actors: ['illusionist'], speakers: ['trapped-person'] },
-  'water-is-poison': { actors: ['hines'], speakers: ['subject'] },
-  'destroy-hive-mind': { actors: ['player-agent'], speakers: ['luddite-1', 'luddite-2'] },
-  'antimeme-division': { actors: ['antimeme-agent'], speakers: ['bystander'] },
-  'postmodern-vagrant': { actors: ['protagonist'], speakers: ['friend', 'vagrant-leader'] },
-};
-
-export function DialogueBox({ onInspect }: { onInspect: () => void }) {
-  const { t, i18n } = useTranslation();
+export function DialogueBox() {
+  const { t } = useTranslation();
   const world = useGameState(s => s.worldState);
   const actor = useGameState(s => s.selectedActorId);
   const context = useGameState(s => s.interaction);
@@ -38,7 +26,12 @@ export function DialogueBox({ onInspect }: { onInspect: () => void }) {
     item: held ? translateLabel(world.items[held].label) : '',
   };
   const state = gameStore.getState();
+  const story = storyFor(world.level_id);
+  const completed = world.progress.objectives.filter(o => o.completed).map(o => o.objective_id);
+  const node = context.node ?? (story && kind === 'person' ? startNode(story, actor, id, completed) : undefined);
+  const passage = node ? story?.nodes[node] : undefined;
   const commands = available.filter(cmd => {
+    if (passage?.commands && !passage.commands.includes(cmd.command_id)) return false;
     if (kind === 'tool') return cmd.item_id === held && (cmd.targeting !== 'NoTarget' || actor === id);
     if (cmd.item_id) return false;
     const fixture = fixtureFor[cmd.command_id];
@@ -47,41 +40,30 @@ export function DialogueBox({ onInspect }: { onInspect: () => void }) {
     return kind === 'person' ? cmd.targeting !== 'NoTarget' : true;
   });
   const choices = commands.map(cmd => {
-    const key = `story.choice.${cmd.command_id}`;
+    const label = story?.commands[cmd.command_id]?.label;
     const pending = world.pending_commands.some(c => c.actor_id === actor && c.command_id === cmd.command_id
       && (c.target_id === null || c.target_id === id));
     return { id: `command-${cmd.command_id}`, pending,
-      label: i18n.exists(key) ? t(key, names) : translateLabel(cmd.label),
+      label: label ? say(label, names) : translateLabel(cmd.label),
       onPick: () => { void state.toggleCommand(cmd.command_id); } };
   });
 
-  const prefix = `story.${world.level_id}`;
-  const conversation = conversations[world.level_id];
-  const talk = kind === 'person' && conversation?.actors.includes(actor) && conversation.speakers.includes(id);
-  let prompt = station ? 'story.station' : kind === 'actions' ? 'story.pick'
+  const prompt = station ? 'story.station' : kind === 'actions' ? 'story.pick'
     : kind === 'tool' && !commands.length ? 'story.cannotUse' : 'story.meet';
-  if (talk) {
-    prompt = `${prefix}.opening`;
-    for (const o of world.progress.objectives) {
-      if (o.completed) prompt = `${prefix}.after.${o.objective_id}`;
-    }
-    if (context.line) {
-      choices.unshift({ id: 'story-next', label: t('story.next'), pending: false, onPick: () => state.speak('') });
-    } else if (i18n.exists(`${prefix}.ask`)) {
-      choices.push({ id: 'story-ask', label: t(`${prefix}.ask`, names), pending: false,
-        onPick: () => state.speak(`${prefix}.answer`) });
-    }
+  const links = passage?.choices.filter(c => !c.when || completed.includes(c.when)) ?? [];
+  for (const [index, choice] of links.entries()) {
+    choices.push({ id: `story-choice-${index}`, label: say(choice.label, names), pending: false,
+      onPick: () => state.speak(choice.to) });
   }
-  const line = choices.some(c => c.pending) ? 'story.queued' : context.line || prompt;
-  const classReply = kind === 'actions' && world.level_id === 'the-wave' && line === context.line;
-  if (!station) {
-    choices.push({ id: 'story-inspect', label: t('story.inspect'), pending: false,
-      onPick: () => { state.closeInteraction(); state.inspectCharacter(id); onInspect(); } });
-    if (actor !== id && !world.scene?.confined_characters?.[id]) {
-      choices.push({ id: 'story-control', label: t('story.switch', names), pending: false,
-        onPick: () => state.selectActor(id) });
-    }
+  if (context.node && !links.length) {
+    choices.unshift({ id: 'story-next', label: t('story.next'), pending: false, onPick: () => state.speak('@start') });
   }
+  const queued = choices.some(c => c.pending);
+  const line = queued ? t('story.queued') : passage ? say(passage.line, names) : t(prompt, names);
+  const speaker = queued ? undefined : passage?.speaker;
+  const speakerId = speaker === '@actor' ? actor : !speaker || speaker === '@target' ? id : speaker;
+  const speakerName = speakerId === '@class' ? t('story.classmate')
+    : speakerId === id ? names.target : translateLabel(world.characters[speakerId].label);
 
   return <Box sx={{
     position: 'absolute', zIndex: 16, left: 12, top: 70, width: 'min(550px, 53vw)',
@@ -91,7 +73,7 @@ export function DialogueBox({ onInspect }: { onInspect: () => void }) {
       left: 'auto', right: 6, width: 'min(400px, 51vw)', maxHeight: 'calc(100dvh - 145px)',
     },
   }}>
-    <StoryCard speaker={classReply ? t('story.classmate') : names.target} portrait={station || classReply ? undefined : portraits?.[id]}
-      line={t(line, names)} choices={choices} onClose={state.closeInteraction} closeLabel={t('app.close')} />
+    <StoryCard speaker={speakerName} portrait={station ? undefined : portraits?.[speakerId]}
+      line={line} choices={choices} onClose={state.closeInteraction} closeLabel={t('app.close')} />
   </Box>;
 }
