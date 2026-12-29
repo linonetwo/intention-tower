@@ -148,7 +148,8 @@ fn move_character_impl(
             && blocks(other.position.x, other.position.y, CHARACTER_CLEARANCE)
     });
     let hits_item = world.items.values().any(|item| {
-        world.entity_room(&item.id) == Some(destination_room.as_str())
+        item.schema_type != "it:Furniture"
+            && world.entity_room(&item.id) == Some(destination_room.as_str())
             && blocks(item.position.x, item.position.y, ITEM_CLEARANCE)
     });
     if hits_character || hits_item {
@@ -268,7 +269,8 @@ pub fn traverse_connector(
             && world.entity_room(&c.id) == Some(room.as_str())
             && (c.position.x - to_x).hypot(c.position.y - target.y) < CHARACTER_CLEARANCE
     }) || world.items.values().any(|i| {
-        world.entity_room(&i.id) == Some(room.as_str())
+        i.schema_type != "it:Furniture"
+            && world.entity_room(&i.id) == Some(room.as_str())
             && (i.position.x - to_x).hypot(i.position.y - target.y) < ITEM_CLEARANCE
     }) {
         return Err("connector exit blocked".into());

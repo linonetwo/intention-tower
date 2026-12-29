@@ -5,6 +5,7 @@ import { previewLevel } from '../studio/preview';
 
 export interface CharacterAppearance {
   height?: number;
+  hemLength?: number;
   facing?: 'left' | 'right';
   headId?: string;
   outfitId?: string;
@@ -53,6 +54,7 @@ export interface ImageAssetManifest {
 
 export interface CharacterSpriteAsset {
   src: string;
+  floorSeat?: boolean;
   posture?: BodyPosture;
   height?: number;
   facing?: 'left' | 'right';
@@ -66,10 +68,13 @@ export interface CharacterSpriteAsset {
 
 export interface PaperDollParts {
   torso: string; upperArm: string; forearm: string; thigh: string; shin: string;
+  torsoLeft?: string;
+  hem?: string;
+  hemLength?: number;
 }
 export interface ResolvedPaperDoll {
   rig: 'humanoid-v1'; headId: string; headSrc: string; outfitId: string;
-  parts: PaperDollParts; availableOutfits: string[];
+  parts: PaperDollParts; availableOutfits: string[]; hemLength?: number;
 }
 export function canCharacterSit(asset?: CharacterSpriteAsset): boolean {
   return Boolean(asset?.paperDoll || asset?.sittingSrc);
@@ -89,10 +94,11 @@ export function resolveCharacterSprite(manifest: ImageAssetManifest | null, id: 
   const chosen = outfitId ?? appearance.outfitId ?? character?.outfitId;
   if (!atlas || !headId || !chosen) return flat && { ...flat, height: appearance.height ?? flat.height,
     textureFacing: flat.facing, facing: appearance.facing ?? flat.facing };
-  return { ...flat, src: atlas.heads[headId], height: appearance.height ?? character?.height ?? 150,
+  return { src: atlas.heads[headId], height: appearance.height ?? character?.height ?? 150,
     facing: appearance.facing ?? flat?.facing, posture: appearance.posture,
     paperDoll: { rig: 'humanoid-v1', headId, headSrc: atlas.heads[headId],
-      outfitId: chosen, parts: atlas.outfits[chosen], availableOutfits: Object.keys(atlas.outfits) } };
+      outfitId: chosen, parts: atlas.outfits[chosen], availableOutfits: Object.keys(atlas.outfits),
+      hemLength: appearance.hemLength ?? atlas.outfits[chosen]?.hemLength } };
 }
 
 interface ModAssetsState {

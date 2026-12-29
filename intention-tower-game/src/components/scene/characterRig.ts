@@ -45,6 +45,19 @@ export function applyBodyPosture(pose: CharacterPose, posture: BodyPosture = {})
   };
 }
 const { foot, thigh, shin, shoe, shoulder, legSpacing } = HUMANOID_RIG;
+/** Fold the shins back under the thighs. The knees, not an invisible chair,
+ * support the body on the last part of the descent. */
+export function onMat(pose: CharacterPose, amount: number): CharacterPose {
+  if (!amount) return pose;
+  const hip = { ...pose.hip, y: pose.hip.y + 23 * amount };
+  const fold = (leg: LegPose): LegPose => ({
+    ...leg, x: leg.x * (1 - amount * .62),
+    upper: leg.upper + (-69 - leg.upper) * amount,
+    lower: leg.lower + (159 - leg.lower) * amount,
+    pitch: leg.pitch + (166 - leg.pitch) * amount,
+  });
+  return { ...pose, hip, leftLeg: fold(pose.leftLeg), rightLeg: fold(pose.rightLeg) };
+}
 const authoredHeight = 150;
 const walkStep = 40;
 const stepLength = walkStep * HUMANOID_RIG.standingHeight / authoredHeight;

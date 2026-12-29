@@ -9,6 +9,9 @@ import { airbornePose, projectWalkPose } from './characterRig';
 import type { SceneMotion } from '../../animation/motion';
 import { locomotion, useSceneMotion } from './sceneMotionPlayer';
 
+// The shared 200px chair texture has 8px of transparent padding below its legs.
+const chairAnchor = 192 / 200;
+
 export function WorldCharacterSprite({ character, asset, revision, x, ground, scale, worldScale = 1, motion, selected, targeted, onSelect, onRenderX, posture = 'standing', readOnly = false, cage, nameAbove, heldSrc, heldItem, aimLabel, interactLabel, talkingToX }: {
   character: WorldCharacter; asset?: CharacterSpriteAsset; revision: number; x: number; ground: number;
   scale: number; selected: boolean; targeted: boolean; onSelect: (event: React.MouseEvent) => void;
@@ -36,6 +39,9 @@ export function WorldCharacterSprite({ character, asset, revision, x, ground, sc
   const label = translateLabel(character.label);
   const tag = worldScale < 1 ? t(`${character.label}.short`, { defaultValue: label }) : label;
   const anchor = Math.max(0, Math.min(1, asset?.groundAnchor ?? .96));
+  // Align the same point in the contained image and its box even when the cage limits width.
+  const contact = `50% ${anchor * 100}%`;
+  const spriteStyle: React.CSSProperties = { position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'contain', objectPosition: contact };
   const color = selected ? '#a4f0b3' : targeted ? '#ffd281' : '#e7e6df';
   const hiveMind = character.id === 'it:entity/hive-mind' || character.id === 'hive-mind';
   const source = moving && !hiveMind && asset?.walkFrames?.length
@@ -68,15 +74,17 @@ export function WorldCharacterSprite({ character, asset, revision, x, ground, sc
       padding: 0, border: 0, color, background: 'none', cursor: aimLabel ? 'crosshair' : 'pointer', pointerEvents: 'auto',
       zIndex: Math.round(frame.position.y) + Number(frame.clip === 'write') }}>
     {!frame.airborne && <span style={{ position: 'absolute', left: '15%', width: '70%', height: 12, bottom: -5, background: '#0007', borderRadius: '50%', boxShadow: selected || targeted ? `0 0 0 2px ${color}99` : undefined }} />}
-    {frame.sitting > 0 && asset?.chairSrc && <img data-testid={`scene-chair-${character.id}`} src={`${asset.chairSrc}?rev=${revision}`} alt="" style={{ position: 'absolute', bottom: 0, left: '10%', width: '80%', height: '55%', objectFit: 'contain', opacity: frame.sitting }} />}
+    {frame.sitting > 0 && asset?.chairSrc && <img data-testid={`scene-chair-${character.id}`} src={`${asset.chairSrc}?rev=${revision}`} alt="" style={{ position: 'absolute', top: '100%', transform: `translateY(-${chairAnchor * 100}%)`, left: '10%', width: '80%', height: '55%', objectFit: 'contain', objectPosition: `50% ${chairAnchor * 100}%`, opacity: frame.sitting }} />}
     {asset?.paperDoll && !failed ? <CharacterRig doll={asset.paperDoll} posture={asset.posture} characterId={character.id} revision={revision}
+      sitting={frame.sitting} floorSeat={asset.floorSeat}
       heldSrc={heldSrc} heldItem={heldItem}
       pose={(heldSrc || heldItem) && !frame.airborne && (frame.clip === 'idle' || moving)
         ? { ...pose, leftArm: { ...pose.leftArm, upper: -22 + pose.leftArm.upper * .15, lower: -66 } } : pose}
       clip={frame.clip} reducedMotion={reducedMotion} facing={facing} height={artHeight} onError={() => setFailed(true)} /> : asset && !failed ? <span style={{ position: 'absolute', bottom: -(1 - anchor) * artHeight, left: 0, width: '100%', height: artHeight, transform: `scaleX(${facing === (asset.textureFacing ?? 'right') ? 1 : -1})` }}>
-      <span data-animal-motion={hiveMind ? 'pulse' : frame.clip} style={{ position: 'absolute', inset: 0, transformOrigin: `50% ${anchor * 100}%`, transform: `rotate(${animalAngle}deg) scale(${1 - stretch * .35},${1 + breath + stretch})` }}>
-        <img className="it-world-art" data-testid={`scene-character-sprite-${character.id}`} src={imageSource(frame.sitting === 1 && asset.sittingSrc && !hiveMind ? asset.sittingSrc : source)} alt="" draggable={false} onLoad={event => { const image = event.currentTarget; if (image.naturalHeight) setAspect(image.naturalWidth / image.naturalHeight); }} onError={() => setFailed(true)} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'contain', opacity: asset.sittingSrc && !hiveMind && frame.sitting < 1 ? 1 - frame.sitting : 1, filter: 'drop-shadow(0 3px 2px #0003)' }} />
-        {asset.sittingSrc && !hiveMind && frame.sitting > 0 && frame.sitting < 1 && <img src={imageSource(asset.sittingSrc)} alt="" draggable={false} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'contain', opacity: frame.sitting }} />}
+      {/* Lean without rotating the line between the planted paws. */}
+      <span data-animal-motion={hiveMind ? 'pulse' : frame.clip} style={{ position: 'absolute', inset: 0, transformOrigin: contact, transform: `skewX(${-animalAngle}deg) scale(${1 - stretch * .35},${1 + breath + stretch})` }}>
+        <img className="it-world-art" data-testid={`scene-character-sprite-${character.id}`} src={imageSource(frame.sitting === 1 && asset.sittingSrc && !hiveMind ? asset.sittingSrc : source)} alt="" draggable={false} onLoad={event => { const image = event.currentTarget; if (image.naturalHeight) setAspect(image.naturalWidth / image.naturalHeight); }} onError={() => setFailed(true)} style={{ ...spriteStyle, opacity: asset.sittingSrc && !hiveMind && frame.sitting < 1 ? 1 - frame.sitting : 1, filter: 'drop-shadow(0 3px 2px #0003)' }} />
+        {asset.sittingSrc && !hiveMind && frame.sitting > 0 && frame.sitting < 1 && <img src={imageSource(asset.sittingSrc)} alt="" draggable={false} style={{ ...spriteStyle, opacity: frame.sitting }} />}
       </span>
     </span> : <span style={{ position: 'absolute', bottom: 16, left: 0, right: 0, padding: 12, border: `1px dashed ${color}88`, background: '#fff2d9', color: '#755731', borderRadius: 16, fontSize: 11 }}>{t('scene.missingArt', { name: translateLabel(character.label) })}</span>}
     {heldItem && (!asset?.paperDoll || failed) && <span data-testid="scene-held-item" style={{ position: 'absolute',

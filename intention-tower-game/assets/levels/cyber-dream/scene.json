@@ -184,5 +184,8 @@
       "to_platform": "inner-archive-floor",
       "x": 4000
     }
-  ]
+  ],
+  "item_rooms": {
+    "furniture-1": "inner-archive"
+  }
 }

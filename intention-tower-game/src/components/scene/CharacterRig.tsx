@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import type { ResolvedPaperDoll } from '../../store/useModAssets';
 import type { WorldItem } from '../../types/backend';
 import { ItemGlyph } from '../hud/ItemGlyph';
-import { applyBodyPosture, HUMANOID_RIG, type BodyPosture, type CharacterPose, type LegPose, type LimbPose } from './characterRig';
+import { applyBodyPosture, HUMANOID_RIG, onMat, type BodyPosture, type CharacterPose, type LegPose, type LimbPose } from './characterRig';
 import type { MotionClip } from '../../animation/motion';
 
 // Crop the printed waistband without losing the overlap behind the coat.
@@ -30,15 +30,31 @@ export function useReducedMotion() {
   return reducedMotion;
 }
 
-export function CharacterRig({ doll, characterId, revision, pose: sampled, posture, clip, facing, onError, height, reducedMotion, heldSrc, heldItem }: {
+// Map the painted panel to a trapezoid. Anchor its waist while the hem
+// spreads over the stride, or falls across the knees when seated.
+function drape(length: number, pose: CharacterPose, seated: number): React.CSSProperties {
+  const width = 70;
+  const height = Math.min(length, HUMANOID_RIG.foot.y - pose.hip.y + 10);
+  const step = Math.abs(pose.leftLeg.reach - pose.rightLeg.reach);
+  const spread = Math.min(1, length / 80);
+  const shift = seated * 23 - step * .09 * spread;
+  const ratio = width / (width + seated * 33 + step * .63 * spread);
+  const shear = ((width / 2 + shift) * ratio - width / 2) / height;
+  return { position: 'absolute', top: -13, left: -width / 2, width, height, transformOrigin: '0 0',
+    transform: `matrix3d(1,0,0,0,${shear},${ratio},0,${(ratio - 1) / height},0,0,1,0,0,0,0,1)` };
+}
+
+export function CharacterRig({ doll, characterId, revision, pose: sampled, posture, clip, facing, onError, height, reducedMotion, heldSrc, heldItem, sitting = 0, floorSeat }: {
   doll: ResolvedPaperDoll; characterId: string; revision: number; pose: CharacterPose; clip: MotionClip; reducedMotion: boolean;
   posture?: BodyPosture;
+  sitting?: number;
+  floorSeat?: boolean;
   facing: 'left' | 'right'; onError?: () => void; height: number;
   heldSrc?: string;
   heldItem?: WorldItem;
 }) {
   const { width, height: rigHeight, standingHeight, foot, torso, neck, head, bleed, thigh, shin, shoe, upperArm, forearm, legWidth, armWidth } = HUMANOID_RIG;
-  const pose = applyBodyPosture(sampled, posture);
+  const pose = applyBodyPosture(floorSeat ? onMat(sampled, sitting) : sampled, posture);
   const scale = height / standingHeight;
   // In the 60px coat texture, preserve the full collar between x=20 and 40.
   // Trim the printed armhole back under a stationary piece of sleeve fabric.
@@ -89,7 +105,7 @@ export function CharacterRig({ doll, characterId, revision, pose: sampled, postu
     </span>;
   };
   const parts = doll.parts;
-  useEffect(() => { if (!doll.headSrc || !parts || Object.values(parts).some(src => !src)) onError?.(); }, [doll, parts, onError]);
+  useEffect(() => { if (!doll.headSrc || !parts) onError?.(); }, [doll, parts, onError]);
   if (!parts) return null;
   return <span data-testid={`scene-character-rig-${characterId}`} data-rig="humanoid-v1" data-outfit={doll.outfitId} data-head={doll.headId}
     data-pose={clip} data-reduced-motion={reducedMotion} style={{ position: 'absolute', width: '100%', height: '100%', left: 0, top: 0, pointerEvents: 'none' }}>
@@ -98,9 +114,11 @@ export function CharacterRig({ doll, characterId, revision, pose: sampled, postu
       <span data-rig-joint="hip" style={{ position: 'absolute', left: pose.hip.x, top: pose.hip.y }}>
         {limb('right-leg', pose.rightLeg)}
         {limb('left-leg', pose.leftLeg)}
+        {parts.hem && doll.hemLength && <img data-rig-part="hem" src={`${parts.hem}?rev=${revision}`} alt="" draggable={false}
+          onError={onError} style={drape(doll.hemLength, pose, sitting)} />}
         <span data-rig-joint="torso" style={{ position: 'absolute', left: 0, top: -pose.chestLift, transform: `rotate(${pose.torso}deg)`, transformOrigin: '0 0' }}>
           {limb('right-arm', pose.rightArm)}
-          {image(parts.torso, 'torso', torso.width, torsoHeight, torso.x, torsoTop, torsoClip)}
+          {image(facing === 'left' && parts.torsoLeft ? parts.torsoLeft : parts.torso, 'torso', torso.width, torsoHeight, torso.x, torsoTop, torsoClip)}
           {image(parts.upperArm, 'shoulder-cap', 36, 74, torso.x - 8, torsoTop - 5, capClip)}
           <span data-rig-joint="head" style={{ position: 'absolute', left: pose.neckX, top: torso.y, transform: `rotate(${neck.pitch + pose.head}deg)`, transformOrigin: '0 0' }}>
             {image(doll.headSrc, 'head', head.width, head.height, head.x, head.y - torso.y)}

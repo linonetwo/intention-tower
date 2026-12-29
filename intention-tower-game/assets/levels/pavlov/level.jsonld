@@ -1,5 +1,7 @@
 {
-  "@context": { "@import": "../../schema/context.jsonld" },
+  "@context": {
+    "@import": "../../schema/context.jsonld"
+  },
   "@id": "it:level/pavlov",
   "@type": "it:Level",
   "label": "level.pavlov.name",
@@ -18,7 +20,10 @@
       },
       "@type": "schema:Person",
       "label": "level.pavlov.character.pavlov.label",
-      "position": { "x": 200, "y": 300 },
+      "position": {
+        "x": 200,
+        "y": 300
+      },
       "fallbackChar": "@",
       "mindGraphRef": "it:level/pavlov/pavlov-mind"
     },
@@ -26,7 +31,10 @@
       "@id": "it:entity/dog",
       "@type": "schema:Animal",
       "label": "level.pavlov.character.dog.label",
-      "position": { "x": 400, "y": 232 },
+      "position": {
+        "x": 400,
+        "y": 232
+      },
       "fallbackChar": "d",
       "mindGraphRef": "it:level/pavlov/dog-mind"
     },
@@ -37,7 +45,10 @@
       },
       "@type": "schema:Animal",
       "label": "level.pavlov.character.control-dog.label",
-      "position": { "x": 548, "y": 232 },
+      "position": {
+        "x": 548,
+        "y": 232
+      },
       "fallbackChar": "d",
       "mindGraphRef": "it:level/pavlov/dog-mind"
     }
@@ -48,7 +59,10 @@
       "@type": "it:entity-type/fast-metronome",
       "label": "level.pavlov.item.fast-metronome.label",
       "quantity": 1,
-      "position": { "x": 264, "y": 232 },
+      "position": {
+        "x": 264,
+        "y": 232
+      },
       "fallbackChar": "♪",
       "it:abstractType": "it:entity-type/metronome",
       "it:tempo": 60
@@ -58,7 +72,10 @@
       "@type": "it:entity-type/slow-metronome",
       "label": "level.pavlov.item.slow-metronome.label",
       "quantity": 1,
-      "position": { "x": 312, "y": 232 },
+      "position": {
+        "x": 312,
+        "y": 232
+      },
       "fallbackChar": "♫",
       "it:abstractType": "it:entity-type/metronome",
       "it:tempo": 40
@@ -68,8 +85,31 @@
       "@type": "schema:Food",
       "label": "level.pavlov.item.meat.label",
       "quantity": 1,
-      "position": { "x": 482, "y": 232 },
+      "position": {
+        "x": 482,
+        "y": 232
+      },
       "fallbackChar": "%"
+    },
+    {
+      "@id": "it:entity/furniture-1",
+      "@type": "it:Furniture",
+      "label": "工作台",
+      "furniture": "worktable",
+      "position": {
+        "x": 1080,
+        "y": 300
+      }
+    },
+    {
+      "@id": "it:entity/furniture-2",
+      "@type": "it:Furniture",
+      "label": "柜子",
+      "furniture": "cabinet",
+      "position": {
+        "x": 1440,
+        "y": 300
+      }
     }
   ],
   "objectives": [
@@ -79,16 +119,53 @@
     "level.pavlov.objective.3"
   ],
   "objectiveRules": [
-    { "objectiveId": "pair-bell-and-food", "label": "level.pavlov.objective.0", "condition": {
-      "type": "conditioningTrials", "characterId": "dog", "sourceSchemaId": "it:concept/hear-metronome", "targetSchemaId": "it:concept/salivate", "minPaired": 3
-    } },
-    { "objectiveId": "learn-conditioned-edge", "label": "level.pavlov.objective.1", "condition": { "type": "edgeWeight", "characterId": "dog", "sourceSchemaId": "it:concept/hear-metronome", "targetSchemaId": "it:concept/salivate", "op": "GTE", "value": 0.3 } },
-    { "objectiveId": "verify-bell-response", "label": "level.pavlov.objective.2", "condition": {
-      "type": "conditioningTrials", "characterId": "dog", "sourceSchemaId": "it:concept/hear-metronome", "targetSchemaId": "it:concept/salivate", "minPaired": 3, "minIndependentResponses": 1
-    } },
-    { "objectiveId": "verify-slow-discrimination", "label": "level.pavlov.objective.3", "condition": {
-      "type": "conditioningTrials", "characterId": "dog", "sourceSchemaId": "it:concept/hear-slow-metronome", "targetSchemaId": "it:concept/salivate", "minQuietProbes": 2, "trainedSourceSchemaId": "it:concept/hear-metronome"
-    } }
+    {
+      "objectiveId": "pair-bell-and-food",
+      "label": "level.pavlov.objective.0",
+      "condition": {
+        "type": "conditioningTrials",
+        "characterId": "dog",
+        "sourceSchemaId": "it:concept/hear-metronome",
+        "targetSchemaId": "it:concept/salivate",
+        "minPaired": 3
+      }
+    },
+    {
+      "objectiveId": "learn-conditioned-edge",
+      "label": "level.pavlov.objective.1",
+      "condition": {
+        "type": "edgeWeight",
+        "characterId": "dog",
+        "sourceSchemaId": "it:concept/hear-metronome",
+        "targetSchemaId": "it:concept/salivate",
+        "op": "GTE",
+        "value": 0.3
+      }
+    },
+    {
+      "objectiveId": "verify-bell-response",
+      "label": "level.pavlov.objective.2",
+      "condition": {
+        "type": "conditioningTrials",
+        "characterId": "dog",
+        "sourceSchemaId": "it:concept/hear-metronome",
+        "targetSchemaId": "it:concept/salivate",
+        "minPaired": 3,
+        "minIndependentResponses": 1
+      }
+    },
+    {
+      "objectiveId": "verify-slow-discrimination",
+      "label": "level.pavlov.objective.3",
+      "condition": {
+        "type": "conditioningTrials",
+        "characterId": "dog",
+        "sourceSchemaId": "it:concept/hear-slow-metronome",
+        "targetSchemaId": "it:concept/salivate",
+        "minQuietProbes": 2,
+        "trainedSourceSchemaId": "it:concept/hear-metronome"
+      }
+    }
   ],
   "defaultActorId": "pavlov",
   "defaultTargetId": "dog"

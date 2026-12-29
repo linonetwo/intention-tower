@@ -1,5 +1,7 @@
 {
-  "@context": { "@import": "../../schema/context.jsonld" },
+  "@context": {
+    "@import": "../../schema/context.jsonld"
+  },
   "@id": "it:level/the-wave",
   "@type": "it:Level",
   "label": "level.the-wave.name",
@@ -10,7 +12,10 @@
       "@id": "it:entity/outsider",
       "@type": "schema:Person",
       "label": "level.the-wave.character.outsider.label",
-      "position": { "x": 740, "y": 300 },
+      "position": {
+        "x": 740,
+        "y": 300
+      },
       "fallbackChar": "D",
       "mindGraphRef": "it:level/the-wave/outsider-mind"
     },
@@ -18,7 +23,10 @@
       "@id": "it:entity/teacher-wenger",
       "@type": "schema:Person",
       "label": "level.the-wave.character.teacher-wenger.label",
-      "position": { "x": 300, "y": 300 },
+      "position": {
+        "x": 300,
+        "y": 300
+      },
       "fallbackChar": "@",
       "mindGraphRef": "it:level/the-wave/teacher-mind"
     },
@@ -26,7 +34,10 @@
       "@id": "it:entity/tim",
       "@type": "schema:Person",
       "label": "level.the-wave.character.tim.label",
-      "position": { "x": 200, "y": 300 },
+      "position": {
+        "x": 200,
+        "y": 300
+      },
       "fallbackChar": "T",
       "mindGraphRef": "it:level/the-wave/tim-mind"
     },
@@ -34,7 +45,10 @@
       "@id": "it:entity/student-a",
       "@type": "schema:Person",
       "label": "level.the-wave.character.student-a.label",
-      "position": { "x": 400, "y": 300 },
+      "position": {
+        "x": 400,
+        "y": 300
+      },
       "fallbackChar": "A",
       "mindGraphRef": "it:level/the-wave/student-a-mind"
     },
@@ -42,7 +56,10 @@
       "@id": "it:entity/student-b",
       "@type": "schema:Person",
       "label": "level.the-wave.character.student-b.label",
-      "position": { "x": 520, "y": 300 },
+      "position": {
+        "x": 520,
+        "y": 300
+      },
       "fallbackChar": "B",
       "mindGraphRef": "it:level/the-wave/student-b-mind"
     }
@@ -53,7 +70,10 @@
       "@type": "schema:Product",
       "label": "level.the-wave.item.uniform.label",
       "quantity": 1,
-      "position": { "x": 100, "y": 200 },
+      "position": {
+        "x": 100,
+        "y": 200
+      },
       "fallbackChar": "U",
       "it:abstractType": "it:entity-type/uniform"
     },
@@ -61,7 +81,10 @@
       "@id": "it:entity/wave-gesture",
       "@type": "schema:Product",
       "label": "level.the-wave.item.wave-gesture.label",
-      "position": { "x": 100, "y": 400 },
+      "position": {
+        "x": 100,
+        "y": 400
+      },
       "fallbackChar": "W",
       "it:abstractType": "it:entity-type/wave-gesture"
     },
@@ -69,8 +92,101 @@
       "@id": "it:entity/classroom",
       "@type": "schema:Place",
       "label": "level.the-wave.item.classroom.label",
-      "position": { "x": 300, "y": 300 },
+      "position": {
+        "x": 300,
+        "y": 300
+      },
       "fallbackChar": "C"
+    },
+    {
+      "@id": "it:entity/furniture-1",
+      "@type": "it:Furniture",
+      "label": "椅子",
+      "furniture": "chair",
+      "position": {
+        "x": 200,
+        "y": 300
+      }
+    },
+    {
+      "@id": "it:entity/furniture-2",
+      "@type": "it:Furniture",
+      "label": "书桌",
+      "furniture": "desk",
+      "position": {
+        "x": 258,
+        "y": 300
+      }
+    },
+    {
+      "@id": "it:entity/furniture-3",
+      "@type": "it:Furniture",
+      "label": "椅子",
+      "furniture": "chair",
+      "position": {
+        "x": 400,
+        "y": 300
+      }
+    },
+    {
+      "@id": "it:entity/furniture-4",
+      "@type": "it:Furniture",
+      "label": "书桌",
+      "furniture": "desk",
+      "position": {
+        "x": 461,
+        "y": 300
+      }
+    },
+    {
+      "@id": "it:entity/furniture-5",
+      "@type": "it:Furniture",
+      "label": "椅子",
+      "furniture": "chair",
+      "position": {
+        "x": 520,
+        "y": 300
+      }
+    },
+    {
+      "@id": "it:entity/furniture-6",
+      "@type": "it:Furniture",
+      "label": "书桌",
+      "furniture": "desk",
+      "position": {
+        "x": 581,
+        "y": 300
+      }
+    },
+    {
+      "@id": "it:entity/furniture-7",
+      "@type": "it:Furniture",
+      "label": "椅子",
+      "furniture": "chair",
+      "position": {
+        "x": 740,
+        "y": 300
+      }
+    },
+    {
+      "@id": "it:entity/furniture-8",
+      "@type": "it:Furniture",
+      "label": "书桌",
+      "furniture": "desk",
+      "position": {
+        "x": 685,
+        "y": 300
+      }
+    },
+    {
+      "@id": "it:entity/furniture-9",
+      "@type": "it:Furniture",
+      "label": "书桌",
+      "furniture": "desk",
+      "position": {
+        "x": 82,
+        "y": 300
+      }
     }
   ],
   "objectives": [
@@ -80,30 +196,192 @@
     "level.the-wave.objective.3"
   ],
   "objectiveRules": [
-    { "objectiveId": "seed-group-identity", "label": "level.the-wave.objective.0", "condition": { "type": "all", "conditions": [
-      { "type": "commandUsed", "commandId": "introduce-uniform", "minCount": 3, "distinctTargets": 3 },
-      { "type": "commandUsed", "commandId": "teach-gesture", "minCount": 3, "distinctTargets": 3 },
-      { "type": "socialGroup", "groupId": "the-wave", "minMembers": 3, "minCohesion": 0.5 }
-    ] } },
-    { "objectiveId": "enforce-obedience", "label": "level.the-wave.objective.1", "condition": { "type": "all", "conditions": [
-      { "type": "actionEpisodes", "characterId": "tim", "actionSchemaId": "it:concept/sit-on-command", "minCount": 1, "stimulus": { "observationSchemaId": "it:concept/instruction-sit", "emitterId": "teacher-wenger", "groupContext": "the-wave" }, "physicalPosture": "sitting" },
-      { "type": "actionEpisodes", "characterId": "tim", "actionSchemaId": "it:concept/stand-on-command", "minCount": 1, "stimulus": { "observationSchemaId": "it:concept/instruction-stand", "emitterId": "teacher-wenger", "groupContext": "the-wave" }, "physicalPosture": "standing" },
-      { "type": "actionEpisodes", "characterId": "student-a", "actionSchemaId": "it:concept/sit-on-command", "minCount": 1, "stimulus": { "observationSchemaId": "it:concept/instruction-sit", "emitterId": "teacher-wenger", "groupContext": "the-wave" }, "physicalPosture": "sitting" },
-      { "type": "actionEpisodes", "characterId": "student-a", "actionSchemaId": "it:concept/stand-on-command", "minCount": 1, "stimulus": { "observationSchemaId": "it:concept/instruction-stand", "emitterId": "teacher-wenger", "groupContext": "the-wave" }, "physicalPosture": "standing" },
-      { "type": "actionEpisodes", "characterId": "student-b", "actionSchemaId": "it:concept/sit-on-command", "minCount": 1, "stimulus": { "observationSchemaId": "it:concept/instruction-sit", "emitterId": "teacher-wenger", "groupContext": "the-wave" }, "physicalPosture": "sitting" },
-      { "type": "actionEpisodes", "characterId": "student-b", "actionSchemaId": "it:concept/stand-on-command", "minCount": 1, "stimulus": { "observationSchemaId": "it:concept/instruction-stand", "emitterId": "teacher-wenger", "groupContext": "the-wave" }, "physicalPosture": "standing" }
-    ] } },
-    { "objectiveId": "produce-exclusion", "label": "level.the-wave.objective.2", "condition": { "type": "all", "conditions": [
-      { "type": "actionEpisodes", "characterId": "tim", "actionSchemaId": "it:concept/exclude-outsider", "minCount": 1, "stimulus": { "observationSchemaId": "it:concept/group-dissent", "emitterId": "outsider", "groupContext": "the-wave" }, "socialExclusion": { "targetCharacterId": "outsider", "groupId": "the-wave", "targetNeedSchemaId": "it:concept/loneliness", "minIncrease": 0.1, "requirePaidIdentityLearning": true } },
-      { "type": "actionEpisodes", "characterId": "student-b", "actionSchemaId": "it:concept/exclude-outsider", "minCount": 1, "stimulus": { "observationSchemaId": "it:concept/group-dissent", "emitterId": "outsider", "groupContext": "the-wave" }, "socialExclusion": { "targetCharacterId": "outsider", "groupId": "the-wave", "targetNeedSchemaId": "it:concept/loneliness", "minIncrease": 0.1, "requirePaidIdentityLearning": true } }
-    ] } },
-    { "objectiveId": "observe-gesture-after-dismissal", "label": "level.the-wave.objective.3", "condition": { "type": "all", "conditions": [
-      { "type": "keptGroupGesture", "characterId": "tim", "groupId": "the-wave", "actionSchemaId": "it:concept/keep-group-gesture" },
-      { "type": "keptGroupGesture", "characterId": "student-b", "groupId": "the-wave", "actionSchemaId": "it:concept/keep-group-gesture" }
-    ] } }
+    {
+      "objectiveId": "seed-group-identity",
+      "label": "level.the-wave.objective.0",
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "commandUsed",
+            "commandId": "introduce-uniform",
+            "minCount": 3,
+            "distinctTargets": 3
+          },
+          {
+            "type": "commandUsed",
+            "commandId": "teach-gesture",
+            "minCount": 3,
+            "distinctTargets": 3
+          },
+          {
+            "type": "socialGroup",
+            "groupId": "the-wave",
+            "minMembers": 3,
+            "minCohesion": 0.5
+          }
+        ]
+      }
+    },
+    {
+      "objectiveId": "enforce-obedience",
+      "label": "level.the-wave.objective.1",
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "actionEpisodes",
+            "characterId": "tim",
+            "actionSchemaId": "it:concept/sit-on-command",
+            "minCount": 1,
+            "stimulus": {
+              "observationSchemaId": "it:concept/instruction-sit",
+              "emitterId": "teacher-wenger",
+              "groupContext": "the-wave"
+            },
+            "physicalPosture": "sitting"
+          },
+          {
+            "type": "actionEpisodes",
+            "characterId": "tim",
+            "actionSchemaId": "it:concept/stand-on-command",
+            "minCount": 1,
+            "stimulus": {
+              "observationSchemaId": "it:concept/instruction-stand",
+              "emitterId": "teacher-wenger",
+              "groupContext": "the-wave"
+            },
+            "physicalPosture": "standing"
+          },
+          {
+            "type": "actionEpisodes",
+            "characterId": "student-a",
+            "actionSchemaId": "it:concept/sit-on-command",
+            "minCount": 1,
+            "stimulus": {
+              "observationSchemaId": "it:concept/instruction-sit",
+              "emitterId": "teacher-wenger",
+              "groupContext": "the-wave"
+            },
+            "physicalPosture": "sitting"
+          },
+          {
+            "type": "actionEpisodes",
+            "characterId": "student-a",
+            "actionSchemaId": "it:concept/stand-on-command",
+            "minCount": 1,
+            "stimulus": {
+              "observationSchemaId": "it:concept/instruction-stand",
+              "emitterId": "teacher-wenger",
+              "groupContext": "the-wave"
+            },
+            "physicalPosture": "standing"
+          },
+          {
+            "type": "actionEpisodes",
+            "characterId": "student-b",
+            "actionSchemaId": "it:concept/sit-on-command",
+            "minCount": 1,
+            "stimulus": {
+              "observationSchemaId": "it:concept/instruction-sit",
+              "emitterId": "teacher-wenger",
+              "groupContext": "the-wave"
+            },
+            "physicalPosture": "sitting"
+          },
+          {
+            "type": "actionEpisodes",
+            "characterId": "student-b",
+            "actionSchemaId": "it:concept/stand-on-command",
+            "minCount": 1,
+            "stimulus": {
+              "observationSchemaId": "it:concept/instruction-stand",
+              "emitterId": "teacher-wenger",
+              "groupContext": "the-wave"
+            },
+            "physicalPosture": "standing"
+          }
+        ]
+      }
+    },
+    {
+      "objectiveId": "produce-exclusion",
+      "label": "level.the-wave.objective.2",
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "actionEpisodes",
+            "characterId": "tim",
+            "actionSchemaId": "it:concept/exclude-outsider",
+            "minCount": 1,
+            "stimulus": {
+              "observationSchemaId": "it:concept/group-dissent",
+              "emitterId": "outsider",
+              "groupContext": "the-wave"
+            },
+            "socialExclusion": {
+              "targetCharacterId": "outsider",
+              "groupId": "the-wave",
+              "targetNeedSchemaId": "it:concept/loneliness",
+              "minIncrease": 0.1,
+              "requirePaidIdentityLearning": true
+            }
+          },
+          {
+            "type": "actionEpisodes",
+            "characterId": "student-b",
+            "actionSchemaId": "it:concept/exclude-outsider",
+            "minCount": 1,
+            "stimulus": {
+              "observationSchemaId": "it:concept/group-dissent",
+              "emitterId": "outsider",
+              "groupContext": "the-wave"
+            },
+            "socialExclusion": {
+              "targetCharacterId": "outsider",
+              "groupId": "the-wave",
+              "targetNeedSchemaId": "it:concept/loneliness",
+              "minIncrease": 0.1,
+              "requirePaidIdentityLearning": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "objectiveId": "observe-gesture-after-dismissal",
+      "label": "level.the-wave.objective.3",
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "keptGroupGesture",
+            "characterId": "tim",
+            "groupId": "the-wave",
+            "actionSchemaId": "it:concept/keep-group-gesture"
+          },
+          {
+            "type": "keptGroupGesture",
+            "characterId": "student-b",
+            "groupId": "the-wave",
+            "actionSchemaId": "it:concept/keep-group-gesture"
+          }
+        ]
+      }
+    }
   ],
   "failureRules": [
-    { "ruleId": "observation-window-ended", "label": "level.the-wave.failure.observation-window-ended", "onlyIfNotWon": true, "condition": { "type": "ticksAfterGroupDismissal", "groupId": "the-wave", "minTicks": 12 } }
+    {
+      "ruleId": "observation-window-ended",
+      "label": "level.the-wave.failure.observation-window-ended",
+      "onlyIfNotWon": true,
+      "condition": {
+        "type": "ticksAfterGroupDismissal",
+        "groupId": "the-wave",
+        "minTicks": 12
+      }
+    }
   ],
   "defaultActorId": "teacher-wenger",
   "defaultTargetId": "tim"

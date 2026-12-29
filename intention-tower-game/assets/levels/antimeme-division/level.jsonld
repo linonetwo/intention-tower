@@ -1,5 +1,7 @@
 {
-  "@context": { "@import": "../../schema/context.jsonld" },
+  "@context": {
+    "@import": "../../schema/context.jsonld"
+  },
   "@id": "it:level/antimeme-division",
   "@type": "it:Level",
   "label": "level.antimeme-division.name",
@@ -10,7 +12,10 @@
       "@id": "it:entity/antimeme-agent",
       "@type": "schema:Person",
       "label": "level.antimeme-division.character.antimeme-agent.label",
-      "position": { "x": 300, "y": 300 },
+      "position": {
+        "x": 300,
+        "y": 300
+      },
       "fallbackChar": "@",
       "mindGraphRef": "it:level/antimeme-division/agent-mind"
     },
@@ -18,7 +23,10 @@
       "@id": "it:entity/bystander",
       "@type": "schema:Person",
       "label": "level.antimeme-division.character.bystander.label",
-      "position": { "x": 500, "y": 300 },
+      "position": {
+        "x": 500,
+        "y": 300
+      },
       "fallbackChar": "B",
       "mindGraphRef": "it:level/antimeme-division/bystander-mind"
     }
@@ -29,36 +37,111 @@
       "@type": "schema:Product",
       "label": "level.antimeme-division.item.memory-drug.label",
       "quantity": 1,
-      "position": { "x": 180, "y": 260 },
+      "position": {
+        "x": 180,
+        "y": 260
+      },
       "fallbackChar": "D"
     },
     {
       "@id": "it:entity/location-a",
       "@type": "schema:Place",
       "label": "level.antimeme-division.item.location-a.label",
-      "position": { "x": 1100, "y": 150 },
+      "position": {
+        "x": 1100,
+        "y": 150
+      },
       "fallbackChar": "A"
     },
     {
       "@id": "it:entity/location-b",
       "@type": "schema:Place",
       "label": "level.antimeme-division.item.location-b.label",
-      "position": { "x": 1900, "y": 150 },
+      "position": {
+        "x": 1900,
+        "y": 150
+      },
       "fallbackChar": "B"
     },
     {
       "@id": "it:entity/location-c",
       "@type": "schema:Place",
       "label": "level.antimeme-division.item.location-c.label",
-      "position": { "x": 2100, "y": 150 },
+      "position": {
+        "x": 2100,
+        "y": 150
+      },
       "fallbackChar": "C"
     },
     {
       "@id": "it:entity/antimeme-zone",
       "@type": "schema:Place",
       "label": "level.antimeme-division.item.antimeme-zone.label",
-      "position": { "x": 1300, "y": 150 },
+      "position": {
+        "x": 1300,
+        "y": 150
+      },
       "fallbackChar": "?"
+    },
+    {
+      "@id": "it:entity/furniture-1",
+      "@type": "it:Furniture",
+      "label": "工作台",
+      "furniture": "worktable",
+      "position": {
+        "x": 120,
+        "y": 300
+      }
+    },
+    {
+      "@id": "it:entity/furniture-2",
+      "@type": "it:Furniture",
+      "label": "柜子",
+      "furniture": "cabinet",
+      "position": {
+        "x": 692,
+        "y": 300
+      }
+    },
+    {
+      "@id": "it:entity/furniture-3",
+      "@type": "it:Furniture",
+      "label": "柜子",
+      "furniture": "cabinet",
+      "position": {
+        "x": 890,
+        "y": 300
+      }
+    },
+    {
+      "@id": "it:entity/furniture-4",
+      "@type": "it:Furniture",
+      "label": "柜子",
+      "furniture": "cabinet",
+      "position": {
+        "x": 1490,
+        "y": 300
+      }
+    },
+    {
+      "@id": "it:entity/furniture-5",
+      "@type": "it:Furniture",
+      "label": "书桌",
+      "furniture": "desk",
+      "position": {
+        "x": 1250,
+        "y": 300
+      }
+    },
+    {
+      "@id": "it:entity/furniture-6",
+      "@type": "it:Furniture",
+      "label": "椅子",
+      "furniture": "chair",
+      "position": {
+        "x": 1190,
+        "y": 300
+      }
     }
   ],
   "objectives": [
@@ -67,9 +150,33 @@
     "level.antimeme-division.objective.2"
   ],
   "objectiveRules": [
-    { "objectiveId": "forgotten-revisit", "label": "level.antimeme-division.objective.0", "condition": { "type": "roomMemoryEvidence", "characterId": "antimeme-agent", "evidence": "forgottenRevisit" } },
-    { "objectiveId": "anchor-location", "label": "level.antimeme-division.objective.1", "condition": { "type": "roomMemoryEvidence", "characterId": "antimeme-agent", "evidence": "anchoredRevisit" } },
-    { "objectiveId": "recover-clue", "label": "level.antimeme-division.objective.2", "condition": { "type": "roomMemoryEvidence", "characterId": "antimeme-agent", "evidence": "witnessRecall" } }
+    {
+      "objectiveId": "forgotten-revisit",
+      "label": "level.antimeme-division.objective.0",
+      "condition": {
+        "type": "roomMemoryEvidence",
+        "characterId": "antimeme-agent",
+        "evidence": "forgottenRevisit"
+      }
+    },
+    {
+      "objectiveId": "anchor-location",
+      "label": "level.antimeme-division.objective.1",
+      "condition": {
+        "type": "roomMemoryEvidence",
+        "characterId": "antimeme-agent",
+        "evidence": "anchoredRevisit"
+      }
+    },
+    {
+      "objectiveId": "recover-clue",
+      "label": "level.antimeme-division.objective.2",
+      "condition": {
+        "type": "roomMemoryEvidence",
+        "characterId": "antimeme-agent",
+        "evidence": "witnessRecall"
+      }
+    }
   ],
   "defaultActorId": "antimeme-agent",
   "defaultTargetId": "bystander"

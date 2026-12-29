@@ -8,10 +8,10 @@ import { translateLabel } from '../../i18n';
 import { canInteract, isAtLab, sceneFixtures, sceneTools } from '../../store/inventory';
 import { useResponsiveLayout } from '../../hooks/useResponsiveLayout';
 import { WorldCharacterSprite } from './WorldCharacterSprite';
-import { evaluateCharacterPose, HUMANOID_RIG } from './characterRig';
-import courtBench from '../../../public/mods/gpt-image-2-pack/sideview/props/court-rest-bench.json';
+import { levelDocument } from '../../data/levels/projects';
+import { furnitureImage, furnitureSizes, placedFurniture } from './furniture';
 import { GuildProps } from './GuildProps';
-import { InkShopProps } from './InkShopProps';
+import { InkShopProps, writingSeats } from './InkShopProps';
 import { labCage, labDogs, labInstrument, LabProps } from './LabProps';
 import { BoardBody, boardBodySnapshot } from './BoardBody';
 import { RoomMemoryNotes } from './RoomMemoryNotes';
@@ -180,12 +180,9 @@ export const GameScene: React.FC<GameSceneProps> = ({ width, height, itemsVisibl
   const cameraX = useWalkingCamera(clampCameraX(width, focusX, worldScale, worldMin, worldMax),
     !reducedMotion && !!followMotion && locomotion(followMotion.clip), following);
   const projectY = (y: number) => projectPlatformY(y, ground, worldScale);
-  const shadeMarker = world && stage === 'face-saving' && (!room || entityInRoom(room.id, world.item_rooms, 'shaded-walk', fallbackRoom)) ? world.items['shaded-walk'] : undefined;
-  const shadeFloor = shadeMarker ? platforms.filter(p => shadeMarker.position.x >= p.x_min && shadeMarker.position.x <= p.x_max && p.y >= shadeMarker.position.y).sort((a,b) => a.y-b.y)[0] : undefined;
-  // Support the opaque underside of the padded 22-unit thigh, not its texture edge.
-  // The seated minister's painted thigh extends 11 rig units below the hip, past the coat hem.
-  const benchScale = (HUMANOID_RIG.foot.y - evaluateCharacterPose('sitting',0,true).hip.y - 11)
-    * (spriteFor('minister')?.height ?? 150) / HUMANOID_RIG.standingHeight * scale / (courtBench.groundY - courtBench.seatY);
+  const furniture = world ? placedFurniture(levelDocument(world.level_id), world).filter(p =>
+    inStrip(world.item_rooms, p.id) && !presentationFor(world.item_rooms?.[p.id] ?? fallbackRoom)?.hidden) : [];
+  const seats = world ? writingSeats(world) : [];
   const posture = actorId ? world?.character_postures?.[actorId] ?? 'standing' : 'standing';
   const enabled = !observingLower && !remoteDreamer && !!actor && world?.progress.status === 'InProgress';
   const canUseLab = isLab && enabled && !!actorId && isAtLab(world, actorId);
@@ -257,10 +254,13 @@ export const GameScene: React.FC<GameSceneProps> = ({ width, height, itemsVisibl
         {world && <GuildProps world={world} visible={id=>inStrip(world.item_rooms,id)} worldScale={worldScale} artScale={scale} cameraX={cameraX} projectY={projectY}/>}
         {world && <InkShopProps world={world} visible={id=>inStrip(world.item_rooms,id)} worldScale={worldScale} artScale={scale} cameraX={cameraX} projectY={projectY}/>}
         {isLab && world && <LabProps world={world} active={canUseLab} heldId={heldId} scale={worldScale} cameraX={cameraX} ground={ground} />}
-        {shadeMarker && shadeFloor && <img data-testid="scene-court-rest-bench" data-world-x={shadeMarker.position.x} data-world-y={shadeFloor.y}
-          data-seat-y={projectY(shadeFloor.y) - (courtBench.groundY-courtBench.seatY)*benchScale} data-ground-y={projectY(shadeFloor.y)}
-          src={courtBench.image} alt="" draggable={false} style={{position:'absolute',left:shadeMarker.position.x*worldScale+cameraX-courtBench.width*benchScale/2,
-            top:projectY(shadeFloor.y)-courtBench.groundY*benchScale,width:courtBench.width*benchScale,height:courtBench.height*benchScale,pointerEvents:'none'}} />}
+        {furniture.map(({ kind, id, x, y }) => {
+          const view = presentationFor(world?.item_rooms?.[id] ?? fallbackRoom);
+          return <img key={id} data-testid={`scene-furniture-${id}`} data-furniture={kind} data-world-x={x} data-world-y={y}
+            data-ground-y={projectY(y)} src={furnitureImage(kind)} alt="" draggable={false}
+            style={{ position: 'absolute', left: x * worldScale + cameraX, top: projectY(y), width: furnitureSizes[kind] * scale,
+              transform: `translate(-50%, ${kind === 'mat' ? '-65%' : '-100%'})`, filter: view?.filter, opacity: view?.opacity, pointerEvents: 'none' }} />;
+        })}
         {world && stage === 'crowd' && room && world.item_rooms?.billboard === room.id && world.items.billboard && world.progress.command_counts['place-billboard'] > 0 &&
           <img alt={translateLabel(world.items.billboard.label)} data-testid="bakery-poster" src="/mods/gpt-image-2-pack/sideview/props/honey-bun.png"
             style={{ position: 'absolute', left: world.items.billboard.position.x * worldScale + cameraX, top: projectY(world.items.billboard.position.y - 122),
@@ -330,7 +330,12 @@ export const GameScene: React.FC<GameSceneProps> = ({ width, height, itemsVisibl
           const useOn = !!held && ((canUseLab && labSubject(character.id)) || (local && !targetSelection));
           const person = local && !self && !held && !targetSelection;
           const name = translateLabel(character.label);
-          return <div key={`${levelId}:${character.id}`} style={{ position: 'absolute', inset: 0, pointerEvents: 'none', filter: presentationFor(world?.character_rooms?.[character.id] ?? fallbackRoom)?.filter, opacity: presentationFor(world?.character_rooms?.[character.id] ?? fallbackRoom)?.opacity }}><WorldCharacterSprite character={character} readOnly={observingLower} asset={spriteFor(character.id)} revision={revision} posture={world?.character_postures?.[character.id] ?? 'standing'}
+          const art = spriteFor(character.id);
+          const { x, y } = character.position;
+          const chair = furniture.some(p => p.kind === 'chair' && p.y === y && Math.abs(x - p.x) <= 12
+            && world?.item_rooms?.[p.id] === world?.character_rooms?.[character.id])
+            || seats.some(s => Math.abs(s.x - x) <= 12);
+          return <div key={`${levelId}:${character.id}`} style={{ position: 'absolute', inset: 0, pointerEvents: 'none', filter: presentationFor(world?.character_rooms?.[character.id] ?? fallbackRoom)?.filter, opacity: presentationFor(world?.character_rooms?.[character.id] ?? fallbackRoom)?.opacity }}><WorldCharacterSprite character={character} readOnly={observingLower} asset={art?.paperDoll ? { ...art, floorSeat: !chair } : art} revision={revision} posture={world?.character_postures?.[character.id] ?? 'standing'}
           cage={labSubject(character.id) ? { ...labCage, mark: character.id === 'dog' ? 'A' : 'B' } : undefined}
           heldSrc={isLab && held && self ? labInstrument(held.id)?.src : undefined}
           heldItem={!isLab && self ? held : undefined}

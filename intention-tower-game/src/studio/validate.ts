@@ -1,5 +1,6 @@
 import type { TextPair } from '../story/model';
-import type { ConditionDoc, Documents } from './documents';
+import { furnitureSizes } from '../components/scene/furniture';
+import { roomAt, type ConditionDoc, type Documents } from './documents';
 
 const localId = /^(?!@)[^\s/]+$/;
 const variables = /\{\{(actor|target|item)\}\}/g;
@@ -83,7 +84,22 @@ export function validate(files: Documents): string[] {
   for (const rule of level.failureRules ?? []) checkCondition(`失败规则「${rule.ruleId}」`, rule.condition);
 
   const itemTypes = new Set<string>();
+  const scene = files['scene.json'];
   for (const item of level.items ?? []) {
+    if (item.furniture !== undefined || item['@type'] === 'it:Furniture') {
+      if (typeof item.furniture !== 'string' || !Object.keys(furnitureSizes).includes(item.furniture)) {
+        errors.push(`物品「${item.label}」：无效家具类型`);
+      }
+      if (!item.position || !Number.isFinite(item.position.x) || !Number.isFinite(item.position.y)) {
+        errors.push(`物品「${item.label}」：家具需要有效坐标`);
+      } else if (scene?.rooms?.length && !roomAt(scene, item.position)) {
+        errors.push(`物品「${item.label}」：家具坐标不在房间内`);
+      }
+    }
+    if (item['@type'] === 'it:Furniture') {
+      items.delete(item['@id'].split('/').pop()!);
+      continue;
+    }
     const type = item['@type'];
     if (type) itemTypes.add(Array.isArray(type) ? type.join(', ') : type);
     if (item['it:abstractType']) itemTypes.add(item['it:abstractType']);

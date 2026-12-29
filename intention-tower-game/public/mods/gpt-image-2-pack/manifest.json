@@ -407,7 +407,7 @@
     "antimeme-division": {
       "width": 1536,
       "height": 1024,
-      "floorY": 786
+      "floorY": 796
     },
     "chen-sheng-uprising": {
       "width": 1536,
@@ -417,92 +417,92 @@
     "collapse": {
       "width": 1536,
       "height": 1024,
-      "floorY": 762
+      "floorY": 768
     },
     "consumerism-magic": {
       "width": 1536,
       "height": 1024,
-      "floorY": 718
+      "floorY": 724
     },
     "crowd": {
       "width": 1536,
       "height": 1024,
-      "floorY": 757
+      "floorY": 768
     },
     "cthulhu": {
       "width": 1536,
       "height": 1024,
-      "floorY": 755
+      "floorY": 760
     },
     "cyber-dream": {
       "width": 1536,
       "height": 1024,
-      "floorY": 726
+      "floorY": 730
     },
     "destroy-hive-mind": {
       "width": 1536,
       "height": 1024,
-      "floorY": 780
+      "floorY": 802
     },
     "face-saving": {
       "width": 1536,
       "height": 1024,
-      "floorY": 708
+      "floorY": 787
     },
     "hive-self": {
       "width": 1536,
       "height": 1024,
-      "floorY": 712
+      "floorY": 722
     },
     "ideology": {
       "width": 1536,
       "height": 1024,
-      "floorY": 687
+      "floorY": 690
     },
     "illusion-trap": {
       "width": 1536,
       "height": 1024,
-      "floorY": 743
+      "floorY": 775
     },
     "internet-addict": {
       "width": 1536,
       "height": 1024,
-      "floorY": 766
+      "floorY": 770
     },
     "meme-magic": {
       "width": 1536,
       "height": 1024,
-      "floorY": 767
+      "floorY": 772
     },
     "postmodern-vagrant": {
       "width": 1536,
       "height": 1024,
-      "floorY": 704
+      "floorY": 706
     },
     "trigger-addiction": {
       "width": 1536,
       "height": 1024,
-      "floorY": 753
+      "floorY": 760
     },
     "narrative_board": {
       "width": 1536,
       "height": 1024,
-      "floorY": 753
+      "floorY": 760
     },
     "narrative_game": {
       "width": 1536,
       "height": 1024,
-      "floorY": 785
+      "floorY": 774
     },
     "illusion_waking": {
       "width": 1536,
       "height": 1024,
-      "floorY": 829
+      "floorY": 804
     },
     "water-is-poison": {
       "width": 1536,
       "height": 1024,
-      "floorY": 785
+      "floorY": 748
     },
     "pavlov_lab": {
       "width": 1536,
@@ -532,7 +532,7 @@
     "antimeme_reception": {
       "width": 1536,
       "height": 1024,
-      "floorY": 786
+      "floorY": 796
     },
     "cyber_reality_workshop": {
       "width": 1536,
@@ -562,12 +562,12 @@
     "cyber_outer_arrival": {
       "width": 1536,
       "height": 1024,
-      "floorY": 726
+      "floorY": 730
     },
     "crowd_riverside": {
       "width": 1536,
       "height": 1024,
-      "floorY": 704
+      "floorY": 706
     }
   },
   "spritesByCharacter": {
@@ -1575,13 +1575,13 @@
       "src": "/mods/gpt-image-2-pack/sprites/hive.png",
       "height": 165,
       "facing": "right",
-      "groundAnchor": 0.97
+      "groundAnchor": 0.8656462585
     },
     "hive-mind": {
       "src": "/mods/gpt-image-2-pack/sprites/hive.png",
       "height": 165,
       "facing": "right",
-      "groundAnchor": 0.97
+      "groundAnchor": 0.8656462585
     },
     "riverside-1": {
       "src": "/mods/gpt-image-2-pack/sprites/student-female.png",
@@ -1695,6 +1695,9 @@
       },
       "camp-chen": {
         "torso": "/mods/gpt-image-2-pack/paper-doll/camp-chen-torso.png",
+        "torsoLeft": "/mods/gpt-image-2-pack/paper-doll/camp-chen-torso-left.png",
+        "hem": "/mods/gpt-image-2-pack/paper-doll/camp-chen-hem.png",
+        "hemLength": 51,
         "upperArm": "/mods/gpt-image-2-pack/paper-doll/camp-chen-upperArm.png",
         "forearm": "/mods/gpt-image-2-pack/paper-doll/camp-chen-forearm.png",
         "thigh": "/mods/gpt-image-2-pack/paper-doll/camp-chen-thigh.png",
@@ -1702,6 +1705,9 @@
       },
       "camp-wu": {
         "torso": "/mods/gpt-image-2-pack/paper-doll/camp-wu-torso.png",
+        "torsoLeft": "/mods/gpt-image-2-pack/paper-doll/camp-wu-torso-left.png",
+        "hem": "/mods/gpt-image-2-pack/paper-doll/camp-wu-hem.png",
+        "hemLength": 52,
         "upperArm": "/mods/gpt-image-2-pack/paper-doll/camp-wu-upperArm.png",
         "forearm": "/mods/gpt-image-2-pack/paper-doll/camp-wu-forearm.png",
         "thigh": "/mods/gpt-image-2-pack/paper-doll/camp-wu-thigh.png",
@@ -1709,6 +1715,9 @@
       },
       "camp-ochre": {
         "torso": "/mods/gpt-image-2-pack/paper-doll/camp-ochre-torso.png",
+        "torsoLeft": "/mods/gpt-image-2-pack/paper-doll/camp-ochre-torso-left.png",
+        "hem": "/mods/gpt-image-2-pack/paper-doll/camp-ochre-hem.png",
+        "hemLength": 45,
         "upperArm": "/mods/gpt-image-2-pack/paper-doll/camp-ochre-upperArm.png",
         "forearm": "/mods/gpt-image-2-pack/paper-doll/camp-ochre-forearm.png",
         "thigh": "/mods/gpt-image-2-pack/paper-doll/camp-ochre-thigh.png",
@@ -1716,6 +1725,9 @@
       },
       "camp-sage": {
         "torso": "/mods/gpt-image-2-pack/paper-doll/camp-sage-torso.png",
+        "torsoLeft": "/mods/gpt-image-2-pack/paper-doll/camp-sage-torso-left.png",
+        "hem": "/mods/gpt-image-2-pack/paper-doll/camp-sage-hem.png",
+        "hemLength": 47,
         "upperArm": "/mods/gpt-image-2-pack/paper-doll/camp-sage-upperArm.png",
         "forearm": "/mods/gpt-image-2-pack/paper-doll/camp-sage-forearm.png",
         "thigh": "/mods/gpt-image-2-pack/paper-doll/camp-sage-thigh.png",
@@ -1723,6 +1735,9 @@
       },
       "camp-clay": {
         "torso": "/mods/gpt-image-2-pack/paper-doll/camp-clay-torso.png",
+        "torsoLeft": "/mods/gpt-image-2-pack/paper-doll/camp-clay-torso-left.png",
+        "hem": "/mods/gpt-image-2-pack/paper-doll/camp-clay-hem.png",
+        "hemLength": 48,
         "upperArm": "/mods/gpt-image-2-pack/paper-doll/camp-clay-upperArm.png",
         "forearm": "/mods/gpt-image-2-pack/paper-doll/camp-clay-forearm.png",
         "thigh": "/mods/gpt-image-2-pack/paper-doll/camp-clay-thigh.png",
@@ -1730,6 +1745,9 @@
       },
       "court-royal": {
         "torso": "/mods/gpt-image-2-pack/paper-doll/court-royal-torso.png",
+        "torsoLeft": "/mods/gpt-image-2-pack/paper-doll/court-royal-torso-left.png",
+        "hem": "/mods/gpt-image-2-pack/paper-doll/court-royal-hem.png",
+        "hemLength": 103,
         "upperArm": "/mods/gpt-image-2-pack/paper-doll/court-royal-upperArm.png",
         "forearm": "/mods/gpt-image-2-pack/paper-doll/court-royal-forearm.png",
         "thigh": "/mods/gpt-image-2-pack/paper-doll/court-royal-thigh.png",
@@ -1737,6 +1755,9 @@
       },
       "court-minister": {
         "torso": "/mods/gpt-image-2-pack/paper-doll/court-minister-torso.png",
+        "torsoLeft": "/mods/gpt-image-2-pack/paper-doll/court-minister-torso-left.png",
+        "hem": "/mods/gpt-image-2-pack/paper-doll/court-minister-hem.png",
+        "hemLength": 101,
         "upperArm": "/mods/gpt-image-2-pack/paper-doll/court-minister-upperArm.png",
         "forearm": "/mods/gpt-image-2-pack/paper-doll/court-minister-forearm.png",
         "thigh": "/mods/gpt-image-2-pack/paper-doll/court-minister-thigh.png",

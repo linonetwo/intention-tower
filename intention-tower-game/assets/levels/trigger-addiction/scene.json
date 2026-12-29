@@ -43,7 +43,9 @@
     "enemy-target": "base-board"
   },
   "item_rooms": {
-    "story-token": "base-board"
+    "story-token": "base-board",
+    "furniture-1": "base-board",
+    "furniture-2": "base-board"
   },
   "layered_world": {
     "actor_ids": [

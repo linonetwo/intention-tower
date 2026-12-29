@@ -5,6 +5,14 @@ import art from '../../../public/mods/gpt-image-2-pack/sideview/props/ink-shop-p
 import bench from '../../../public/mods/gpt-image-2-pack/sideview/props/court-rest-bench.json';
 import { evaluateCharacterPose, HUMANOID_RIG } from './characterRig';
 
+export function writingSeats(world: WorldState) {
+  const desk = world.items['meme-workbench'];
+  if (!desk || presentationId(world.level_id) !== 'consumerism-magic') return [];
+  return Object.values(world.characters).flatMap(c => Object.values(c.mind_graph.nodes)
+    .filter(n => n.action?.at_item?.item_id === 'meme-workbench' && n.action.at_item.posture === 'sitting')
+    .map(n => ({ id: c.id, x: desk.position.x + (n.action!.at_item!.offset_x ?? 0) })));
+}
+
 /** Physical stock and a live advertisement, never painted inventory or inferred purchases. */
 export function InkShopProps({world,visible,worldScale,artScale,cameraX,projectY}:{world:WorldState;visible:(id:string)=>boolean;worldScale:number;artScale:number;cameraX:number;projectY:(y:number)=>number}) {
   if(presentationId(world.level_id)!=='consumerism-magic'||!world.scene) return null;
@@ -23,7 +31,7 @@ export function InkShopProps({world,visible,worldScale,artScale,cameraX,projectY
     return <img key={testId} data-testid={testId} src={p.image} alt="" draggable={false} style={{position:'absolute',left:x-w/2,top:y-p.groundY/p.height*h,width:w,height:h,pointerEvents:'none',zIndex,clipPath} as CSSProperties}/>;
   };
   const px=(x:number)=>x*worldScale+cameraX;
-  const seats=desk?Object.values(world.characters).flatMap(c=>Object.values(c.mind_graph.nodes).filter(n=>n.action?.at_item?.item_id==='meme-workbench'&&n.action.at_item.posture==='sitting').map(n=>({id:c.id,x:desk.x+(n.action!.at_item!.offset_x??0)}))):[];
+  const seats=writingSeats(world);
   const benchScale=(HUMANOID_RIG.foot.y-evaluateCharacterPose('sitting',0,true).hip.y-8)*150/HUMANOID_RIG.standingHeight*artScale/(bench.groundY-bench.seatY);
   return <>
     {workshop&&<span data-testid="scene-ink-workshop">{image('ink-desk','scene-ink-mixing-table',px(workshop.x),projectY(workshop.y),88*artScale,58*artScale)}{image('ink-mixing','scene-ink-mixing-bowl',px(workshop.x),projectY(workshop.y)-51*artScale,30*artScale,45*artScale)}</span>}

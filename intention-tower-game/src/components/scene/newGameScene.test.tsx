@@ -83,7 +83,7 @@ describe('continuous multi-room scene', () => {
     act(()=>gameStore.setState({worldState:{...world,level_id:'pavlov'}}));
     expect(screen.queryByTestId('scene-guild-lamp-bench')).toBeNull();
   });
-  it('keeps the court rest bench on the shade marker floor, independent of the minister', () => {
+  it('keeps the resting mat on the shade marker floor, independent of the minister', () => {
     const world=makeWorld(); world.level_id='face-saving';
     world.characters={king:person('king',100),minister:person('minister',335)};
     world.character_rooms={king:'lab',minister:'lab'};
@@ -91,18 +91,17 @@ describe('continuous multi-room scene', () => {
     world.item_rooms={'shaded-walk':'lab'};
     gameStore.setState({worldState:world,currentLevelId:'face-saving',selectedActorId:'king',selectedTargetId:'minister'});
     render(<GameScene width={1000} height={800}/>);
-    const bench=screen.getByTestId('scene-court-rest-bench');
-    expect(bench.getAttribute('data-world-x')).toBe('335'); expect(bench.getAttribute('data-world-y')).toBe('300');
-    expect(bench.style.pointerEvents).toBe('none');
-    expect(Number(bench.getAttribute('data-seat-y'))).toBeLessThan(Number(bench.getAttribute('data-ground-y')));
+    const mat=screen.getByTestId('scene-furniture-shaded-walk');
+    expect(mat.dataset).toMatchObject({furniture:'mat',worldX:'335',worldY:'300'});
+    expect(mat.style.pointerEvents).toBe('none');
     const moved=structuredClone(world); moved.characters.minister.position.x=555;
     act(()=>gameStore.setState({worldState:moved}));
-    expect(screen.getByTestId('scene-court-rest-bench').getAttribute('data-world-x')).toBe('335');
-    const elsewhere=structuredClone(moved); elsewhere.character_rooms={king:'pantry',minister:'pantry'};
+    expect(mat.dataset.worldX).toBe('335');
+    const elsewhere=structuredClone(moved); elsewhere.item_rooms={'shaded-walk':'island'};
     act(()=>gameStore.setState({worldState:elsewhere}));
-    expect(screen.queryByTestId('scene-court-rest-bench')).toBeNull();
+    expect(screen.queryByTestId('scene-furniture-shaded-walk')).toBeNull();
     act(()=>gameStore.setState({worldState:{...world,level_id:'pavlov'},currentLevelId:'pavlov'}));
-    expect(screen.queryByTestId('scene-court-rest-bench')).toBeNull();
+    expect(screen.queryByTestId('scene-furniture-shaded-walk')).toBeNull();
   });
   it('follows the dreamer across the real return, without observing or changing actor on arrival', async () => {
     const world = makeWorld(), dreamer = 'trapped-person', caller = 'illusionist';

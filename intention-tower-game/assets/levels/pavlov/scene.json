@@ -1,16 +1,85 @@
 {
-  "non_blocking_characters": ["pavlov", "dog", "control-dog"],
-  "confined_characters": {"dog":"lab_table","control-dog":"lab_table"},
+  "non_blocking_characters": [
+    "pavlov",
+    "dog",
+    "control-dog"
+  ],
+  "confined_characters": {
+    "dog": "lab_table",
+    "control-dog": "lab_table"
+  },
   "platforms": [
-    {"id":"ground","x_min":0,"x_max":800,"y":300},
-    {"id":"pantry_ground","x_min":800,"x_max":1600,"y":300},
-    {"id":"lab_table","x_min":240,"x_max":632,"y":232},
-    {"id":"pantry_loft","x_min":1150,"x_max":1500,"y":180}
+    {
+      "id": "ground",
+      "x_min": 0,
+      "x_max": 800,
+      "y": 300
+    },
+    {
+      "id": "pantry_ground",
+      "x_min": 800,
+      "x_max": 1600,
+      "y": 300
+    },
+    {
+      "id": "lab_table",
+      "x_min": 240,
+      "x_max": 632,
+      "y": 232
+    },
+    {
+      "id": "pantry_loft",
+      "x_min": 1150,
+      "x_max": 1500,
+      "y": 180
+    }
   ],
-  "connectors":[{"id":"pantry_ladder","kind":"ladder","from_platform":"pantry_ground","to_platform":"pantry_loft","from_x":1200,"to_x":1200}],
-  "rooms":[
-    {"id":"lab","label":"room.pavlov.lab","x_min":0,"x_max":800,"platform_ids":["ground","lab_table"],"background_key":"pavlov_lab"},
-    {"id":"pantry","label":"room.pavlov.pantry","x_min":800,"x_max":1600,"platform_ids":["pantry_ground","pantry_loft"],"background_key":"pavlov_pantry"}
+  "connectors": [
+    {
+      "id": "pantry_ladder",
+      "kind": "ladder",
+      "from_platform": "pantry_ground",
+      "to_platform": "pantry_loft",
+      "from_x": 1200,
+      "to_x": 1200
+    }
   ],
-  "portals":[{"id":"lab_pantry","from_room":"lab","to_room":"pantry","from_platform":"ground","to_platform":"pantry_ground","x":800}]
+  "rooms": [
+    {
+      "id": "lab",
+      "label": "room.pavlov.lab",
+      "x_min": 0,
+      "x_max": 800,
+      "platform_ids": [
+        "ground",
+        "lab_table"
+      ],
+      "background_key": "pavlov_lab"
+    },
+    {
+      "id": "pantry",
+      "label": "room.pavlov.pantry",
+      "x_min": 800,
+      "x_max": 1600,
+      "platform_ids": [
+        "pantry_ground",
+        "pantry_loft"
+      ],
+      "background_key": "pavlov_pantry"
+    }
+  ],
+  "portals": [
+    {
+      "id": "lab_pantry",
+      "from_room": "lab",
+      "to_room": "pantry",
+      "from_platform": "ground",
+      "to_platform": "pantry_ground",
+      "x": 800
+    }
+  ],
+  "item_rooms": {
+    "furniture-1": "pantry",
+    "furniture-2": "pantry"
+  }
 }
