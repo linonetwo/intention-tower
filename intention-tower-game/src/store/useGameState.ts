@@ -9,6 +9,7 @@ import { playMetronomeEvents, stopMetronome } from '../audio/metronome';
 import * as api from '../api/tauriApi';
 import { t } from '../i18n';
 import { storyFor } from '../story/runtime';
+import { presentationId } from '../data/levels/allLevels';
 import type { WorldState, WorldEvent, CommandDef, SaveMeta } from '../types/backend';
 import { deriveSceneMotions, type AcceptWorldOptions, type SceneMotion } from '../animation/motion';
 
@@ -305,7 +306,7 @@ export const gameStore = createStore<GameStore>()((set, get) => ({
     if (!selectedActorId || !worldState) return;
     const held = worldState.left_hand[selectedActorId];
     if (!held) return;
-    if (worldState.level_id !== 'pavlov' && targetId) {
+    if (presentationId(worldState.level_id) !== 'pavlov' && targetId) {
       set({ selectedTargetId: targetId, inspectedCharacterId: targetId, availableCommands: [], interaction: null });
       const available = await api.listCommands(selectedActorId, targetId);
       const current = get();

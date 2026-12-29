@@ -43,6 +43,7 @@ const web = studio ? null : servePlaytest();
 const base = studio ? 'http://127.0.0.1:1420' : 'http://127.0.0.1:4173';
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 const errors = [];
+const gameFrame = () => page.frame({ name: 'studio-game' }) ?? page.mainFrame();
 page.on('pageerror', error => errors.push(String(error)));
 await page.goto(`${base}/${studio ? 'studio.html' : '?mcp-test=1'}`, { timeout: startupTimeout });
 const uiTools = [
@@ -75,6 +76,10 @@ async function dispatch(request) {
   }
   if (request.method !== 'tools/call') return coreRpc(request);
   const { name, arguments: args = {} } = request.params;
+  if (studio && ['studio_open', 'studio_duplicate', 'open_main_menu'].includes(name)
+    && await page.locator('.workshop-head[data-dirty=true]').count()) {
+    throw new Error('Save or undo the current draft first.');
+  }
   let data;
   if (name === 'open_main_menu') { await page.goto(`${base}/?mcp-test=1`); data = { success: true }; }
   else if (studio && name === 'studio_open') {
@@ -92,8 +97,10 @@ async function dispatch(request) {
     data = await field.inputValue();
   }
   else if (studio && name === 'studio_duplicate') {
-    page.once('dialog', dialog => dialog.accept(args.level));
-    await page.getByTestId('studio-copy').click();
+    const respond = dialog => dialog.type() === 'prompt' ? dialog.accept(args.level) : dialog.dismiss();
+    page.once('dialog', respond);
+    try { await page.getByTestId('studio-copy').click(); }
+    finally { page.off('dialog', respond); }
     await page.locator('.workshop[aria-busy=false]').waitFor();
     data = { level: await page.getByTestId('studio-level').inputValue(), status: await page.locator('[role=status]').innerText() };
   }
@@ -115,17 +122,18 @@ async function dispatch(request) {
     data = { success: true };
   }
   else if (name === 'drag_joystick') {
-    const pad = page.getByTestId('scene-joystick');
+    const frame = gameFrame();
+    const pad = frame.getByTestId('scene-joystick');
     await pad.click({ trial: true });
     const box = await pad.boundingBox();
-    const actor = page.getByTestId(`scene-character-${args.actor}`);
+    const actor = frame.getByTestId(`scene-character-${args.actor}`);
     const direction = Math.sign(args.x - Number(await actor.getAttribute('data-world-x')));
     const x = box.x + box.width / 2, y = box.y + box.height / 2;
     await page.mouse.move(x, y);
     await page.mouse.down();
     try {
       await page.mouse.move(x + direction * box.width * .35, y, { steps: 4 });
-      await page.waitForFunction(({ actor, direction, target }) =>
+      await frame.waitForFunction(({ actor, direction, target }) =>
         direction * (Number(actor.dataset.worldX) - target) >= 0,
         { actor: await actor.elementHandle(), direction, target: args.x }, { timeout: 12000 });
     } finally { await page.mouse.up(); }
@@ -138,7 +146,7 @@ async function dispatch(request) {
     const result = await coreRpc(request);
     if (!result.error && ['tick', 'step_tick', 'execute_command', 'move_character', 'set_time_speed', 'set_paused'].includes(name)) {
       const payload = JSON.parse(result.result.content.find(item => item.type === 'text').text);
-      await page.evaluate(events => window.__INTENTION_TEST__?.refresh(events), payload.events ?? []);
+      await gameFrame().evaluate(events => window.__INTENTION_TEST__?.refresh(events), payload.events ?? []);
     }
     return result;
   }

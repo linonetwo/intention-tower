@@ -9,7 +9,7 @@ import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useGameState } from '../../store/useGameState';
-import { allLevels } from '../../data/levels/allLevels';
+import { allLevels, presentationId } from '../../data/levels/allLevels';
 import { translateLabel } from '../../i18n';
 import { say, storyFor } from '../../story/runtime';
 import { episodeFeedback, presentEvent, waveObservationEnded } from '../hud/eventPresentation';
@@ -29,12 +29,13 @@ export const LevelOutcomeOverlay: React.FC = () => {
   const loadLevel = useGameState((state) => state.loadLevel);
   const reset = useGameState((state) => state.reset);
   const status = worldState?.progress.status ?? 'InProgress';
+  const presentation = presentationId(currentLevelId);
   const ending = currentLevelId && storyFor(currentLevelId)?.endings[status === 'Won' ? 'won' : 'lost'];
   const observationEnded = status === 'Lost' && waveObservationEnded(currentLevelId, worldState?.progress.outcome_label);
-  const inkEnded = status === 'Won' && currentLevelId === 'consumerism-magic' && worldState?.progress.objectives.some(o => o.objective_id === 'ink-return' && o.completed);
-  const guildEnded = status === 'Won' && currentLevelId === 'ideology' && worldState?.progress.objectives.some(o => o.objective_id === 'guild-revised-answer' && o.completed);
-  const courtEnded = status === 'Won' && currentLevelId === 'face-saving' && worldState?.progress.objectives.some(o => o.objective_id === 'court-final-recess' && o.completed);
-  const campChoiceChanged = currentLevelId === 'chen-sheng-uprising' && status === 'Won' &&
+  const inkEnded = status === 'Won' && presentation === 'consumerism-magic' && worldState?.progress.objectives.some(o => o.objective_id === 'ink-return' && o.completed);
+  const guildEnded = status === 'Won' && presentation === 'ideology' && worldState?.progress.objectives.some(o => o.objective_id === 'guild-revised-answer' && o.completed);
+  const courtEnded = status === 'Won' && presentation === 'face-saving' && worldState?.progress.objectives.some(o => o.objective_id === 'court-final-recess' && o.completed);
+  const campChoiceChanged = presentation === 'chen-sheng-uprising' && status === 'Won' &&
     worldState?.progress.objectives.some(o => o.objective_id === 'camp-changed-choice' && o.completed);
   const receipts = !worldState || status === 'InProgress' ? [] : Object.values(worldState.characters).flatMap(character => {
     return (character.mind_graph.action_episodes ?? []).flatMap(episode => {
@@ -43,11 +44,11 @@ export const LevelOutcomeOverlay: React.FC = () => {
       return feedback ? [{ id: `${character.id}:${episode.action_id}`, text: feedback.text }] : [];
     });
   });
-  if (worldState && status === 'Won' && currentLevelId === 'trigger-addiction') {
+  if (worldState && status === 'Won' && presentation === 'trigger-addiction') {
     const erase = worldState.event_log.find(event => 'LayeredWorldChanged' in event && event.LayeredWorldChanged.kind === 'board-piece-erased');
     if (erase) receipts.push({ id: 'board-piece-erased', text: presentEvent(erase, worldState).text });
   }
-  if (worldState && status === 'Won' && currentLevelId === 'illusion-trap') {
+  if (worldState && status === 'Won' && presentation === 'illusion-trap') {
     const actor = worldState.scene?.layered_world?.initially_immersed_actor_id;
     const observation = actor && worldState.layered_world?.[actor]?.observations['waking-room'];
     if (observation && observation.item_id === 'real-danger' && observation.depth === 0 && !observation.is_virtual)
@@ -103,9 +104,9 @@ export const LevelOutcomeOverlay: React.FC = () => {
         {inkEnded && worldState && <InkBook world={worldState} closing />}
         {guildEnded && worldState && <GuildNote world={worldState} closing />}
         {courtEnded && worldState && <CourtNote world={worldState} closing />}
-        {worldState && currentLevelId === 'chen-sheng-uprising' && <CampRoll world={worldState} closing />}
-        {worldState && currentLevelId === 'crowd' && <BakeryBook world={worldState} />}
-        {worldState && currentLevelId === 'the-wave' && status !== 'InProgress' && <WaveGestureOutcome world={worldState} />}
+        {worldState && presentation === 'chen-sheng-uprising' && <CampRoll world={worldState} closing />}
+        {worldState && presentation === 'crowd' && <BakeryBook world={worldState} />}
+        {worldState && presentation === 'the-wave' && status !== 'InProgress' && <WaveGestureOutcome world={worldState} />}
         {receipts.map(receipt => <Typography key={receipt.id} data-testid="outcome-body-receipt" sx={{ fontSize: 14, color: '#355b43', fontWeight: 700, mb: 1 }}>{receipt.text}</Typography>)}
         <Typography sx={{ fontSize: 13, color: '#6f7179', lineHeight: 1.7 }}>
           {status === 'Won'

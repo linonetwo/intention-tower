@@ -105,7 +105,7 @@ function Studio() {
   };
 
   return <main className="workshop" aria-busy={busy}>
-    <header className="workshop-head">
+    <header className="workshop-head" data-dirty={dirty}>
       <div>
         <span className="kicker">{tr('实验犬的意义之塔', 'Intention Tower')}</span>
         <h1>{tr('关卡工坊', 'Level studio')}</h1>
@@ -147,7 +147,7 @@ function Studio() {
     {playing && <div className="workshop-preview">
       <header><strong>{title}</strong><button data-testid="studio-return" onClick={() => setPlaying(false)}>
         {tr('结束试玩，返回工坊', 'Stop & return to studio')}</button></header>
-      <iframe title={title} src={`/?studio-level=${id}`} />
+      <iframe title={title} name="studio-game" src={`/?studio-level=${id}&mcp-test=1`} />
     </div>}
   </main>;
 }

@@ -9,7 +9,7 @@ import { airbornePose, projectWalkPose } from './characterRig';
 import type { SceneMotion } from '../../animation/motion';
 import { locomotion, useSceneMotion } from './sceneMotionPlayer';
 
-export function WorldCharacterSprite({ character, asset, revision, x, ground, scale, worldScale = 1, motion, selected, targeted, onSelect, onRenderX, posture = 'standing', readOnly = false, cage, nameAbove, heldSrc, heldItem, aimLabel, interactLabel }: {
+export function WorldCharacterSprite({ character, asset, revision, x, ground, scale, worldScale = 1, motion, selected, targeted, onSelect, onRenderX, posture = 'standing', readOnly = false, cage, nameAbove, heldSrc, heldItem, aimLabel, interactLabel, talkingToX }: {
   character: WorldCharacter; asset?: CharacterSpriteAsset; revision: number; x: number; ground: number;
   scale: number; selected: boolean; targeted: boolean; onSelect: (event: React.MouseEvent) => void;
   posture?: 'standing' | 'sitting'; readOnly?: boolean;
@@ -19,14 +19,16 @@ export function WorldCharacterSprite({ character, asset, revision, x, ground, sc
   heldItem?: WorldItem;
   aimLabel?: string;
   interactLabel?: string;
+  talkingToX?: number;
   nameAbove?: boolean;
 }) {
   const { t } = useTranslation();
   const reducedMotion = useReducedMotion();
   const frame = useSceneMotion(motion, character.position, posture === 'sitting', asset?.facing ?? 'right', reducedMotion);
   useLayoutEffect(() => { onRenderX?.(frame.position.x); }, [onRenderX, frame.position.x]);
-  const { facing } = frame;
   const moving = locomotion(frame.clip);
+  const facing = moving || talkingToX === undefined || talkingToX === frame.position.x
+    ? frame.facing : talkingToX < frame.position.x ? 'left' : 'right';
   const [failed, setFailed] = useState(false);
   const [aspect, setAspect] = useState(2 / 3);
   useEffect(() => { setFailed(false); }, [asset?.src, asset?.paperDoll?.outfitId, asset?.paperDoll?.headSrc, revision]);

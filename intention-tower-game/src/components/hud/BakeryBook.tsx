@@ -1,5 +1,6 @@
 import { Box, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
+import { presentationId } from '../../data/levels/allLevels';
 import { translateLabel } from '../../i18n';
 import type { WorldState } from '../../types/backend';
 
@@ -8,7 +9,7 @@ export function BakeryBook({ world, compact = false }: { world: WorldState; comp
   const { t } = useTranslation();
   const market = world.economy.markets?.product;
   const asset = world.economy.assets.product;
-  if (world.level_id !== 'crowd' || !market || !asset?.owner_id) return null;
+  if (presentationId(world.level_id) !== 'crowd' || !market || !asset?.owner_id) return null;
   const sales = world.economy.transactions.filter(row => row.item_id === asset.item_id && row.seller_id === asset.owner_id);
   const income = sales.reduce((sum, row) => sum + row.total_price, 0);
   const net = income - market.costs_incurred;

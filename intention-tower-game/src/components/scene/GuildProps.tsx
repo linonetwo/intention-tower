@@ -1,4 +1,5 @@
 import art from '../../../public/mods/gpt-image-2-pack/sideview/props/guild-props.json';
+import { presentationId } from '../../data/levels/allLevels';
 import type { WorldState } from '../../types/backend';
 import { Fragment } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -8,7 +9,7 @@ export function GuildProps({world,visible,worldScale,artScale,cameraX,projectY}:
   world:WorldState; visible:(id:string)=>boolean; worldScale:number; artScale:number; cameraX:number; projectY:(y:number)=>number;
 }) {
   const {t}=useTranslation();
-  if(world.level_id!=='ideology'||!world.lamp_lab||!world.scene) return null;
+  if(presentationId(world.level_id)!=='ideology'||!world.lamp_lab||!world.scene) return null;
   const platforms=world.scene.platforms;
   const plate=world.lamp_lab.plate;
   const trial=world.lamp_lab.trials[world.lamp_lab.trials.length-1];

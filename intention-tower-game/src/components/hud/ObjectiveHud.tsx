@@ -6,6 +6,7 @@ import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import RadioButtonUncheckedIcon from '@mui/icons-material/RadioButtonUnchecked';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { useTranslation } from 'react-i18next';
+import { presentationId } from '../../data/levels/allLevels';
 import { useGameState } from '../../store/useGameState';
 import { translateLabel } from '../../i18n';
 import { useResponsiveLayout } from '../../hooks/useResponsiveLayout';
@@ -20,20 +21,10 @@ import { InkBook } from './InkBook';
 export const ObjectiveHud: React.FC = () => {
   const { t } = useTranslation();
   const layout = useResponsiveLayout();
-  const progress = useGameState((state) => state.worldState?.progress);
-  const bakery = useGameState(({ worldState }) => worldState?.level_id === 'crowd' ? worldState : null);
-  const camp = useGameState(({ worldState }) => worldState?.level_id === 'chen-sheng-uprising' ? worldState : null);
-  const court = useGameState(({ worldState }) => worldState?.level_id === 'face-saving' ? worldState : null);
-  const guild = useGameState(({ worldState }) => worldState?.level_id === 'ideology' ? worldState : null);
-  const ink = useGameState(({ worldState }) => worldState?.level_id === 'consumerism-magic' ? worldState : null);
-  const ended = useGameState(({ worldState }) => worldState?.progress.status === 'Lost' && waveObservationEnded(worldState.level_id, worldState.progress.outcome_label));
-  const remaining = useGameState(({ worldState: world }) => {
-    if (world?.level_id !== 'the-wave' || world.progress.status !== 'InProgress') return null;
-    const at = world.dismissed_groups?.['the-wave'];
-    const rule = world.progress.failure_rules?.find(r => r.rule_id === 'observation-window-ended')?.condition;
-    return at != null && rule?.type === 'ticksAfterGroupDismissal' && typeof rule.minTicks === 'number'
-      ? Math.max(0, at + rule.minTicks - world.tick) : null;
-  });
+  const world = useGameState(state => state.worldState);
+  const progress = world?.progress;
+  const presentation = presentationId(world?.level_id);
+  const ended = progress?.status === 'Lost' && waveObservationEnded(world?.level_id, progress.outcome_label);
   const notebookOpen = useGameState((state) => state.sceneNotebookOpen);
   const [expanded, setExpanded] = useState(false);
 
@@ -45,8 +36,17 @@ export const ObjectiveHud: React.FC = () => {
     };
   }, [progress]);
 
-  if (notebookOpen || !progress || ended || counts.total === 0) return null;
+  if (notebookOpen || !world || !progress || ended || counts.total === 0) return null;
 
+  const playing = progress.status === 'InProgress';
+  let remaining = null;
+  if (presentation === 'the-wave' && playing) {
+    const at = world.dismissed_groups?.['the-wave'];
+    const rule = progress.failure_rules?.find(r => r.rule_id === 'observation-window-ended')?.condition;
+    if (at != null && rule?.type === 'ticksAfterGroupDismissal' && typeof rule.minTicks === 'number') {
+      remaining = Math.max(0, at + rule.minTicks - world.tick);
+    }
+  }
   const ratio = counts.total > 0 ? (counts.completed / counts.total) * 100 : 0;
 
   return (
@@ -116,11 +116,11 @@ export const ObjectiveHud: React.FC = () => {
           ))}
         </Box>
       </Collapse>
-      {bakery && <BakeryBook world={bakery} compact />}
-      {camp && camp.progress.status === 'InProgress' && <CampRoll world={camp} />}
-      {court && court.progress.status === 'InProgress' && <CourtNote world={court} />}
-      {guild && guild.progress.status === 'InProgress' && <GuildNote world={guild} />}
-      {ink?.progress.status === 'InProgress' && <InkBook world={ink} />}
+      {presentation === 'crowd' && <BakeryBook world={world} compact />}
+      {playing && presentation === 'chen-sheng-uprising' && <CampRoll world={world} />}
+      {playing && presentation === 'face-saving' && <CourtNote world={world} />}
+      {playing && presentation === 'ideology' && <GuildNote world={world} />}
+      {playing && presentation === 'consumerism-magic' && <InkBook world={world} />}
       {remaining != null && <Typography data-testid="wave-observation-remaining" sx={{ px: 1.25, py: .65, fontSize: 12, color: '#594628' }}>
         {t('wave.observationRemaining', { remaining })}
       </Typography>}

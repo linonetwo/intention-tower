@@ -3,6 +3,7 @@ import PersonRoundedIcon from '@mui/icons-material/PersonRounded';
 import Box from '@mui/material/Box';
 import ButtonBase from '@mui/material/ButtonBase';
 import { useTranslation } from 'react-i18next';
+import { presentationId } from '../../data/levels/allLevels';
 import { translateLabel } from '../../i18n';
 import { inventorySlots, isAtLab } from '../../store/inventory';
 import { gameStore, useGameState } from '../../store/useGameState';
@@ -14,7 +15,7 @@ export function InventoryDock() {
   const actor = useGameState(s => s.selectedActorId);
   if (!world || !actor) return null;
 
-  const lab = world.level_id === 'pavlov';
+  const lab = presentationId(world.level_id) === 'pavlov';
   const slots = inventorySlots(world, actor);
   const held = world.left_hand?.[actor];
   const occupied = held && world.items[held];

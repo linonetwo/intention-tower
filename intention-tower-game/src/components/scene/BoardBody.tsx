@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { presentationId } from '../../data/levels/allLevels';
 import type { CharacterSpriteAsset } from '../../store/useModAssets';
 import type { WorldState } from '../../types/backend';
 import { CharacterRig } from './CharacterRig';
@@ -7,7 +8,7 @@ import { evaluateCharacterPose } from './characterRig';
 type Phase = 'awake' | 'absent' | 'removed';
 
 export function boardBodySnapshot(world: WorldState | null) {
-  if (world?.level_id !== 'trigger-addiction') return null;
+  if (!world || presentationId(world.level_id) !== 'trigger-addiction') return null;
   const guard = world.characters['enemy-target'];
   const state = world.layered_world?.['enemy-target'];
   if (!guard || !state) return null;

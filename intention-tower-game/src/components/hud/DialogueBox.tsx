@@ -28,7 +28,8 @@ export function DialogueBox() {
   const state = gameStore.getState();
   const story = storyFor(world.level_id);
   const completed = world.progress.objectives.filter(o => o.completed).map(o => o.objective_id);
-  const node = context.node ?? (story && kind === 'person' ? startNode(story, actor, id, completed) : undefined);
+  const node = context.node ?? (story && (kind === 'person' || kind === 'actions')
+    ? startNode(story, actor, id, completed) : undefined);
   const passage = node ? story?.nodes[node] : undefined;
   const commands = available.filter(cmd => {
     if (passage?.commands && !passage.commands.includes(cmd.command_id)) return false;

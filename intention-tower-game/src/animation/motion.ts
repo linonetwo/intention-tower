@@ -1,6 +1,7 @@
 import type { CharacterPosture, WorldEvent, WorldState } from '../types/backend';
 import { campAnswer } from './campChoice';
 import { courtAnswer } from './courtChoice';
+import { presentationId } from '../data/levels/allLevels';
 
 export type MotionClip = 'idle' | 'walk' | 'sit-down' | 'stand-up' | 'stairs' | 'climb' | 'observe' | 'interact' | 'read' | 'write' | 'game' | 'speak' | 'offer' | 'eat' | 'drink' | 'vomit' | 'work' | 'celebrate' | 'recoil' | 'hand-to-heart' | 'camp-decline' | 'shade-rest';
 export interface MotionPoint { x: number; y: number }
@@ -70,6 +71,7 @@ const durations: Partial<Record<MotionClip, number>> = { 'sit-down': 350, 'stand
 /** Pure presentation reduction: snapshots remain authoritative; only this response's events execute. */
 export function deriveSceneMotions(before: WorldState | null, after: WorldState, events: WorldEvent[], previous: Record<string, SceneMotion>, now: number, options: AcceptWorldOptions = {}): Record<string, SceneMotion> {
   if (!before || before.level_id !== after.level_id) return {};
+  const stage = presentationId(after.level_id);
   const result: Record<string, SceneMotion> = {};
   const actorLocalLayers = Boolean(before.scene?.layered_world || after.scene?.layered_world || Object.keys(before.layered_world ?? {}).length || Object.keys(after.layered_world ?? {}).length);
   const changedLayer = (id: string) => actorLocalLayers
@@ -110,7 +112,7 @@ export function deriveSceneMotions(before: WorldState | null, after: WorldState,
       const node = after.characters[character_id]?.mind_graph.nodes[instance_id] ?? before.characters[character_id]?.mind_graph.nodes[instance_id];
       const episode = after.characters[character_id]?.mind_graph.action_episodes?.find(candidate => candidate.action_id === instance_id && candidate.executed_at === event.ActionExecuted.executed_at);
       const outcome = episode?.physical_outcome;
-      if (after.level_id === 'consumerism-magic' && (node?.schema_id === 'it:concept/buy-magic-product' || node?.schema_id === 'it:concept/use-ink')) {
+      if (stage === 'consumerism-magic' && (node?.schema_id === 'it:concept/buy-magic-product' || node?.schema_id === 'it:concept/use-ink')) {
         if (outcome?.type === 'UsedProduct' && outcome.item_id === 'magic-product' && episode?.choice_arrival?.item_id === 'meme-workbench') {
           emit(character_id, 'write', null, 4);
           const desk = after.items[episode.choice_arrival.item_id];
@@ -119,18 +121,18 @@ export function deriveSceneMotions(before: WorldState | null, after: WorldState,
         if (outcome?.type === 'PurchaseProduct' && outcome.item_id === 'magic-product' && episode?.choice_arrival?.item_id === outcome.item_id) emit(character_id, 'interact', null, 4);
         continue;
       }
-      if (after.level_id === 'ideology' && episode?.stimulus?.emitter_id === 'ideologue' && outcome?.type === 'Choice' && episode.choice_arrival) {
+      if (stage === 'ideology' && episode?.stimulus?.emitter_id === 'ideologue' && outcome?.type === 'Choice' && episode.choice_arrival) {
         const { item_id } = episode.choice_arrival;
         if (episode.action_schema_id === 'it:concept/repeat-lineage-rule' && item_id === 'guild-lectern') emit(character_id, 'speak', 'ideologue', 4);
         if (episode.action_schema_id === 'it:concept/check-notebook' && item_id === 'raw-notebook') emit(character_id, 'read', null, 4);
         if (episode.action_schema_id === 'it:concept/test-lamp' && item_id === 'lamp-bench' && episode.lamp_trial_id != null) emit(character_id, 'interact', null, 4);
         continue;
       }
-      if (after.level_id === 'face-saving' && character_id === 'minister' && courtAnswer(episode)) {
+      if (stage === 'face-saving' && character_id === 'minister' && courtAnswer(episode)) {
         emit(character_id, episode?.action_schema_id === 'it:concept/keep-ceremony' ? 'hand-to-heart' : 'shade-rest', 'king', 4);
         continue;
       }
-      if (after.level_id === 'chen-sheng-uprising' && (node?.schema_id === 'it:concept/surrender' || node?.schema_id === 'it:concept/rebel')) {
+      if (stage === 'chen-sheng-uprising' && (node?.schema_id === 'it:concept/surrender' || node?.schema_id === 'it:concept/rebel')) {
         if (campAnswer(episode))
           emit(character_id, node.schema_id === 'it:concept/surrender' ? 'hand-to-heart' : 'camp-decline', 'chen-sheng', 4);
         continue;
@@ -185,16 +187,16 @@ export function deriveSceneMotions(before: WorldState | null, after: WorldState,
         result[id].durationMs = Math.max(180, (Math.hypot(traversal.via.x - traversal.from.x, traversal.via.y - traversal.from.y) + Math.hypot(traversal.to.x - traversal.via.x, traversal.to.y - traversal.via.y)) * 4);
       }
       else if (current.position.y === old.position.y) {
-        const court = after.level_id === 'face-saving' && id === 'minister';
+        const court = stage === 'face-saving' && id === 'minister';
         const answer = batchPriorities[id] === 4 ? result[id]?.clip : undefined;
         const paperFacing = answer === 'write' ? result[id]?.facing : undefined;
         emit(id, 'walk', null, 5);
         if (court) result[id].destinationTravel = { arrival: answer === 'hand-to-heart' || answer === 'shade-rest' ? answer : undefined };
-        else if (after.level_id === 'consumerism-magic' && id.startsWith('citizen-')) {
+        else if (stage === 'consumerism-magic' && id.startsWith('citizen-')) {
           result[id].destinationTravel = { arrival: answer === 'write' || answer === 'interact' ? answer : undefined };
           result[id].arrivalFacing = paperFacing;
         }
-        else if (after.level_id === 'ideology' && (answer === 'speak' || answer === 'interact' || answer === 'read')) result[id].destinationTravel = { arrival: answer };
+        else if (stage === 'ideology' && (answer === 'speak' || answer === 'interact' || answer === 'read')) result[id].destinationTravel = { arrival: answer };
       }
       else if (current.position.y > old.position.y && current.position.x !== old.position.x && events.some(event => {
         if (!('CharacterMoved' in event)) return false;

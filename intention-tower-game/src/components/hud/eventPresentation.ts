@@ -1,3 +1,4 @@
+import { presentationId } from '../../data/levels/allLevels';
 import { i18n, translateLabel } from '../../i18n';
 import { eventPayload, eventType, type ActionEpisode, type WorldEvent, type WorldState } from '../../types/backend';
 
@@ -70,7 +71,7 @@ export function episodeFeedback(episode: ActionEpisode, actorLabel: string, worl
 }
 
 export const waveObservationEnded = (level: unknown, reason: unknown) =>
-  level === 'the-wave' && reason === 'level.the-wave.failure.observation-window-ended';
+  typeof level === 'string' && presentationId(level) === 'the-wave' && reason === 'level.the-wave.failure.observation-window-ended';
 
 export function presentEvent(event: WorldEvent, world: WorldState | null): { icon: string; text: string; color: string } {
   const type = eventType(event);

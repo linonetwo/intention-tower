@@ -1,5 +1,5 @@
 import type { TextPair } from '../story/model';
-import type { Documents } from './documents';
+import type { ConditionDoc, Documents } from './documents';
 
 const localId = /^(?!@)[^\s/]+$/;
 const variables = /\{\{(actor|target|item)\}\}/g;
@@ -37,10 +37,13 @@ export function validate(files: Documents): string[] {
   entities.forEach((e, i) => {
     if (e['@id'] !== `it:entity/${entityIds[i]}`) errors.push(`角色或物品 @id 无效：${e['@id']}`);
   });
-  ids('角色或物品', entityIds);
+  const allEntities = ids('角色或物品', entityIds);
   const actors = new Set(entityIds.slice(0, level.characters.length));
+  const items = new Set(entityIds.slice(level.characters.length));
+  const rooms = new Set(files['scene.json']?.rooms?.map(room => room.id));
   const commands = ids('命令', definitions.commands.map(c => c.commandId));
   const objectives = ids('目标', level.objectiveRules?.map(rule => rule.objectiveId) ?? []);
+  ids('失败规则', level.failureRules?.map(rule => rule.ruleId) ?? []);
   if (files['scene.json']) ids('场景平台', files['scene.json'].platforms.map(p => p.id));
   if (!actors.size) errors.push('关卡至少需要一个角色');
   if (level.defaultActorId !== undefined) check('默认操作者', '角色', actors, level.defaultActorId);
@@ -52,6 +55,50 @@ export function validate(files: Documents): string[] {
     const graph = files[`${name}.jsonld`] as { '@id'?: string } | undefined;
     if (!localId.test(name) || ref !== `${levelId}/${name}` || graph?.['@id'] !== ref) {
       errors.push(`角色「${character['@id']}」：mindGraphRef「${ref}」与本关心智图不匹配`);
+    }
+  }
+
+  function checkCondition(where: string, rule: ConditionDoc) {
+    if (!rule) {
+      errors.push(`${where}：缺少条件`);
+      return;
+    }
+    if (rule.type === 'commandUsed') check(where, '命令', commands, rule.commandId ?? '');
+    const wildcard = rule.characterId === '__any'
+      && ['nodeValue', 'nodePresent', 'nodeSuppression', 'edgeWeight', 'conditioningTrials'].includes(rule.type);
+    if (rule.characterId != null && !wildcard) check(where, '角色', actors, rule.characterId);
+    for (const id of [rule.emitterId, rule.stimulus?.emitterId, rule.socialExclusion?.targetCharacterId]) {
+      if (id != null) check(where, '角色', actors, id);
+    }
+    for (const cue of rule.considerations ?? []) check(where, '角色', actors, cue.emitterId);
+    for (const id of [rule.itemId, rule.afterItemId, rule.observedItemId]) {
+      if (id != null) check(where, '物品', items, id);
+    }
+    if (rule.targetEntity != null) check(where, '实体', allEntities, rule.targetEntity.replace(/^it:entity\//, ''));
+    if (rule.roomId != null) check(where, '房间', rooms, rule.roomId);
+    if (rule.condition) checkCondition(where, rule.condition);
+    for (const child of rule.conditions ?? []) checkCondition(where, child);
+  }
+  for (const rule of level.objectiveRules ?? []) checkCondition(`目标「${rule.objectiveId}」`, rule.condition);
+  for (const rule of level.failureRules ?? []) checkCondition(`失败规则「${rule.ruleId}」`, rule.condition);
+
+  const itemTypes = new Set<string>();
+  for (const item of level.items ?? []) {
+    const type = item['@type'];
+    if (type) itemTypes.add(Array.isArray(type) ? type.join(', ') : type);
+    if (item['it:abstractType']) itemTypes.add(item['it:abstractType']);
+  }
+  for (const command of definitions.commands) {
+    const where = `命令「${command.commandId}」`;
+    if (command.itemId !== undefined) check(where, '物品', items, command.itemId.split('/').pop()!);
+    for (const pre of command.preconditions ?? []) {
+      const at = `${where} 前提 ${pre.type}`;
+      if (pre.type === 'ObjectiveComplete') check(at, '目标', objectives, pre.objectiveId ?? '');
+      if (pre.type === 'EnvHasItem') check(at, '物品类型', itemTypes, pre.itemSchemaId ?? '');
+      if (pre.type === 'ActorIs' || pre.type === 'TargetIs') {
+        if (!pre.characterIds?.length) errors.push(`${at}：角色列表不能为空`);
+        for (const id of pre.characterIds ?? []) check(at, '角色', actors, id);
+      }
     }
   }
 

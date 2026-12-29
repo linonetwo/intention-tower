@@ -3,6 +3,7 @@ export interface LevelMeta {
   name: string;
   description: string;
   category: string;
+  presentationId: string;
   objectives: string[];
 }
 
@@ -30,5 +31,13 @@ for (const path of Object.keys(levels).sort()) {
 
 export const allLevels: LevelMeta[] = [...catalog].map(([id, category]) => {
   const level = JSON.parse(levels[`../../../assets/levels/${id}/level.jsonld`]);
-  return { id, category, name: level.label, description: level.comment, objectives: level.objectives };
+  return { id, category, name: level.label, description: level.comment, objectives: level.objectives,
+    presentationId: level.presentationId ?? id };
 });
+
+const presentations = new Map(allLevels.map(level => [level.id, level.presentationId]));
+
+/** Share a template's stage, HUD and animations, never its story, saves or progress. */
+export function presentationId(id: string | null | undefined) {
+  return id ? presentations.get(id) ?? id : '';
+}

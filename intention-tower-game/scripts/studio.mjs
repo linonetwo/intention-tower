@@ -72,6 +72,7 @@ async function duplicate(id, source) {
     await copyLevel(join(levels, source), stage);
     const { files } = await readLevel(stage, source);
     files['level.jsonld'].label = id;
+    files['level.jsonld'].presentationId ??= source;
     const ref = new RegExp(`^it:level/${source}(?=/|$)`);
     const rebase = (_, value) => typeof value === 'string' ? value.replace(ref, `it:level/${id}`) : value;
     for (const [name, doc] of Object.entries(files)) {
@@ -211,7 +212,8 @@ try {
   const executable = process.env.STUDIO_ENGINE ?? await buildExample();
   server = await createServer({
     root,
-    server: { host, port, strictPort: true, watch: { ignored: ['**/assets/levels/**', '**/assets/.studio-*/**'] } },
+    // A code edit in another window must not reload the author's unsaved draft.
+    server: { host, port, strictPort: true, hmr: false, watch: null },
     plugins: [{
       name: 'studio',
       configureServer(vite) {

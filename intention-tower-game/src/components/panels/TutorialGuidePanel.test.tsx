@@ -174,7 +174,10 @@ describe('Smart cat tutorial uses real behavioral objectives', () => {
     const foodDone = { objective_id: 'verify-cat-action', completed: false };
     fixture.state.worldState = {
       level_id: 'smart-cat', paused: true, pending_commands: [], left_hand: hand,
-      characters: { 'cat-billi': { mind_graph: { nodes: { 'cat-hunger': { value: .7 }, 'cat-curiosity': { value: .3 } } } } },
+      characters: { 'cat-billi': { mind_graph: { nodes: {
+        'renamed-curiosity': { schema_id: 'it:concept/curiosity', value: .3 },
+        'renamed-hunger': { schema_id: 'it:concept/hunger', value: .7 },
+      } } } },
       items: { food: { owner_id: 'trainer' }, catnip: { owner_id: null } },
       command_defs: [
         { command_id: 'feed', item_id: 'food' }, { command_id: 'feed-after-press', item_id: 'food' },
@@ -183,6 +186,7 @@ describe('Smart cat tutorial uses real behavioral objectives', () => {
       progress: { status: 'InProgress', objectives: [paired, foodDone] },
     } as unknown as WorldState;
     const { rerender } = render(<TutorialGuidePanel />);
+    expect(screen.getByTestId('billi-needs').textContent).toMatch(/0\.70.*0\.30/);
     expect(spotlight()).toBe('inventory-food');
     expect(screen.queryByTestId('billi-demonstrate')).toBeNull();
     hand.trainer = 'food';

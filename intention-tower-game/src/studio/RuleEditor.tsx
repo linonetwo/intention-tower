@@ -14,6 +14,7 @@ interface Fields { [key: string]: Data }
 type Path = (string | number)[];
 
 const names: Record<string, string> = {
+  presentationId: '场景表现模板',
   objectiveRules: '目标规则', objectives: '目标文案', failureRules: '失败规则', condition: '条件',
   conditions: '子条件', characters: '角色', items: '物品', commands: '命令', preconditions: '前提',
   effects: '效果', nodes: '初始节点', edges: '初始边', thresholds: '触发阈值', evidence: '证据',
