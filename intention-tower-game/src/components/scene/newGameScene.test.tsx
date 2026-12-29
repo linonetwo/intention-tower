@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { GameScene } from './GameScene';
 import { InkShopProps } from './InkShopProps';
 import { gameStore } from '../../store/useGameState';
-import { modAssetsStore } from '../../store/useModAssets';
+import { appearanceFor, modAssetsStore } from '../../store/useModAssets';
 import type { WorldState } from '../../types/backend';
 import { activeSceneRoom, entityInRoom, projectPlatformY } from './sceneGeometry';
 
@@ -149,7 +149,9 @@ describe('continuous multi-room scene', () => {
     world.scene!.portals = [];
     world.layered_world = { [guard]: { context_id: 'base', stack: [] } } as unknown as WorldState['layered_world'];
     const manifest = modAssetsStore.getState().manifest!;
-    modAssetsStore.setState({ manifest: { ...manifest, paperDoll: { ...manifest.paperDoll!, characters: { [guard]: { headId: 'boy', outfitId: 'teal' } } } } });
+    const { headId, outfitId } = appearanceFor(world.level_id, guard)!;
+    modAssetsStore.setState({ manifest: { ...manifest, paperDoll: { ...manifest.paperDoll!,
+      heads: { [headId!]: '/guard.png' }, outfits: { [outfitId!]: parts } } } });
     gameStore.setState({ worldState: world, selectedActorId: player, selectedTargetId: guard, currentLevelId: world.level_id });
     render(<GameScene width={390} height={844} />);
     const marker = screen.getByTestId(`scene-board-body-${guard}`);
@@ -163,7 +165,7 @@ describe('continuous multi-room scene', () => {
     act(() => gameStore.setState({ worldState: below }));
     expect(marker.dataset.phase).toBe('absent');
     expect([marker.style.left, marker.style.top]).toEqual([left, top]);
-    expect(screen.getByTestId(`scene-character-rig-board-body-${guard}`).dataset.outfit).toBe('teal');
+    expect(screen.getByTestId(`scene-character-rig-board-body-${guard}`).dataset.outfit).toBe(outfitId);
     expect(screen.queryByTestId(`scene-character-${guard}`)).toBeNull();
     expect(marker.querySelector('button')).toBeNull();
     fireEvent.click(screen.getByTestId('scene-board-view'));

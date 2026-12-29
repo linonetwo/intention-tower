@@ -373,7 +373,7 @@ export const GameScene: React.FC<GameSceneProps> = ({ width, height, itemsVisibl
         })}
         {interactive && world && !activeView?.hidden && <SceneItems key={`${levelId}:${actorId}:${room?.id}:${itemsVisible}`}
           tools={tools} fixtures={fixtures} inspect={itemsVisible ? Object.values(world.items).filter(item =>
-            !item.owner_id && entityInRoom(room?.id, world.item_rooms, item.id, fallbackRoom)) : []}
+            item.schema_type !== 'it:Furniture' && !item.owner_id && entityInRoom(room?.id, world.item_rooms, item.id, fallbackRoom)) : []}
           cameraX={cameraX} scale={worldScale} width={width} ground={ground} stop={movement.stop}
           portals={portals.map(p => portalCenter(p.x))} hotspots={hotspots.map(h => h.item)} alarm={alarm}
           bodies={characters.map(c => {

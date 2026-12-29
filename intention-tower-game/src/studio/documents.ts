@@ -54,12 +54,16 @@ export interface LevelDoc {
 export interface SceneDoc {
   platforms: { id: string; x_min: number; x_max: number; y: number }[];
   rooms?: { id: string; x_min: number; x_max: number; platform_ids: string[] }[];
-  item_rooms?: Record<string, string>;
 }
 
-export function roomAt(scene: SceneDoc, { x, y }: { x: number; y: number }) {
-  const floor = scene.platforms.find(p => Math.abs(p.y - y) < 0.01 && x >= p.x_min && x <= p.x_max);
-  return scene.rooms?.find(r => floor ? r.platform_ids.includes(floor.id) : x >= r.x_min && x <= r.x_max);
+// Match SceneDefinition::support, including platform order at shared endpoints.
+export function platformAt(scene: SceneDoc, { x, y }: { x: number; y: number }) {
+  return scene.platforms.find(p => Math.abs(p.y - y) < 0.01 && x >= p.x_min && x <= p.x_max);
+}
+
+export function roomAt(scene: SceneDoc, point: { x: number; y: number }) {
+  const floor = platformAt(scene, point);
+  return scene.rooms?.find(r => floor ? r.platform_ids.includes(floor.id) : point.x >= r.x_min && point.x <= r.x_max);
 }
 
 export interface Documents extends Record<string, unknown> {

@@ -42,10 +42,6 @@
     "trapped-person": "waking-room",
     "illusionist": "dream-room"
   },
-  "item_rooms": {
-    "real-danger": "waking-room",
-    "furniture-1": "waking-room"
-  },
   "layered_world": {
     "actor_ids": [
       "trapped-person"

@@ -77,9 +77,5 @@
       "to_platform": "pantry_ground",
       "x": 800
     }
-  ],
-  "item_rooms": {
-    "furniture-1": "pantry",
-    "furniture-2": "pantry"
-  }
+  ]
 }

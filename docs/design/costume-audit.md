@@ -1,16 +1,16 @@
 # 21 关服饰、身份与陈设考据
 
-## 先解决谁
+## 本轮定稿与证据边界
 
-1. **先修 `king`、`minister` 与上席。** [朝堂姿态图](../art/court-paper-doll-poses.png)中已有冠、交领和束带，但两人都是短上衣、裤腿外露、垂足坐木凳。先定长裳站姿和席坐轮廓，再验走、歇、换装；只换头仍像秦营。廊下休息处与礼庭上席要能一眼分开。
-2. **先拆共用身份。** `pavlov`、`lorenz`、`hines` 同头同衣，前两人还共用研究室；`tim`、`student-a`、`student-b` 入组前已经同装同脸。先做研究者工作环境与学生入组前后对照。`luddite-1/2` 与 `energy-employee` 也同头同衣，站务人员须能独立辨认。
-3. **秦营先校身份，不必整组重画。** [五人姿态图](../art/camp-paper-doll-poses.png)已有五套；陈胜、吴广是同队屯长，不是王与将军。三名戍卒须能逐人跟踪表态。对照犬 `control-dog` 已配置共图，需区分个体而非补缺图。
+- 朝堂按春秋诸侯礼遇故事演绎，君臣束发、简冠、交领右衽，赭红与灰青长裳过膝及踝。礼庭与廊下均铺席，低案独立。转向时另用一面衣襟；屈膝时下摆沿膝折叠。冠形、衣色和席位是场景设计。
+- 秦末大泽乡取起事前的雨营，陈胜、吴广与三名戍卒都用便于行军的右衽短衣、束带、裤与束胫，五人分用发髻或头巾。人物服色不表示正式品级。
+- 实验室、草地和虚构实验分别给巴甫洛夫、洛伦兹、希恩斯配独立头部和工作服。学生日常衣着不同，接受制服规则的在组成员穿白衫，解散后回到个人着装。能源站职员戴安全帽。现代与架空关卡用职业和故事身份辨人。[部件拼装对照](../playtest/period-wardrobe.webp)
 
-## 读法与证据边界
+## 逐关考据底稿（改版前的情况与设计取舍）
 
 顺序取自 [allLevels.ts](../../intention-tower-game/src/data/levels/allLevels.ts)。每节链接为故事 Wiki；用关卡 ID 在 [levels](../../intention-tower-game/assets/levels) 查 `level.jsonld` 的 `characters`、`items`，有 `story.json`、`scene.json` 时再核台词和空间。人物省略 `it:entity/`。Wiki 是创意来源，关内出现谁以角色清单为准；[后续设计](remaining-levels.md)不能当成已实现画面。
 
-贴图按[默认包清单](../../intention-tower-game/public/mods/gpt-image-2-pack/manifest.json)的 `paperDoll.characters`、`spritesByCharacter`、`backgrounds` 对照。下文「学、青、师、研」分别指 `student`、`teal`、`teacher`、`scientist` 衣型，不代表职业或年龄。现有映射与建议分列；**凡未获出处直接支持的衣色、裁剪、家具、道具造型和具体年代均为创作设定**，不代表已绘制。背景名不是陈设实物证据。
+下文「现有」指改版前基线，「学、青、师、研」分别指 `student`、`teal`、`teacher`、`scientist` 衣型。上线外观以各关 `characters[].appearance` 和[默认包清单](../../intention-tower-game/public/mods/gpt-image-2-pack/manifest.json)为准。未获出处直接支持的衣色、裁剪、家具、道具造型和具体年代均为创作设定。底稿中的造型提案与实际采用范围分开记录。
 
 ## 01–05｜观察、叙事与归属
 

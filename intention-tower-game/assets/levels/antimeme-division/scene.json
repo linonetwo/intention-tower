@@ -116,13 +116,5 @@
     "observation_node_ids": {
       "archive": "agent-memory-of-location"
     }
-  },
-  "item_rooms": {
-    "furniture-1": "reception",
-    "furniture-2": "reception",
-    "furniture-3": "archive",
-    "furniture-4": "archive",
-    "furniture-5": "archive",
-    "furniture-6": "archive"
   }
 }
